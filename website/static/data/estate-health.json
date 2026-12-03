@@ -1,20 +1,20 @@
 {
   "schema": "visionflow.estate-health/1",
-  "generated_at": "2026-12-01T19:38:23.513Z",
+  "generated_at": "2026-12-03T00:45:46.650Z",
   "generator": {
-    "revision": "79092d288bfea2b357bf79feb0b0e7a86a69ea89",
-    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/46728489858",
+    "revision": "df1b84e63d0e7b47ac5e1d78cddf69be4d1d8542",
+    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47005826829",
     "collector": "scripts/estate-health.mjs"
   },
   "summary": {
     "repos": 21,
-    "green": 16,
-    "red": 2,
+    "green": 17,
+    "red": 1,
     "amber": 0,
     "none": 1,
     "exempt": 0,
     "unreadable": 2,
-    "open_prs": 23,
+    "open_prs": 24,
     "surfaces_ok": 6,
     "surfaces_total": 6
   },
@@ -30,11 +30,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "79092d288bfea2b357bf79feb0b0e7a86a69ea89",
-        "short": "79092d2",
-        "date": "2026-11-30T11:57:43Z",
-        "message": "chore(estate-health): nightly snapshot 2026-11-30 — 17/21 green",
-        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/79092d288bfea2b357bf79feb0b0e7a86a69ea89"
+        "sha": "df1b84e63d0e7b47ac5e1d78cddf69be4d1d8542",
+        "short": "df1b84e",
+        "date": "2026-12-01T19:38:23Z",
+        "message": "chore(estate-health): nightly snapshot 2026-12-01 — 16/21 green",
+        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/df1b84e63d0e7b47ac5e1d78cddf69be4d1d8542"
       },
       "ci": {
         "state": "green",
@@ -57,8 +57,8 @@
             "workflow": "Deploy to GitHub Pages",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/46414065435",
-            "updated_at": "2026-11-30T11:58:26Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/46728601657",
+            "updated_at": "2026-12-01T19:39:13Z"
           },
           {
             "workflow": "Diagrams-as-code index gate",
@@ -78,8 +78,8 @@
             "workflow": "Nightly estate health",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/46413983218",
-            "updated_at": "2026-11-30T11:57:51Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/46728489858",
+            "updated_at": "2026-12-01T19:38:31Z"
           }
         ]
       },
@@ -145,7 +145,7 @@
           }
         ]
       },
-      "open_prs": 1,
+      "open_prs": 2,
       "open_issues": 1,
       "release": null,
       "pages": {
@@ -249,7 +249,7 @@
           }
         ]
       },
-      "open_prs": 0,
+      "open_prs": 1,
       "open_issues": 8,
       "release": null,
       "pages": null,
@@ -308,11 +308,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "f7b68642fb0c44a48d8a3fd4dd0acff5b146ee89",
-        "short": "f7b6864",
-        "date": "2026-12-01T12:48:30Z",
-        "message": "feat(relay): WRITES_CLOSED retires a relay while keeping it readable (#164)",
-        "url": "https://github.com/DreamLab-AI/nostr-rust-forum/commit/f7b68642fb0c44a48d8a3fd4dd0acff5b146ee89"
+        "sha": "c77546c100714e65692f01de08a1603b38413fd1",
+        "short": "c77546c",
+        "date": "2026-12-02T20:52:09Z",
+        "message": "fix(forum): drop the subscribe bell from topic rows (#172)",
+        "url": "https://github.com/DreamLab-AI/nostr-rust-forum/commit/c77546c100714e65692f01de08a1603b38413fd1"
       },
       "ci": {
         "state": "green",
@@ -321,15 +321,15 @@
             "workflow": "ADR ledger",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/46464449882",
-            "updated_at": "2026-11-30T16:39:54Z"
+            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/46866384555",
+            "updated_at": "2026-12-02T10:57:42Z"
           },
           {
             "workflow": "CI",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/46649833708",
-            "updated_at": "2026-12-01T12:52:56Z"
+            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/46968107580",
+            "updated_at": "2026-12-02T20:57:57Z"
           },
           {
             "workflow": "Security Audit",
@@ -341,7 +341,7 @@
         ]
       },
       "open_prs": 4,
-      "open_issues": 1,
+      "open_issues": 2,
       "release": null,
       "pages": {
         "url": "https://dreamlab-ai.github.io/nostr-rust-forum/",
@@ -361,28 +361,28 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "6150ae70cf73f60bed2ade8ed8230ef90969d648",
-        "short": "6150ae7",
-        "date": "2026-12-01T12:46:44Z",
-        "message": "chore: retire v1 worker endpoints from live code and docs (#154)",
-        "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/commit/6150ae70cf73f60bed2ade8ed8230ef90969d648"
+        "sha": "d2f206abb24c7301f6bcecd21e30de55746f7513",
+        "short": "d2f206a",
+        "date": "2026-12-02T20:54:38Z",
+        "message": "chore(kit): repin to c77546c — no subscribe bell on forum topic rows (kit #172) (#160)",
+        "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/commit/d2f206abb24c7301f6bcecd21e30de55746f7513"
       },
       "ci": {
-        "state": "red",
+        "state": "green",
         "runs": [
           {
             "workflow": "CI",
-            "conclusion": "failure",
+            "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/46649537879",
-            "updated_at": "2026-12-01T12:47:46Z"
+            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/46968561088",
+            "updated_at": "2026-12-02T20:55:38Z"
           },
           {
             "workflow": "Deploy to GitHub Pages",
-            "conclusion": "failure",
+            "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/46649538025",
-            "updated_at": "2026-12-01T12:48:42Z"
+            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/46968561226",
+            "updated_at": "2026-12-02T21:12:54Z"
           },
           {
             "workflow": "Documentation Auto-Update",
@@ -395,8 +395,8 @@
             "workflow": "kit-pin-guard",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/46649537892",
-            "updated_at": "2026-12-01T12:47:06Z"
+            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/46968561195",
+            "updated_at": "2026-12-02T20:54:59Z"
           },
           {
             "workflow": "Set pod media ticket secret (v2 pod worker)",
@@ -404,13 +404,6 @@
             "status": "completed",
             "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/46523074197",
             "updated_at": "2026-11-30T22:03:14Z"
-          },
-          {
-            "workflow": "Set relay VAPID secret (v2 relay)",
-            "conclusion": "failure",
-            "status": "completed",
-            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/46249233790",
-            "updated_at": "2026-11-29T09:48:55Z"
           }
         ]
       },
@@ -960,7 +953,7 @@
           }
         ]
       },
-      "open_prs": 7,
+      "open_prs": 6,
       "open_issues": 0,
       "release": {
         "tag": "v0.2.0",
@@ -978,7 +971,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 467,
+      "latency_ms": 235,
       "note": null
     },
     {
@@ -987,7 +980,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 192,
+      "latency_ms": 173,
       "note": null
     },
     {
@@ -996,7 +989,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/ld+json",
-      "latency_ms": 187,
+      "latency_ms": 180,
       "note": null
     },
     {
@@ -1005,7 +998,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/json; charset=utf-8",
-      "latency_ms": 246,
+      "latency_ms": 192,
       "note": "classes=9804 pages=9802 nodes=9804"
     },
     {
@@ -1014,7 +1007,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 323,
+      "latency_ms": 331,
       "note": null
     },
     {
@@ -1023,7 +1016,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/octet-stream",
-      "latency_ms": 368,
+      "latency_ms": 294,
       "note": null
     }
   ],
