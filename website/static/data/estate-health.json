@@ -1,9 +1,9 @@
 {
   "schema": "visionflow.estate-health/1",
-  "generated_at": "2026-12-04T03:23:18.127Z",
+  "generated_at": "2026-12-05T10:57:48.938Z",
   "generator": {
-    "revision": "c5c7c3576ad10fdd7691e6afe872a2367b011595",
-    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47258724699",
+    "revision": "ce07c7fa150ccc509f267fc5fcede68b926b0863",
+    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47511970558",
     "collector": "scripts/estate-health.mjs"
   },
   "summary": {
@@ -14,7 +14,7 @@
     "none": 1,
     "exempt": 0,
     "unreadable": 2,
-    "open_prs": 22,
+    "open_prs": 21,
     "surfaces_ok": 6,
     "surfaces_total": 6
   },
@@ -30,11 +30,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "c5c7c3576ad10fdd7691e6afe872a2367b011595",
-        "short": "c5c7c35",
-        "date": "2026-12-03T00:45:47Z",
-        "message": "chore(estate-health): nightly snapshot 2026-12-03 — 17/21 green",
-        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/c5c7c3576ad10fdd7691e6afe872a2367b011595"
+        "sha": "ce07c7fa150ccc509f267fc5fcede68b926b0863",
+        "short": "ce07c7f",
+        "date": "2026-12-04T03:23:18Z",
+        "message": "chore(estate-health): nightly snapshot 2026-12-04 — 17/21 green",
+        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/ce07c7fa150ccc509f267fc5fcede68b926b0863"
       },
       "ci": {
         "state": "green",
@@ -57,8 +57,8 @@
             "workflow": "Deploy to GitHub Pages",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47005950031",
-            "updated_at": "2026-12-03T00:46:33Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47258804876",
+            "updated_at": "2026-12-04T03:23:59Z"
           },
           {
             "workflow": "Diagrams-as-code index gate",
@@ -78,8 +78,8 @@
             "workflow": "Nightly estate health",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47005826829",
-            "updated_at": "2026-12-03T00:45:57Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47258724699",
+            "updated_at": "2026-12-04T03:23:27Z"
           }
         ]
       },
@@ -106,11 +106,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "a6d4d8dfe1606be4badc8347b6f185c3163132c8",
-        "short": "a6d4d8d",
-        "date": "2026-12-03T11:24:58Z",
-        "message": "build(agentbox): record checked telemetry-pause cutover",
-        "url": "https://github.com/DreamLab-AI/VisionClaw/commit/a6d4d8dfe1606be4badc8347b6f185c3163132c8"
+        "sha": "fc6ead2e0bec748b2d6fbd16274708713baa35bd",
+        "short": "fc6ead2",
+        "date": "2026-12-04T16:20:38Z",
+        "message": "docs(adr): ADR-2219 records the store rewrite of 2026-12-04",
+        "url": "https://github.com/DreamLab-AI/VisionClaw/commit/fc6ead2e0bec748b2d6fbd16274708713baa35bd"
       },
       "ci": {
         "state": "none",
@@ -154,7 +154,7 @@
         "build_type": "workflow"
       },
       "notes": [
-        "no qualifying run on HEAD a6d4d8d; the latest runs are on older commits (d2780e2, 7d80fe6, 8537435) and were red, reported none"
+        "no qualifying run on HEAD fc6ead2; the latest runs are on older commits (d2780e2, 7d80fe6, 8537435) and were red, reported none"
       ]
     },
     {
@@ -168,11 +168,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "e2a332b1a40bbb70f118db2fe6ec998816048ea4",
-        "short": "e2a332b",
-        "date": "2026-12-03T17:48:03Z",
-        "message": "Merge pull request #64 from DreamLab-AI/fix/dm-relay-ok",
-        "url": "https://github.com/DreamLab-AI/agentbox/commit/e2a332b1a40bbb70f118db2fe6ec998816048ea4"
+        "sha": "90dfe63b00446ce5f0b94a62c7ded4ce48a8e5c7",
+        "short": "90dfe63",
+        "date": "2026-12-04T18:18:40Z",
+        "message": "Merge pull request #70 from DreamLab-AI/lib/ontomark-0.15.0",
+        "url": "https://github.com/DreamLab-AI/agentbox/commit/90dfe63b00446ce5f0b94a62c7ded4ce48a8e5c7"
       },
       "ci": {
         "state": "green",
@@ -181,50 +181,43 @@
             "workflow": "CI",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47166531979",
-            "updated_at": "2026-12-03T17:49:07Z"
+            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47396356273",
+            "updated_at": "2026-12-04T18:19:46Z"
           },
           {
             "workflow": "Contract tests",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47119856741",
-            "updated_at": "2026-12-03T13:51:43Z"
+            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47363293258",
+            "updated_at": "2026-12-04T15:19:50Z"
           },
           {
             "workflow": "Manifest validate",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47119856734",
-            "updated_at": "2026-12-03T13:51:16Z"
+            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47339447649",
+            "updated_at": "2026-12-04T13:01:00Z"
           },
           {
             "workflow": "Secret Scan",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47166531988",
-            "updated_at": "2026-12-03T17:49:00Z"
+            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47396356416",
+            "updated_at": "2026-12-04T18:19:22Z"
           },
           {
             "workflow": "Security Invariants",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47166531897",
-            "updated_at": "2026-12-03T17:49:33Z"
+            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47396356329",
+            "updated_at": "2026-12-04T18:20:01Z"
           },
           {
-            "workflow": "Security VEX contracts",
+            "workflow": "TUI helper tests",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47119856809",
-            "updated_at": "2026-12-03T13:50:27Z"
-          },
-          {
-            "workflow": "ShellCheck",
-            "conclusion": "success",
-            "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47119856815",
-            "updated_at": "2026-12-03T13:50:33Z"
+            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47339447546",
+            "updated_at": "2026-12-04T13:00:33Z"
           }
         ]
       },
@@ -287,11 +280,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "c77546c100714e65692f01de08a1603b38413fd1",
-        "short": "c77546c",
-        "date": "2026-12-02T20:52:09Z",
-        "message": "fix(forum): drop the subscribe bell from topic rows (#172)",
-        "url": "https://github.com/DreamLab-AI/nostr-rust-forum/commit/c77546c100714e65692f01de08a1603b38413fd1"
+        "sha": "59facdde80a2cc533a6469d5667e3935cc75194c",
+        "short": "59facdd",
+        "date": "2026-12-04T16:15:00Z",
+        "message": "Merge pull request #175 from DreamLab-AI/feat/emoji-picker",
+        "url": "https://github.com/DreamLab-AI/nostr-rust-forum/commit/59facdde80a2cc533a6469d5667e3935cc75194c"
       },
       "ci": {
         "state": "green",
@@ -300,22 +293,22 @@
             "workflow": "ADR ledger",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/46866384555",
-            "updated_at": "2026-12-02T10:57:42Z"
+            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/47373811541",
+            "updated_at": "2026-12-04T16:15:18Z"
           },
           {
             "workflow": "CI",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/46968107580",
-            "updated_at": "2026-12-02T20:57:57Z"
+            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/47373811522",
+            "updated_at": "2026-12-04T16:21:10Z"
           },
           {
             "workflow": "Security Audit",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/46524235088",
-            "updated_at": "2026-11-30T22:10:17Z"
+            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/47373811639",
+            "updated_at": "2026-12-04T16:17:32Z"
           }
         ]
       },
@@ -340,11 +333,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "4eed2a717bb6a2bf800220ffd4b95437e7c09f84",
-        "short": "4eed2a7",
-        "date": "2026-12-03T17:39:50Z",
-        "message": "Merge pull request #163 from DreamLab-AI/ops/owner-ingress",
-        "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/commit/4eed2a717bb6a2bf800220ffd4b95437e7c09f84"
+        "sha": "be05f92ed39be91dd3f959702750d3f927995728",
+        "short": "be05f92",
+        "date": "2026-12-04T16:18:50Z",
+        "message": "Merge pull request #164 from DreamLab-AI/ops/kit-emoji-picker",
+        "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/commit/be05f92ed39be91dd3f959702750d3f927995728"
       },
       "ci": {
         "state": "green",
@@ -353,22 +346,22 @@
             "workflow": "CI",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/47164969698",
-            "updated_at": "2026-12-03T17:41:00Z"
+            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/47374527004",
+            "updated_at": "2026-12-04T16:19:55Z"
           },
           {
             "workflow": "Deploy to GitHub Pages",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/47164969859",
-            "updated_at": "2026-12-03T18:00:32Z"
+            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/47374526887",
+            "updated_at": "2026-12-04T16:38:22Z"
           },
           {
             "workflow": "kit-pin-guard",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/47164969741",
-            "updated_at": "2026-12-03T17:40:11Z"
+            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/47374526671",
+            "updated_at": "2026-12-04T16:19:10Z"
           },
           {
             "workflow": "Set pod media ticket secret (v2 pod worker)",
@@ -422,7 +415,7 @@
           }
         ]
       },
-      "open_prs": 0,
+      "open_prs": 1,
       "open_issues": 0,
       "release": null,
       "pages": null,
@@ -515,11 +508,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "9da7c15b9593d44380caf1a9f08b6a4aa17d86ed",
-        "short": "9da7c15",
-        "date": "2026-12-01T13:01:52Z",
-        "message": "ci: pin the plugin consumer at 705d2bf (plugin 0.8.0, engine 0.14.0)",
-        "url": "https://github.com/DreamLab-AI/ontomark/commit/9da7c15b9593d44380caf1a9f08b6a4aa17d86ed"
+        "sha": "ec43c76efc39dd78a437fe24b46797f3c98d9beb",
+        "short": "ec43c76",
+        "date": "2026-12-04T18:13:56Z",
+        "message": "docs(adr): re-pin ADR-OM-014 at 9c107ea (ontomark-write 0.1.1)",
+        "url": "https://github.com/DreamLab-AI/ontomark/commit/ec43c76efc39dd78a437fe24b46797f3c98d9beb"
       },
       "ci": {
         "state": "green",
@@ -528,17 +521,17 @@
             "workflow": "ci",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/ontomark/actions/runs/46652116679",
-            "updated_at": "2026-12-01T13:05:45Z"
+            "url": "https://github.com/DreamLab-AI/ontomark/actions/runs/47395499869",
+            "updated_at": "2026-12-04T18:18:23Z"
           }
         ]
       },
       "open_prs": 0,
       "open_issues": 0,
       "release": {
-        "tag": "v0.14.0",
-        "date": "2026-12-01T12:55:00Z",
-        "url": "https://github.com/DreamLab-AI/ontomark/releases/tag/v0.14.0"
+        "tag": "v0.15.0",
+        "date": "2026-12-04T15:22:43Z",
+        "url": "https://github.com/DreamLab-AI/ontomark/releases/tag/v0.15.0"
       },
       "pages": null,
       "notes": []
@@ -554,11 +547,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "705d2bf4a674ade997ef386cf8613744e2b9a6b4",
-        "short": "705d2bf",
-        "date": "2026-12-01T13:00:52Z",
-        "message": "release: 0.8.0, engine v0.14.0",
-        "url": "https://github.com/DreamLab-AI/ontomark-obsidian/commit/705d2bf4a674ade997ef386cf8613744e2b9a6b4"
+        "sha": "59c56b2e416b1115337cf2d66db0364ab1f92c98",
+        "short": "59c56b2",
+        "date": "2026-12-04T15:31:01Z",
+        "message": "release: 0.9.0, engine v0.15.0",
+        "url": "https://github.com/DreamLab-AI/ontomark-obsidian/commit/59c56b2e416b1115337cf2d66db0364ab1f92c98"
       },
       "ci": {
         "state": "green",
@@ -567,17 +560,17 @@
             "workflow": "Plugin checks",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/ontomark-obsidian/actions/runs/46651956167",
-            "updated_at": "2026-12-01T13:01:27Z"
+            "url": "https://github.com/DreamLab-AI/ontomark-obsidian/actions/runs/47365693720",
+            "updated_at": "2026-12-04T15:31:39Z"
           }
         ]
       },
       "open_prs": 0,
       "open_issues": 1,
       "release": {
-        "tag": "0.8.0",
-        "date": "2026-12-01T13:01:34Z",
-        "url": "https://github.com/DreamLab-AI/ontomark-obsidian/releases/tag/0.8.0"
+        "tag": "0.9.0",
+        "date": "2026-12-04T15:31:38Z",
+        "url": "https://github.com/DreamLab-AI/ontomark-obsidian/releases/tag/0.9.0"
       },
       "pages": null,
       "notes": []
@@ -715,7 +708,7 @@
           }
         ]
       },
-      "open_prs": 7,
+      "open_prs": 6,
       "open_issues": 0,
       "release": {
         "tag": "v0.1.7",
@@ -925,7 +918,7 @@
           }
         ]
       },
-      "open_prs": 5,
+      "open_prs": 4,
       "open_issues": 0,
       "release": {
         "tag": "v0.2.0",
@@ -943,7 +936,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 356,
+      "latency_ms": 312,
       "note": null
     },
     {
@@ -952,7 +945,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 205,
+      "latency_ms": 176,
       "note": null
     },
     {
@@ -961,7 +954,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/ld+json",
-      "latency_ms": 211,
+      "latency_ms": 217,
       "note": null
     },
     {
@@ -970,7 +963,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/json; charset=utf-8",
-      "latency_ms": 220,
+      "latency_ms": 218,
       "note": "classes=9804 pages=9802 nodes=9804"
     },
     {
@@ -979,7 +972,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 398,
+      "latency_ms": 413,
       "note": null
     },
     {
@@ -988,7 +981,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/octet-stream",
-      "latency_ms": 276,
+      "latency_ms": 280,
       "note": null
     }
   ],
@@ -1068,8 +1061,8 @@
     {
       "registry": "crates.io",
       "name": "ontomark-compile",
-      "version": "0.10.0",
-      "published_at": "2026-11-25T22:01:13.115679Z",
+      "version": "0.15.0",
+      "published_at": "2026-12-04T18:01:19.394276Z",
       "url": "https://crates.io/crates/ontomark-compile",
       "note": null
     },
