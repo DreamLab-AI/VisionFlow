@@ -1,9 +1,9 @@
 {
   "schema": "visionflow.estate-health/1",
-  "generated_at": "2026-12-05T10:57:48.938Z",
+  "generated_at": "2026-12-06T10:38:21.536Z",
   "generator": {
-    "revision": "ce07c7fa150ccc509f267fc5fcede68b926b0863",
-    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47511970558",
+    "revision": "905609bea349237bb099cc80abbe6d70dd14c48d",
+    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47639472802",
     "collector": "scripts/estate-health.mjs"
   },
   "summary": {
@@ -14,7 +14,7 @@
     "none": 1,
     "exempt": 0,
     "unreadable": 2,
-    "open_prs": 21,
+    "open_prs": 20,
     "surfaces_ok": 6,
     "surfaces_total": 6
   },
@@ -30,11 +30,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "ce07c7fa150ccc509f267fc5fcede68b926b0863",
-        "short": "ce07c7f",
-        "date": "2026-12-04T03:23:18Z",
-        "message": "chore(estate-health): nightly snapshot 2026-12-04 — 17/21 green",
-        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/ce07c7fa150ccc509f267fc5fcede68b926b0863"
+        "sha": "905609bea349237bb099cc80abbe6d70dd14c48d",
+        "short": "905609b",
+        "date": "2026-12-05T10:57:49Z",
+        "message": "chore(estate-health): nightly snapshot 2026-12-05 — 17/21 green",
+        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/905609bea349237bb099cc80abbe6d70dd14c48d"
       },
       "ci": {
         "state": "green",
@@ -57,8 +57,8 @@
             "workflow": "Deploy to GitHub Pages",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47258804876",
-            "updated_at": "2026-12-04T03:23:59Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47512007697",
+            "updated_at": "2026-12-05T10:58:34Z"
           },
           {
             "workflow": "Diagrams-as-code index gate",
@@ -78,8 +78,8 @@
             "workflow": "Nightly estate health",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47258724699",
-            "updated_at": "2026-12-04T03:23:27Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47511970558",
+            "updated_at": "2026-12-05T10:57:55Z"
           }
         ]
       },
@@ -145,7 +145,7 @@
           }
         ]
       },
-      "open_prs": 2,
+      "open_prs": 3,
       "open_issues": 1,
       "release": null,
       "pages": {
@@ -168,11 +168,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "90dfe63b00446ce5f0b94a62c7ded4ce48a8e5c7",
-        "short": "90dfe63",
-        "date": "2026-12-04T18:18:40Z",
-        "message": "Merge pull request #70 from DreamLab-AI/lib/ontomark-0.15.0",
-        "url": "https://github.com/DreamLab-AI/agentbox/commit/90dfe63b00446ce5f0b94a62c7ded4ce48a8e5c7"
+        "sha": "9062dc6386e7a425bf36a8a309f20d991a6a9663",
+        "short": "9062dc6",
+        "date": "2026-12-05T14:21:17Z",
+        "message": "Merge pull request #72 from DreamLab-AI/chore/vault-pin-fc6ead2",
+        "url": "https://github.com/DreamLab-AI/agentbox/commit/9062dc6386e7a425bf36a8a309f20d991a6a9663"
       },
       "ci": {
         "state": "green",
@@ -181,8 +181,8 @@
             "workflow": "CI",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47396356273",
-            "updated_at": "2026-12-04T18:19:46Z"
+            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47530052606",
+            "updated_at": "2026-12-05T14:22:02Z"
           },
           {
             "workflow": "Contract tests",
@@ -202,15 +202,22 @@
             "workflow": "Secret Scan",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47396356416",
-            "updated_at": "2026-12-04T18:19:22Z"
+            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47530052570",
+            "updated_at": "2026-12-05T14:21:58Z"
           },
           {
             "workflow": "Security Invariants",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47396356329",
-            "updated_at": "2026-12-04T18:20:01Z"
+            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47530052573",
+            "updated_at": "2026-12-05T14:22:46Z"
+          },
+          {
+            "workflow": "Security VEX contracts",
+            "conclusion": "success",
+            "status": "completed",
+            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47530052600",
+            "updated_at": "2026-12-05T14:21:45Z"
           },
           {
             "workflow": "TUI helper tests",
@@ -708,7 +715,7 @@
           }
         ]
       },
-      "open_prs": 6,
+      "open_prs": 5,
       "open_issues": 0,
       "release": {
         "tag": "v0.1.7",
@@ -918,7 +925,7 @@
           }
         ]
       },
-      "open_prs": 4,
+      "open_prs": 3,
       "open_issues": 0,
       "release": {
         "tag": "v0.2.0",
@@ -936,7 +943,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 312,
+      "latency_ms": 370,
       "note": null
     },
     {
@@ -945,7 +952,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 176,
+      "latency_ms": 199,
       "note": null
     },
     {
@@ -954,7 +961,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/ld+json",
-      "latency_ms": 217,
+      "latency_ms": 183,
       "note": null
     },
     {
@@ -963,7 +970,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/json; charset=utf-8",
-      "latency_ms": 218,
+      "latency_ms": 206,
       "note": "classes=9804 pages=9802 nodes=9804"
     },
     {
@@ -972,7 +979,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 413,
+      "latency_ms": 396,
       "note": null
     },
     {
@@ -981,7 +988,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/octet-stream",
-      "latency_ms": 280,
+      "latency_ms": 241,
       "note": null
     }
   ],
