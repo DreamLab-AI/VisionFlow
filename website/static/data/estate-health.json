@@ -1,16 +1,16 @@
 {
   "schema": "visionflow.estate-health/1",
-  "generated_at": "2026-12-06T22:28:14.831Z",
+  "generated_at": "2026-12-06T22:45:15.973Z",
   "generator": {
-    "revision": "ed31468eb1c835e587924c7b2394524e3d38debf",
-    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47710231577",
+    "revision": "e405a757e1d21b410137bd4e81365c69bcee3070",
+    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47711955214",
     "collector": "scripts/estate-health.mjs"
   },
   "summary": {
     "repos": 22,
-    "green": 17,
+    "green": 18,
     "red": 1,
-    "amber": 1,
+    "amber": 0,
     "none": 1,
     "exempt": 0,
     "unreadable": 2,
@@ -30,11 +30,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "ed31468eb1c835e587924c7b2394524e3d38debf",
-        "short": "ed31468",
-        "date": "2026-12-06T22:25:34Z",
-        "message": "Bring Stratum diagrams and CI status into the VisionFlow estate",
-        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/ed31468eb1c835e587924c7b2394524e3d38debf"
+        "sha": "e405a757e1d21b410137bd4e81365c69bcee3070",
+        "short": "e405a75",
+        "date": "2026-12-06T22:28:45Z",
+        "message": "Map Stratum workspace slots and verify frozen source paths",
+        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/e405a757e1d21b410137bd4e81365c69bcee3070"
       },
       "ci": {
         "state": "green",
@@ -50,36 +50,36 @@
             "workflow": "Copyright Source Guard",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47710021048",
-            "updated_at": "2026-12-06T22:25:57Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47710335479",
+            "updated_at": "2026-12-06T22:29:02Z"
           },
           {
             "workflow": "Deploy to GitHub Pages",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47710021036",
-            "updated_at": "2026-12-06T22:26:18Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47710335293",
+            "updated_at": "2026-12-06T22:29:33Z"
           },
           {
             "workflow": "Diagrams-as-code index gate",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47710021007",
-            "updated_at": "2026-12-06T22:26:04Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47710335325",
+            "updated_at": "2026-12-06T22:29:14Z"
           },
           {
             "workflow": "Harness Fitness Gates",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/45231090516",
-            "updated_at": "2026-11-23T17:46:10Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47710335334",
+            "updated_at": "2026-12-06T22:29:36Z"
           },
           {
             "workflow": "Nightly estate health",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47639472802",
-            "updated_at": "2026-12-06T10:38:33Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47710231577",
+            "updated_at": "2026-12-06T22:28:23Z"
           }
         ]
       },
@@ -953,14 +953,14 @@
         "url": "https://github.com/DreamLab-AI/stratum/commit/ec15c4c0187383211acdbbafd8817f5d14714b0a"
       },
       "ci": {
-        "state": "amber",
+        "state": "green",
         "runs": [
           {
             "workflow": "ci",
-            "conclusion": null,
-            "status": "in_progress",
+            "conclusion": "success",
+            "status": "completed",
             "url": "https://github.com/DreamLab-AI/stratum/actions/runs/47710029277",
-            "updated_at": "2026-12-06T22:25:46Z"
+            "updated_at": "2026-12-06T22:44:36Z"
           }
         ]
       },
@@ -978,7 +978,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 146,
+      "latency_ms": 268,
       "note": null
     },
     {
@@ -987,7 +987,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 134,
+      "latency_ms": 166,
       "note": null
     },
     {
@@ -996,7 +996,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/ld+json",
-      "latency_ms": 172,
+      "latency_ms": 171,
       "note": null
     },
     {
@@ -1005,7 +1005,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/json; charset=utf-8",
-      "latency_ms": 149,
+      "latency_ms": 188,
       "note": "classes=9805 pages=9803 nodes=9805"
     },
     {
@@ -1014,7 +1014,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 198,
+      "latency_ms": 374,
       "note": null
     },
     {
@@ -1023,7 +1023,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/octet-stream",
-      "latency_ms": 188,
+      "latency_ms": 288,
       "note": null
     }
   ],
