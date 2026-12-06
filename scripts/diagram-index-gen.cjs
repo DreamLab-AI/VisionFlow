@@ -206,12 +206,16 @@ const existsCache = new Map();
 // 'worktree' | 'revision' | null. `repoOf` and `shaFor` are the citation
 // checker's own resolvers, so a path is judged against exactly the repository
 // and sha its citations are judged against.
-function existsForTopic(fm, p) {
+function existsForTopic(fm, p, frozenRevisions = []) {
   if (fs.existsSync(path.join(repoRoot, p))) return 'worktree';
   const r = repoOf(p);
   if (!r) return null;
-  const sha = shaFor({ fm }, r.key);
-  if (!sha) return null;
+  const revisions = [shaFor({ fm }, r.key)];
+  if (AREA_REPO[fm.area] === r.key) revisions.push(...frozenRevisions);
+  return revisions.some((sha) => sha && existsAtRevision(r, sha)) ? 'revision' : null;
+}
+
+function existsAtRevision(r, sha) {
   const key = `${r.abs}:${sha}:${r.rel}`;
   if (existsCache.has(key)) return existsCache.get(key);
   let out = null;
@@ -249,27 +253,6 @@ function parseTopic(file, errors) {
     } else if (v && typeof v === 'object') ok = Object.values(v).every((sha) => SHA.test(String(sha)));
     else ok = SHA.test(String(v || ''));
     if (!ok) errors.push(`${rel}: verified_commit '${v}' is not a git sha (7-40 hex) or a {repo: sha} map`);
-  }
-  {
-    // A declared path that is absent from the working tree is not yet evidence
-    // that the file does not exist: a sibling checkout is often simply BEHIND
-    // the revision its topic declares, and a corpus whose whole claim is "this
-    // was read at this commit" must not call that a missing source. So the
-    // existence check follows the same rule the citation check does — ask the
-    // owning repository whether the blob exists at the topic's sha for it, and
-    // accept it when it does. A path that exists at NEITHER is still an error,
-    // and the revision-only fallback is counted and printed per topic so it can
-    // never pass silently. `--no-source-paths` is unchanged: it skips all of it.
-    let atRevision = 0;
-    const judge = (p, what) => {
-      if (flags.noSourcePaths) return;
-      const where = existsForTopic(fm, p);
-      if (!where) errors.push(`${rel}: ${what} does not exist: ${p}`);
-      else if (where === 'revision') atRevision++;
-    };
-    for (const s of fm.sources || []) judge(s.split(':')[0], 'source path');
-    for (const g of fm.governing || []) judge(g.split('#')[0], 'governing doc');
-    if (atRevision) SOURCE_AT_REVISION.push(`${rel}: ${atRevision} source(s) exist at the declared revision but not in the working tree`);
   }
 
   // headings + mermaid blocks
@@ -334,6 +317,19 @@ function parseTopic(file, errors) {
   const pan = conv.extractPanels(body, fm.id, bodyStart);
   for (const pr of pan.problems) errors.push(`${rel}:${pr}`);
   for (const d of diagrams) { const pp = pan.panels.find((x) => x.id === d.id); if (pp && pp.banner && pp.banner.frozenAt) d.frozenAt = pp.banner.frozenAt; }
+  // Frozen panels can keep citing files deleted from the topic's current
+  // revision. The strict citation check still checks each citation at its own revision.
+  const frozenRevisions = new Set(diagrams.map((d) => d.frozenAt).filter(Boolean));
+  let atRevision = 0;
+  const judge = (p, what, revisions) => {
+    if (flags.noSourcePaths) return;
+    const where = existsForTopic(fm, p, revisions);
+    if (!where) errors.push(`${rel}: ${what} does not exist: ${p}`);
+    else if (where === 'revision') atRevision++;
+  };
+  for (const source of fm.sources || []) judge(source.split(':')[0], 'source path', frozenRevisions);
+  for (const doc of fm.governing || []) judge(doc.split('#')[0], 'governing doc');
+  if (atRevision) SOURCE_AT_REVISION.push(`${rel}: ${atRevision} source(s) exist at a declared revision but not in the working tree`);
   proseLines -= pan.panels.filter((p) => p.banner).length;
   if (!narrative && proseLines > diagrams.length * 3) errors.push(`${rel}: ${proseLines} prose lines for ${diagrams.length} diagrams — this tree is diagrams-only (max 3 lines per diagram; narrative areas: ${[...NARRATIVE_AREAS].join(', ')})`);
   const lineCount = text.split('\n').length - (text.endsWith('\n') ? 1 : 0);

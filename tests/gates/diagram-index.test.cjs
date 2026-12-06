@@ -51,6 +51,19 @@ try {
   assert.equal(run('--strict-citations').status, 0, 'declared revision mode retains historical source semantics');
   assert.equal(run('--strict-citations', '--worktree-citations').status, 1, 'current-byte mode must detect drift from the declared revision');
 
+  git('rm', '-f', 'fixture.js');
+  git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'delete historical source');
+  const afterDeletion = git('rev-parse', 'HEAD');
+  const frozen = source.replace('abc1234', afterDeletion)
+    .replace('Source', 'fixture.js:1')
+    .replace('## VF-01.1 Test', `## VF-01.1 Test\n\n> **Superseded** by VF-01.2 at ${afterDeletion.slice(0, 7)} (frozen at ${revision.slice(0, 7)}).\n`)
+    + '\n## VF-01.2 Successor\n\x60\x60\x60mermaid\nflowchart TB\n    A["Source removed"]\n\x60\x60\x60\n';
+  fs.writeFileSync(fixture, frozen);
+  const frozenResult = run('--strict-citations');
+  assert.equal(frozenResult.status, 0, frozenResult.stdout + frozenResult.stderr);
+  fs.writeFileSync(fixture, frozen.replace('Source removed', 'fixture.js:1'));
+  assert.equal(run('--strict-citations').status, 1, 'an active panel must still cite the topic revision');
+
   // ── the citation allowlist ─────────────────────────────────────────────────
   // Some citations can never resolve at a declared revision because the file
   // exists in no commit (a gitignored build artefact is the live case). Those are

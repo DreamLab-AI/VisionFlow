@@ -248,7 +248,7 @@ sidecar. Hero images regenerate with `hero/src/batch-generate.sh` (Nano Banana P
 ## Diagram index
 
 <!-- BEGIN GENERATED DIAGRAM INDEX -->
-_349 topic files, 2618 diagrams. Regenerate with_ `node scripts/diagram-index-gen.cjs docs/diagrams`.
+_349 topic files, 2620 diagrams. Regenerate with_ `node scripts/diagram-index-gen.cjs docs/diagrams`.
 
 ### visionflow
 
@@ -690,7 +690,7 @@ _349 topic files, 2618 diagrams. Regenerate with_ `node scripts/diagram-index-ge
 | FLOW-05 | [Key custody behind the signer end to end](stratum/flows-05-key-custody.md) | 12 | flowchart, sequenceDiagram | [step-3b.md](../../../stratum/docs/expectations/step-3b.md), [step-1.md](../../../stratum/docs/expectations/step-1.md), [ADR.md](../../../stratum/docs/design/ADR.md) | D05, D08, D12, D14 |
 | FLOW-06 | [The Step 3 system as built, processes, sockets, keys, the directory and two requests across it](stratum/flows-06-step3-system.md) | 10 | flowchart, sequenceDiagram | [step-3a.md](../../../stratum/docs/expectations/step-3a.md), [step-3b.md](../../../stratum/docs/expectations/step-3b.md), [ADR.md](../../../stratum/docs/design/ADR.md) | D04, D05, D06, D14 |
 | FLOW-07 | [Step 3b-2 end to end, from an approved application to a stopped job](stratum/flows-07-step3b2-system.md) | 9 | flowchart, sequenceDiagram | [step-3b.md](../../../stratum/docs/expectations/step-3b.md), [step-3b2-plan.md](../../../stratum/docs/evidence/step-3/step-3b2-plan.md), [ADR.md](../../../stratum/docs/design/ADR.md) | D04, D05, D06 |
-| FLOW-08 | [Interactive workspace attachment and the default tmux session](stratum/08-interactive-workspaces.md) | 1 | sequenceDiagram | [workspace-defaults.md](../../../stratum/docs/workspace-defaults.md) |  |
+| FLOW-08 | [Interactive workspace attachment and the default tmux session](stratum/08-interactive-workspaces.md) | 3 | sequenceDiagram, flowchart | [workspace-defaults.md](../../../stratum/docs/workspace-defaults.md), [step-3b3-host-trial.md](../../../stratum/docs/evidence/step-3/step-3b3-host-trial.md) |  |
 | FLOW-09 | [LAN federation delivery and hardware telemetry](stratum/09-lan-federation.md) | 2 | sequenceDiagram, flowchart | [ADR.md](../../../stratum/docs/design/ADR.md), [step-4a-lan-federation-trial.md](../../../stratum/docs/evidence/step-4/step-4a-lan-federation-trial.md) | D07, D14 |
 | NODE-01 | [The store, one SQLite file holding every durable fact](stratum/node-01-store.md) | 22 | flowchart, sequenceDiagram, stateDiagram-v2 | [step-1.md](../../../stratum/docs/expectations/step-1.md), [step-2.md](../../../stratum/docs/expectations/step-2.md), [step-3a.md](../../../stratum/docs/expectations/step-3a.md), [step-3b.md](../../../stratum/docs/expectations/step-3b.md), [ADR.md](../../../stratum/docs/design/ADR.md), [DDD.md](../../../stratum/docs/design/DDD.md) | D03, D04, D06, D08, D13 |
 | NODE-02 | [The signer, custody of every node-held key](stratum/node-02-signer.md) | 16 | classDiagram, flowchart, stateDiagram-v2 | [step-1.md](../../../stratum/docs/expectations/step-1.md), [step-3b.md](../../../stratum/docs/expectations/step-3b.md), [ADR.md](../../../stratum/docs/design/ADR.md) | D04, D08, D10, D12, D14 |
