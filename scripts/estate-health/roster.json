@@ -22,7 +22,8 @@
     { "name": "visiontouch-rs",        "full_name": "DreamLab-AI/visiontouch-rs",        "provenance": "first-party", "role": "haptic input device study (private proof of principle)" },
     { "name": "codescape",           "full_name": "DreamLab-AI/codescape",           "provenance": "first-party", "role": "code-graph 3D view extracted from VisionClaw (ADR-2143); model and collab crates published" },
     { "name": "sealmap",             "full_name": "DreamLab-AI/sealmap",             "provenance": "first-party", "role": "code maps and review evidence for diagrams-as-code corpora; published crates" },
-    { "name": "visioncraft",         "full_name": "DreamLab-AI/visioncraft",         "provenance": "first-party", "role": "expectation-driven development method and skill; published crate, pinned by agentbox" }
+    { "name": "visioncraft",         "full_name": "DreamLab-AI/visioncraft",         "provenance": "first-party", "role": "expectation-driven development method and skill; published crate, pinned by agentbox" },
+    { "name": "stratum", "full_name": "DreamLab-AI/stratum", "provenance": "first-party", "role": "Operator-run nodes for agent workspaces and member-owned Solid pods" }
   ],
   "surfaces": [
     {

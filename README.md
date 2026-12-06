@@ -22,6 +22,7 @@ The [vision report](presentation/report/) and [ecosystem pitch](pdf-reports/visi
 |---|---|---|
 | Write an ontology as Markdown | [Ontomark](https://github.com/DreamLab-AI/ontomark) and its [Obsidian plugin](https://github.com/DreamLab-AI/ontomark-obsidian) | Parsing, typed models, reasoning, compilation and reviewed note edits |
 | Explore knowledge spatially | [VisionClaw](https://github.com/DreamLab-AI/VisionClaw) | Knowledge graph, GPU layout, desktop/XR clients and governed knowledge workflows |
+| Run agent workspaces on your own node | [Stratum](https://github.com/DreamLab-AI/stratum) | Containerised workspaces and member-owned Solid pods. See the [Stratum architecture diagrams](docs/diagrams/stratum/) |
 | Give agents a controlled working environment | [Agentbox](https://github.com/DreamLab-AI/agentbox) | Nix-composed runtime, tools, memory adapters, identity and capability policy |
 | Ground model answers in your corpus | [Loom](https://github.com/DreamLab-AI/loom) | Retrieval and context assembly behind a model-swappable serving interface |
 | Own and serve personal or agent data | [solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs) | Solid storage, access control, identity and tier-specific server features |

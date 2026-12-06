@@ -93,17 +93,17 @@ const path = require('path');
 const os = require('os');
 const conv = require('./lib/diagram-convention.cjs');
 
-const AREAS = new Set(['visionflow', 'visionclaw', 'agentbox', 'solid-pod-rs', 'nostr-rust-forum', 'dreamlab-ai-website', 'vowl-wasm', 'knowledgegraph', 'visiongraph', 'sidestr-rs', 'ontomark', 'dream-engine', 'visiontouch-rs', 'sealmap', 'codescape', 'visioncraft', 'prose-sanitiser', 'diagram-ir', 'loom', 'ontomark-obsidian', 'vitrine-object-sidecar', 'thg-world-record-attempt', 'wasmvowl', 'estate']);
+const AREAS = new Set(['visionflow', 'visionclaw', 'agentbox', 'solid-pod-rs', 'nostr-rust-forum', 'dreamlab-ai-website', 'vowl-wasm', 'knowledgegraph', 'visiongraph', 'sidestr-rs', 'ontomark', 'dream-engine', 'visiontouch-rs', 'sealmap', 'codescape', 'visioncraft', 'prose-sanitiser', 'diagram-ir', 'loom', 'ontomark-obsidian', 'vitrine-object-sidecar', 'thg-world-record-attempt', 'wasmvowl', 'stratum', 'estate']);
 // Areas imported from a repository's own narrative corpus (the diagrams-as-code
 // skill dialect: "For developers" / "For the business" sections and register
 // paragraphs around each diagram). The diagrams-only prose limit does not apply
 // to them; instead every `path:line` in their prose is cite-checked exactly as a
 // diagram's is, so the narrative is never less verified than the diagrams.
-const NARRATIVE_AREAS = new Set(['sealmap', 'dream-engine', 'prose-sanitiser', 'diagram-ir']);
+const NARRATIVE_AREAS = new Set(['sealmap', 'dream-engine', 'prose-sanitiser', 'diagram-ir', 'stratum']);
 const SKIP_DIRS = new Set(['hero', 'archive', 'rendered', 'src', 'upgraded', 'regen-2026-06-14', 'triptych-src', '.claude-flow', 'node_modules']);
 const SKIP_FILES = new Set(['README.md', 'COVERAGE.md']);
 // Hand-written, non-topic files an area may carry beside its topics.
-const AREA_SKIP_FILES = new Set(['README.md', 'DECISIONS-TIMELINE.md']);
+const AREA_SKIP_FILES = new Set(['README.md', 'DECISIONS-TIMELINE.md', 'REGISTER.md']);
 const MAX_WIDTH = 4500; // px — wider renders are illegible at any zoom
 const REQUIRED = ['id', 'title', 'area', 'governing', 'adrs', 'sources', 'verified_commit'];
 
@@ -236,7 +236,7 @@ function parseTopic(file, errors) {
   if (fm.area && !AREAS.has(fm.area)) errors.push(`${rel}: area '${fm.area}' not in ${[...AREAS].join('|')}`);
   const areaDir = rel.split(path.sep)[0];
   if (fm.area && areaDir !== fm.area) errors.push(`${rel}: area '${fm.area}' does not match directory '${areaDir}'`);
-  if (fm.id && !/^[A-Z]{2,3}-\d{2,3}$/.test(fm.id)) errors.push(`${rel}: id '${fm.id}' must match /^[A-Z]{2,3}-\\d{2,3}$/`);
+  if (fm.id && !/^[A-Z]{2,4}-\d{2,3}$/.test(fm.id)) errors.push(`${rel}: id '${fm.id}' must match /^[A-Z]{2,4}-\\d{2,3}$/`);
   {
     // verified_commit must be a git sha (7-40 hex) or a {repo: sha} map of them. A
     // label such as `worktree-2026-09-07` is not a revision and cannot be checked.
@@ -380,9 +380,10 @@ const REPO_PREFIXES = [
   { key: 'diagram-ir', prefix: '../diagram-ir/' },
   { key: 'vitrine-object-sidecar', prefix: '../vitrine-object-sidecar/' },
   { key: 'thg-world-record-attempt', prefix: '../THG-world-record-attempt/' },
+  { key: 'stratum', prefix: '../stratum/' },
   { key: 'visionflow', prefix: '' },
 ];
-const AREA_REPO = { visionflow: 'visionflow', visionclaw: 'visionclaw', agentbox: 'agentbox', 'solid-pod-rs': 'solid-pod-rs', 'nostr-rust-forum': 'nostr-rust-forum', 'dreamlab-ai-website': 'dreamlab-ai-website', 'vowl-wasm': 'vowl-wasm', knowledgegraph: 'knowledgegraph', visiongraph: 'visiongraph', 'sidestr-rs': 'sidestr-rs', ontomark: 'ontomark', 'dream-engine': 'dream-engine' , 'visiontouch-rs': 'visiontouch-rs', sealmap: 'sealmap', codescape: 'codescape', visioncraft: 'visioncraft', 'prose-sanitiser': 'prose-sanitiser', 'diagram-ir': 'diagram-ir', loom: 'loom', 'ontomark-obsidian': 'ontomark-obsidian', 'vitrine-object-sidecar': 'vitrine-object-sidecar', 'thg-world-record-attempt': 'thg-world-record-attempt', wasmvowl: 'wasmvowl' };
+const AREA_REPO = { visionflow: 'visionflow', visionclaw: 'visionclaw', agentbox: 'agentbox', 'solid-pod-rs': 'solid-pod-rs', 'nostr-rust-forum': 'nostr-rust-forum', 'dreamlab-ai-website': 'dreamlab-ai-website', 'vowl-wasm': 'vowl-wasm', knowledgegraph: 'knowledgegraph', visiongraph: 'visiongraph', 'sidestr-rs': 'sidestr-rs', ontomark: 'ontomark', 'dream-engine': 'dream-engine' , 'visiontouch-rs': 'visiontouch-rs', sealmap: 'sealmap', codescape: 'codescape', visioncraft: 'visioncraft', 'prose-sanitiser': 'prose-sanitiser', 'diagram-ir': 'diagram-ir', loom: 'loom', 'ontomark-obsidian': 'ontomark-obsidian', 'vitrine-object-sidecar': 'vitrine-object-sidecar', 'thg-world-record-attempt': 'thg-world-record-attempt', wasmvowl: 'wasmvowl', stratum: 'stratum' };
 function repoOf(p) {
   const clean = p.replace(/^\.\//, '');
   for (const r of REPO_PREFIXES) if (r.prefix && clean.startsWith(r.prefix)) return { key: r.key, rel: clean.slice(r.prefix.length), abs: path.join(repoRoot, r.prefix) };

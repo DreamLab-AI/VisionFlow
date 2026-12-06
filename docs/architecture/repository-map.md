@@ -26,6 +26,7 @@ The [health roster](../../scripts/estate-health/roster.json) is the authoritativ
 
 | Repository | Local path | Scope |
 |---|---|---|
+| Stratum | `../stratum` | Operator-run nodes for agent workspaces and member-owned Solid pods. [Architecture diagrams](../diagrams/stratum/) and default-branch CI in the nightly roster |
 | Loom | `../loom` | Roster component: Rust grounding facade; declared sibling RuVector dependency and generation-identity consumer contract |
 | Dream Engine | `../dream-engine` | Roster component: the extracted Rust judgement and loop crates (`pairwise-gate`, `failure-fingerprint`, `dream-gate`, `dream-core`, `dream-cli`), MIT OR Apache-2.0, whose diagram corpus moved into the estate master record (`docs/diagrams/dream-engine/`, DE-07 to DE-14) on 2026-11-05. Public (`main` 5578a24 on 2026-10-16) with all five crates published on crates.io at 0.1.0; Agentbox's AGPL-3.0-only `services/dream-engine` adapter consumes `dream-core` and `dream-gate` at `=0.1.0` from the registry (agentbox ADR-2141), merged on agentbox main (PR 28, aa9b094c3); the image rebuild is pending. The roster row still describes the former fork until it is corrected |
 | dream-machine | `../dream-machine` | Archived: the former TypeScript fork of ruvnet/dream-machine, renamed from DreamLab-AI/dream-engine; toolkit and Darwin evaluator history only, not the running engine |
