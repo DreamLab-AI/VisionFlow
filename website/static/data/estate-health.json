@@ -1,20 +1,20 @@
 {
   "schema": "visionflow.estate-health/1",
-  "generated_at": "2026-12-06T10:38:21.536Z",
+  "generated_at": "2026-12-06T22:28:14.831Z",
   "generator": {
-    "revision": "905609bea349237bb099cc80abbe6d70dd14c48d",
-    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47639472802",
+    "revision": "ed31468eb1c835e587924c7b2394524e3d38debf",
+    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47710231577",
     "collector": "scripts/estate-health.mjs"
   },
   "summary": {
-    "repos": 21,
+    "repos": 22,
     "green": 17,
     "red": 1,
-    "amber": 0,
+    "amber": 1,
     "none": 1,
     "exempt": 0,
     "unreadable": 2,
-    "open_prs": 20,
+    "open_prs": 22,
     "surfaces_ok": 6,
     "surfaces_total": 6
   },
@@ -30,11 +30,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "905609bea349237bb099cc80abbe6d70dd14c48d",
-        "short": "905609b",
-        "date": "2026-12-05T10:57:49Z",
-        "message": "chore(estate-health): nightly snapshot 2026-12-05 — 17/21 green",
-        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/905609bea349237bb099cc80abbe6d70dd14c48d"
+        "sha": "ed31468eb1c835e587924c7b2394524e3d38debf",
+        "short": "ed31468",
+        "date": "2026-12-06T22:25:34Z",
+        "message": "Bring Stratum diagrams and CI status into the VisionFlow estate",
+        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/ed31468eb1c835e587924c7b2394524e3d38debf"
       },
       "ci": {
         "state": "green",
@@ -50,22 +50,22 @@
             "workflow": "Copyright Source Guard",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/46321379951",
-            "updated_at": "2026-11-29T23:05:46Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47710021048",
+            "updated_at": "2026-12-06T22:25:57Z"
           },
           {
             "workflow": "Deploy to GitHub Pages",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47512007697",
-            "updated_at": "2026-12-05T10:58:34Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47710021036",
+            "updated_at": "2026-12-06T22:26:18Z"
           },
           {
             "workflow": "Diagrams-as-code index gate",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/45689391907",
-            "updated_at": "2026-11-25T19:52:35Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47710021007",
+            "updated_at": "2026-12-06T22:26:04Z"
           },
           {
             "workflow": "Harness Fitness Gates",
@@ -78,8 +78,8 @@
             "workflow": "Nightly estate health",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47511970558",
-            "updated_at": "2026-12-05T10:57:55Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47639472802",
+            "updated_at": "2026-12-06T10:38:33Z"
           }
         ]
       },
@@ -145,7 +145,7 @@
           }
         ]
       },
-      "open_prs": 3,
+      "open_prs": 5,
       "open_issues": 1,
       "release": null,
       "pages": {
@@ -287,11 +287,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "59facdde80a2cc533a6469d5667e3935cc75194c",
-        "short": "59facdd",
-        "date": "2026-12-04T16:15:00Z",
-        "message": "Merge pull request #175 from DreamLab-AI/feat/emoji-picker",
-        "url": "https://github.com/DreamLab-AI/nostr-rust-forum/commit/59facdde80a2cc533a6469d5667e3935cc75194c"
+        "sha": "d19229b82fe0296c280542a79401307e5c89dfc0",
+        "short": "d19229b",
+        "date": "2026-12-06T14:12:35Z",
+        "message": "Merge pull request #177 from DreamLab-AI/fix/twitter-preview-fields",
+        "url": "https://github.com/DreamLab-AI/nostr-rust-forum/commit/d19229b82fe0296c280542a79401307e5c89dfc0"
       },
       "ci": {
         "state": "green",
@@ -307,8 +307,8 @@
             "workflow": "CI",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/47373811522",
-            "updated_at": "2026-12-04T16:21:10Z"
+            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/47659474183",
+            "updated_at": "2026-12-06T14:17:45Z"
           },
           {
             "workflow": "Security Audit",
@@ -340,11 +340,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "be05f92ed39be91dd3f959702750d3f927995728",
-        "short": "be05f92",
-        "date": "2026-12-04T16:18:50Z",
-        "message": "Merge pull request #164 from DreamLab-AI/ops/kit-emoji-picker",
-        "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/commit/be05f92ed39be91dd3f959702750d3f927995728"
+        "sha": "5350e1b9b07bb12bb30686685ef461123150bc98",
+        "short": "5350e1b",
+        "date": "2026-12-06T13:27:05Z",
+        "message": "Merge pull request #165 from DreamLab-AI/ops/unseen-thread-titles",
+        "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/commit/5350e1b9b07bb12bb30686685ef461123150bc98"
       },
       "ci": {
         "state": "green",
@@ -353,22 +353,22 @@
             "workflow": "CI",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/47374527004",
-            "updated_at": "2026-12-04T16:19:55Z"
+            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/47655055383",
+            "updated_at": "2026-12-06T13:28:04Z"
           },
           {
             "workflow": "Deploy to GitHub Pages",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/47374526887",
-            "updated_at": "2026-12-04T16:38:22Z"
+            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/47655055477",
+            "updated_at": "2026-12-06T13:47:30Z"
           },
           {
             "workflow": "kit-pin-guard",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/47374526671",
-            "updated_at": "2026-12-04T16:19:10Z"
+            "url": "https://github.com/DreamLab-AI/dreamlab-ai-website/actions/runs/47655055440",
+            "updated_at": "2026-12-06T13:27:25Z"
           },
           {
             "workflow": "Set pod media ticket secret (v2 pod worker)",
@@ -934,6 +934,41 @@
       },
       "pages": null,
       "notes": []
+    },
+    {
+      "name": "stratum",
+      "full_name": "DreamLab-AI/stratum",
+      "url": "https://github.com/DreamLab-AI/stratum",
+      "provenance": "first-party",
+      "role": "Operator-run nodes for agent workspaces and member-owned Solid pods",
+      "visibility": "public",
+      "archived": false,
+      "readable": true,
+      "default_branch": "main",
+      "head": {
+        "sha": "ec15c4c0187383211acdbbafd8817f5d14714b0a",
+        "short": "ec15c4c",
+        "date": "2026-12-06T22:25:40Z",
+        "message": "Move the Stratum diagram pack to VisionFlow",
+        "url": "https://github.com/DreamLab-AI/stratum/commit/ec15c4c0187383211acdbbafd8817f5d14714b0a"
+      },
+      "ci": {
+        "state": "amber",
+        "runs": [
+          {
+            "workflow": "ci",
+            "conclusion": null,
+            "status": "in_progress",
+            "url": "https://github.com/DreamLab-AI/stratum/actions/runs/47710029277",
+            "updated_at": "2026-12-06T22:25:46Z"
+          }
+        ]
+      },
+      "open_prs": 0,
+      "open_issues": 0,
+      "release": null,
+      "pages": null,
+      "notes": []
     }
   ],
   "surfaces": [
@@ -943,7 +978,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 370,
+      "latency_ms": 146,
       "note": null
     },
     {
@@ -952,7 +987,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 199,
+      "latency_ms": 134,
       "note": null
     },
     {
@@ -961,7 +996,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/ld+json",
-      "latency_ms": 183,
+      "latency_ms": 172,
       "note": null
     },
     {
@@ -970,8 +1005,8 @@
       "status": 200,
       "ok": true,
       "content_type": "application/json; charset=utf-8",
-      "latency_ms": 206,
-      "note": "classes=9804 pages=9802 nodes=9804"
+      "latency_ms": 149,
+      "note": "classes=9805 pages=9803 nodes=9805"
     },
     {
       "name": "www.dreamlab-ai.com",
@@ -979,7 +1014,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 396,
+      "latency_ms": 198,
       "note": null
     },
     {
@@ -988,7 +1023,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/octet-stream",
-      "latency_ms": 241,
+      "latency_ms": 188,
       "note": null
     }
   ],
