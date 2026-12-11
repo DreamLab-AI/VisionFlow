@@ -1,9 +1,9 @@
 {
   "schema": "visionflow.estate-health/1",
-  "generated_at": "2026-12-10T17:01:46.860Z",
+  "generated_at": "2026-12-11T18:26:29.393Z",
   "generator": {
-    "revision": "c452ce5129fac9f7113dc7678d96d1407b4764af",
-    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/48599973103",
+    "revision": "4a7c62cbd80e78ed0f6b281d92a2dc0a56af0eea",
+    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/48847189424",
     "collector": "scripts/estate-health.mjs"
   },
   "summary": {
@@ -14,7 +14,7 @@
     "none": 1,
     "exempt": 0,
     "unreadable": 2,
-    "open_prs": 16,
+    "open_prs": 17,
     "surfaces_ok": 6,
     "surfaces_total": 6
   },
@@ -30,11 +30,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "c452ce5129fac9f7113dc7678d96d1407b4764af",
-        "short": "c452ce5",
-        "date": "2026-12-09T15:09:37Z",
-        "message": "chore(estate-health): nightly snapshot 2026-12-09 — 16/22 green",
-        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/c452ce5129fac9f7113dc7678d96d1407b4764af"
+        "sha": "4a7c62cbd80e78ed0f6b281d92a2dc0a56af0eea",
+        "short": "4a7c62c",
+        "date": "2026-12-10T17:01:47Z",
+        "message": "chore(estate-health): nightly snapshot 2026-12-10 — 17/22 green",
+        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/4a7c62cbd80e78ed0f6b281d92a2dc0a56af0eea"
       },
       "ci": {
         "state": "green",
@@ -57,8 +57,8 @@
             "workflow": "Deploy to GitHub Pages",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/48332778248",
-            "updated_at": "2026-12-09T15:10:41Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/48600120930",
+            "updated_at": "2026-12-10T17:03:11Z"
           },
           {
             "workflow": "Diagrams-as-code index gate",
@@ -78,8 +78,8 @@
             "workflow": "Nightly estate health",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/48332649340",
-            "updated_at": "2026-12-09T15:09:44Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/48599973103",
+            "updated_at": "2026-12-10T17:01:55Z"
           }
         ]
       },
@@ -729,7 +729,7 @@
           }
         ]
       },
-      "open_prs": 2,
+      "open_prs": 1,
       "open_issues": 0,
       "release": {
         "tag": "v0.1.7",
@@ -807,7 +807,7 @@
           }
         ]
       },
-      "open_prs": 4,
+      "open_prs": 5,
       "open_issues": 0,
       "release": null,
       "pages": null,
@@ -960,11 +960,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "2e8f42c731ad6db4d2cd615a853cf4ae302e6dc0",
-        "short": "2e8f42c",
-        "date": "2026-12-10T12:18:35Z",
-        "message": "web: offer the public card address only once the card exists (#11)",
-        "url": "https://github.com/DreamLab-AI/stratum/commit/2e8f42c731ad6db4d2cd615a853cf4ae302e6dc0"
+        "sha": "89b2670a75a26bb7588521eb130adb08979ba8d2",
+        "short": "89b2670",
+        "date": "2026-12-11T17:41:08Z",
+        "message": "Install stop-signal handlers before readiness in every daemon; handle SIGTERM everywhere (#32)",
+        "url": "https://github.com/DreamLab-AI/stratum/commit/89b2670a75a26bb7588521eb130adb08979ba8d2"
       },
       "ci": {
         "state": "green",
@@ -973,12 +973,12 @@
             "workflow": "ci",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/stratum/actions/runs/48544238080",
-            "updated_at": "2026-12-10T12:40:17Z"
+            "url": "https://github.com/DreamLab-AI/stratum/actions/runs/48839011063",
+            "updated_at": "2026-12-11T18:04:53Z"
           }
         ]
       },
-      "open_prs": 0,
+      "open_prs": 1,
       "open_issues": 0,
       "release": null,
       "pages": null,
@@ -992,7 +992,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 573,
+      "latency_ms": 165,
       "note": null
     },
     {
@@ -1001,7 +1001,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 221,
+      "latency_ms": 117,
       "note": null
     },
     {
@@ -1010,7 +1010,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/ld+json",
-      "latency_ms": 223,
+      "latency_ms": 125,
       "note": null
     },
     {
@@ -1019,7 +1019,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/json; charset=utf-8",
-      "latency_ms": 226,
+      "latency_ms": 128,
       "note": "classes=9805 pages=9803 nodes=9805"
     },
     {
@@ -1028,7 +1028,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 408,
+      "latency_ms": 201,
       "note": null
     },
     {
@@ -1037,7 +1037,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/octet-stream",
-      "latency_ms": 376,
+      "latency_ms": 242,
       "note": null
     }
   ],
@@ -1110,7 +1110,7 @@
       "registry": "crates.io",
       "name": "ontomark-reason",
       "version": "0.1.2",
-      "published_at": "2026-10-12T19:03:38.171110Z",
+      "published_at": "2026-10-12T19:03:38.17111Z",
       "url": "https://crates.io/crates/ontomark-reason",
       "note": null
     },
@@ -1134,7 +1134,7 @@
       "registry": "crates.io",
       "name": "ontomark-ngg1",
       "version": "0.1.0",
-      "published_at": "2026-10-11T19:03:52.919410Z",
+      "published_at": "2026-10-11T19:03:52.91941Z",
       "url": "https://crates.io/crates/ontomark-ngg1",
       "note": null
     },
