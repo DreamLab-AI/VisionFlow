@@ -28,7 +28,7 @@ sources:
   - ../stratum/docs/crates/stratum-pod-proxy.md
   - ../stratum/docs/evidence/step-4f/alpha18-host-run.md
   - ../stratum/docs/design/ADR.md
-verified_commit: 3b56191f02e28fb387b76720dc8835f598289446
+verified_commit: 9e4b109fb0384245f2f5a77fb7d2a2c9c341bd62
 ---
 
 ## For developers
@@ -39,7 +39,7 @@ The proxy reuses the gate's request grammar, upstream exchange and token buckets
 
 Read this topic to learn: what the proxy touches; how the lease view is polled and when an answer renews it; when a lease socket is made and removed; the order a job's pod request is decided in; how signing and forwarding map the signer's and the gate's answers; the result route with its own bucket and held answers; the secret route; who holds what; and the limits each lease and the whole proxy run under.
 
-The Wave 2 suites exercise the real binaries against a fake Docker engine. The [host trial](https://github.com/DreamLab-AI/stratum/blob/3b56191f02e28fb387b76720dc8835f598289446/docs/evidence/step-3/step-3b2-host-trial.md) exercised the proxy on the real deployment, and a [Step 4f host run](https://github.com/DreamLab-AI/stratum/blob/3b56191f02e28fb387b76720dc8835f598289446/docs/evidence/step-4f/alpha18-host-run.md) read a secret through a real lease socket. Not covered here: the controller's side of the view, of results and of secret release (NODE-09), the gate's proxy listener (NODE-04), the signer's application socket (NODE-02, FLOW-05), the job library that talks to the lease socket (NODE-08), and the whole flow (FLOW-07).
+The Wave 2 suites exercise the real binaries against a fake Docker engine. The [host trial](https://github.com/DreamLab-AI/stratum/blob/9e4b109fb0384245f2f5a77fb7d2a2c9c341bd62/docs/evidence/step-3/step-3b2-host-trial.md) exercised the proxy on the real deployment, and a [Step 4f host run](https://github.com/DreamLab-AI/stratum/blob/9e4b109fb0384245f2f5a77fb7d2a2c9c341bd62/docs/evidence/step-4f/alpha18-host-run.md) read a secret through a real lease socket. Not covered here: the controller's side of the view, of results and of secret release (NODE-09), the gate's proxy listener (NODE-04), the signer's application socket (NODE-02, FLOW-05), the job library that talks to the lease socket (NODE-08), and the whole flow (FLOW-07).
 
 ## For the business
 
@@ -149,7 +149,7 @@ flowchart TB
 
 ## NODE-07.4 The order a job's pod request is decided in
 
-> **Superseded** by NODE-07.9 at 3b56191 (frozen at 7b9c652).
+> **Superseded** by NODE-07.9 at 9e4b109 (frozen at 7b9c652).
 
 ```mermaid
 flowchart TB
@@ -221,7 +221,7 @@ flowchart TB
 
 ## NODE-07.5 Signing and forwarding, and what comes back
 
-> **Superseded** by NODE-07.10 at 3b56191 (frozen at 7b9c652).
+> **Superseded** by NODE-07.10 at 9e4b109 (frozen at 7b9c652).
 
 ```mermaid
 sequenceDiagram
@@ -281,7 +281,7 @@ sequenceDiagram
 
 ## NODE-07.7 Limits per lease and for the whole proxy
 
-> **Superseded** by NODE-07.11 at 3b56191 (frozen at 7b9c652).
+> **Superseded** by NODE-07.11 at 9e4b109 (frozen at 7b9c652).
 
 ```mermaid
 flowchart TB

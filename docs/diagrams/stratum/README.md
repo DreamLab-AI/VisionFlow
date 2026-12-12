@@ -4,7 +4,7 @@ Stratum runs member-owned Solid pods, approved applications and interactive work
 
 ## Current topics, verified for the alpha.20 release
 
-These topics were written or re-verified against the `0.1.0-alpha.20` release branch of Stratum. Each carries the stamp `verified_commit` in its frontmatter; `VERIFICATION.md` in the parent directory counts the citations resolved at each stamp.
+These topics were written or re-verified against the `v0.1.0-alpha.20` release of Stratum (commit `9e4b109`). Each carries the stamp `verified_commit` in its frontmatter; `VERIFICATION.md` in the parent directory counts the citations resolved at each stamp.
 
 ### Workspaces, memory and models
 

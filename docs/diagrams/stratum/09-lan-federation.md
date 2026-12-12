@@ -26,7 +26,7 @@ sources:
   - ../stratum/deploy/workspace/sessions.toml
   - ../stratum/deploy/README.md
   - ../stratum/docs/design/ADR.md
-verified_commit: 3b56191f02e28fb387b76720dc8835f598289446
+verified_commit: 9e4b109fb0384245f2f5a77fb7d2a2c9c341bd62
 ---
 
 ## For developers

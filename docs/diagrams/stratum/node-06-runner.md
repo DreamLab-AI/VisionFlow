@@ -32,7 +32,7 @@ sources:
   - ../stratum/docs/expectations/step-4f.md
   - ../stratum/docs/design/ADR.md
   - ../stratum/docs/crates/stratum-runner.md
-verified_commit: 3b56191f02e28fb387b76720dc8835f598289446
+verified_commit: 9e4b109fb0384245f2f5a77fb7d2a2c9c341bd62
 ---
 
 ## For developers
@@ -99,7 +99,7 @@ flowchart TB
 
 ## NODE-06.2 The routes on `runner.sock`
 
-> **Superseded** by NODE-06.10 at 3b56191 (frozen at 7b9c652).
+> **Superseded** by NODE-06.10 at 9e4b109 (frozen at 7b9c652).
 
 ```mermaid
 flowchart TB

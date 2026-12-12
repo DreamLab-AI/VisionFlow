@@ -38,7 +38,7 @@ sources:
   - ../stratum/docs/evidence/step-3/step-3b2-host-trial.md
   - ../stratum/docs/evidence/step-3/step-3b2-plan.md
   - ../stratum/docs/expectations/step-3b.md
-verified_commit: 3b56191f02e28fb387b76720dc8835f598289446
+verified_commit: 9e4b109fb0384245f2f5a77fb7d2a2c9c341bd62
 ---
 
 ## For developers
@@ -124,7 +124,7 @@ sequenceDiagram
 
 ## FLOW-07.3 A member installs and consents
 
-> **Superseded** by FLOW-07.10 at 3b56191 (frozen at 7b9c652).
+> **Superseded** by FLOW-07.10 at 9e4b109 (frozen at 7b9c652).
 
 ```mermaid
 sequenceDiagram
