@@ -22,13 +22,12 @@ sources:
   - ../stratum/docs/expectations/step-1.md
   - ../stratum/docs/expectations/step-3b.md
   - ../stratum/docs/design/ADR.md
-verified_commit: 7b9c652
+verified_commit: 9e4b109fb0384245f2f5a77fb7d2a2c9c341bd62
 ---
 
-> Historical snapshot at `7b9c652`. See the [Stratum diagram index](README.md) for current workspace and federation coverage.
 ## For developers
 
-The bootstrap claim is the one moment a node with no administrator becomes a node with one. It crosses every crate in the workspace: the controller writes a token file at boot (`crates/stratum-controller/src/token.rs:109`), issues a challenge whose body is built by `stratum-node-core` (`crates/stratum-node-core/src/claim.rs:133`), the CLI checks that body against its own derivation of the initial configuration (`crates/stratum-node-cli/src/setup.rs:127`) and signs it under the strict NIP-98 profile (`crates/stratum-node-core/src/request.rs:241`), and the store binds the administrator, commits revision 1, consumes the token and appends the audit record in one transaction (`crates/stratum-store/src/store.rs:643`). The node DID it binds the claim to comes from `stratum-signer`, which the controller must reach on a first start before it offers a token (`crates/stratum-controller/src/boot.rs:188`, `crates/stratum-controller/src/boot.rs:204`, `crates/stratum-controller/src/boot.rs:215`).
+The bootstrap claim is the one moment a node with no administrator becomes a node with one. It crosses every crate in the workspace: the controller writes a token file at boot (`crates/stratum-controller/src/token.rs:109`), issues a challenge whose body is built by `stratum-node-core` (`crates/stratum-node-core/src/claim.rs:133`), the CLI checks that body against its own derivation of the initial configuration (`crates/stratum-node-cli/src/setup.rs:127`) and signs it under the strict NIP-98 profile (`crates/stratum-node-core/src/request.rs:241`), and the store binds the administrator, commits revision 1, consumes the token and appends the audit record in one transaction (`crates/stratum-store/src/store.rs:643`). The node DID it binds the claim to comes from `stratum-signer`, which the controller must reach on a first start before it offers a token (`crates/stratum-controller/src/boot.rs:321`, `crates/stratum-controller/src/boot.rs:325`, `crates/stratum-controller/src/boot.rs:348`).
 
 After this topic a reader can say which party checks what, in what order, which values reach the database and where they came from, what happens when the response is lost, and which steps run outside the transaction. The contract owns the rules (`docs/expectations/step-1.md:31`, `docs/expectations/step-1.md:32`, `docs/expectations/step-1.md:33`, E1.7 and E1.8 at `docs/expectations/step-1.md:49` and `docs/expectations/step-1.md:50`); ADR D02 owns the decision that bootstrap is a loopback-only, single-use nonce challenge proved by the administrator's key (`docs/design/ADR.md:8`).
 
@@ -68,7 +67,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    S["token ensure at boot<br/>crates/stratum-controller/src/boot.rs:215"]
+    S["token ensure at boot<br/>crates/stratum-controller/src/boot.rs:348"]
     Q1{"administrator bound?<br/>crates/stratum-controller/src/token.rs:114"}
     RM["remove any stale file, sync directory<br/>crates/stratum-controller/src/token.rs:119"]
     Q2{"well-formed file present?<br/>crates/stratum-controller/src/token.rs:121"}
@@ -91,7 +90,7 @@ flowchart TB
     AB -- "no" --> OK
 ```
 
-**What it shows.** The file is the source of truth for the token: a present, well-formed file is reinstalled; a missing one gets a fresh token created exclusively; the store only ever holds the digest. Once an administrator exists, any file found at start is deleted. The token is written after the node DID is settled against the store (`crates/stratum-controller/src/boot.rs:188`, `crates/stratum-controller/src/boot.rs:215`). On a first start the signer must answer (`crates/stratum-controller/src/boot.rs:204`), so a fresh node whose signer is unreachable never offers a token; a restart before the claim, with the store already naming the node, starts with the signer down and still installs the token (`crates/stratum-controller/src/boot.rs:193`).
+**What it shows.** The file is the source of truth for the token: a present, well-formed file is reinstalled; a missing one gets a fresh token created exclusively; the store only ever holds the digest. Once an administrator exists, any file found at start is deleted. The token is written after the node DID is settled against the store (`crates/stratum-controller/src/boot.rs:321`, `crates/stratum-controller/src/boot.rs:348`). On a first start the signer must answer (`crates/stratum-controller/src/boot.rs:325`), so a fresh node whose signer is unreachable never offers a token; a restart before the claim, with the store already naming the node, starts with the signer down and still installs the token (`crates/stratum-controller/src/boot.rs:326`).
 
 **Why it is this way.** Two controllers starting on one fresh volume must converge on one token, and a crash between writing the file and recording its digest must not lock the operator out (`crates/stratum-controller/src/token.rs:105`). The `AlreadyBound` branch closes the round-3 race in which a losing starter wrote a fresh file after the winner's claim had removed it (`crates/stratum-controller/src/token.rs:138`).
 
@@ -109,12 +108,12 @@ sequenceDiagram
     participant ND as stratumd<br/>crates/stratum-controller/src/api/bootstrap.rs:53
     OP->>CL: stratum setup with token file, optional set and expect-node
     CL->>CL: read token file, mode not checked (crates/stratum-node-cli/src/token.rs:59)
-    CL->>ND: GET readyz (crates/stratum-node-cli/src/session.rs:708)
+    CL->>ND: GET readyz (crates/stratum-node-cli/src/session.rs:683)
     ND-->>CL: status, head revision, node DID
-    CL->>CL: refuse unless node DID equals the pin (crates/stratum-node-cli/src/session.rs:725)
+    CL->>CL: refuse unless node DID equals the pin (crates/stratum-node-cli/src/session.rs:699)
     CL->>CL: refuse unless unconfigured at revision 0 (crates/stratum-node-cli/src/setup.rs:118)
     CL->>CL: derive text and diff from the local seed (crates/stratum-node-cli/src/setup.rs:329)
-    CL->>ND: POST config preview, base 0, same changes (crates/stratum-node-cli/src/session.rs:816)
+    CL->>ND: POST config preview, base 0, same changes (crates/stratum-node-cli/src/session.rs:830)
     ND-->>CL: text and diff
     CL->>CL: refuse unless both equal the local ones byte for byte (crates/stratum-node-cli/src/setup.rs:129)
     CL->>ND: POST bootstrap challenge with this DID (crates/stratum-node-cli/src/setup.rs:157)
@@ -129,7 +128,7 @@ sequenceDiagram
 
 **Why it is this way.** The round-3 review found the operator was shown a diff but signed a hash of text supplied by the same untrusted response; the contract now requires the client to recompute it from the seed, so client and daemon must ship the same `stratum-node-config` version (`docs/expectations/step-1.md:108`). Issuing no challenge for an invalid configuration is E1.7's "an invalid initial config does not consume the challenge" (`docs/expectations/step-1.md:49`).
 
-**Tension (contract vs deployment reality):** `--expect-node` is checked only against the unsigned `/readyz` body (`crates/stratum-node-cli/src/setup.rs:111`, `crates/stratum-node-cli/src/session.rs:725`); the contract records that without TLS the pin cannot authenticate the node, only stop a wrong URL or a responder that does not know the DID (`docs/expectations/step-1.md:107`). The bootstrap token therefore goes to whatever holds the loopback port and knows the node DID.
+**Tension (contract vs deployment reality):** `--expect-node` is checked only against the unsigned `/readyz` body (`crates/stratum-node-cli/src/setup.rs:111`, `crates/stratum-node-cli/src/session.rs:699`); the contract records that without TLS the pin cannot authenticate the node, only stop a wrong URL or a responder that does not know the DID (`docs/expectations/step-1.md:107`). The bootstrap token therefore goes to whatever holds the loopback port and knows the node DID.
 
 **Invariant:** challenge creation is unauthenticated, so it is bounded and unaudited: expired challenges are purged and at most the configured number may be outstanding (`crates/stratum-store/src/store.rs:520`, `crates/stratum-store/src/store.rs:521`), and no audit record is written (`crates/stratum-store/src/store.rs:483`).
 
@@ -169,7 +168,7 @@ flowchart TB
 
 **What it shows.** Eight local checks on the server's challenge. The last is the one that binds the signature to what the operator saw: the body's configuration digest must be the SHA-256 of the text the client derived itself, not of anything the node sent.
 
-**Why it is this way.** `ClaimBody::check` alone is partial: a body the server never issued passes it (`crates/stratum-node-core/src/claim.rs:184`). The client adds the checks only it can make, against its own derivation and its own URL; the server makes the issuance check (FLOW-01.6). The offline `sign-challenge` command can make only the partial check and requires `--expect-node` because it has no derivation to compare with (`crates/stratum-node-cli/src/session.rs:571`).
+**Why it is this way.** `ClaimBody::check` alone is partial: a body the server never issued passes it (`crates/stratum-node-core/src/claim.rs:184`). The client adds the checks only it can make, against its own derivation and its own URL; the server makes the issuance check (FLOW-01.6). The offline `sign-challenge` command can make only the partial check and requires `--expect-node` because it has no derivation to compare with (`crates/stratum-node-cli/src/session.rs:544`).
 
 **Invariant:** the body the client signs is the server's exact bytes, never a re-serialisation: `ClaimBody` keeps the bytes it was parsed from (`crates/stratum-node-core/src/claim.rs:177`) and the client signs `body.as_bytes()` (`crates/stratum-node-cli/src/setup.rs:174`).
 
@@ -318,7 +317,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TB
-    Z["boot settles the node key with the signer,<br/>then records the node DID<br/>crates/stratum-controller/src/boot.rs:188"]
+    Z["boot settles the node key with the signer,<br/>then records the node DID<br/>crates/stratum-controller/src/boot.rs:321"]
     A["boot writes 0600 token file<br/>while no administrator is bound<br/>crates/stratum-controller/src/token.rs:125"]
     B["operator reads the token file<br/>crates/stratum-node-cli/src/token.rs:58"]
     C["client derives the initial config from the seed<br/>and compares the node's preview<br/>crates/stratum-node-cli/src/setup.rs:129"]
@@ -335,9 +334,9 @@ flowchart TB
 
 **Why it is this way.** The contract makes bootstrap need entitlement (the token file) as well as a key (`docs/expectations/step-1.md:31`), and makes the claim body the only thing signed and the only source of committed values (`docs/expectations/step-1.md:32`). The claim, the first revision, token consumption and the audit record commit together, and activating revision 1 is a separate step straight after (`docs/expectations/step-1.md:50`, `docs/expectations/step-1.md:148`), which is what the code does: the store transaction ends at `crates/stratum-store/src/store.rs:737` and the handler activates afterwards (`crates/stratum-controller/src/api/bootstrap.rs:169`). The client-side recomputation was added after the round-3 review (`docs/expectations/step-1.md:108`). Members, invitations and their later lifecycle start after this claim (FLOW-04).
 
-**Invariant:** a failed activation never undoes the claim: the handler records `activation` as degraded and keeps the running configuration that matches the store's active marker (`crates/stratum-controller/src/api/bootstrap.rs:177`, `crates/stratum-controller/src/api/bootstrap.rs:183`), and the next start activates the head (`crates/stratum-controller/src/boot.rs:223`).
+**Invariant:** a failed activation never undoes the claim: the handler records `activation` as degraded and keeps the running configuration that matches the store's active marker (`crates/stratum-controller/src/api/bootstrap.rs:177`, `crates/stratum-controller/src/api/bootstrap.rs:183`), and the next start activates the head (`crates/stratum-controller/src/boot.rs:358`).
 
-**Drift (contract vs code):** the contract's file-layout paragraph still says the node key is `<state_dir>/node-key` (`docs/expectations/step-1.md:157`), but the controller now refuses to start while any version 1 key file remains in the state directory (`crates/stratum-controller/src/boot.rs:165`, `crates/stratum-controller/src/boot.rs:178`) and takes the node key from the signer (`crates/stratum-controller/src/boot.rs:270`), as Step 3b-1 requires (`docs/expectations/step-3b.md:586`).
+**Drift (contract vs code):** the contract's file-layout paragraph still says the node key is `<state_dir>/node-key` (`docs/expectations/step-1.md:157`), but the controller now refuses to start while any version 1 key file remains in the state directory (`crates/stratum-controller/src/boot.rs:309`, `crates/stratum-controller/src/boot.rs:311`) and takes the node key from the signer (`crates/stratum-controller/src/boot.rs:406`), as Step 3b-1 requires (`docs/expectations/step-3b.md:599`).
 
 
 ## FLOW-01.10 The store transaction and what each refusal becomes, as shipped
@@ -402,7 +401,7 @@ sequenceDiagram
     participant TK as token remove<br/>crates/stratum-controller/src/token.rs:161
     participant ST as Store set_active_revision<br/>crates/stratum-store/src/store.rs:871
     participant PJ as project<br/>crates/stratum-controller/src/api/bootstrap.rs:201
-    participant BT as next boot<br/>crates/stratum-controller/src/boot.rs:150
+    participant BT as next boot<br/>crates/stratum-controller/src/boot.rs:283
     HD->>TK: remove the token file and sync the directory (crates/stratum-controller/src/api/bootstrap.rs:166)
     TK-->>HD: a failure is only logged (crates/stratum-controller/src/api/bootstrap.rs:167)
     HD->>ST: activate revision 1 in its own transaction (crates/stratum-controller/src/api/bootstrap.rs:169)
@@ -410,12 +409,12 @@ sequenceDiagram
     HD->>PJ: project stratum.toml from the stored text either way (crates/stratum-controller/src/api/bootstrap.rs:182)
     PJ->>PJ: with pods, write canonical-origin to the control directory when the text sets one (crates/stratum-controller/src/api/bootstrap.rs:215)
     PJ->>PJ: bump the directory so the gate sees the change (crates/stratum-controller/src/api/bootstrap.rs:225)
-    HD->>HD: running config becomes revision 1 only if activated (crates/stratum-controller/src/api/bootstrap.rs:183)
+    HD->>HD: running config becomes revision 1 only if activated, clearing any held revision (crates/stratum-controller/src/api/bootstrap.rs:184)
     BT->>BT: token ensure deletes any surviving file once bound (crates/stratum-controller/src/token.rs:119)
-    BT->>BT: head above active is activated at start (crates/stratum-controller/src/boot.rs:223)
+    BT->>BT: head above active is activated at start (crates/stratum-controller/src/boot.rs:358)
 ```
 
-**What it shows.** Three side effects follow the commit and none is inside it: deleting the token file, activating revision 1, and writing the projection, which on a node with pods also writes the canonical origin the pod launcher waits for (NODE-05) and wakes the gate's directory. Each failure degrades or logs, and the next start repairs what was left.
+**What it shows.** Three side effects follow the commit and none is inside it: deleting the token file, activating revision 1, and writing the projection, which on a node with pods also writes the canonical origin the pod launcher waits for (NODE-05) and wakes the gate's directory. Each failure degrades or logs, and the next start repairs what was left. Adopting the committed document goes through `Runtime::run`, which sets the running configuration and drops any held revision (`crates/stratum-controller/src/boot.rs:134`).
 
 **Why it is this way.** The round-3 review (A11) found that a failed activation still swapped in the new running configuration; the handler now keeps the running configuration consistent with the store's active marker and reports `degraded` until a restart activates the head (`crates/stratum-controller/src/api/bootstrap.rs:120`). Moving activation into the claim transaction was deliberately not done, and the contract records the separate step (`docs/expectations/step-1.md:50`). The contract also treats the token file as tidying: the token is spent by the commit deleting its stored digest, the file is removed once the claim commits, and a failure to remove it is logged, not fatal (`docs/expectations/step-1.md:157`).
 

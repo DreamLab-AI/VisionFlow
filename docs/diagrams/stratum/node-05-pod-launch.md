@@ -18,10 +18,9 @@ sources:
   - ../stratum/deploy/Dockerfile
   - ../stratum/docs/expectations/step-2.md
   - ../stratum/docs/design/ADR.md
-verified_commit: 7b9c652
+verified_commit: 9e4b109fb0384245f2f5a77fb7d2a2c9c341bd62
 ---
 
-> Historical snapshot at `7b9c652`. See the [Stratum diagram index](README.md) for current workspace and federation coverage.
 ## For developers
 
 `stratum-pod-launch` is the entrypoint of the pod container. It waits until the control directory holds the canonical origin and the pod admin key, validates both, builds an environment of exactly eight variables from nothing, and replaces itself with the pod server by `exec` (`crates/stratum-pod-launch/src/lib.rs:209`). It is Unix only (`crates/stratum-pod-launch/src/lib.rs:62`). The contract that governs it is E2.17 (`docs/expectations/step-2.md:82`), and the claim it exists to make true is that closed registration is structural, a property of how the pod server is started and not a setting anyone could change (`docs/expectations/step-2.md:53`).
@@ -62,9 +61,9 @@ sequenceDiagram
     EX-->>RN: returns only if execve failed, exit status 126 (crates/stratum-pod-launch/src/lib.rs:234)
 ```
 
-**What it shows.** The launcher does its whole job in one process and ends by becoming the pod server, so the container's main process is the pod server itself and the launcher leaves nothing behind. It polls rather than being told: the loop looks at the directory about once a second (`crates/stratum-pod-launch/src/control.rs:23`), forever unless a deadline was given (`crates/stratum-pod-launch/src/control.rs:216`). It writes one progress line when it first has to wait and one when it proceeds, to standard error, and the key is never written to either (`crates/stratum-pod-launch/src/lib.rs:201`).
+**What it shows.** The launcher does its whole job in one process and ends by becoming the pod server, so the container's main process is the pod server itself and the launcher leaves nothing behind. It polls rather than being told: the loop looks at the directory about once a second (`crates/stratum-pod-launch/src/control.rs:23`), forever unless a deadline was given (`crates/stratum-pod-launch/src/control.rs:216`). It writes one progress line when it first has to wait and one when it proceeds, to standard error, and the key is never written to either (`crates/stratum-pod-launch/src/lib.rs:199`).
 
-**Why it is this way.** E2.17 requires the launcher to wait for both files and then replace itself with the pod server (`docs/expectations/step-2.md:82`). The control directory is shared between the controller, which writes it, and the pod container, which only reads it (`docs/expectations/step-2.md:174`), so the pod container cannot start with a half-written directory unless it waits. The Compose project gives the pod service the control volume it shares with the node service, read-only (`docs/expectations/step-2.md:180`, `deploy/compose.yml:248`), passes the launcher's flags as its command and no environment (`deploy/compose.yml:238`, `deploy/compose.yml:236`), and the image's entrypoint is the launcher (`deploy/Dockerfile:196`).
+**Why it is this way.** E2.17 requires the launcher to wait for both files and then replace itself with the pod server (`docs/expectations/step-2.md:82`). The control directory is shared between the controller, which writes it, and the pod container, which only reads it (`docs/expectations/step-2.md:174`), so the pod container cannot start with a half-written directory unless it waits. The Compose project gives the pod service the control volume it shares with the node service, read-only (`docs/expectations/step-2.md:180`, `deploy/compose.yml:255`), passes the launcher's flags as its command and no environment (`deploy/compose.yml:245`, `deploy/compose.yml:243`), and the image's entrypoint is the launcher (`deploy/Dockerfile:219`).
 
 **Invariant:** the pod server's environment is the eight built variables and nothing else, because the base environment is cleared before they are applied (`crates/stratum-pod-launch/src/lib.rs:195`).
 
