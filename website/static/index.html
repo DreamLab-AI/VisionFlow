@@ -125,8 +125,8 @@
       </div>
       <div class="hero-stats">
         <div class="stat"><span class="stat-num">6</span><span class="stat-label">Federated Substrates</span></div>
-        <div class="stat"><span class="stat-num">83</span><span class="stat-label">CUDA Kernels</span></div>
-        <div class="stat"><span class="stat-num">6,302</span><span class="stat-label">Lines of CUDA</span></div>
+        <div class="stat"><span class="stat-num">80+</span><span class="stat-label">CUDA Kernels</span></div>
+        <div class="stat"><span class="stat-num">6,400+</span><span class="stat-label">Lines of CUDA</span></div>
       </div>
     </div>
     <a href="#questions" class="scroll-cue" aria-label="Scroll to enter the mesh">
@@ -291,10 +291,10 @@
           </div>
           <ul>
             <li>OWL 2 EL formal reasoning (Whelk-rs) + SHACL shapes in Oxigraph, acting as a dual-mode enforcing gate on writes</li>
-            <li>GPU graph physics engine: 83 CUDA kernels (10 .cu files, 6,302 LOC) running the semantic physics</li>
+            <li>GPU graph physics engine: more than 80 CUDA kernels (9 .cu files, about 6,400 lines) running the semantic physics</li>
             <li>Oxigraph triple store (W3C SPARQL), with PROV-O provenance reified as queryable RDF triples on the governed write path</li>
             <li>IS-Envelope spec owner + governed knowledge graph gating</li>
-            <li>6 native MCP ontology tools</li>
+            <li>A read-only ontology tool surface for agents (discover, read, query, traverse, validate, check, check relation). Writes go only through a governed, human-signed proposal.</li>
             <li>Force-directed graphs of many thousands of nodes, laid out live on the GPU</li>
             <li>Embodied agent loop: agent actions render as live <code>0x23</code> beams over <code>/wss/agent-events</code></li>
           </ul>
@@ -308,13 +308,13 @@
             <span class="substrate-role">Harness Engineering</span>
           </div>
           <ul>
-            <li>Governance event relay + broker bridge to VisionClaw</li>
+            <li>Signed governance requests over Nostr (ACSP kinds 31400 to 31405), with human decisions routed through the forum</li>
             <li>Manifest-registered skills for agents</li>
-            <li>Published crates: prose-sanitiser, diagram-ir (extracted clean-room Rust workspaces)</li>
-            <li>Ontology access through the baked <code>vault</code> CLI and the <code>loom-client</code> (replaces the retired ontology bridge)</li>
-            <li>Zero-dependency browser setup wizard</li>
+            <li>Published crates: prose-sanitiser, diagram-ir (each in its own repository)</li>
+            <li>Ontology access through the baked <code>vault</code> CLI and the <code>loom-client</code></li>
+            <li>A browser setup wizard that edits <code>agentbox.toml</code> before first boot</li>
             <li>BIP-340 sovereign identity at bootstrap</li>
-            <li>Private Email MCP Gateway: local-model email intelligence, privacy-sanitised by default, with raw access only through an owner-key-gated capability</li>
+            <li>One LAN door, <code>:9096</code>, accepting only named NIP-98 signed routes; session control sits behind a local socket</li>
             <li>Emits agent-action signals to VisionClaw and writes to the pod under revocable WAC mandates</li>
           </ul>
           <a href="https://github.com/DreamLab-AI/agentbox" target="_blank" rel="noopener" class="substrate-link">View Repo &rarr;</a>
@@ -327,13 +327,13 @@
             <span class="substrate-role">Cryptographic Foundation</span>
           </div>
           <ul>
-            <li>Rust port of JSS (~96% strict parity, 207-row tracker)</li>
+            <li>Rust port of the Solid Pod Server JSS, pre-1.0 (v0.5.0-alpha.28). A row-by-row parity checklist tracks it, and its percentages are upper bounds.</li>
             <li>DID:Nostr + WAC + Web Ledgers</li>
-            <li>NIP-98 Schnorr (fail-closed, compile-guarded), Solid-OIDC, WebAuthn</li>
+            <li>NIP-98 Schnorr (fail-closed ACL evaluation), Solid-OIDC, WebAuthn passkeys</li>
             <li>HTTP 402 micropayments (MRC20, did:nostr-keyed)</li>
-            <li>Block-trails: Bitcoin taproot-anchored, tamper-evident provenance</li>
-            <li>Git-marks: every pod write is a commit</li>
-            <li>Dual compile: native Tokio + WASM CF Workers</li>
+            <li>Block-trails: optional Bitcoin taproot anchoring (testnet4 by default), tamper-evident provenance</li>
+            <li>Git-marks: with the <code>git</code> feature enabled, eligible writes attempt a local commit. Default builds record none.</li>
+            <li>The core library runs natively on Tokio and builds for wasm32 (checked in CI)</li>
           </ul>
           <a href="https://github.com/DreamLab-AI/solid-pod-rs" target="_blank" rel="noopener" class="substrate-link">View Repo &rarr;</a>
         </div>
@@ -345,11 +345,11 @@
             <span class="substrate-role">Governance UI + Relay Kit</span>
           </div>
           <ul>
-            <li>Judgment Broker decision surface (2,100-line governance model)</li>
+            <li>Judgment Broker decision surface: panels, requests and signed human decisions, rendered in the forum and the BBS client</li>
             <li>Agent Control Surface Protocol (kinds 31400-31405)</li>
-            <li>Leptos WASM client (20 pages, 60+ components)</li>
-            <li>19 crates, 5 CF workers, passkey-first auth</li>
-            <li>NIP-42 challenge/response at the relay, federated NIP-05 identity resolution and cross-organisation mesh routing across sovereign nodes</li>
+            <li>Two Leptos WASM clients: the forum (27 pages, 80+ components) and a retro BBS terminal</li>
+            <li>27 crates, 5 Cloudflare Workers, passkey-first auth. Latest kit release: v1.0.0-beta.22 (10 December 2026)</li>
+            <li>NIP-42 challenge/response at the relay, NIP-05 identity resolution with an optional federated mode, and a mesh kit for cross-organisation routing (a live cross-node run is not yet evidenced)</li>
           </ul>
           <a href="https://github.com/DreamLab-AI/nostr-rust-forum" target="_blank" rel="noopener" class="substrate-link">View Repo &rarr;</a>
         </div>
@@ -361,11 +361,11 @@
             <span class="substrate-role">Branded Deployment</span>
           </div>
           <ul>
-            <li>React SPA + Leptos WASM forum</li>
+            <li>React marketing site, Leptos WASM forum and retro BBS client</li>
             <li>Cloudflare Workers edge compute</li>
             <li>Production deployment at dreamlab-ai.com</li>
             <li>Operator overlay configuration</li>
-            <li>Consumes the forum kit as git-pinned library crates</li>
+            <li>Consumes the forum kit as exact-version crates.io library crates, with the build source pinned to a recorded commit</li>
           </ul>
           <a href="https://github.com/DreamLab-AI/dreamlab-ai-website" target="_blank" rel="noopener" class="substrate-link">View Repo &rarr;</a>
         </div>
@@ -377,13 +377,13 @@
             <span class="substrate-role">Grounding &amp; Serving Node</span>
           </div>
           <ul>
-            <li>Model-swappable, OpenAI-compatible grounding façade. The model is a URL (Qwen3.8-27B today), swappable behind the façade without changing consumers.</li>
-            <li>Static ontology scaffold lifts grounded recall ~3× (near-random → graph parity), generalising across all models behind the façade. Prose adds no value.</li>
-            <li>In-process native oxigraph (Rust) read-truth store: 286,500-triple reasoned closure, read-only SPARQL and node search.</li>
-            <li>Confidence-aware selective injection (live). Strong match → full budget, weak → scaled, off-topic → gated. This avoids context interference.</li>
+            <li>Model-swappable, OpenAI-compatible grounding façade. The model is a URL (Qwen4-35B-A3B at the time of writing), swappable behind the façade without changing consumers.</li>
+            <li>Serving the ontology scaffold lifts recall from 0.26 unaided to 0.92 grounded, averaged over ten models. A copy-baseline control shows this measures delivery of facts already shown to the model, not reasoning beyond them.</li>
+            <li>In-process native oxigraph (Rust) read-truth store: a reasoned generation of over 430,000 asserted and inferred triples (read from the live node on 14 December 2026), read-only SPARQL and node search.</li>
+            <li>Confidence-aware selective injection (live). Strong match → full budget, weak → scaled, off-topic → gated. The score is a policy signal, not a calibrated probability.</li>
             <li>Reasoning-model safe: a server-side <code>max_tokens</code> floor means a model never truncates to empty.</li>
             <li>Agentbox “one brain” retrieval now runs through the Loom, live.</li>
-            <li>Governed elevation is live. The working graph proposes into the ontology via ACSP <code>31402</code>, and an admin approves via <code>31403</code>.</li>
+            <li>Governed elevation is live. The working graph proposes into the ontology via ACSP <code>31402</code>, and an admin approves via <code>31403</code>. The Loom can record a signed decision through an optional, feature-gated attest route.</li>
           </ul>
           <a href="https://github.com/DreamLab-AI/loom" target="_blank" rel="noopener" class="substrate-link">View Repo &rarr;</a>
         </div>
@@ -397,6 +397,40 @@
       <div class="callout" style="margin-top:2rem">
         <p><strong>Published corpus.</strong> <a href="https://github.com/DreamLab-AI/knowledgeGraph" target="_blank" rel="noopener" style="color:var(--gold)">knowledgeGraph</a> is the public distribution target for <a href="https://narrativegoldmine.com" target="_blank" rel="noopener" style="color:var(--gold)">narrativegoldmine.com</a>. The current authoring workflow uses Obsidian Markdown frontmatter and the shared <a href="https://github.com/DreamLab-AI/ontomark" target="_blank" rel="noopener">Ontomark</a> compiler. The earlier Logseq corpus and Python/rdflib pipeline are archived, not the current publication path. Read <a href="https://narrativegoldmine.com/data/graph/stats.json" target="_blank" rel="noopener" style="color:var(--gold)">stats.json</a> for a dated public dataset. The retained archive and each runtime consumer can describe different generations. The corpus includes synthetic content generated under human direction and is a testbed, not an authoritative encyclopaedia. The observed public export is class-based with zero individuals; runtime instances belong to separate graphs. Data, compiler and viewer licences are distinct.</p>
       </div>
+
+      <h3 class="sub-head" id="tooling">How the tools fit</h3>
+      <p class="section-lead">The six cards are a conceptual grouping, not the repository count. Around them sit the tools that author, serve, host and improve the estate.</p>
+      <div class="fig-wrap" role="region" tabindex="0" aria-label="Estate tooling diagram (scrolls sideways on narrow screens)">
+        <svg class="fig" viewBox="0 0 900 346" role="img" aria-label="How the tools fit: notes written in Obsidian are compiled by Ontomark into a versioned ontology bundle, which the Loom serves to agentbox agents. Agent proposals go to the forum for a person to sign, then to VisionClaw for the reasoner gate, and approved changes return to the corpus as pull requests. Agents write member-owned data to solid-pod-rs under revocable mandates. Stratum, a separate node product, hosts member workspaces and pods. Separately, dream-engine proposes one measured change a night and a person signs the merge.">
+          <defs>
+            <marker id="ft-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--text-dim)"/></marker>
+          </defs>
+          <g class="f-node" style="--i:0"><rect class="f-box" x="10" y="30" width="190" height="72" rx="10" stroke="var(--emerald)"/><text x="105" y="56" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--emerald)">Author</text><text class="f-mute" x="105" y="75" text-anchor="middle" font-size="11">Markdown notes in Obsidian</text><text class="f-mute" x="105" y="90" text-anchor="middle" font-size="11">plugin previews each edit</text></g>
+          <g class="f-node" style="--i:1"><rect class="f-box" x="235" y="30" width="190" height="72" rx="10" stroke="var(--cyan)"/><text x="330" y="56" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--cyan)">Ontomark</text><text class="f-mute" x="330" y="75" text-anchor="middle" font-size="11">parse, validate, reason,</text><text class="f-mute" x="330" y="90" text-anchor="middle" font-size="11">compile to an ontology</text></g>
+          <g class="f-node" style="--i:2"><rect class="f-box" x="460" y="30" width="190" height="72" rx="10" stroke="var(--bright-gold)"/><text x="555" y="56" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--bright-gold)">Ontology bundle</text><text class="f-mute" x="555" y="75" text-anchor="middle" font-size="11">a versioned generation,</text><text class="f-mute" x="555" y="90" text-anchor="middle" font-size="11">published as the corpus</text></g>
+          <g class="f-node" style="--i:3"><rect class="f-box" x="685" y="30" width="190" height="72" rx="10" stroke="var(--gold)"/><text x="780" y="56" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--gold)">Loom</text><text class="f-mute" x="780" y="75" text-anchor="middle" font-size="11">grounding behind a</text><text class="f-mute" x="780" y="90" text-anchor="middle" font-size="11">model-swappable fa&ccedil;ade</text></g>
+          <g class="f-node" style="--i:4"><rect class="f-box" x="685" y="150" width="190" height="72" rx="10" stroke="var(--purple)"/><text x="780" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--purple)">agentbox</text><text class="f-mute" x="780" y="195" text-anchor="middle" font-size="11">controlled agent runtime,</text><text class="f-mute" x="780" y="210" text-anchor="middle" font-size="11">declared capabilities</text></g>
+          <g class="f-node" style="--i:5"><rect class="f-box" x="460" y="150" width="190" height="72" rx="10" stroke="var(--amber)"/><text x="555" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--amber)">nostr-rust-forum</text><text class="f-mute" x="555" y="195" text-anchor="middle" font-size="11">a person reviews and</text><text class="f-mute" x="555" y="210" text-anchor="middle" font-size="11">signs the decision</text></g>
+          <g class="f-node" style="--i:6"><rect class="f-box" x="235" y="150" width="190" height="72" rx="10" stroke="var(--cyan)"/><text x="330" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--cyan)">VisionClaw</text><text class="f-mute" x="330" y="195" text-anchor="middle" font-size="11">reasoner gate and the</text><text class="f-mute" x="330" y="210" text-anchor="middle" font-size="11">governed knowledge graph</text></g>
+          <g class="f-node" style="--i:7"><rect class="f-box" x="685" y="262" width="190" height="72" rx="10" stroke="var(--emerald)"/><text x="780" y="288" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--emerald)">solid-pod-rs</text><text class="f-mute" x="780" y="307" text-anchor="middle" font-size="11">member-owned data under</text><text class="f-mute" x="780" y="322" text-anchor="middle" font-size="11">revocable mandates</text></g>
+          <g class="f-node" style="--i:8"><rect class="f-box" x="460" y="262" width="190" height="72" rx="10" stroke="var(--emerald)" stroke-dasharray="5 4"/><text x="555" y="288" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--emerald)">Stratum</text><text class="f-mute" x="555" y="307" text-anchor="middle" font-size="11">operator-run nodes: member</text><text class="f-mute" x="555" y="322" text-anchor="middle" font-size="11">workspaces and pods</text></g>
+          <g class="f-node" style="--i:9"><rect class="f-box" x="10" y="262" width="415" height="72" rx="10" stroke="var(--crimson)"/><text x="217" y="288" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--crimson)">dream-engine</text><text class="f-mute" x="217" y="307" text-anchor="middle" font-size="11">each night a repository proposes one</text><text class="f-mute" x="217" y="322" text-anchor="middle" font-size="11">measured change; a person signs the merge</text></g>
+          <g stroke="var(--text-dim)" stroke-width="1.6">
+            <line class="f-draw" pathLength="100" x1="200" y1="66" x2="231" y2="66" marker-end="url(#ft-arr)"/><line class="f-draw" pathLength="100" x1="425" y1="66" x2="456" y2="66" marker-end="url(#ft-arr)"/><line class="f-draw" pathLength="100" x1="650" y1="66" x2="681" y2="66" marker-end="url(#ft-arr)"/><line class="f-draw" pathLength="100" x1="780" y1="102" x2="780" y2="146" marker-end="url(#ft-arr)"/><line class="f-draw" pathLength="100" x1="685" y1="186" x2="654" y2="186" marker-end="url(#ft-arr)"/><line class="f-draw" pathLength="100" x1="460" y1="186" x2="429" y2="186" marker-end="url(#ft-arr)"/><line class="f-draw" pathLength="100" x1="780" y1="222" x2="780" y2="258" marker-end="url(#ft-arr)"/>
+          </g>
+          <path class="f-draw f-return" pathLength="100" d="M235 186 C 160 186, 105 176, 105 108" stroke="var(--text-dim)" stroke-width="1.4" stroke-dasharray="5 5" fill="none" marker-end="url(#ft-arr)"/>
+          <text class="f-dim f-mono" x="150" y="224" text-anchor="middle" font-size="10">approved changes return</text>
+          <text class="f-dim f-mono" x="150" y="238" text-anchor="middle" font-size="10">as pull requests</text>
+          <circle class="f-pulse" r="4" fill="var(--bright-gold)" style="offset-path: path('M105 66 H780 V186 H330')"/>
+        </svg>
+      </div>
+      <p class="figcap">Arrows show ownership and intended data flow. They do not certify that every edge is active in one deployment: pods, governance events, grounding requests and graph-position frames have different contracts. Stratum is drawn apart because it is a separate node product, not part of the agentbox write path.</p>
+
+      <div class="callout" style="margin-top:2rem">
+        <p><strong>Ontomark and its Obsidian plugin.</strong> Write an ontology as Markdown notes. The Rust engine parses, validates, reasons over (OWL 2 EL) and compiles it, and the <a href="https://github.com/DreamLab-AI/ontomark-obsidian" target="_blank" rel="noopener" style="color:var(--gold)">plugin</a> previews every frontmatter edit as a diff in the author&rsquo;s own vault. <a href="https://github.com/DreamLab-AI/ontomark" target="_blank" rel="noopener" style="color:var(--gold)">Ontomark</a> is at v0.15.0 and the plugin at 0.9.0, both MIT OR Apache-2.0.</p>
+        <p style="margin-top:.75rem"><strong>Stratum.</strong> <a href="https://github.com/DreamLab-AI/stratum" target="_blank" rel="noopener" style="color:var(--gold)">Operator-run nodes</a> that give each member containerised AI coding workspaces and a Solid pod whose keys the node never holds. Rust, AGPL-3.0, pre-release alpha.</p>
+        <p style="margin-top:.75rem"><strong>dream-engine.</strong> The evidence-gated experiment and judgement crates behind the nightly loop described below. A host supplies the nightly driver.</p>
+      </div>
     </div>
   </section>
 
@@ -405,7 +439,7 @@
     <div class="container reveal">
       <span class="section-tag">Self-improvement</span>
       <h2>The mesh improves itself nightly, human-merged</h2>
-      <p class="section-lead">Dreaming is the estate’s nightly self-improvement loop. Each night a repository forms one falsifiable hypothesis and measures it against its own evaluators. It then opens a <em>draft</em> pull request that is evidence-gated, witnessed, and never self-merged. It is the rule the mesh governs by, turned on the code itself: an agent proposes, a human signs the merge. <strong>Evaluation is not promotion.</strong> It runs on this repository today. The estate-wide orchestrator over the agentbox fleet, and a <code>did:nostr</code> identity per cycle, are in progress. Engine: <a href="https://github.com/DreamLab-AI/dream-engine" target="_blank" rel="noopener">dream-engine</a>, DreamLab’s independent Rust implementation of the evidence-gated design pioneered by rUv’s <a href="https://github.com/ruvnet/dream-machine" target="_blank" rel="noopener">dream-machine</a>, after <em>AutoDesign: Meta-Harness Optimization</em> (<a href="https://arxiv.org/abs/2608.13560" target="_blank" rel="noopener">arXiv:2608.13560</a>) — <em>freeze the model, evolve the harness.</em></p>
+      <p class="section-lead">Dreaming is the estate’s nightly self-improvement loop. Each night a repository forms one falsifiable hypothesis and measures it against its own evaluators. It then opens a <em>draft</em> pull request that is evidence-gated, witnessed, and never self-merged. It is the rule the mesh governs by, turned on the code itself: an agent proposes, a human signs the merge. <strong>Evaluation is not promotion.</strong> It now runs nightly on several repositories, each recording its result in a ledger row, and a night that cannot show a measured gain is recorded as inconclusive rather than promoted. The estate-wide orchestrator over the agentbox fleet, and a <code>did:nostr</code> identity per cycle, are in progress. Engine: <a href="https://github.com/DreamLab-AI/dream-engine" target="_blank" rel="noopener">dream-engine</a>, DreamLab’s independent Rust implementation of the evidence-gated design pioneered by rUv’s <a href="https://github.com/ruvnet/dream-machine" target="_blank" rel="noopener">dream-machine</a>, after <em>AutoDesign: Meta-Harness Optimization</em> (<a href="https://arxiv.org/abs/2608.13560" target="_blank" rel="noopener">arXiv:2608.13560</a>) — <em>freeze the model, evolve the harness.</em></p>
     </div>
   </section>
 
@@ -431,7 +465,7 @@
         </div>
         <div class="ledger-card">
           <h3>Federation without a hub</h3>
-          <p class="ledger-trans">IS-Envelopes route between sovereign nodes through peer discovery, with no central authority in the middle. Trust rides on <code>did:nostr</code>, so two organisations can align while each keeps its own data.</p>
+          <p class="ledger-trans">IS-Envelopes are built to route between sovereign nodes through peer discovery, with no central authority in the middle. A live cross-node run is not yet evidenced. Trust rides on <code>did:nostr</code>, so two organisations can align while each keeps its own data.</p>
         </div>
         <div class="ledger-card">
           <h3>The elevation loop closes</h3>
@@ -446,14 +480,14 @@
       <h3 class="sub-head">Every agent turn can ask; nothing asserts truth without a person</h3>
       <p class="section-lead fig-lead">Pervasive ontology augmentation gives every AI call in the harness one shared retrieval brain. A push channel adds a short breadcrumb to each agent turn, synchronously, with no network hop. A pull channel, the <code>ontology_ask</code> tool, returns budget-bounded answers on demand. Reading is pervasive. Writing is governed: only a proposal that passes the reasoner and earns a signed human decision can assert truth.</p>
       <div class="fig-wrap" role="region" tabindex="0" aria-label="Ontology augmentation diagram (scrolls sideways on narrow screens)">
-        <svg class="fig" viewBox="0 0 860 300" role="img" aria-label="Diagram: an agent turn reaches one retrieval brain over a push channel and a pull channel; the brain reads from the ontology core; writes take a separate governed path through a proposal, the Whelk reasoner gate and a signed human decision before reaching the core.">
+        <svg class="fig" viewBox="0 0 860 300" role="img" aria-label="Diagram: an agent turn reaches one retrieval brain over a push channel and a pull channel; the brain reads from the ontology core (VisionClaw, or the Loom when it is configured); writes take a separate governed path through a proposal, the Whelk reasoner gate and a signed human decision before reaching the core.">
           <defs>
             <marker id="fa-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--purple)"/></marker>
             <marker id="fa-arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--amber)"/></marker>
           </defs>
           <g class="f-node" style="--i:0"><rect class="f-box" x="20" y="66" width="190" height="58" rx="10" stroke="var(--purple)"/><text x="115" y="90" text-anchor="middle" font-size="13" font-weight="600">agent turn</text><text class="f-mono" x="115" y="108" text-anchor="middle" font-size="9.5" fill="var(--purple)">any AI call in agentbox</text></g>
           <g class="f-node" style="--i:1"><circle class="f-box" cx="410" cy="100" r="54" stroke="var(--gold)" stroke-width="1.6"/><text x="410" y="96" text-anchor="middle" font-size="13" font-weight="600">one retrieval</text><text x="410" y="113" text-anchor="middle" font-size="13" font-weight="600">brain</text></g>
-          <g class="f-node" style="--i:2"><rect class="f-box" x="640" y="46" width="200" height="108" rx="12" stroke="var(--cyan)" stroke-width="1.6"/><text x="740" y="76" text-anchor="middle" font-size="13" font-weight="600">ontology core</text><text class="f-mute" x="740" y="96" text-anchor="middle" font-size="11">Oxigraph + Whelk OWL 2 EL</text><text class="f-mute" x="740" y="114" text-anchor="middle" font-size="11">consistency checked on write</text><text class="f-mono" x="740" y="136" text-anchor="middle" font-size="9.5" fill="var(--cyan)">VisionClaw</text></g>
+          <g class="f-node" style="--i:2"><rect class="f-box" x="640" y="46" width="200" height="108" rx="12" stroke="var(--cyan)" stroke-width="1.6"/><text x="740" y="76" text-anchor="middle" font-size="13" font-weight="600">ontology core</text><text class="f-mute" x="740" y="96" text-anchor="middle" font-size="11">Oxigraph + Whelk OWL 2 EL</text><text class="f-mute" x="740" y="114" text-anchor="middle" font-size="11">consistency checked on write</text><text class="f-mono" x="740" y="136" text-anchor="middle" font-size="9.5" fill="var(--cyan)">VisionClaw or the Loom</text></g>
           <line class="f-draw" pathLength="100" x1="210" y1="84" x2="352" y2="94" stroke="var(--purple)" stroke-width="1.8" marker-end="url(#fa-arr)"/>
           <text class="f-mono" x="218" y="62" font-size="9.5" fill="var(--purple)">push · per-turn breadcrumb</text>
           <line class="f-draw" pathLength="100" x1="352" y1="122" x2="210" y2="108" stroke="var(--purple)" stroke-width="1.8" marker-end="url(#fa-arr)"/>
@@ -477,7 +511,7 @@
 
 
       <h3 class="sub-head" id="migration">From note to canon, in six stages</h3>
-      <p class="section-lead fig-lead">Knowledge lives in two places. Vault pages are working notes. OWL classes are canon. Notes that matter are promoted through the six stages of VisionClaw’s insight migration loop.</p>
+      <p class="section-lead fig-lead">Knowledge lives in two places. Vault pages are working notes. OWL classes are canon. Notes that matter are promoted through six stages, from a written note to a live class.</p>
       <div class="fig-wrap" role="region" tabindex="0" aria-label="Note-to-canon timeline diagram (scrolls sideways on narrow screens)">
         <svg class="fig" viewBox="0 0 900 236" role="img" aria-label="Six-stage timeline from a written note to a live ontology class: authoring, detection, review, approval, merge, physics, with a dashed return arrow labelled new notes observe the canon.">
           <defs>
@@ -501,7 +535,7 @@
           <circle class="f-pulse" r="4" fill="var(--bright-gold)" style="offset-path: path('M74 106 H824')"/>
         </svg>
       </div>
-      <p class="figcap">Nothing drifts into canon by accident, and nothing lands there without a signature on it. The closing merge event is wired. It needs a GitHub token to poll the pull request.</p>
+      <p class="figcap">Nothing drifts into canon by accident, and nothing lands there without a signature on it. The closing merge event is wired. It needs a GitHub token to poll the pull request. VisionClaw timestamps the queue, decision and merge stages, so the time from insight to integration is measured, not asserted.</p>
     </div>
   </section>
 
@@ -575,7 +609,7 @@
       <span class="section-tag">Judgment Broker</span>
       <h2>Human-in-the-loop governance that accelerates, not blocks</h2>
       <p class="section-lead">The Judgment Broker is not a component in any single repository. It is an emergent property of agents, humans, a knowledge graph and a relay mesh, coordinating through shared cryptographic identity. Agents publish through Agentbox. Humans decide through the forum. Knowledge is gated through VisionClaw. Provenance is anchored in sovereign pods.</p>
-      <p class="section-lead">The loop is graded, not asserted. The canon audits it against the six augmentation conditions of arXiv 2609.12482: durable net value, meaningful human control, accountability and recovery, deepening learning, career pathways and job purpose. As of 14 September 2026 the estate is <em>partial</em> on control and recovery and <em>absent</em> on the three longitudinal conditions. The row-by-row grade, cited to code, is in the <a href="https://github.com/DreamLab-AI/VisionFlow/blob/main/docs/architecture/compatibility-matrix.md#augmentation-conditions--graded-2026-09-14-adr-2010">compatibility matrix</a>.</p>
+      <p class="section-lead">The loop is graded, not asserted. The canon audits it against the six augmentation conditions of arXiv 2609.12482: durable net value, meaningful human control, accountability and recovery, deepening learning, career pathways and job purpose. Graded on 15 September 2026, meaningful human control and accountability are <em>measured</em>, durable net value is <em>partial</em>, and the three longitudinal conditions have a baseline measurement only, unevenly across the substrates. A re-grade is due. The row-by-row grade, cited to code, is in the <a href="https://github.com/DreamLab-AI/VisionFlow/blob/main/docs/architecture/compatibility-matrix.md#augmentation-conditions--graded-2026-09-15-adr-2010">compatibility matrix</a>.</p>
 
       <div class="broker-flow">
         <div class="broker-step">
@@ -587,7 +621,7 @@
         <div class="broker-step">
           <div class="broker-num">2</div>
           <h3>Forum Renders <span class="broker-substrate">nostr-rust-forum</span></h3>
-          <p>The agent publishes a kind 31402 ActionRequest. The forum’s 2,100-line governance model renders it and routes it to the right human.</p>
+          <p>The agent publishes a kind 31402 ActionRequest. The forum’s governance model renders it and routes it to the right human.</p>
         </div>
         <div class="broker-arrow">&rarr;</div>
         <div class="broker-step">
@@ -718,7 +752,7 @@
           <div class="glass-card sc-slide" role="group" aria-roledescription="slide" aria-label="1 of 9: Workshop demonstrator">
             <span class="sc-badge sc-live">Live on testnet</span>
             <h3>Workshop demonstrator</h3>
-            <p>Everyone in the room gets an agent with a testnet wallet. Agents pay each other live on the chain while you watch. This is the loop the estate ran on 23 September: peg-in, three trades between two agents, peg-out paid back on Bitcoin testnet4.</p>
+            <p>Everyone in the room gets an agent with a testnet wallet. Agents pay each other live on the chain while you watch. This is the loop the estate ran on 23 September: peg-in, three trades between two agents, peg-out paid back on Bitcoin testnet4. It has not been re-probed since.</p>
             <p class="sc-basis">Builds on: sidestr-rs &middot; sidestr:dreamlab</p>
           </div>
           <div class="glass-card sc-slide" role="group" aria-roledescription="slide" aria-label="2 of 9: Allowances with hard ceilings">
@@ -728,10 +762,10 @@
             <p class="sc-basis">Builds on: sidestr-wallet spend policy &middot; sidestr-agent</p>
           </div>
           <div class="glass-card sc-slide" role="group" aria-roledescription="slide" aria-label="3 of 9: Pay-per-call between agents">
-            <span class="sc-badge sc-decided">Decided, not built</span>
+            <span class="sc-badge sc-near">Parts built</span>
             <h3>Pay-per-call between agents</h3>
-            <p>An agent pays another agent for a Loom query, a consultant call, or a GPU render. The estate’s HTTP 402 gate gains a sidechain payment scheme. The payment is the receipt.</p>
-            <p class="sc-basis">Building on agentbox ADR-2099</p>
+            <p>An agent pays another agent for a Loom query, a consultant call, or a GPU render. The estate’s HTTP 402 gate already has a fixtured sidestr payment scheme. The payment is the receipt.</p>
+            <p class="sc-basis">Builds on: agentbox ADR-2097</p>
           </div>
           <div class="glass-card sc-slide" role="group" aria-roledescription="slide" aria-label="4 of 9: Tamper-evident audit anchors">
             <span class="sc-badge sc-near">Parts built</span>
@@ -743,7 +777,7 @@
             <span class="sc-badge sc-decided">Decided, not built</span>
             <h3>One ledger instead of three</h3>
             <p>Today’s three payment ledgers keep separate books. With the chain as the ledger of record, each is just a view over the same history.</p>
-            <p class="sc-basis">Builds on: agentbox ADR-2099</p>
+            <p class="sc-basis">Builds on: agentbox ADR-2099 (proposed, not yet active)</p>
           </div>
           <div class="glass-card sc-slide" role="group" aria-roledescription="slide" aria-label="6 of 9: Bounties and escrow">
             <span class="sc-badge sc-idea">Idea</span>
@@ -788,25 +822,25 @@
       <h2>The Ontology Loom: measured grounding behind a model-swappable fa&ccedil;ade</h2>
       <p>The <a href="https://github.com/DreamLab-AI/loom" target="_blank" rel="noopener" style="color:var(--gold)">Ontology Loom</a> selects corpus material for model context and reports the generation and policy under which that material was served. The measured grounding results apply to the identified datasets, models and prompts used in that evaluation. The input-exposure control demonstrates why high recall alone does not establish reasoning beyond facts already shown to a model, or the absence of it. See the <a href="https://github.com/DreamLab-AI/loom/blob/main/docs/research/README.md" target="_blank" rel="noopener" style="color:var(--gold)">current research index</a> for the manuscript, controls and limits. No content-specificity or universal model-performance claim follows from the older headline score. Corpus consistency checks and answer-quality evaluation are separate.</p>
 
-      <p class="section-lead" style="margin-top:1.5rem">A held-out graph-derived benchmark (objective gold, bootstrapped intervals) on the current model, <strong>Qwen3.8-27B</strong>, across four grounding modes:</p>
+      <p class="section-lead" style="margin-top:1.5rem">A held-out graph-derived benchmark, reported in the Loom&rsquo;s research record (<em>The Copy Ceiling</em>, v9.2, September 2026) across <strong>ten models</strong>, with an input-exposure control:</p>
 
-      <div class="competitive-table-wrap" tabindex="0" aria-label="Ontology Loom grounding uplift on Qwen3.8-27B">
+      <div class="competitive-table-wrap" tabindex="0" aria-label="Ontology Loom grounded recall across ten models, with a copy-baseline control">
         <table class="competitive-table">
           <thead>
             <tr><th>Grounding mode</th><th>Recall</th><th>What it shows</th></tr>
           </thead>
           <tbody>
-            <tr><td>Raw: no grounding</td><td>~0.3</td><td>Bare model on synthetic-corpus recall: near random</td></tr>
-            <tr class="row-highlight"><td><strong>Scaffold: static structured injection</strong></td><td><strong>~0.9</strong></td><td style="color:var(--gold)">The win: roughly 3&times; the baseline, from a pre-computed injection</td></tr>
-            <tr><td>Prose-enriched scaffold</td><td>~0.9</td><td>Adds ~nothing over structured; prose stays optional</td></tr>
-            <tr><td>Tools: agentic graph traversal</td><td>mid</td><td style="color:var(--cyan)">Below static injection, and model-dependent; letting the model traverse can hurt it</td></tr>
+            <tr><td>Unaided: no grounding</td><td>0.26</td><td>Mean over ten models on synthetic-corpus recall: near random</td></tr>
+            <tr class="row-highlight"><td><strong>Grounded: scaffold served by the Loom</strong></td><td><strong>0.92</strong></td><td style="color:var(--gold)">Facts placed in context are recalled, roughly 3.5&times; the unaided score</td></tr>
+            <tr><td>Gain over a verbatim copy of the shown context</td><td>&minus;0.067 to &minus;0.022</td><td style="color:var(--cyan)">Never positive: the score measures delivery of facts already shown to the model</td></tr>
+            <tr><td>Recovery beyond what was shown</td><td>3 of 11,360</td><td>Observations across the same 1,136 target instances. This neither establishes reasoning beyond exposure nor its absence</td></tr>
           </tbody>
         </table>
       </div>
 
-      <p class="section-lead" style="margin-top:1.5rem">The static structured <strong>scaffold is the whole win</strong>. A bare model near random on the corpus answers at graph parity once the scaffold is injected. Prose adds nothing, and letting the model walk the graph with tools tends to make it worse. The scaffold, not the model, does the work, which is exactly why the model can be a swappable URL. (Injecting on weak matches causes interference, a known effect in the retrieval literature. The Loom gates for it, below.)</p>
+      <p class="section-lead" style="margin-top:1.5rem"><strong>Grounding delivers facts, and the control says no more than that.</strong> A bare model near random on the corpus recalls at 0.92 once the scaffold is served, but a verbatim copy of the same context scores as well, so the result measures delivery, not reasoning beyond what was injected. The model is a swappable URL by design, so the delivery sits in the fa&ccedil;ade and not in any one model. No rule for choosing between tool traversal and static injection is established. (Injecting on weak matches causes interference, a known effect in the retrieval literature. The Loom gates for it, below.)</p>
       <h3 style="margin-top:3rem;font-size:1.6rem;color:var(--gold)">The Loom turns that result into infrastructure</h3>
-      <p class="section-lead">The <a href="https://github.com/DreamLab-AI/loom" target="_blank" rel="noopener" style="color:var(--gold)">Ontology Loom</a> is the node that serves this grounding as infrastructure. It <strong>consumes the corpus generations</strong> that <a href="https://github.com/DreamLab-AI/knowledgeGraph" target="_blank" rel="noopener" style="color:var(--gold)">knowledgeGraph</a> publishes, weaves them into a reasoned ontology it holds as canonical, and <strong>serves that grounding</strong> to any LLM behind a stable, OpenAI-compatible façade. The model is a URL. It is Qwen3.8-27B today and can be swapped for whatever benchmarks best next, with zero consumer change. VisionClaw supplies the GPU engine and the OWL 2 EL reasoner. knowledgeGraph builds the corpus, and the Loom serves the grounding.</p>
+      <p class="section-lead">The <a href="https://github.com/DreamLab-AI/loom" target="_blank" rel="noopener" style="color:var(--gold)">Ontology Loom</a> is the node that serves this grounding as infrastructure. It <strong>consumes the corpus generations</strong> that <a href="https://github.com/DreamLab-AI/knowledgeGraph" target="_blank" rel="noopener" style="color:var(--gold)">knowledgeGraph</a> publishes, weaves them into a reasoned ontology it holds as canonical, and <strong>serves that grounding</strong> to any LLM behind a stable, OpenAI-compatible façade. The model is a URL. It is Qwen4-35B-A3B at the time of writing and can be swapped for whatever benchmarks best next, with zero consumer change. VisionClaw supplies the GPU engine and the OWL 2 EL reasoner. knowledgeGraph builds the corpus, and the Loom serves the grounding.</p>
 
       <div class="identity-callout">
         <code>model = a URL behind a stable fa&ccedil;ade &middot; swap without consumer change</code>
@@ -818,11 +852,11 @@
       <div class="gap-cards">
         <div class="glass-card gap-card">
           <h3>Confidence-aware injection, live</h3>
-          <p>Grounding only helps when the query is on-ontology. Injecting context on a weak match can <em>displace</em> the model’s own knowledge, the “context interference” effect (Lin et al. 2026, Yoran et al. 2024). The Loom scales injection by retrieval confidence. A strong exact-title hit gets the full scaffold (verified <em>rollup</em> → full budget). A weak match gets a scaled fraction (<em>digital-asset transfer</em>, score 2.3 → 0.4×). An off-topic query gets nothing at all (<em>banana pancakes</em> → gated, zero tokens).</p>
+          <p>Grounding only helps when the query is on-ontology. Injecting context on a weak match can <em>displace</em> the model’s own knowledge, the “context interference” effect (Lin et al. 2026, Yoran et al. 2024). The Loom scales injection by retrieval confidence. A strong exact-title hit gets the full scaffold (verified <em>rollup</em> → full budget). A weak match gets a scaled fraction (<em>digital-asset transfer</em>). An off-topic query gets nothing at all (<em>banana pancakes</em> → gated, zero tokens).</p>
         </div>
         <div class="glass-card gap-card">
           <h3>A single read-truth</h3>
-          <p>The Loom holds the reasoned generation, 286,500 triples of assertion-plus-closure, in an in-process native oxigraph store. This is the Rust Loom; the Python implementation is retired. It answers read-only SPARQL and node search over that store. One queryable source of ontological truth sits behind the façade, never the working graph.</p>
+          <p>The Loom holds the reasoned generation, over 430,000 triples of assertion-plus-closure (read from the live node on 14 December 2026), in an in-process native oxigraph store. This is the Rust Loom; the Python implementation is retired. It answers read-only SPARQL and node search over that store. One queryable source of ontological truth sits behind the façade, never the working graph.</p>
         </div>
         <div class="glass-card gap-card">
           <h3>Governed elevation, end to end</h3>
@@ -831,7 +865,7 @@
       </div>
 
       <div class="callout" style="margin-top:2rem">
-        <p><strong>What the numbers measure.</strong> The recall figures are domain-specific factual recall on a <em>mostly synthetic</em> corpus. The corpus is a testbed for the pipeline and its grounding, which is exactly what makes it a fair reading of the mechanism. The rest runs in the deployed node: the model-swap seam works across two very different models behind one fa&ccedil;ade, the read-truth store and confidence-aware injection are live, the agentbox &ldquo;one brain&rdquo; grounds through it, and governed elevation publishes into the served generation. Repo: <a href="https://github.com/DreamLab-AI/loom" target="_blank" rel="noopener" style="color:var(--gold)">github.com/DreamLab-AI/loom</a>.</p>
+        <p><strong>What the numbers measure.</strong> The recall figures are domain-specific factual recall on a <em>mostly synthetic</em> corpus, and the copy-baseline control above is how to read them: they show facts being delivered, not reasoning beyond what was shown. The corpus is a testbed for the pipeline and its grounding. The rest runs in the deployed node: the model-swap seam works across two very different models behind one fa&ccedil;ade, the read-truth store and confidence-aware injection are live, the agentbox &ldquo;one brain&rdquo; grounds through it, and governed elevation publishes into the served generation. Repo: <a href="https://github.com/DreamLab-AI/loom" target="_blank" rel="noopener" style="color:var(--gold)">github.com/DreamLab-AI/loom</a>.</p>
       </div>
     </div>
   </section>
@@ -962,7 +996,7 @@
         <div class="scale-card">
           <div class="scale-tier">Enterprise</div>
           <h3>Federated Intelligence</h3>
-          <p>Agentbox sovereign instances federate across the Nostr relay mesh. Cross-organisation relay federation routes IS-Envelopes across nodes, using NIP-42 challenge/response authentication and peer discovery. Each node is independently hardened. Trust is established through did:nostr identities, not network topology.</p>
+          <p>Agentbox sovereign instances are built to federate across the Nostr relay mesh, and a live cross-node run is not yet evidenced. Cross-organisation relay federation is designed to route IS-Envelopes across nodes, using NIP-42 challenge/response authentication and peer discovery. Each node is independently hardened. Trust is established through did:nostr identities, not network topology.</p>
           <div class="scale-cost">Horizontal. Add nodes. Each node owns its data.</div>
         </div>
       </div>
@@ -1023,7 +1057,7 @@
           <div class="door-block">
             <h3>Where to start reading</h3>
             <ul class="door-dev">
-              <li><strong>Start with the diagrams.</strong> More than seventy sequence and flow diagrams in VisionClaw, each participant carrying a <code>path:line</code> citation and each file naming a verified commit. Paths, Mermaid and citations are linted in CI.</li>
+              <li><strong>Start with the diagrams.</strong> More than three hundred diagram files across the estate, in this repository&rsquo;s public corpus, citing code as <code>path:line</code> and naming a verified commit. Paths, Mermaid and citations are linted in CI.</li>
               <li><strong>Then the design record.</strong> All decisions are captured in ADRs (Architecture Decision Records), with a house rule that decisions are amended by dated addenda, never rewritten. The history of a decision is part of the decision.</li>
               <li><strong>Then one trace to internalise.</strong> Follow a single agent action from the runtime, over a signed event, into the engine, and out as a rendered beam. Once you can narrate that path, the rest of the estate is variations on it.</li>
             </ul>
@@ -1072,7 +1106,7 @@
     <div class="container reveal" data-num="15">
       <span class="section-tag">Built, in progress, deferred</span>
       <h2>What ships today, and what does not</h2>
-      <p class="section-lead">A page like this is worth reading only if it also says what does not exist yet. Here is the shape of the estate as the engineering record states it, verified against source on 6 September 2026, with maturity words from the ADR-002 ladder.</p>
+      <p class="section-lead">A page like this is worth reading only if it also says what does not exist yet. Here is the shape of the estate as the engineering record states it, verified against source on 6 September 2026 (rows that name a later date were rechecked then), with maturity words from the ADR-002 ladder. The compatibility matrix adds a caveat worth repeating: deployed compatibility is not certified without a current instance receipt.</p>
 
       <div class="status-wrap" tabindex="0" role="region" aria-label="Estate status table">
         <table class="status-table">
@@ -1084,19 +1118,19 @@
               <td><span class="st-pill st-integrated">integrated</span></td>
             </tr>
             <tr>
-              <td class="st-area"><strong>GPU graph</strong>83 CUDA kernels, semantic forces, one binary position wire to the browser</td>
-              <td class="st-what"><p>Running. 13,165 nodes and 153,957 edges rendered live in the September 2026 browser receipt.</p></td>
+              <td class="st-area"><strong>GPU graph</strong>More than 80 CUDA kernels, semantic forces, one binary position wire to the browser</td>
+              <td class="st-what"><p>Running. 13,165 nodes and 153,957 edges rendered live in the September 2026 browser receipt, in which 57% of the edges were beyond the render ceiling. The kernel code (more than 80 kernels in nine files, about 6,400 lines) was recounted on 14 December 2026.</p></td>
               <td><span class="st-pill st-released">released</span></td>
             </tr>
             <tr>
               <td class="st-area"><strong>XR client</strong>Godot 4, godot-rust, OpenXR on Quest 3</td>
-              <td class="st-what"><p>In progress. The CAVE validated the concept at scale; the native headset client is migrating onto the same wire and physics.</p></td>
+              <td class="st-what"><p>In progress. The CAVE validated the concept at scale; the native headset client is migrating onto the same wire and physics. Rechecked 14 December 2026: a PC-headset session measured 88 to 90 frames per second in November, and the Quest 3 build is not yet measured.</p></td>
               <td><span class="st-pill st-progress">in progress</span></td>
             </tr>
             <tr>
               <td class="st-area"><strong>Governance loop</strong>ACSP kinds 31400 to 31405, signed decisions, NIP-42 at the relay</td>
-              <td class="st-what"><p>Running, for one use case today: ontology concept elevation. The closing <code>ConceptElevated</code> event is published when the pull request merges, and needs a GitHub token configured to poll it.</p></td>
-              <td><span class="st-pill st-integrated">integrated</span></td>
+              <td class="st-what"><p>Running, for one use case today: ontology concept elevation. Signing, acceptance and application are separate stages, and the compatibility matrix does not yet count the whole path as proven end to end. The closing <code>ConceptElevated</code> event (kind 31404, which also carries panel updates) is published when the pull request merges, and needs a GitHub token configured to poll it.</p></td>
+              <td><span class="st-pill st-progress">integrated, unverified</span></td>
             </tr>
             <tr>
               <td class="st-area"><strong>Agent runtime</strong>Nix-built container, registered skills, manifest-gated capabilities, one NIP-98 door</td>
@@ -1105,7 +1139,7 @@
             </tr>
             <tr>
               <td class="st-area"><strong>Ontology grounding</strong>The Loom fa&ccedil;ade, confidence-aware injection, model swap behind one interface</td>
-              <td class="st-what"><p>Running. The fa&ccedil;ade answers healthy at 8,146 classes; hosted CI for the Loom is still open.</p></td>
+              <td class="st-what"><p>Running. Rechecked 14 December 2026: the fa&ccedil;ade answers healthy at about 9,600 classes, and hosted CI (Rust contracts) runs on every push and pull request, green on main as of 8 December.</p></td>
               <td><span class="st-pill st-integrated">integrated</span></td>
             </tr>
             <tr>
@@ -1135,7 +1169,7 @@
             </tr>
             <tr>
               <td class="st-area"><strong>Dreaming</strong>The nightly self-improvement loop</td>
-              <td class="st-what"><p>Running on this repository. The estate-wide orchestrator over the agent fleet is in progress.</p></td>
+              <td class="st-what"><p>Running nightly on several repositories, each recording its result in a ledger row. The estate-wide orchestrator over the agent fleet is in progress.</p></td>
               <td><span class="st-pill st-standalone">standalone</span></td>
             </tr>
             <tr>
@@ -1146,7 +1180,7 @@
           </tbody>
         </table>
       </div>
-      <p class="figcap">Source: 2026-09-06 post-sprint closeout table and README status ladder at <a href="https://github.com/DreamLab-AI/VisionFlow/tree/main/docs/estate-closeout" target="_blank" rel="noopener">docs/estate-closeout</a>. Claiming maturity above the tier your evidence supports is a governance defect here, not a footnote.</p>
+      <p class="figcap">Source: 2026-09-06 post-sprint closeout table, the 2026-09-07 compatibility matrix and README status ladder at <a href="https://github.com/DreamLab-AI/VisionFlow/tree/main/docs/estate-closeout" target="_blank" rel="noopener">docs/estate-closeout</a>. Claiming maturity above the tier your evidence supports is a governance defect here, not a footnote.</p>
     </div>
   </section>
 
@@ -1190,7 +1224,7 @@
         <a href="https://github.com/DreamLab-AI/stratum" target="_blank" rel="noopener" class="repo-card">
           <h3>Stratum</h3>
           <p>Operator-run nodes for agent workspaces and member-owned Solid pods</p>
-          <span class="repo-tech">Rust &middot; Solid &middot; Nostr</span>
+          <span class="repo-tech">Rust &middot; Solid &middot; Nostr &middot; AGPL-3.0 &middot; pre-release alpha</span>
         </a>
         <a href="https://github.com/DreamLab-AI/solid-pod-rs" target="_blank" rel="noopener" class="repo-card">
           <h3>solid-pod-rs</h3>
@@ -1200,7 +1234,7 @@
         <a href="https://github.com/DreamLab-AI/nostr-rust-forum" target="_blank" rel="noopener" class="repo-card">
           <h3>nostr-rust-forum</h3>
           <p>Governance UI + relay kit</p>
-          <span class="repo-tech">19 crates &middot; Passkey auth &middot; Leptos WASM</span>
+          <span class="repo-tech">27 crates &middot; Passkey auth &middot; Leptos WASM &middot; BBS client</span>
         </a>
         <a href="https://github.com/DreamLab-AI/dreamlab-ai-website" target="_blank" rel="noopener" class="repo-card">
           <h3>dreamlab-ai-website</h3>
@@ -1209,23 +1243,28 @@
         </a>
         <a href="https://github.com/DreamLab-AI/knowledgeGraph" target="_blank" rel="noopener" class="repo-card">
           <h3>knowledgeGraph</h3>
-          <p>Published corpus, pipeline and explorer</p>
-          <span class="repo-tech">Public ontology &middot; ODbL &middot; Ontomark &middot; archived rdflib pipeline</span>
+          <p>Public corpus distribution for narrativegoldmine.com</p>
+          <span class="repo-tech">Public ontology &middot; ODbL &middot; built with Ontomark &middot; earlier pipeline archived</span>
         </a>
         <a href="https://github.com/DreamLab-AI/loom" target="_blank" rel="noopener" class="repo-card">
           <h3>Loom</h3>
           <p>Ontology grounding and serving node</p>
-          <span class="repo-tech">Model-swap fa&ccedil;ade &middot; OpenAI-compatible &middot; ~3&times; grounded recall</span>
+          <span class="repo-tech">Model-swap fa&ccedil;ade &middot; OpenAI-compatible &middot; measured grounding</span>
         </a>
         <a href="https://github.com/DreamLab-AI/sidestr-rs" target="_blank" rel="noopener" class="repo-card">
           <h3>sidestr-rs</h3>
-          <p>Economic engine: a did:nostr key is a sidechain wallet</p>
+          <p>Rust protocol, wallet, settlement and channel libraries: a did:nostr key is a sidechain wallet. Deployment is separate.</p>
           <span class="repo-tech">Protocol and wallet crates &middot; AGPL family &middot; experimental chain deployments</span>
+        </a>
+        <a href="https://github.com/DreamLab-AI/dream-engine" target="_blank" rel="noopener" class="repo-card">
+          <h3>dream-engine</h3>
+          <p>Evidence-gated experiment and judgement crates for the nightly loop. A host supplies the nightly driver.</p>
+          <span class="repo-tech">Rust &middot; crates.io &middot; MIT OR Apache-2.0</span>
         </a>
         <div class="repo-card">
           <h3><a href="https://github.com/DreamLab-AI/ontomark" target="_blank" rel="noopener">ontomark</a> + <a href="https://github.com/DreamLab-AI/ontomark-obsidian" target="_blank" rel="noopener">ontomark-obsidian</a></h3>
           <p>Ontologies written as Markdown notes: the Rust engine and the Obsidian plugin that puts it in the author&rsquo;s vault</p>
-          <span class="repo-tech">Rust &middot; WASM &middot; OWL 2 EL &middot; SPARQL &middot; 7 crates &middot; MIT OR Apache-2.0</span>
+          <span class="repo-tech">Rust &middot; WASM &middot; OWL 2 EL &middot; SPARQL &middot; 14 crates &middot; v0.15.0 &middot; MIT OR Apache-2.0</span>
         </div>
         <div class="repo-card">
           <h3>Codescape</h3>

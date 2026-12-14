@@ -177,7 +177,7 @@ function initBackgroundVideo() {
 const PLAIN = {
   questions: { title: 'What this is, on one screen', lead: 'Everything after this block is detail. This is the whole thing.' },
   doors: { title: 'Read the version written for you', lead: 'One system, three readers: the person who will use it, the engineer who will inherit it, and the person who has to sign it off.' },
-  status: { title: 'What is real today', lead: 'Every claim on this page is either running, part-built or deliberately parked. This table says which, checked against the engineering record on 6 September 2026.' },
+  status: { title: 'What is real today', lead: 'Every claim on this page is either running, part-built or deliberately parked. This table says which, checked against the engineering record on 6 September 2026, with later rechecks dated in the table.' },
   hero: { lead: 'AI agents now do real work, but most organisations can&rsquo;t say who authorised an action, what it drew on, or who owns the result. VisionFlow gives people and AI a shared, accountable way to work: data stays with its owner, key claims are checked, every decision is recorded, and anything consequential goes to a person.' },
   problem: { title: 'More AI means more coordination, not less', lead: 'Teams are wiring AI tools together faster than anyone can govern them. The result is duplicated work, invisible risk, and decisions no one can explain. VisionFlow wraps identity, ownership, and approval around the work itself. Independent tools cooperate without a new central bottleneck.', callout: '<strong>It is already happening.</strong> Most frontline AI use starts without management sign-off. Your people are stitching agents together and automating shortcuts on their own. The organisation is becoming an agentic mesh whether you planned it or not. The only real choice is whether it is governed.' },
   evolution: { title: 'AI stopped answering and started acting', lead: 'You can check a chatbot reply by reply. You can&rsquo;t check hundreds of linked decisions made by a swarm of agents. Plausible text is no longer a control. VisionFlow gives every agent the same checked vocabulary and rules and rejects contradictions before they become accepted facts.' },
@@ -186,7 +186,7 @@ const PLAIN = {
   immersive: { title: 'Make complex relationships something people can see', lead: 'Dense knowledge networks are hard to grasp on a flat dashboard, and harder still when specialists need to inspect the same evidence together. VisionFlow turns connected information into a shared space you can walk through, compare, and point at in the same session.', callout: '<strong>From lab to headset.</strong> The immersive view is moving from room-sized projection labs to a standalone Meta Quest 3 headset: same data, same physics, same identity, now portable. The lab proved it at scale; the headset takes it anywhere.' },
   broker: { title: 'Let AI prepare the decision, and keep the authority with people', lead: 'Human sign-off becomes a rubber stamp when the reviewer gets too little, too late. Here an agent submits a clear proposal with its evidence and the authority it is asking for. The right person approves, rejects or revises. That signed decision is what actually runs.' },
   economic: { title: 'Spend compute where a better decision is worth it', lead: 'AI cost is easy to count. The cost of a missed insight, a repeated experiment, or an ungoverned decision usually isn&rsquo;t. VisionFlow puts deeper analysis on the problems that justify it, and cuts the waste of agents redoing work or acting on conflicting information.' },
-  loom: { title: 'Give any model the facts before it answers', lead: 'A strong model still invents details when it lacks your organisation&rsquo;s knowledge. The Ontology Loom hands it a compact set of checked, relevant facts before each answer, and you can swap the underlying model without touching what depends on it.', callout: '<strong>One honest caveat.</strong> The recall numbers come from a mostly synthetic test corpus, which is what makes them a fair read of the method rather than any one model. Everything else runs in the deployed system today: swapping models behind one interface, the checked fact store, and sending each model only the facts it needs.' },
+  loom: { title: 'Give any model the facts before it answers', lead: 'A strong model still invents details when it lacks your organisation&rsquo;s knowledge. The Ontology Loom hands it a compact set of checked, relevant facts before each answer, and you can swap the underlying model without touching what depends on it.', callout: '<strong>One honest caveat.</strong> The recall numbers come from a mostly synthetic test corpus, and a copy-baseline check shows they measure how well facts are delivered, not independent reasoning. Everything else runs in the deployed system today: swapping models behind one interface, the checked fact store, and sending each model only the facts it needs.' },
   cases: { title: 'Coordinate work no single team can own', lead: 'Climate research, drug discovery and large productions all depend on organisations that must cooperate but can&rsquo;t pool every dataset or hand over control. Each keeps its own data and rules while sharing signed requests, approved findings and evidence across the group.' },
   competitive: { title: 'Connecting agents is common. Accountable coordination isn&rsquo;t.', lead: 'Most agent products can move messages between tools. Few can simultaneously prove identity, keep data with its owner, enforce human decisions, and check shared facts, all in the open, across organisations. That&rsquo;s the point.', callout: '<strong>The closest parallel.</strong> Block&rsquo;s Buzz is an open, Nostr-native platform where people and agents share channels and every action is signed. A serious team reaching the same foundation is a good sign for the direction. The piece it does not have is formal, checked reasoning. With owner-held data and immersive views, that is where VisionFlow is different.' },
   scaling: { title: 'Start with one operator, then grow without changing the rules', lead: 'Pilots that work for one expert often need a costly rebuild when a team or partner joins. VisionFlow uses the same identity, ownership and approval model for an individual, a team, and a federation of organisations.' },
@@ -225,14 +225,14 @@ const PANES = [
     'Running, with its checks. A change that would contradict the shared model is refused before it lands.',
     'Running in the browser. The latest check has more than thirteen thousand nodes on screen.',
     'The room-scale lab version of this worked. The portable version is in progress.',
-    'People approve or reject AI proposals with a signature today, for one kind of change: adding to the shared vocabulary. The final confirmation step after a merge is not yet wired.',
+    'People approve or reject AI proposals with a signature today, for one kind of change: adding to the shared vocabulary. The final confirmation after a merge is built, but needs an access token to be set up, and the whole path is not yet proven end to end.',
     'Running, with a fixed list of what agents may do and one guarded way in from the network.',
-    'Running and answering. No automated checks on the hosted build yet.',
+    'Running and answering, with automated checks on every change, passing as of 8 December.',
     'A new fact has gone the whole way through: proposed by an agent, approved by a person, published the same day.',
     'Tamper-evident records and shared custody are available today; stronger trust requires an independent audit.',
     'Balances, charges, exchange and token issuing work today on Bitcoin&rsquo;s test network. The estate runs its own Bitcoin node, and the Lightning rail is chosen and being wired in.',
     'Organisations can connect their own instances, but a full live test between two of them has not been run yet, so a single instance remains the supported setup.',
-    'Every night the code proposes one change to itself and a person decides whether to merge it. This happens here. Extending this to every part of the system is underway.',
+    'Every night the code proposes one change to itself and a person decides whether to merge it. This happens nightly on several repositories. Extending it to every part of the system is underway.',
     'The form on this page sends your message, encrypted in your browser, to DreamLab AI. Nothing is stored on this site.'
   ] },
   { id: 'substrates', sel: '.substrate-card ul', plains: [
@@ -250,7 +250,7 @@ const PANES = [
     'Every claim is checked against the rules as it is written. Anything malformed is turned away at the door, not caught later in review.',
     'Every recorded decision keeps a searchable trail: who claimed what, and when, is a simple lookup rather than a dig through logs.',
     'The network checks identity: each participant proves who they are before they can publish, so trust holds at the edges as well as the centre.',
-    'Two organisations can collaborate without a middleman. Trust is carried by each actor&rsquo;s own key. Each organisation keeps its own data.',
+    'Two organisations are meant to collaborate without a middleman. The parts exist, but a live test between two real instances has not been run yet. Trust is carried by each actor&rsquo;s own key, and each organisation keeps its own data.',
     'New knowledge reaches the shared model through one governed door. An agent proposes, a person approves, and only then is it published. It is checked for contradictions on the way in.',
     'The picture moves the way the work does. As agents act, each action is drawn as a line to the idea it touched, so activity is something you can see, not just log. Pulling related ideas together on screen is designed but not built yet.'
   ] },
@@ -290,7 +290,7 @@ const PANES = [
   { id: 'scaling', sel: '.scale-card p', plains: [
     'One workspace, running on its own: local storage, local decisions, privacy on by default. One key, minutes to deploy.',
     'Engine, forum, and agents run on a shared relay and common model with human oversight. Changes are gated by signed approvals.',
-    'Independent instances trust each other over the network. Each organisation keeps and hardens its own, with trust carried by identity, not shared infrastructure.'
+    'Independent instances are designed to trust each other over the network, though a live test between two of them is still to come. Each organisation keeps and hardens its own, with trust carried by identity, not shared infrastructure.'
   ] }
 ];
 
