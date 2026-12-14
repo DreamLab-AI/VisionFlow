@@ -2,20 +2,9 @@ import { initMesh } from './mesh-webgl.js';
 
 const MOBILE = () => matchMedia('(max-width: 768px)').matches;
 
-// One source of truth for the sixteen mobile sections. The index rows and the
-// rail pips are two renderings of this list, so they can never drift.
-const SECTIONS = [
-  ['hero', 'The offer'], ['questions', 'Straight answers'], ['problem', 'Problem'],
-  ['substrates', 'Six substrates'], ['guarantees', 'Guarantees'], ['immersive', 'Immersive'],
-  ['broker', 'Judgment Broker'], ['economic', 'Economics'], ['sidechains', 'Sidechain ideas'],
-  ['loom', 'Ontology Loom'],
-  ['cases', 'Case studies'], ['competitive', 'Landscape'], ['scaling', 'Scaling'],
-  ['doors', 'Your seat'], ['status', 'What ships'], ['estate', 'Nightly check'],
-  ['repos', 'Repositories']
-];
+// The section index and progress rail follow the document order.
+const SECTIONS = Array.from(document.querySelectorAll('main > section'));
 
-// Assigned by initSheet(); called from the sticky bar and the index footer.
-let openSheet = () => {};
 
 async function initMeshBackdrop() {
   const canvas = document.getElementById('mesh-gl');
@@ -122,32 +111,6 @@ function initNavScroll() {
   }, { passive: true });
 }
 
-// scrollIntoView({block:'start'}) lands section headings underneath the fixed
-// nav. Scroll to offsetTop minus the live nav height instead (fixes both surfaces).
-function scrollToTarget(target) {
-  const nav = document.getElementById('nav');
-  const navH = nav ? nav.offsetHeight : 64;
-  const y = target.getBoundingClientRect().top + window.pageYOffset - navH - 8;
-  window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-}
-
-function initSmoothScroll() {
-  document.querySelectorAll('a[href^="#"]').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      const href = link.getAttribute('href');
-      if (href === '#') return;
-      const target = document.querySelector(href);
-      if (target) {
-        e.preventDefault();
-        scrollToTarget(target);
-        history.replaceState(null, '', href);
-        const navLinks = document.getElementById('nav-links');
-        if (navLinks) navLinks.classList.remove('open');
-      }
-    });
-  });
-}
-
 function initBackgroundVideo() {
   if (MOBILE()) return; // the ambient video is dropped below 768px (CSS hides it; skip the decode)
   const video = document.getElementById('bg-video');
@@ -175,10 +138,10 @@ function initBackgroundVideo() {
 // Plain-English versions of each section intro (heading + lead). Sharp and
 // executive, not simplified to death — the same claim, in fewer moving parts.
 const PLAIN = {
-  questions: { title: 'What this is, on one screen', lead: 'Everything after this block is detail. This is the whole thing.' },
+  questions: { title: 'Seven questions about VisionFlow', lead: 'Find out who owns the data, what the software does and how to try it.' },
   doors: { title: 'Read the version written for you', lead: 'One system, three readers: the person who will use it, the engineer who will inherit it, and the person who has to sign it off.' },
   status: { title: 'What is real today', lead: 'Every claim on this page is either running, part-built or deliberately parked. This table says which, checked against the engineering record on 6 September 2026, with later rechecks dated in the table.' },
-  hero: { lead: 'AI agents now do real work, but most organisations can&rsquo;t say who authorised an action, what it drew on, or who owns the result. VisionFlow gives people and AI a shared, accountable way to work: data stays with its owner, key claims are checked, every decision is recorded, and anything consequential goes to a person.' },
+  hero: { lead: 'Your team keeps its own data. AI can use it to suggest changes. You decide what to approve, and your signature shows who made the decision.' },
   problem: { title: 'More AI means more coordination, not less', lead: 'Teams are wiring AI tools together faster than anyone can govern them. The result is duplicated work, invisible risk, and decisions no one can explain. VisionFlow wraps identity, ownership, and approval around the work itself. Independent tools cooperate without a new central bottleneck.', callout: '<strong>It is already happening.</strong> Most frontline AI use starts without management sign-off. Your people are stitching agents together and automating shortcuts on their own. The organisation is becoming an agentic mesh whether you planned it or not. The only real choice is whether it is governed.' },
   evolution: { title: 'AI stopped answering and started acting', lead: 'You can check a chatbot reply by reply. You can&rsquo;t check hundreds of linked decisions made by a swarm of agents. Plausible text is no longer a control. VisionFlow gives every agent the same checked vocabulary and rules and rejects contradictions before they become accepted facts.' },
   substrates: { title: 'Six focused services form one accountable workflow', lead: 'All-in-one AI platforms are convenient until you want to change a model, move your data or work with another organisation. VisionFlow keeps knowledge, agents, private data, human approval, delivery and grounding as separate services, joined by a shared identity. No single part has all the control.', callout: '<strong>The knowledge is public.</strong> An open corpus of more than 8,000 pages doubles as a formal, machine-checked vocabulary: readable on the web, rendered in 3D, and released for anyone to inspect. It is a testbed built to prove the method, not an encyclopaedia.' },
@@ -443,71 +406,57 @@ function initReadingSwitch() {
   });
 }
 
-// Full-screen index overlay (mobile). Replaces the hamburger dropdown: the same
-// nav-toggle button now opens a flat, numbered 01–12 list built from SECTIONS.
 function initIndex() {
-  const overlay = document.getElementById('m-index');
+  const dialog = document.getElementById('m-index');
   const toggle = document.getElementById('nav-toggle');
-  const list = overlay && overlay.querySelector('.m-index-list');
-  if (!overlay || !toggle || !list) return;
-  const main = document.getElementById('main-content');
-
-  list.innerHTML = SECTIONS.map(([id, label], i) =>
-    `<a class="m-index-row" href="#${id}"><span class="n">${String(i + 1).padStart(2, '0')}</span>` +
-    `<span class="l">${label}</span><span class="c" aria-hidden="true">&rarr;</span></a>`
-  ).join('');
-
-  let lastFocus = null;
-  function open() {
-    lastFocus = document.activeElement;
-    overlay.classList.add('open');
-    toggle.setAttribute('aria-expanded', 'true');
-    if (main) main.setAttribute('inert', '');
-    document.body.style.overflow = 'hidden';
-    // defer focus: the overlay is visibility:hidden until the .open style applies,
-    // and a visibility:hidden element cannot receive focus.
-    const first = overlay.querySelector('button, a');
-    if (first) requestAnimationFrame(() => requestAnimationFrame(() => first.focus()));
-    document.addEventListener('keydown', onKey);
-  }
-  function close() {
-    overlay.classList.remove('open');
-    toggle.setAttribute('aria-expanded', 'false');
-    if (main) main.removeAttribute('inert');
-    document.body.style.overflow = '';
-    document.removeEventListener('keydown', onKey);
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
-  }
-  function onKey(e) {
-    if (e.key === 'Escape') { close(); return; }
-    if (e.key !== 'Tab') return;
-    const f = overlay.querySelectorAll('a[href], button');
-    if (!f.length) return;
-    const first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  }
-
-  toggle.addEventListener('click', (e) => {
-    if (!MOBILE()) return; // the toggle is only visible <768px; desktop keeps the full nav
-    e.preventDefault();
-    overlay.classList.contains('open') ? close() : open();
+  const list = dialog.querySelector('.m-index-list');
+  SECTIONS.forEach((section, i) => {
+    const number = String(i + 1).padStart(2, '0');
+    const container = section.querySelector(':scope > .container');
+    if (container) container.dataset.num = number;
+    const row = document.createElement('a');
+    row.className = 'm-index-row';
+    row.href = '#' + section.id;
+    row.innerHTML = `<span class="n">${number}</span><span class="l"></span><span class="c" aria-hidden="true">→</span>`;
+    row.querySelector('.l').textContent = section.dataset.title;
+    list.appendChild(row);
   });
-  overlay.querySelector('.m-index-close').addEventListener('click', close);
+  toggle.addEventListener('click', () => {
+    dialog.showModal();
+    toggle.setAttribute('aria-expanded', 'true');
+  });
+  dialog.addEventListener('close', () => toggle.setAttribute('aria-expanded', 'false'));
+  dialog.querySelector('.m-index-close').addEventListener('click', () => dialog.close());
+  list.addEventListener('click', e => {
+    if (e.target.closest('a')) dialog.close();
+  });
+}
 
-  // rows own their navigation (close, then offset-scroll on the next frame so the
-  // body's overflow lock is lifted first) — the global smooth-scroll handler is
-  // not attached to them because initIndex runs after initSmoothScroll.
-  list.querySelectorAll('.m-index-row').forEach((a) => a.addEventListener('click', (e) => {
-    e.preventDefault();
-    const id = a.getAttribute('href');
-    close();
-    const target = document.querySelector(id);
-    if (target) requestAnimationFrame(() => { scrollToTarget(target); history.replaceState(null, '', id); });
-  }));
-
-  const contact = overlay.querySelector('.m-index-contact');
-  if (contact) contact.addEventListener('click', () => { close(); openSheet(); });
+// Project a Fibonacci sphere into three static SVG paths. The map links stay
+// usable independently of WebGL, scripts and motion preferences.
+function drawGlobe() {
+  const globe = document.querySelector('.globe-points');
+  const layers = ['', '', ''];
+  const count = 1800;
+  const angle = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < count; i++) {
+    const y = 1 - (2 * i + 1) / count;
+    const radius = Math.sqrt(1 - y * y);
+    const x = radius * Math.cos(i * angle);
+    const z = radius * Math.sin(i * angle);
+    if (x * x + y * y < 0.09) continue;
+    const depth = Math.floor((z + 1) * 1.5);
+    layers[depth] += `M${(x * 142).toFixed(1)} ${(y * 142).toFixed(1)}h.1`;
+  }
+  layers.forEach((d, i) => {
+    const dots = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    dots.setAttribute('d', d);
+    dots.setAttribute('stroke', '#ffcf80');
+    dots.setAttribute('stroke-linecap', 'round');
+    dots.setAttribute('stroke-width', 1.3 + i * .7);
+    dots.setAttribute('opacity', .22 + i * .33);
+    globe.appendChild(dots);
+  });
 }
 
 // Scroll progress: a top bar (fraction scrolled) + a right-edge rail whose active
@@ -519,7 +468,7 @@ function initProgress() {
 
   rail.innerHTML = SECTIONS.map(() => '<span></span>').join('');
   const pips = Array.prototype.slice.call(rail.children);
-  const secs = SECTIONS.map(([id]) => document.getElementById(id)).filter(Boolean);
+
 
   let ticking = false;
   function updateBar() {
@@ -538,11 +487,11 @@ function initProgress() {
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
       if (!en.isIntersecting) return;
-      const idx = secs.indexOf(en.target);
+      const idx = SECTIONS.indexOf(en.target);
       if (idx >= 0) pips.forEach((p, i) => p.classList.toggle('on', i === idx));
     });
   }, { rootMargin: '-50% 0px -50% 0px', threshold: 0 });
-  secs.forEach((s) => io.observe(s));
+  SECTIONS.forEach((s) => io.observe(s));
 }
 
 // Contact bottom sheet — the one primary action on mobile. The form inside it
@@ -572,11 +521,23 @@ function initSheet() {
   }
   function onKey(e) { if (e.key === 'Escape') close(); }
 
-  if (bar) bar.addEventListener('click', open);
+  if (bar) {
+    // Keep the map and inline contact form clear of the fixed action.
+    const visible = new Set();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      bar.closest('.m-bar').hidden = visible.size > 0;
+    });
+    observer.observe(document.getElementById('hero'));
+    observer.observe(document.getElementById('contact'));
+    bar.addEventListener('click', open);
+  }
   scrim.addEventListener('click', close);
   if (dismiss) dismiss.addEventListener('click', close);
   sheet.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
-  openSheet = open;
 }
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -907,13 +868,13 @@ function initSidechainCarousel() {
 
 document.addEventListener('DOMContentLoaded', () => {
   initNavScroll();
-  initSmoothScroll();     // binds #-anchors before initIndex builds its own rows
+  drawGlobe();
   initScrollReveal();
   initFigures();
   initDoors();            // before the reading switch, so the tab panels exist to be measured
   initSidechainCarousel();
-  initReadingSwitch();
   initIndex();
+  initReadingSwitch();
   initProgress();
   initSheet();
   initEstateHealth();     // async; the section renders at rest without it

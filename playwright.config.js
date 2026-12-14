@@ -24,6 +24,8 @@ const siteBaseURL = process.env.SITE_BASE_URL || `http://${isDockerRuntime() ? d
 
 export default defineConfig({
   testDir: './tests',
+  // The standalone governance suites execute on import and have their own runner.
+  testIgnore: '**/gates/**',
   timeout: 30_000,
   expect: {
     timeout: 5_000

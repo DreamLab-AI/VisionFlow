@@ -33,7 +33,7 @@ test('renders the complete VisionFlow landing page', async ({ page }) => {
 
   await page.goto('/');
   await expect(page).toHaveTitle(/VisionFlow/);
-  await expect(page.getByRole('heading', { level: 1, name: /Federated Human/i })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /AI agents.*Human control/i })).toBeVisible();
 
   for (const section of sections) {
     await expect(page.locator(`section#${section}`), `${section} section`).toHaveCount(1);
@@ -54,21 +54,12 @@ test('renders the complete VisionFlow landing page', async ({ page }) => {
 test('navigation exposes all primary page sections', async ({ page }) => {
   await page.goto('/');
 
-  // The desktop bar (#nav-links). The mobile index (#m-index) lists the same
-  // sections again, so the selector is scoped to the bar to keep each count at one.
   const expectedLinks = [
-    ['Problem', '#problem'],
-    ['Substrates', '#substrates'],
-    ['Dreaming', '#dreaming'],
-    ['Guarantees', '#guarantees'],
-    ['Immersive', '#immersive'],
-    ['Governance', '#broker'],
-    ['Sidechains', '#sidechains'],
-    ['Contact', '#contact'],
-    ['Grounding', '#loom'],
-    ['Landscape', '#competitive'],
-    ['Status', '#status'],
-    ['Repos', '#repos']
+    ['Architecture', '#substrates'],
+    ['Use cases', '#cases'],
+    ['Project status', '#status'],
+    ['Repositories', '#repos'],
+    ['Contact', '#contact']
   ];
 
   for (const [name, href] of expectedLinks) {
@@ -79,23 +70,42 @@ test('navigation exposes all primary page sections', async ({ page }) => {
   }
 });
 
-test('mobile index opens, lists every section and navigates', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('section index follows document order, restores focus and navigates', async ({ page }) => {
   await page.goto('/');
-
   const toggle = page.getByRole('button', { name: /toggle navigation/i });
   const overlay = page.locator('#m-index');
-  await expect(overlay).not.toHaveClass(/open/);
-
+  await expect(overlay).toBeHidden();
   await toggle.click();
-  await expect(overlay).toHaveClass(/open/);
+  await expect(overlay).toBeVisible();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(overlay.locator('a.m-index-row')).toHaveCount(17);
-
-  await overlay.locator('a[href="#repos"]').click();
-  await expect(overlay).not.toHaveClass(/open/);
+  const rows = overlay.locator('a.m-index-row');
+  await expect(rows).toHaveCount(sections.length);
+  expect(await rows.evaluateAll(links => links.map(link => link.hash.slice(1)))).toEqual(sections);
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await overlay.locator('a[href="#evolution"]').click();
+  await expect(overlay).toBeHidden();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(page).toHaveURL(/#repos$/);
+  await expect(page).toHaveURL(/#evolution$/);
+  await expect(page.locator('#evolution h2').first()).toBeInViewport();
+});
+
+test('each system on the map links to its own architecture card', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const links = page.locator('.system-map a');
+  await expect(links).toHaveCount(6);
+  for (const link of await links.all()) {
+    const card = page.locator(await link.getAttribute('href'));
+    await expect(card.locator('h3')).toHaveText(await link.innerText());
+  }
+  await links.first().click();
+  await expect(page.locator('#system-visionclaw')).toBeFocused();
+  await expect(page.locator('#system-visionclaw h3')).toBeInViewport();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(links.first()).toBeInViewport();
 });
 
 test('reading switch swaps technical copy for plain English and back', async ({ page }) => {

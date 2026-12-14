@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en-GB" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VisionFlow: Coordination Engineering for Federated Human-AI Intelligence</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e0e11'/%3E%3Cpath d='M16 4l10 12-10 12L6 16z' fill='%23ffd700'/%3E%3C/svg%3E" />
-  <meta name="description" content="VisionFlow is a coordination harness for federated human-AI intelligence. Self-sovereign data, formal reasoning, cryptographic provenance, human-in-the-loop governance." />
+  <meta name="description" content="VisionFlow connects knowledge graphs, AI agents and human approval. Explore the six open-source systems, see what works today and inspect the code." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta property="og:title" content="VisionFlow: Coordination Engineering" />
   <meta property="og:site_name" content="VisionFlow" />
-  <meta property="og:description" content="Federated coordination, self-sovereign data, formal reasoning, cryptographic provenance, human-in-the-loop governance." />
+  <meta property="og:description" content="VisionFlow connects knowledge graphs, AI agents and human approval. Explore the six open-source systems, see what works today and inspect the code." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.visionflow.info" />
   <meta property="og:image" content="https://www.visionflow.info/img/og-card.png" />
@@ -19,12 +19,13 @@
   <meta property="og:locale" content="en_GB" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="VisionFlow: Coordination Engineering" />
-  <meta name="twitter:description" content="Federated coordination, self-sovereign data, formal reasoning, cryptographic provenance, human-in-the-loop governance." />
+  <meta name="twitter:description" content="VisionFlow connects knowledge graphs, AI agents and human approval. Explore the six open-source systems, see what works today and inspect the code." />
   <meta name="twitter:image" content="https://www.visionflow.info/img/og-card.png" />
   <meta name="twitter:image:alt" content="VisionFlow coordination harness — live knowledge-graph visualisation." />
   <link rel="canonical" href="https://www.visionflow.info" />
   <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/styles.css" />
+  <noscript><style>.reveal { opacity: 1; transform: none; } #nav-toggle { display: none; }</style></noscript>
   <script type="application/ld+json">
   {"@context":"https://schema.org",
    "@type":"Organization",
@@ -66,30 +67,23 @@
     <source src="video/visionclaw.mp4" type="video/mp4" />
   </video>
 
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <!-- Navigation -->
-  <nav id="nav" class="nav">
+  <nav id="nav" class="nav" aria-label="Main">
     <div class="nav-inner">
       <a href="#hero" class="nav-brand">
         <span class="brand-icon">&#x25C8;</span> VisionFlow
       </a>
-      <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" id="nav-toggle">
+      <div id="nav-links" class="nav-links">
+        <a href="#substrates">Architecture</a>
+        <a href="#cases">Use cases</a>
+        <a href="#status">Project status</a>
+        <a href="#repos">Repositories</a>
+        <a href="#contact" class="nav-cta">Contact</a>
+      </div>
+      <button class="nav-toggle" aria-label="Toggle navigation" aria-controls="m-index" aria-haspopup="dialog" aria-expanded="false" id="nav-toggle">
         <span></span><span></span><span></span>
       </button>
-      <div id="nav-links" class="nav-links">
-        <a href="#problem">Problem</a>
-        <a href="#substrates">Substrates</a>
-        <a href="#dreaming">Dreaming</a>
-        <a href="#guarantees">Guarantees</a>
-        <a href="#immersive">Immersive</a>
-        <a href="#broker">Governance</a>
-        <a href="#sidechains">Sidechains</a>
-        <a href="#contact">Contact</a>
-        <a href="#loom">Grounding</a>
-        <a href="#competitive">Landscape</a>
-        <a href="#status">Status</a>
-        <a href="#repos">Repos</a>
-        <a href="https://www.dreamlab-ai.com" target="_blank" rel="noopener" class="nav-cta">DreamLab AI &rarr;</a>
-      </div>
     </div>
   </nav>
 
@@ -97,8 +91,8 @@
   <div class="m-progress" aria-hidden="true"><span></span></div>
   <div class="m-rail" aria-hidden="true"></div>
 
-  <!-- Mobile full-screen index (rows populated by main.js) -->
-  <div id="m-index" role="dialog" aria-modal="true" aria-label="Site index">
+  <!-- Full section index (rows populated by main.js) -->
+  <dialog id="m-index" aria-label="Site index">
     <div class="m-index-head">
       <span class="nav-brand"><span class="brand-icon">&#x25C8;</span> VisionFlow</span>
       <button class="m-index-close" type="button" aria-label="Close index">&#x2715;</button>
@@ -110,37 +104,65 @@
       <a href="https://www.dreamlab-ai.com" target="_blank" rel="noopener">DreamLab AI &rarr;</a>
       <a href="https://narrativegoldmine.com" target="_blank" rel="noopener">narrativegoldmine.com &rarr;</a>
     </div>
-    <div class="m-index-foot"><button type="button" class="m-index-contact">Talk to us &rarr;</button></div>
-  </div>
+  </dialog>
 
-  <main id="main-content">
+  <main id="main-content" tabindex="-1">
   <!-- Hero Section -->
-  <section id="hero" class="hero">
-    <div class="hero-content" data-num="01">
-      <h1>Federated Human&ndash;AI<br/>Intelligence</h1>
-      <p class="hero-sub"><span class="hero-m-drop">Coordination engineering is the discipline of designing systems that reliably orchestrate autonomous agents across heterogeneous substrates. </span>As AI collapses the cost of routing work, the human is promoted from router to judgment broker. Thin agents on a shared formal semantic layer<span class="hero-m-drop"> (the architecture the industry now calls neurosymbolic), with self-sovereign data, cryptographic provenance, and human-in-the-loop governance.</span><span class="hero-m-only">, with self-sovereign data and cryptographic provenance.</span></p>
-      <div class="hero-actions">
-        <a href="#substrates" class="btn btn-primary">Explore the Architecture</a>
-        <a href="https://github.com/DreamLab-AI/VisionFlow" target="_blank" rel="noopener" class="btn btn-ghost">View on GitHub &rarr;</a>
+  <section id="hero" data-title="Overview" class="hero">
+    <div class="hero-layout">
+      <div class="hero-content">
+        <p class="hero-kicker">Open-source AI infrastructure</p>
+        <h1>AI agents.<br><span>Human control.</span></h1>
+        <p class="hero-sub">VisionFlow connects AI agents to your knowledge graph. You control access to the data, review proposed changes and sign decisions with your own key.</p>
+        <div class="hero-actions">
+          <a href="#substrates" class="btn btn-primary">Explore the architecture <span aria-hidden="true">↓</span></a>
+          <a href="https://github.com/DreamLab-AI/VisionFlow" target="_blank" rel="noopener" class="btn btn-ghost">View on GitHub <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
-      <div class="hero-stats">
-        <div class="stat"><span class="stat-num">6</span><span class="stat-label">Federated Substrates</span></div>
-        <div class="stat"><span class="stat-num">80+</span><span class="stat-label">CUDA Kernels</span></div>
-        <div class="stat"><span class="stat-num">6,400+</span><span class="stat-label">Lines of CUDA</span></div>
-      </div>
+      <nav class="system-map" aria-label="Explore the six systems">
+        <svg viewBox="-300 -250 600 500" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="core-light">
+              <stop stop-color="#f7b55a" stop-opacity=".36"/>
+              <stop offset=".52" stop-color="#af712d" stop-opacity=".10"/>
+              <stop offset="1" stop-color="#aa7020" stop-opacity="0"/>
+            </radialGradient>
+            <ellipse id="orbit" rx="246" ry="97"/>
+          </defs>
+          <circle r="242" fill="url(#core-light)"/>
+          <g fill="none" stroke="#efba68">
+            <circle r="194" stroke-opacity=".4" stroke-dasharray="1 6"/>
+            <circle r="164" stroke-opacity=".2"/>
+            <g stroke-opacity=".55">
+              <use href="#orbit"/>
+              <use href="#orbit" transform="rotate(60)"/>
+              <use href="#orbit" transform="rotate(-60)"/>
+            </g>
+          </g>
+          <g class="globe-points" fill="none"></g>
+          <path d="M0 -36L36 0 0 36 -36 0Z M0 -24L24 0 0 24 -24 0Z" fill="none" stroke="#ffe2a2" stroke-width="2"/>
+          <path d="M0 -14L14 0 0 14 -14 0Z" fill="#fff1cd"/>
+        </svg>
+        <a href="#system-visionclaw">VisionClaw</a>
+        <a href="#system-agentbox">agentbox</a>
+        <a href="#system-solid">solid-pod-rs</a>
+        <a href="#system-forum">nostr-rust-forum</a>
+        <a href="#system-edge">DreamLab Edge</a>
+        <a href="#system-loom">Ontology Loom</a>
+      </nav>
     </div>
-    <a href="#questions" class="scroll-cue" aria-label="Scroll to enter the mesh">
-      <span>Enter the mesh</span>
-      <span class="scroll-cue-arrow">&darr;</span>
+    <a href="#questions" class="scroll-cue">
+      <span>Quick overview</span>
+      <span class="scroll-cue-arrow" aria-hidden="true">&darr;</span>
     </a>
   </section>
 
   <!-- Straight answers -->
-  <section id="questions" class="section section-dark">
-    <div class="container reveal" data-num="02">
+  <section id="questions" data-title="Seven questions" class="section section-dark">
+    <div class="container reveal">
       <span class="section-tag">Short version</span>
-      <h2>Seven questions, answered once</h2>
-      <p class="section-lead">Everything below expands on these questions. If you read nothing else, read this.</p>
+      <h2>VisionFlow in seven questions</h2>
+      <p class="section-lead">Start here for the essentials, from data ownership to what you can run today.</p>
 
       <div class="q-grid">
         <div class="q-card">
@@ -180,8 +202,8 @@
   </section>
 
   <!-- The Problem -->
-  <section id="problem" class="section">
-    <div class="container reveal" data-num="03">
+  <section id="problem" data-title="The problem" class="section">
+    <div class="container reveal">
       <span class="section-tag">Problem</span>
       <h2>Hard problems share a common shape</h2>
       <p class="section-lead">Climate modelling, drug discovery, organisational transformation, creative production at scale. Problems like these need diverse intelligence to collaborate across trust boundaries. They play out at scales where centralised coordination breaks down.</p>
@@ -216,7 +238,7 @@
   </section>
 
   <!-- Evolution Line -->
-  <section id="evolution" class="section section-figure">
+  <section id="evolution" data-title="Evolution" class="section section-figure">
     <div class="container reveal">
       <span class="section-tag">Evolution Line</span>
       <h2>From LLM to coordination harness</h2>
@@ -272,10 +294,10 @@
   </section>
 
   <!-- Six Substrates -->
-  <section id="substrates" class="section">
-    <div class="container reveal" data-num="04">
+  <section id="substrates" data-title="Architecture" class="section">
+    <div class="container reveal">
       <span class="section-tag">Six Substrates, One Identity</span>
-      <h2>Six independent systems mesh through one cryptographic identity spine</h2>
+      <h2>Six systems share one digital identity</h2>
 
       <div class="identity-callout">
         <code>did:nostr:&lt;hex-pubkey&gt;</code>
@@ -283,7 +305,7 @@
       </div>
 
       <div class="substrate-grid">
-        <div class="substrate-card" style="--accent: var(--cyan)">
+        <div id="system-visionclaw" class="substrate-card" tabindex="-1" style="--accent: var(--cyan)">
           <div class="substrate-header">
             <span class="substrate-icon">&#x2B22;</span>
             <h3>VisionClaw</h3>
@@ -301,7 +323,7 @@
           <a href="https://github.com/DreamLab-AI/VisionClaw" target="_blank" rel="noopener" class="substrate-link">View Repo &rarr;</a>
         </div>
 
-        <div class="substrate-card" style="--accent: var(--purple)">
+        <div id="system-agentbox" class="substrate-card" tabindex="-1" style="--accent: var(--purple)">
           <div class="substrate-header">
             <span class="substrate-icon">&#x2B22;</span>
             <h3>agentbox</h3>
@@ -320,7 +342,7 @@
           <a href="https://github.com/DreamLab-AI/agentbox" target="_blank" rel="noopener" class="substrate-link">View Repo &rarr;</a>
         </div>
 
-        <div class="substrate-card" style="--accent: var(--emerald)">
+        <div id="system-solid" class="substrate-card" tabindex="-1" style="--accent: var(--emerald)">
           <div class="substrate-header">
             <span class="substrate-icon">&#x2B22;</span>
             <h3>solid-pod-rs</h3>
@@ -338,7 +360,7 @@
           <a href="https://github.com/DreamLab-AI/solid-pod-rs" target="_blank" rel="noopener" class="substrate-link">View Repo &rarr;</a>
         </div>
 
-        <div class="substrate-card" style="--accent: var(--amber)">
+        <div id="system-forum" class="substrate-card" tabindex="-1" style="--accent: var(--amber)">
           <div class="substrate-header">
             <span class="substrate-icon">&#x2B22;</span>
             <h3>nostr-rust-forum</h3>
@@ -354,7 +376,7 @@
           <a href="https://github.com/DreamLab-AI/nostr-rust-forum" target="_blank" rel="noopener" class="substrate-link">View Repo &rarr;</a>
         </div>
 
-        <div class="substrate-card" style="--accent: var(--crimson)">
+        <div id="system-edge" class="substrate-card" tabindex="-1" style="--accent: var(--crimson)">
           <div class="substrate-header">
             <span class="substrate-icon">&#x2B22;</span>
             <h3>DreamLab Edge</h3>
@@ -370,7 +392,7 @@
           <a href="https://github.com/DreamLab-AI/dreamlab-ai-website" target="_blank" rel="noopener" class="substrate-link">View Repo &rarr;</a>
         </div>
 
-        <div class="substrate-card" style="--accent: var(--gold)">
+        <div id="system-loom" class="substrate-card" tabindex="-1" style="--accent: var(--gold)">
           <div class="substrate-header">
             <span class="substrate-icon">&#x2B22;</span>
             <h3>Ontology Loom</h3>
@@ -435,7 +457,7 @@
   </section>
 
   <!-- Dreaming — the mesh improves itself nightly, human-merged -->
-  <section id="dreaming" class="section">
+  <section id="dreaming" data-title="Dreaming" class="section">
     <div class="container reveal">
       <span class="section-tag">Self-improvement</span>
       <h2>The mesh improves itself nightly, human-merged</h2>
@@ -444,8 +466,8 @@
   </section>
 
   <!-- Guarantees — the hard parts, running in the live path -->
-  <section id="guarantees" class="section">
-    <div class="container reveal" data-num="05">
+  <section id="guarantees" data-title="Guarantees" class="section">
+    <div class="container reveal">
       <span class="section-tag">Verifiable by Construction</span>
       <h2>Guarantees that hold at runtime</h2>
       <p class="section-lead">Coordination promises are only as good as their guarantees in production. These are the parts that are hardest to fake and easiest to hand-wave past. In VisionFlow these run in the live path.</p>
@@ -540,8 +562,8 @@
   </section>
 
   <!-- Immersive Telecollaboration -->
-  <section id="immersive" class="section">
-    <div class="container reveal" data-num="06">
+  <section id="immersive" data-title="Immersive tools" class="section">
+    <div class="container reveal">
       <span class="section-tag">Immersive Telecollaboration</span>
       <h2>Walk through the knowledge graph</h2>
       <p class="section-lead">VisionClaw grew out of 15 years of immersive data research at the University of Salford’s Centre for Virtual Environments. Dr John O’Hare designed and ran the Octave Multimodal Lab and gained a PhD in telecollaboration. Prof Rob Aspin’s research pioneered the stereoscopic CAVE infrastructure. Walking through data and reaching into graph structures at room scale shaped VisionClaw’s force-directed engine, its physics model, and its interaction design.</p>
@@ -604,8 +626,8 @@
   </section>
 
   <!-- Judgment Broker -->
-  <section id="broker" class="section section-dark">
-    <div class="container reveal" data-num="07">
+  <section id="broker" data-title="Governance" class="section section-dark">
+    <div class="container reveal">
       <span class="section-tag">Judgment Broker</span>
       <h2>Human-in-the-loop governance that accelerates, not blocks</h2>
       <p class="section-lead">The Judgment Broker is not a component in any single repository. It is an emergent property of agents, humans, a knowledge graph and a relay mesh, coordinating through shared cryptographic identity. Agents publish through Agentbox. Humans decide through the forum. Knowledge is gated through VisionClaw. Provenance is anchored in sovereign pods.</p>
@@ -685,8 +707,8 @@
   </section>
 
   <!-- Economic Case -->
-  <section id="economic" class="section">
-    <div class="container reveal" data-num="08">
+  <section id="economic" data-title="Economics" class="section">
+    <div class="container reveal">
       <span class="section-tag">Economic Case</span>
       <h2>Why extreme token consumption against hard problems is rational</h2>
 
@@ -741,8 +763,8 @@
   </section>
 
   <!-- Sidechain ideas: early suggestions, one card at a time -->
-  <section id="sidechains" class="section section-dark">
-    <div class="container reveal" data-num="09">
+  <section id="sidechains" data-title="Sidechains" class="section section-dark">
+    <div class="container reveal">
       <span class="section-tag">Early ideas &middot; Sidechains</span>
       <h2>What a sidechain wallet might do for an agent</h2>
       <p class="section-lead">Every agent already holds a <code>did:nostr</code> key that is also a wallet on the estate’s own sidechain: <a href="https://github.com/DreamLab-AI/sidestr-rs" target="_blank" rel="noopener">sidestr-rs</a>, a Rust port of Melvin Carvalho’s <a href="https://github.com/sidestr/spec" target="_blank" rel="noopener">sidestr</a>. The following are early suggestions for what this enables, each marked with how far along it is.</p>
@@ -816,8 +838,8 @@
   </section>
 
   <!-- Ontology Evidence -->
-  <section id="loom" class="section section-figure">
-    <div class="container reveal" data-num="10">
+  <section id="loom" data-title="Ontology Loom" class="section section-figure">
+    <div class="container reveal">
       <span class="section-tag">Grounding &amp; Serving Node</span>
       <h2>The Ontology Loom: measured grounding behind a model-swappable fa&ccedil;ade</h2>
       <p>The <a href="https://github.com/DreamLab-AI/loom" target="_blank" rel="noopener" style="color:var(--gold)">Ontology Loom</a> selects corpus material for model context and reports the generation and policy under which that material was served. The measured grounding results apply to the identified datasets, models and prompts used in that evaluation. The input-exposure control demonstrates why high recall alone does not establish reasoning beyond facts already shown to a model, or the absence of it. See the <a href="https://github.com/DreamLab-AI/loom/blob/main/docs/research/README.md" target="_blank" rel="noopener" style="color:var(--gold)">current research index</a> for the manuscript, controls and limits. No content-specificity or universal model-performance claim follows from the older headline score. Corpus consistency checks and answer-quality evaluation are separate.</p>
@@ -871,8 +893,8 @@
   </section>
 
   <!-- Case Studies -->
-  <section id="cases" class="section section-dark">
-    <div class="container reveal" data-num="11">
+  <section id="cases" data-title="Use cases" class="section section-dark">
+    <div class="container reveal">
       <span class="section-tag">Real-World Scenarios</span>
       <h2>Federated problem-solving across trust boundaries</h2>
 
@@ -911,8 +933,8 @@
   </section>
 
   <!-- Competitive Landscape -->
-  <section id="competitive" class="section">
-    <div class="container reveal" data-num="12">
+  <section id="competitive" data-title="Landscape" class="section">
+    <div class="container reveal">
       <span class="section-tag">Landscape &middot; 2026</span>
       <h2>The frontier shifted to coordination guarantees</h2>
       <p class="section-lead">Through 2025&ndash;2026 the industry standardised how agents talk: Anthropic&rsquo;s MCP and Google&rsquo;s A2A, now both stewarded by the Linux Foundation&rsquo;s Agentic AI Foundation. &ldquo;Having agents&rdquo; is table stakes. The real question is coordination: who each actor cryptographically <em>is</em>, who owns the data, how decisions are governed and audited, whether reasoning is formally grounded or merely generated, and whether organisations federate without a central authority. On those axes the field thins fast.</p>
@@ -975,8 +997,8 @@
   </section>
 
   <!-- Scaling Model -->
-  <section id="scaling" class="section section-dark">
-    <div class="container reveal" data-num="13">
+  <section id="scaling" data-title="Scaling" class="section section-dark">
+    <div class="container reveal">
       <span class="section-tag">Scaling Model</span>
       <h2>Scaling along three axes with one architecture</h2>
 
@@ -1004,8 +1026,8 @@
   </section>
 
   <!-- Three doors -->
-  <section id="doors" class="section">
-    <div class="container reveal" data-num="14">
+  <section id="doors" data-title="Getting started" class="section">
+    <div class="container reveal">
       <span class="section-tag">Three doors</span>
       <h2>One system, explained for your seat</h2>
       <p class="section-lead">Choose the description that matches how you will come to it.</p>
@@ -1102,8 +1124,8 @@
   </section>
 
   <!-- What ships today -->
-  <section id="status" class="section section-dark">
-    <div class="container reveal" data-num="15">
+  <section id="status" data-title="Project status" class="section section-dark">
+    <div class="container reveal">
       <span class="section-tag">Built, in progress, deferred</span>
       <h2>What ships today, and what does not</h2>
       <p class="section-lead">A page like this is worth reading only if it also says what does not exist yet. Here is the shape of the estate as the engineering record states it, verified against source on 6 September 2026 (rows that name a later date were rechecked then), with maturity words from the ADR-002 ladder. The compatibility matrix adds a caveat worth repeating: deployed compatibility is not certified without a current instance receipt.</p>
@@ -1185,8 +1207,8 @@
   </section>
 
   <!-- Nightly estate check -->
-  <section id="estate" class="section">
-    <div class="container reveal" data-num="16">
+  <section id="estate" data-title="Nightly checks" class="section">
+    <div class="container reveal">
       <span class="section-tag">Nightly estate check</span>
       <h2>Every repository, every night</h2>
       <p class="section-lead">Health checks cover every repository in the estate: CI status on the default branch, open pull requests, latest release, last commit, public surface reachability and published registry versions. They are collected by <a href="https://github.com/DreamLab-AI/VisionFlow/blob/main/.github/workflows/estate-health.yml" target="_blank" rel="noopener">a workflow that runs at 02:30 UTC</a> and committed as data. What you are reading is that committed snapshot, deployed through the same publication gates as this page. It is not a live query made while you scroll through it. The dream cycle reads the same file at 03:00. A repository that is red here becomes a hypothesis the next night.</p>
@@ -1200,8 +1222,8 @@
   </section>
 
   <!-- Repository Map -->
-  <section id="repos" class="section">
-    <div class="container reveal" data-num="17">
+  <section id="repos" data-title="Repositories" class="section">
+    <div class="container reveal">
       <span class="section-tag">Repository Map</span>
       <h2>The estate: independent substrates, shared tools and supporting studies</h2>
 
@@ -1280,7 +1302,7 @@
     </div>
   </section>
 
-  <section id="contact" class="section contact-section">
+  <section id="contact" data-title="Contact" class="section contact-section">
     <div class="container">
       <h2 class="section-title">Talk to us</h2>
       <p class="contact-lead">Tell us the problem you can&rsquo;t coordinate. We reply from DreamLab AI, the studio behind VisionFlow, not a CRM.</p>
@@ -1327,7 +1349,7 @@
   </footer>
 
   <!-- Mobile sticky action bar + contact sheet -->
-  <div class="m-bar"><button id="m-contact" type="button">Talk to us &rarr;</button></div>
+  <div class="m-bar" hidden><button id="m-contact" type="button">Talk to us &rarr;</button></div>
   <div class="m-scrim"></div>
   <div id="m-sheet" role="dialog" aria-modal="true" aria-label="Talk to us">
     <div class="m-sheet-grab" aria-hidden="true"></div>
