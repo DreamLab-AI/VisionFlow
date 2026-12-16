@@ -1,20 +1,20 @@
 {
   "schema": "visionflow.estate-health/1",
-  "generated_at": "2026-12-15T21:54:58.259Z",
+  "generated_at": "2026-12-16T13:37:25.204Z",
   "generator": {
-    "revision": "199c90ae531eddd5f769e15c796a54a335ed76b7",
-    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/49656913181",
+    "revision": "e63523306c720476748bf827ce16f684704ab48f",
+    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/49809519909",
     "collector": "scripts/estate-health.mjs"
   },
   "summary": {
     "repos": 22,
-    "green": 16,
-    "red": 2,
+    "green": 17,
+    "red": 1,
     "amber": 0,
     "none": 2,
     "exempt": 0,
     "unreadable": 2,
-    "open_prs": 17,
+    "open_prs": 15,
     "surfaces_ok": 6,
     "surfaces_total": 6
   },
@@ -30,11 +30,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "199c90ae531eddd5f769e15c796a54a335ed76b7",
-        "short": "199c90a",
-        "date": "2026-12-14T17:45:12Z",
-        "message": "chore(estate-health): nightly snapshot 2026-12-14 — 16/22 green",
-        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/199c90ae531eddd5f769e15c796a54a335ed76b7"
+        "sha": "e63523306c720476748bf827ce16f684704ab48f",
+        "short": "e635233",
+        "date": "2026-12-15T21:54:58Z",
+        "message": "chore(estate-health): nightly snapshot 2026-12-15 — 16/22 green",
+        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/e63523306c720476748bf827ce16f684704ab48f"
       },
       "ci": {
         "state": "green",
@@ -57,8 +57,8 @@
             "workflow": "Deploy to GitHub Pages",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/49351622680",
-            "updated_at": "2026-12-14T17:45:52Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/49657030018",
+            "updated_at": "2026-12-15T21:55:43Z"
           },
           {
             "workflow": "Diagrams-as-code index gate",
@@ -78,8 +78,8 @@
             "workflow": "Nightly estate health",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/49351493590",
-            "updated_at": "2026-12-14T17:45:19Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/49656913181",
+            "updated_at": "2026-12-15T21:55:05Z"
           }
         ]
       },
@@ -962,26 +962,26 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "ea500668a33065b81294487aeab24a6de7322811",
-        "short": "ea50066",
-        "date": "2026-12-15T21:11:08Z",
-        "message": "stratum tui: make the host-side check stratum connect makes (#162)",
-        "url": "https://github.com/DreamLab-AI/stratum/commit/ea500668a33065b81294487aeab24a6de7322811"
+        "sha": "d27e35e6e00556c0589d7af55a5426f9510b8a1f",
+        "short": "d27e35e",
+        "date": "2026-12-16T12:37:04Z",
+        "message": "Return the HP Loom routes to Qwen4 and record the DeepSeek evaluation",
+        "url": "https://github.com/DreamLab-AI/stratum/commit/d27e35e6e00556c0589d7af55a5426f9510b8a1f"
       },
       "ci": {
-        "state": "red",
+        "state": "green",
         "runs": [
           {
             "workflow": "ci",
-            "conclusion": "failure",
+            "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/stratum/actions/runs/49648369029",
-            "updated_at": "2026-12-15T21:53:38Z"
+            "url": "https://github.com/DreamLab-AI/stratum/actions/runs/49798244373",
+            "updated_at": "2026-12-16T13:19:56Z"
           }
         ]
       },
-      "open_prs": 2,
-      "open_issues": 12,
+      "open_prs": 0,
+      "open_issues": 11,
       "release": null,
       "pages": null,
       "notes": []
@@ -994,7 +994,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 294,
+      "latency_ms": 227,
       "note": null
     },
     {
@@ -1003,7 +1003,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 186,
+      "latency_ms": 152,
       "note": null
     },
     {
@@ -1012,7 +1012,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/ld+json",
-      "latency_ms": 183,
+      "latency_ms": 144,
       "note": null
     },
     {
@@ -1021,7 +1021,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/json; charset=utf-8",
-      "latency_ms": 194,
+      "latency_ms": 155,
       "note": "classes=9900 pages=9898 nodes=9900"
     },
     {
@@ -1030,7 +1030,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 741,
+      "latency_ms": 151,
       "note": null
     },
     {
@@ -1039,7 +1039,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/octet-stream",
-      "latency_ms": 793,
+      "latency_ms": 2225,
       "note": null
     }
   ],
