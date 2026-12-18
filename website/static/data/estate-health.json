@@ -1,20 +1,20 @@
 {
   "schema": "visionflow.estate-health/1",
-  "generated_at": "2026-12-17T08:40:10.542Z",
+  "generated_at": "2026-12-18T08:33:22.894Z",
   "generator": {
-    "revision": "a20dce7272631a5020ae192cff10e77a14b1ecc7",
-    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/50012289650",
+    "revision": "ca4d2186290df99116ca98b167baac2610b51f92",
+    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/50257737421",
     "collector": "scripts/estate-health.mjs"
   },
   "summary": {
     "repos": 22,
-    "green": 17,
+    "green": 16,
     "red": 1,
-    "amber": 0,
+    "amber": 1,
     "none": 2,
     "exempt": 0,
     "unreadable": 2,
-    "open_prs": 15,
+    "open_prs": 16,
     "surfaces_ok": 6,
     "surfaces_total": 6
   },
@@ -30,11 +30,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "a20dce7272631a5020ae192cff10e77a14b1ecc7",
-        "short": "a20dce7",
-        "date": "2026-12-16T13:37:25Z",
-        "message": "chore(estate-health): nightly snapshot 2026-12-16 — 17/22 green",
-        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/a20dce7272631a5020ae192cff10e77a14b1ecc7"
+        "sha": "ca4d2186290df99116ca98b167baac2610b51f92",
+        "short": "ca4d218",
+        "date": "2026-12-17T08:40:10Z",
+        "message": "chore(estate-health): nightly snapshot 2026-12-17 — 17/22 green",
+        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/ca4d2186290df99116ca98b167baac2610b51f92"
       },
       "ci": {
         "state": "green",
@@ -57,8 +57,8 @@
             "workflow": "Deploy to GitHub Pages",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/49809632382",
-            "updated_at": "2026-12-16T13:38:08Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/50012390256",
+            "updated_at": "2026-12-17T08:41:01Z"
           },
           {
             "workflow": "Diagrams-as-code index gate",
@@ -78,8 +78,8 @@
             "workflow": "Nightly estate health",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/49809519909",
-            "updated_at": "2026-12-16T13:37:31Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/50012289650",
+            "updated_at": "2026-12-17T08:40:17Z"
           }
         ]
       },
@@ -809,7 +809,7 @@
           }
         ]
       },
-      "open_prs": 5,
+      "open_prs": 6,
       "open_issues": 0,
       "release": null,
       "pages": null,
@@ -962,26 +962,26 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "5595b96c210976c66a64e5742669c90922f9d215",
-        "short": "5595b96",
-        "date": "2026-12-16T16:33:03Z",
-        "message": "Record the third alpha.28 migration and document telemetry upgrades",
-        "url": "https://github.com/DreamLab-AI/stratum/commit/5595b96c210976c66a64e5742669c90922f9d215"
+        "sha": "8dd3c4d728d86ec426dfa132b2a86b6a9b5a5896",
+        "short": "8dd3c4d",
+        "date": "2026-12-18T08:02:22Z",
+        "message": "Refresh the image lock file for the memory crate's hex and sha2 dependencies",
+        "url": "https://github.com/DreamLab-AI/stratum/commit/8dd3c4d728d86ec426dfa132b2a86b6a9b5a5896"
       },
       "ci": {
-        "state": "green",
+        "state": "amber",
         "runs": [
           {
             "workflow": "ci",
-            "conclusion": "success",
-            "status": "completed",
-            "url": "https://github.com/DreamLab-AI/stratum/actions/runs/49847460632",
-            "updated_at": "2026-12-16T17:15:30Z"
+            "conclusion": null,
+            "status": "in_progress",
+            "url": "https://github.com/DreamLab-AI/stratum/actions/runs/50253138741",
+            "updated_at": "2026-12-18T08:02:45Z"
           }
         ]
       },
       "open_prs": 0,
-      "open_issues": 11,
+      "open_issues": 5,
       "release": null,
       "pages": null,
       "notes": []
@@ -994,7 +994,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 141,
+      "latency_ms": 83,
       "note": null
     },
     {
@@ -1003,7 +1003,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 118,
+      "latency_ms": 67,
       "note": null
     },
     {
@@ -1012,7 +1012,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/ld+json",
-      "latency_ms": 119,
+      "latency_ms": 69,
       "note": null
     },
     {
@@ -1021,7 +1021,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/json; charset=utf-8",
-      "latency_ms": 125,
+      "latency_ms": 86,
       "note": "classes=9900 pages=9898 nodes=9900"
     },
     {
@@ -1030,7 +1030,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 186,
+      "latency_ms": 128,
       "note": null
     },
     {
@@ -1039,7 +1039,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/octet-stream",
-      "latency_ms": 178,
+      "latency_ms": 269,
       "note": null
     }
   ],
