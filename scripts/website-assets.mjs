@@ -153,7 +153,8 @@ function stage() {
     let files = 0; let bytes = 0;
     const names = statSync(src).isDirectory()
       ? readdirSync(src, { withFileTypes: true })
-        .filter((e) => e.isFile() && matchesInclude(e.name, g.include))
+        .filter((e) => e.isFile() && matchesInclude(e.name, g.include)
+          && !(g.exclude || []).includes(e.name))
         .map((e) => e.name)
       : [];
     for (const name of names) {

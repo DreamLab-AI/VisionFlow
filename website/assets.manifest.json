@@ -4,28 +4,94 @@
   "site_root": "static",
   "output": "dist",
   "required": [
-    { "dest": "index.html", "why": "the page itself" },
-    { "dest": "CNAME", "why": "custom-domain binding for GitHub Pages (www.visionflow.info)" },
-    { "dest": "robots.txt", "why": "crawler policy for the custom domain; ships only via the wholesale static/* copy, so the manifest must require it or a copy regression publishes the site without it" },
-    { "dest": "css/styles.css", "why": "sole stylesheet, referenced by index.html" },
-    { "dest": "fonts/inter-latin-wght-normal.woff2", "why": "self-hosted Inter (body text) referenced by css/styles.css @font-face and preloaded by index.html; no third-party font CDN" },
-    { "dest": "fonts/jetbrains-mono-latin-wght-normal.woff2", "why": "self-hosted JetBrains Mono (code/labels) referenced by css/styles.css @font-face" },
-    { "dest": "fonts/inter-OFL.txt", "why": "SIL OFL 1.1 licence that must accompany the redistributed Inter font" },
-    { "dest": "fonts/jetbrains-mono-OFL.txt", "why": "SIL OFL 1.1 licence that must accompany the redistributed JetBrains Mono font" },
-    { "dest": "js/main.js", "why": "sole module entrypoint, referenced by index.html" },
-    { "dest": "js/mesh-webgl.js", "why": "WebGL2 mesh module imported by js/main.js" },
-    { "dest": "js/contact.js", "why": "contact form component mounted by index.html (#contact section and mobile sheet)" },
-    { "dest": "js/nostr-contact.js", "why": "vendored Nostr gift-wrap transport imported by js/contact.js on first submit; rebuilt from dreamlab-ai-website scripts/contact-embed" },
-    { "dest": "data/estate-health.json", "why": "nightly estate-health snapshot; required because the #estate section links it by href, so the link-integrity gate must resolve it in dist/" },
-    { "dest": "img/og-card.png", "why": "og:image / twitter:image social card referenced by index.html" },
-    { "dest": "img/showcase/cave-knowledge-graph.webp", "why": "showcase figure referenced by index.html" },
-    { "dest": "img/showcase/hand-interaction.webp", "why": "showcase figure referenced by index.html" },
-    { "dest": "img/showcase/octave-lab.webp", "why": "showcase figure referenced by index.html" },
-    { "dest": "img/showcase/photogrammetry-env.webp", "why": "showcase figure referenced by index.html" },
-    { "dest": "img/showcase/telepresence.webp", "why": "showcase figure referenced by index.html" },
-    { "dest": "img/bottleneck-poster.jpg", "why": "poster frame (first frame of video/bottleneck.mp4) for the featured film, which is preload=\"none\" so the page does not fetch the video index on load" },
-    { "dest": "video/bottleneck.mp4", "why": "background video source referenced by index.html" },
-    { "dest": "video/visionclaw.mp4", "why": "background video source referenced by index.html" }
+    {
+      "dest": "index.html",
+      "why": "the page itself"
+    },
+    {
+      "dest": "CNAME",
+      "why": "custom-domain binding for GitHub Pages (www.visionflow.info)"
+    },
+    {
+      "dest": "robots.txt",
+      "why": "crawler policy for the custom domain; ships only via the wholesale static/* copy, so the manifest must require it or a copy regression publishes the site without it"
+    },
+    {
+      "dest": "css/styles.css",
+      "why": "sole stylesheet, referenced by index.html"
+    },
+    {
+      "dest": "fonts/inter-latin-wght-normal.woff2",
+      "why": "self-hosted Inter (body text) referenced by css/styles.css @font-face and preloaded by index.html; no third-party font CDN"
+    },
+    {
+      "dest": "fonts/jetbrains-mono-latin-wght-normal.woff2",
+      "why": "self-hosted JetBrains Mono (code/labels) referenced by css/styles.css @font-face"
+    },
+    {
+      "dest": "fonts/inter-OFL.txt",
+      "why": "SIL OFL 1.1 licence that must accompany the redistributed Inter font"
+    },
+    {
+      "dest": "fonts/jetbrains-mono-OFL.txt",
+      "why": "SIL OFL 1.1 licence that must accompany the redistributed JetBrains Mono font"
+    },
+    {
+      "dest": "js/main.js",
+      "why": "sole module entrypoint, referenced by index.html"
+    },
+    {
+      "dest": "js/mesh-webgl.js",
+      "why": "WebGL2 mesh module imported by js/main.js"
+    },
+    {
+      "dest": "js/contact.js",
+      "why": "contact form component mounted by index.html (#contact section and mobile sheet)"
+    },
+    {
+      "dest": "js/nostr-contact.js",
+      "why": "vendored Nostr gift-wrap transport imported by js/contact.js on first submit; rebuilt from dreamlab-ai-website scripts/contact-embed"
+    },
+    {
+      "dest": "data/estate-health.json",
+      "why": "nightly estate-health snapshot; required because the #estate section links it by href, so the link-integrity gate must resolve it in dist/"
+    },
+    {
+      "dest": "img/og-card.png",
+      "why": "og:image / twitter:image social card referenced by index.html"
+    },
+    {
+      "dest": "img/showcase/cave-knowledge-graph.webp",
+      "why": "showcase figure referenced by index.html"
+    },
+    {
+      "dest": "img/showcase/hand-interaction.webp",
+      "why": "showcase figure referenced by index.html"
+    },
+    {
+      "dest": "img/showcase/octave-lab.webp",
+      "why": "showcase figure referenced by index.html"
+    },
+    {
+      "dest": "img/showcase/photogrammetry-env.webp",
+      "why": "showcase figure referenced by index.html"
+    },
+    {
+      "dest": "img/showcase/telepresence.webp",
+      "why": "showcase figure referenced by index.html"
+    },
+    {
+      "dest": "img/bottleneck-poster.jpg",
+      "why": "poster frame (first frame of video/bottleneck.mp4) for the featured film, which is preload=\"none\" so the page does not fetch the video index on load"
+    },
+    {
+      "dest": "video/bottleneck.mp4",
+      "why": "background video source referenced by index.html"
+    },
+    {
+      "dest": "video/visionclaw.mp4",
+      "why": "background video source referenced by index.html"
+    }
   ],
   "optional": [
     {
@@ -34,7 +100,15 @@
       "from": "../assets/diagrams",
       "dest": "img",
       "include": "*.png",
-      "why": "architecture diagrams staged for deep links and future figures; the page does not reference them today"
+      "why": "architecture diagrams staged for deep links and future figures; the page does not reference them today",
+      "exclude": [
+        "agentbox-overview.png",
+        "acsp-elevation-loop.png",
+        "value-transfer-402-webledger.png",
+        "provenance-tiers.png",
+        "ecosystem-topology.png",
+        "ecosystem-overview.png"
+      ]
     },
     {
       "id": "repo-generated",
@@ -42,7 +116,11 @@
       "from": "../assets/generated",
       "dest": "img",
       "include": "*.png",
-      "why": "generated concept art staged for deep links; not referenced by the page today"
+      "why": "generated concept art staged for deep links; not referenced by the page today",
+      "exclude": [
+        "five-substrates.png",
+        "coordination-topology.png"
+      ]
     },
     {
       "id": "repo-heroes",
@@ -50,6 +128,7 @@
       "from": "../assets/heroes",
       "dest": "img",
       "include": "*.webp",
+      "exclude": ["dreamlab-hero.webp"],
       "why": "hero imagery staged for deep links and future layouts; not referenced by the page today"
     },
     {

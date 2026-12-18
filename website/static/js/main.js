@@ -200,7 +200,7 @@ const PANES = [
   ] },
   { id: 'substrates', sel: '.substrate-card ul', plains: [
     'The knowledge engine. It holds the shared, machine-checked model of your field and shows it as a 3D graph you can explore. Its reasoning and physics keep the model consistent, running fast on the graphics card.',
-    'Where the AI agents live. Each runs in its own sealed workspace with its own identity, a library of skills and a shared memory, and everything it does can be checked and approved.',
+    'Where the AI agents live. Each member gets a private workspace on a shared node, with its own identity, a library of skills and a memory of its own, and everything it does can be checked and approved.',
     'Personal data storage that stays yours. Each person or organisation keeps its own data privately, with fine-grained access control and a tamper-evident record of every change.',
     'Where people make the calls. Agents post proposals here and the right person approves, rejects or revises. Every decision is cryptographically signed.',
     'The public-facing product. The company site, built from the same forum kit and running at the edge, is proof that the parts are reusable in a real deployment.',

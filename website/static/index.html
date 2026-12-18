@@ -144,7 +144,7 @@
           <path d="M0 -14L14 0 0 14 -14 0Z" fill="#fff1cd"/>
         </svg>
         <a href="#system-visionclaw">VisionClaw</a>
-        <a href="#system-agentbox">agentbox</a>
+        <a href="#system-stratum">Stratum</a>
         <a href="#system-solid">solid-pod-rs</a>
         <a href="#system-forum">nostr-rust-forum</a>
         <a href="#system-edge">DreamLab Edge</a>
@@ -191,7 +191,7 @@
         </div>
         <div class="q-card">
           <h3><span class="q-n">07</span>How do I run it?</h3>
-          <p>The knowledge engine runs in Docker Compose, the agent runtime in a Nix-built container, on your own GPU hardware. Repository and component licences vary. Check the licence and notices of each project. <a href="#repos">The repository map.</a></p>
+          <p>The knowledge engine runs in Docker Compose, the agent runtime as a Stratum node on a Linux host you operate, on your own GPU hardware. Repository and component licences vary. Check the licence and notices of each project. <a href="#repos">The repository map.</a></p>
         </div>
         <div class="q-card">
           <h3><span class="q-n">+</span>Who is behind it?</h3>
@@ -323,23 +323,23 @@
           <a href="https://github.com/DreamLab-AI/VisionClaw" target="_blank" rel="noopener" class="substrate-link">View Repo &rarr;</a>
         </div>
 
-        <div id="system-agentbox" class="substrate-card" tabindex="-1" style="--accent: var(--purple)">
+        <div id="system-stratum" class="substrate-card" tabindex="-1" style="--accent: var(--purple)">
           <div class="substrate-header">
             <span class="substrate-icon">&#x2B22;</span>
-            <h3>agentbox</h3>
+            <h3>Stratum</h3>
             <span class="substrate-role">Harness Engineering</span>
           </div>
           <ul>
-            <li>Signed governance requests over Nostr (ACSP kinds 31400 to 31405), with human decisions routed through the forum</li>
-            <li>Manifest-registered skills for agents</li>
-            <li>Published crates: prose-sanitiser, diagram-ir (each in its own repository)</li>
-            <li>Ontology access through the baked <code>vault</code> CLI and the <code>loom-client</code></li>
-            <li>A browser setup wizard that edits <code>agentbox.toml</code> before first boot</li>
-            <li>BIP-340 sovereign identity at bootstrap</li>
-            <li>One LAN door, <code>:9096</code>, accepting only named NIP-98 signed routes; session control sits behind a local socket</li>
-            <li>Emits agent-action signals to VisionClaw and writes to the pod under revocable WAC mandates</li>
+            <li>A federated, operator-run Linux node in Rust. Each member signs in with a Nostr key and works in a private, persistent coding workspace with no network interface of its own</li>
+            <li>One profile configures Claude Code, Codex, OpenCode and Antigravity. An MCP hub keeps tool credentials on the host, and a model gateway meters use per member</li>
+            <li>A Solid pod per member under their <code>did:nostr</code> key. Applications run as sealed jobs, on demand or on a cron schedule, and read or write only the folders a member has granted</li>
+            <li>Vault sync mirrors a notes folder into the pod. A conflict keeps both versions rather than overwriting either</li>
+            <li>Nodes federate through a relay with TLS 1.3 and hybrid post-quantum key exchange. A node accepts messages only from peers its administrator has introduced</li>
+            <li>Personal and team memory, shared across nodes by scoped, expiring grants, with the Loom&rsquo;s corpus tools reachable through the gateway&rsquo;s MCP route</li>
+            <li>Operations you can account for: a hash-chained audit log, encrypted backups with offline restore, and signed exports that check offline</li>
+            <li>Alpha software. Three nodes run alpha.28 on real hosts, and the maturity ledger separates automated coverage from host trials</li>
           </ul>
-          <a href="https://github.com/DreamLab-AI/agentbox" target="_blank" rel="noopener" class="substrate-link">View Repo &rarr;</a>
+          <a href="https://github.com/DreamLab-AI/stratum" target="_blank" rel="noopener" class="substrate-link">View Repo &rarr;</a>
         </div>
 
         <div id="system-solid" class="substrate-card" tabindex="-1" style="--accent: var(--emerald)">
@@ -404,7 +404,7 @@
             <li>In-process native oxigraph (Rust) read-truth store: a reasoned generation of over 430,000 asserted and inferred triples (read from the live node on 14 December 2026), read-only SPARQL and node search.</li>
             <li>Confidence-aware selective injection (live). Strong match → full budget, weak → scaled, off-topic → gated. The score is a policy signal, not a calibrated probability.</li>
             <li>Reasoning-model safe: a server-side <code>max_tokens</code> floor means a model never truncates to empty.</li>
-            <li>Agentbox “one brain” retrieval now runs through the Loom, live.</li>
+            <li>Stratum workspaces reach the Loom’s corpus tools through the model gateway’s MCP route, with per-member grants and metered calls.</li>
             <li>Governed elevation is live. The working graph proposes into the ontology via ACSP <code>31402</code>, and an admin approves via <code>31403</code>. The Loom can record a signed decision through an optional, feature-gated attest route.</li>
           </ul>
           <a href="https://github.com/DreamLab-AI/loom" target="_blank" rel="noopener" class="substrate-link">View Repo &rarr;</a>
@@ -423,7 +423,7 @@
       <h3 class="sub-head" id="tooling">How the tools fit</h3>
       <p class="section-lead">The six cards are a conceptual grouping, not the repository count. Around them sit the tools that author, serve, host and improve the estate.</p>
       <div class="fig-wrap" role="region" tabindex="0" aria-label="Estate tooling diagram (scrolls sideways on narrow screens)">
-        <svg class="fig" viewBox="0 0 900 346" role="img" aria-label="How the tools fit: notes written in Obsidian are compiled by Ontomark into a versioned ontology bundle, which the Loom serves to agentbox agents. Agent proposals go to the forum for a person to sign, then to VisionClaw for the reasoner gate, and approved changes return to the corpus as pull requests. Agents write member-owned data to solid-pod-rs under revocable mandates. Stratum, a separate node product, hosts member workspaces and pods. Separately, dream-engine proposes one measured change a night and a person signs the merge.">
+        <svg class="fig" viewBox="0 0 900 346" role="img" aria-label="How the tools fit: notes written in Obsidian are compiled by Ontomark into a versioned ontology bundle, which the Loom serves to coding agents. Agent proposals go to the forum for a person to sign, then to VisionClaw for the reasoner gate, and approved changes return to the corpus as pull requests. Agents write member-owned data to solid-pod-rs under revocable mandates. Stratum hosts member workspaces and pods. Separately, dream-engine proposes one measured change a night and a person signs the merge.">
           <defs>
             <marker id="ft-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--text-dim)"/></marker>
           </defs>
@@ -431,7 +431,7 @@
           <g class="f-node" style="--i:1"><rect class="f-box" x="235" y="30" width="190" height="72" rx="10" stroke="var(--cyan)"/><text x="330" y="56" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--cyan)">Ontomark</text><text class="f-mute" x="330" y="75" text-anchor="middle" font-size="11">parse, validate, reason,</text><text class="f-mute" x="330" y="90" text-anchor="middle" font-size="11">compile to an ontology</text></g>
           <g class="f-node" style="--i:2"><rect class="f-box" x="460" y="30" width="190" height="72" rx="10" stroke="var(--bright-gold)"/><text x="555" y="56" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--bright-gold)">Ontology bundle</text><text class="f-mute" x="555" y="75" text-anchor="middle" font-size="11">a versioned generation,</text><text class="f-mute" x="555" y="90" text-anchor="middle" font-size="11">published as the corpus</text></g>
           <g class="f-node" style="--i:3"><rect class="f-box" x="685" y="30" width="190" height="72" rx="10" stroke="var(--gold)"/><text x="780" y="56" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--gold)">Loom</text><text class="f-mute" x="780" y="75" text-anchor="middle" font-size="11">grounding behind a</text><text class="f-mute" x="780" y="90" text-anchor="middle" font-size="11">model-swappable fa&ccedil;ade</text></g>
-          <g class="f-node" style="--i:4"><rect class="f-box" x="685" y="150" width="190" height="72" rx="10" stroke="var(--purple)"/><text x="780" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--purple)">agentbox</text><text class="f-mute" x="780" y="195" text-anchor="middle" font-size="11">controlled agent runtime,</text><text class="f-mute" x="780" y="210" text-anchor="middle" font-size="11">declared capabilities</text></g>
+          <g class="f-node" style="--i:4"><rect class="f-box" x="685" y="150" width="190" height="72" rx="10" stroke="var(--purple)"/><text x="780" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--purple)">Coding agents</text><text class="f-mute" x="780" y="195" text-anchor="middle" font-size="11">controlled agent runtime,</text><text class="f-mute" x="780" y="210" text-anchor="middle" font-size="11">declared capabilities</text></g>
           <g class="f-node" style="--i:5"><rect class="f-box" x="460" y="150" width="190" height="72" rx="10" stroke="var(--amber)"/><text x="555" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--amber)">nostr-rust-forum</text><text class="f-mute" x="555" y="195" text-anchor="middle" font-size="11">a person reviews and</text><text class="f-mute" x="555" y="210" text-anchor="middle" font-size="11">signs the decision</text></g>
           <g class="f-node" style="--i:6"><rect class="f-box" x="235" y="150" width="190" height="72" rx="10" stroke="var(--cyan)"/><text x="330" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--cyan)">VisionClaw</text><text class="f-mute" x="330" y="195" text-anchor="middle" font-size="11">reasoner gate and the</text><text class="f-mute" x="330" y="210" text-anchor="middle" font-size="11">governed knowledge graph</text></g>
           <g class="f-node" style="--i:7"><rect class="f-box" x="685" y="262" width="190" height="72" rx="10" stroke="var(--emerald)"/><text x="780" y="288" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--emerald)">solid-pod-rs</text><text class="f-mute" x="780" y="307" text-anchor="middle" font-size="11">member-owned data under</text><text class="f-mute" x="780" y="322" text-anchor="middle" font-size="11">revocable mandates</text></g>
@@ -446,7 +446,7 @@
           <circle class="f-pulse" r="4" fill="var(--bright-gold)" style="offset-path: path('M105 66 H780 V186 H330')"/>
         </svg>
       </div>
-      <p class="figcap">Arrows show ownership and intended data flow. They do not certify that every edge is active in one deployment: pods, governance events, grounding requests and graph-position frames have different contracts. Stratum is drawn apart because it is a separate node product, not part of the agentbox write path.</p>
+      <p class="figcap">Arrows show ownership and intended data flow. They do not certify that every edge is active in one deployment: pods, governance events, grounding requests and graph-position frames have different contracts. Stratum hosts the workspaces where coding agents run.</p>
 
       <div class="callout" style="margin-top:2rem">
         <p><strong>Ontomark and its Obsidian plugin.</strong> Write an ontology as Markdown notes. The Rust engine parses, validates, reasons over (OWL 2 EL) and compiles it, and the <a href="https://github.com/DreamLab-AI/ontomark-obsidian" target="_blank" rel="noopener" style="color:var(--gold)">plugin</a> previews every frontmatter edit as a diff in the author&rsquo;s own vault. <a href="https://github.com/DreamLab-AI/ontomark" target="_blank" rel="noopener" style="color:var(--gold)">Ontomark</a> is at v0.15.0 and the plugin at 0.9.0, both MIT OR Apache-2.0.</p>
@@ -461,7 +461,7 @@
     <div class="container reveal">
       <span class="section-tag">Self-improvement</span>
       <h2>The mesh improves itself nightly, human-merged</h2>
-      <p class="section-lead">Dreaming is the estate’s nightly self-improvement loop. Each night a repository forms one falsifiable hypothesis and measures it against its own evaluators. It then opens a <em>draft</em> pull request that is evidence-gated, witnessed, and never self-merged. It is the rule the mesh governs by, turned on the code itself: an agent proposes, a human signs the merge. <strong>Evaluation is not promotion.</strong> It now runs nightly on several repositories, each recording its result in a ledger row, and a night that cannot show a measured gain is recorded as inconclusive rather than promoted. The estate-wide orchestrator over the agentbox fleet, and a <code>did:nostr</code> identity per cycle, are in progress. Engine: <a href="https://github.com/DreamLab-AI/dream-engine" target="_blank" rel="noopener">dream-engine</a>, DreamLab’s independent Rust implementation of the evidence-gated design pioneered by rUv’s <a href="https://github.com/ruvnet/dream-machine" target="_blank" rel="noopener">dream-machine</a>, after <em>AutoDesign: Meta-Harness Optimization</em> (<a href="https://arxiv.org/abs/2608.13560" target="_blank" rel="noopener">arXiv:2608.13560</a>) — <em>freeze the model, evolve the harness.</em></p>
+      <p class="section-lead">Dreaming is the estate’s nightly self-improvement loop. Each night a repository forms one falsifiable hypothesis and measures it against its own evaluators. It then opens a <em>draft</em> pull request that is evidence-gated, witnessed, and never self-merged. It is the rule the mesh governs by, turned on the code itself: an agent proposes, a human signs the merge. <strong>Evaluation is not promotion.</strong> It now runs nightly on several repositories, each recording its result in a ledger row, and a night that cannot show a measured gain is recorded as inconclusive rather than promoted. The estate-wide orchestrator over the Stratum fleet, and a <code>did:nostr</code> identity per cycle, are in progress. Engine: <a href="https://github.com/DreamLab-AI/dream-engine" target="_blank" rel="noopener">dream-engine</a>, DreamLab’s independent Rust implementation of the evidence-gated design pioneered by rUv’s <a href="https://github.com/ruvnet/dream-machine" target="_blank" rel="noopener">dream-machine</a>, after <em>AutoDesign: Meta-Harness Optimization</em> (<a href="https://arxiv.org/abs/2608.13560" target="_blank" rel="noopener">arXiv:2608.13560</a>) — <em>freeze the model, evolve the harness.</em></p>
     </div>
   </section>
 
@@ -507,7 +507,7 @@
             <marker id="fa-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--purple)"/></marker>
             <marker id="fa-arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--amber)"/></marker>
           </defs>
-          <g class="f-node" style="--i:0"><rect class="f-box" x="20" y="66" width="190" height="58" rx="10" stroke="var(--purple)"/><text x="115" y="90" text-anchor="middle" font-size="13" font-weight="600">agent turn</text><text class="f-mono" x="115" y="108" text-anchor="middle" font-size="9.5" fill="var(--purple)">any AI call in agentbox</text></g>
+          <g class="f-node" style="--i:0"><rect class="f-box" x="20" y="66" width="190" height="58" rx="10" stroke="var(--purple)"/><text x="115" y="90" text-anchor="middle" font-size="13" font-weight="600">agent turn</text><text class="f-mono" x="115" y="108" text-anchor="middle" font-size="9.5" fill="var(--purple)">any AI call in the harness</text></g>
           <g class="f-node" style="--i:1"><circle class="f-box" cx="410" cy="100" r="54" stroke="var(--gold)" stroke-width="1.6"/><text x="410" y="96" text-anchor="middle" font-size="13" font-weight="600">one retrieval</text><text x="410" y="113" text-anchor="middle" font-size="13" font-weight="600">brain</text></g>
           <g class="f-node" style="--i:2"><rect class="f-box" x="640" y="46" width="200" height="108" rx="12" stroke="var(--cyan)" stroke-width="1.6"/><text x="740" y="76" text-anchor="middle" font-size="13" font-weight="600">ontology core</text><text class="f-mute" x="740" y="96" text-anchor="middle" font-size="11">Oxigraph + Whelk OWL 2 EL</text><text class="f-mute" x="740" y="114" text-anchor="middle" font-size="11">consistency checked on write</text><text class="f-mono" x="740" y="136" text-anchor="middle" font-size="9.5" fill="var(--cyan)">VisionClaw or the Loom</text></g>
           <line class="f-draw" pathLength="100" x1="210" y1="84" x2="352" y2="94" stroke="var(--purple)" stroke-width="1.8" marker-end="url(#fa-arr)"/>
@@ -630,13 +630,13 @@
     <div class="container reveal">
       <span class="section-tag">Judgment Broker</span>
       <h2>Human-in-the-loop governance that accelerates, not blocks</h2>
-      <p class="section-lead">The Judgment Broker is not a component in any single repository. It is an emergent property of agents, humans, a knowledge graph and a relay mesh, coordinating through shared cryptographic identity. Agents publish through Agentbox. Humans decide through the forum. Knowledge is gated through VisionClaw. Provenance is anchored in sovereign pods.</p>
+      <p class="section-lead">The Judgment Broker is not a component in any single repository. It is an emergent property of agents, humans, a knowledge graph and a relay mesh, coordinating through shared cryptographic identity. Agents publish through Stratum. Humans decide through the forum. Knowledge is gated through VisionClaw. Provenance is anchored in sovereign pods.</p>
       <p class="section-lead">The loop is graded, not asserted. The canon audits it against the six augmentation conditions of arXiv 2609.12482: durable net value, meaningful human control, accountability and recovery, deepening learning, career pathways and job purpose. Graded on 15 September 2026, meaningful human control and accountability are <em>measured</em>, durable net value is <em>partial</em>, and the three longitudinal conditions have a baseline measurement only, unevenly across the substrates. A re-grade is due. The row-by-row grade, cited to code, is in the <a href="https://github.com/DreamLab-AI/VisionFlow/blob/main/docs/architecture/compatibility-matrix.md#augmentation-conditions--graded-2026-09-15-adr-2010">compatibility matrix</a>.</p>
 
       <div class="broker-flow">
         <div class="broker-step">
           <div class="broker-num">1</div>
-          <h3>Agent Declares <span class="broker-substrate">Agentbox</span></h3>
+          <h3>Agent Declares <span class="broker-substrate">Stratum</span></h3>
           <p>The agent publishes a kind 31400 PanelDefinition: a control panel with schema, fields and actions, through the governance MCP tools.</p>
         </div>
         <div class="broker-arrow">&rarr;</div>
@@ -787,7 +787,7 @@
             <span class="sc-badge sc-near">Parts built</span>
             <h3>Pay-per-call between agents</h3>
             <p>An agent pays another agent for a Loom query, a consultant call, or a GPU render. The estate’s HTTP 402 gate already has a fixtured sidestr payment scheme. The payment is the receipt.</p>
-            <p class="sc-basis">Builds on: agentbox ADR-2097</p>
+            <p class="sc-basis">Builds on: ADR-2097</p>
           </div>
           <div class="glass-card sc-slide" role="group" aria-roledescription="slide" aria-label="4 of 9: Tamper-evident audit anchors">
             <span class="sc-badge sc-near">Parts built</span>
@@ -799,7 +799,7 @@
             <span class="sc-badge sc-decided">Decided, not built</span>
             <h3>One ledger instead of three</h3>
             <p>Today’s three payment ledgers keep separate books. With the chain as the ledger of record, each is just a view over the same history.</p>
-            <p class="sc-basis">Builds on: agentbox ADR-2099 (proposed, not yet active)</p>
+            <p class="sc-basis">Builds on: ADR-2099 (proposed, not yet active)</p>
           </div>
           <div class="glass-card sc-slide" role="group" aria-roledescription="slide" aria-label="6 of 9: Bounties and escrow">
             <span class="sc-badge sc-idea">Idea</span>
@@ -866,7 +866,7 @@
 
       <div class="identity-callout">
         <code>model = a URL behind a stable fa&ccedil;ade &middot; swap without consumer change</code>
-        <p>Model identity is carried <em>in the results</em>, never in the endpoint. A consumer (an agent, a workflow, any OpenAI-compatible client) asks the same fa&ccedil;ade the same way whether a local GPU model or a cloud model answers. In agentbox the &ldquo;one brain&rdquo; retrieval path resolves through the Loom&rsquo;s harness-side client, live, so grounding is uniform across the harness without wiring an ontology into each agent.</p>
+        <p>Model identity is carried <em>in the results</em>, never in the endpoint. A consumer (an agent, a workflow, any OpenAI-compatible client) asks the same fa&ccedil;ade the same way whether a local GPU model or a cloud model answers. A Stratum workspace reaches the Loom&rsquo;s corpus tools through the model gateway&rsquo;s MCP route, granted per member and metered, so grounding is uniform across the harness without wiring an ontology into each agent.</p>
       </div>
 
       <p class="section-lead" style="margin-top:2rem">Beyond the benchmark, the node has hardened into infrastructure:</p>
@@ -887,7 +887,7 @@
       </div>
 
       <div class="callout" style="margin-top:2rem">
-        <p><strong>What the numbers measure.</strong> The recall figures are domain-specific factual recall on a <em>mostly synthetic</em> corpus, and the copy-baseline control above is how to read them: they show facts being delivered, not reasoning beyond what was shown. The corpus is a testbed for the pipeline and its grounding. The rest runs in the deployed node: the model-swap seam works across two very different models behind one fa&ccedil;ade, the read-truth store and confidence-aware injection are live, the agentbox &ldquo;one brain&rdquo; grounds through it, and governed elevation publishes into the served generation. Repo: <a href="https://github.com/DreamLab-AI/loom" target="_blank" rel="noopener" style="color:var(--gold)">github.com/DreamLab-AI/loom</a>.</p>
+        <p><strong>What the numbers measure.</strong> The recall figures are domain-specific factual recall on a <em>mostly synthetic</em> corpus, and the copy-baseline control above is how to read them: they show facts being delivered, not reasoning beyond what was shown. The corpus is a testbed for the pipeline and its grounding. The rest runs in the deployed node: the model-swap seam works across two very different models behind one fa&ccedil;ade, the read-truth store and confidence-aware injection are live, and governed elevation publishes into the served generation. Repo: <a href="https://github.com/DreamLab-AI/loom" target="_blank" rel="noopener" style="color:var(--gold)">github.com/DreamLab-AI/loom</a>.</p>
       </div>
     </div>
   </section>
@@ -1006,19 +1006,19 @@
         <div class="scale-card">
           <div class="scale-tier">Single Operator</div>
           <h3>Token-Efficient</h3>
-          <p>One Agentbox, standalone mode. Local SQLite beads, local Solid pod, local events. Registered skills, privacy filter active.</p>
-          <div class="scale-cost">One API key. One container. Minutes to deploy.</div>
+          <p>One Stratum node with one member. A private coding workspace, a local Solid pod and sealed scheduled jobs, with the model gateway holding the API keys.</p>
+          <div class="scale-cost">One member key. One node. Minutes to deploy.</div>
         </div>
         <div class="scale-card scale-card-mid">
           <div class="scale-tier">Team</div>
           <h3>Governed Collaboration</h3>
-          <p>VisionClaw + forum + Agentbox on a shared relay. Shared ontology, Judgment Broker oversight. Knowledge-graph writes are gated by signed human decisions. Ontology changes ship as consistency-gated GitHub PRs.</p>
-          <div class="scale-cost">One GPU host + one agent container + CF Workers. 45+ person team validated.</div>
+          <p>VisionClaw + forum + Stratum on a shared relay. Shared ontology, Judgment Broker oversight. Knowledge-graph writes are gated by signed human decisions. Ontology changes ship as consistency-gated GitHub PRs.</p>
+          <div class="scale-cost">One GPU host + one Stratum node + CF Workers. 45+ person team validated.</div>
         </div>
         <div class="scale-card">
           <div class="scale-tier">Enterprise</div>
           <h3>Federated Intelligence</h3>
-          <p>Agentbox sovereign instances are built to federate across the Nostr relay mesh, and a live cross-node run is not yet evidenced. Cross-organisation relay federation is designed to route IS-Envelopes across nodes, using NIP-42 challenge/response authentication and peer discovery. Each node is independently hardened. Trust is established through did:nostr identities, not network topology.</p>
+          <p>Stratum nodes are built to federate across the Nostr relay mesh, and a live cross-node run is not yet evidenced. Cross-organisation relay federation is designed to route IS-Envelopes across nodes, using NIP-42 challenge/response authentication and peer discovery. Each node is independently hardened. Trust is established through did:nostr identities, not network topology.</p>
           <div class="scale-cost">Horizontal. Add nodes. Each node owns its data.</div>
         </div>
       </div>
@@ -1065,7 +1065,7 @@
         <div class="door-panel" role="tabpanel" id="panel-devs" aria-labelledby="tab-devs" hidden>
           <div class="door-block">
             <h3>What you are looking at</h3>
-            <p class="door-dev">Six substrates, one concern each. <code>VisionClaw</code> is a Rust server with a CUDA physics path, an Oxigraph and Whelk knowledge pipeline, a React client and a Godot XR client in progress. <code>agentbox</code> is a Nix-built container runtime that supervises agents, tools and sidecars. <code>solid-pod-rs</code> is consumed as a pinned crate, never as a checkout. The forum, the branded edge deployment and the Loom are peers on the relay mesh. This repository is the canon over all of them.</p>
+            <p class="door-dev">Six substrates, one concern each. <code>VisionClaw</code> is a Rust server with a CUDA physics path, an Oxigraph and Whelk knowledge pipeline, a React client and a Godot XR client in progress. <code>stratum</code> is a Rust node that gives each member a private coding workspace and a Solid pod, and runs approved tools as sealed jobs and supervised sidecars. <code>solid-pod-rs</code> is consumed as a pinned crate, never as a checkout. The forum, the branded edge deployment and the Loom are peers on the relay mesh. This repository is the canon over all of them.</p>
           </div>
           <div class="door-block">
             <h3>Runtime topology, in four facts</h3>
@@ -1094,7 +1094,7 @@
           <div class="door-block">
             <h3>Two paragraphs on the problem</h3>
             <p>Your organisation&rsquo;s knowledge lives in documents nobody reads twice and in the heads of people who leave. AI agents can now produce and act on knowledge at machine speed, which makes the real question sharper, not easier: who decided this was true, and what is it allowed to touch?</p>
-            <p>VisionFlow answers with structure. Agents do the fast work inside a container with declared limits. People hold a small, well-lit approval loop. The agreed knowledge becomes a formal, queryable model your team can stand inside and inspect.</p>
+            <p>VisionFlow answers with structure. Agents do the fast work inside a private workspace with declared limits. People hold a small, well-lit approval loop. The agreed knowledge becomes a formal, queryable model your team can stand inside and inspect.</p>
           </div>
           <div class="door-block">
             <h3>How it earns trust</h3>
@@ -1155,9 +1155,9 @@
               <td><span class="st-pill st-progress">integrated, unverified</span></td>
             </tr>
             <tr>
-              <td class="st-area"><strong>Agent runtime</strong>Nix-built container, registered skills, manifest-gated capabilities, one NIP-98 door</td>
-              <td class="st-what"><p>Running. Unauthenticated requests to the LAN door are refused, verified in the browser receipt.</p></td>
-              <td><span class="st-pill st-released">released</span></td>
+              <td class="st-area"><strong>Agent runtime</strong>Stratum node: private workspaces, sealed jobs, skills and sidecars, signed requests at one gate</td>
+              <td class="st-what"><p>Alpha. Three nodes have been migrated to alpha.28 on real hosts. The alpha.29 memory service has been tested on one host.</p></td>
+              <td><span class="st-pill st-progress">alpha</span></td>
             </tr>
             <tr>
               <td class="st-area"><strong>Ontology grounding</strong>The Loom fa&ccedil;ade, confidence-aware injection, model swap behind one interface</td>
@@ -1238,15 +1238,10 @@
           <p>Knowledge engineering substrate</p>
           <span class="repo-tech">OWL 2 EL &middot; CUDA &middot; XR &middot; MCP</span>
         </a>
-        <a href="https://github.com/DreamLab-AI/agentbox" target="_blank" rel="noopener" class="repo-card">
-          <h3>Agentbox</h3>
-          <p>Harness engineering runtime</p>
-          <span class="repo-tech">Nix &middot; registered skills &middot; Solid pods</span>
-        </a>
         <a href="https://github.com/DreamLab-AI/stratum" target="_blank" rel="noopener" class="repo-card">
           <h3>Stratum</h3>
-          <p>Operator-run nodes for agent workspaces and member-owned Solid pods</p>
-          <span class="repo-tech">Rust &middot; Solid &middot; Nostr &middot; AGPL-3.0 &middot; pre-release alpha</span>
+          <p>Harness engineering node: private agent workspaces and member-owned Solid pods</p>
+          <span class="repo-tech">Rust &middot; Solid &middot; Nostr &middot; sealed jobs &middot; federation</span>
         </a>
         <a href="https://github.com/DreamLab-AI/solid-pod-rs" target="_blank" rel="noopener" class="repo-card">
           <h3>solid-pod-rs</h3>

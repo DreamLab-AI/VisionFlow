@@ -4,7 +4,6 @@
   "repos": [
     { "name": "VisionFlow",          "full_name": "DreamLab-AI/VisionFlow",          "provenance": "first-party", "role": "canon — cross-repo view, release machinery, governing ADRs" },
     { "name": "VisionClaw",          "full_name": "DreamLab-AI/VisionClaw",          "provenance": "first-party", "role": "GPU engine, OWL 2 EL reasoner, IS-Envelope contract" },
-    { "name": "agentbox",            "full_name": "DreamLab-AI/agentbox",            "provenance": "first-party", "role": "sovereign agent runtime; skill and MCP count sources" },
     { "name": "solid-pod-rs",        "full_name": "DreamLab-AI/solid-pod-rs",        "provenance": "first-party", "role": "canonical native Solid pod implementation" },
     { "name": "nostr-rust-forum",    "full_name": "DreamLab-AI/nostr-rust-forum",    "provenance": "first-party", "role": "governance plane, agent registry, relay" },
     { "name": "dreamlab-ai-website", "full_name": "DreamLab-AI/dreamlab-ai-website", "provenance": "first-party", "role": "commercial surface" },
@@ -22,7 +21,7 @@
     { "name": "visiontouch-rs",        "full_name": "DreamLab-AI/visiontouch-rs",        "provenance": "first-party", "role": "haptic input device study (private proof of principle)" },
     { "name": "codescape",           "full_name": "DreamLab-AI/codescape",           "provenance": "first-party", "role": "code-graph 3D view extracted from VisionClaw (ADR-2143); model and collab crates published" },
     { "name": "sealmap",             "full_name": "DreamLab-AI/sealmap",             "provenance": "first-party", "role": "code maps and review evidence for diagrams-as-code corpora; published crates" },
-    { "name": "visioncraft",         "full_name": "DreamLab-AI/visioncraft",         "provenance": "first-party", "role": "expectation-driven development method and skill; published crate, pinned by agentbox" },
+    { "name": "visioncraft",         "full_name": "DreamLab-AI/visioncraft",         "provenance": "first-party", "role": "expectation-driven development method and skill; published crate, pinned by stratum" },
     { "name": "stratum", "full_name": "DreamLab-AI/stratum", "provenance": "first-party", "role": "Operator-run nodes for agent workspaces and member-owned Solid pods" }
   ],
   "surfaces": [

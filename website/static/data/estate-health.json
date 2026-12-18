@@ -7,11 +7,11 @@
     "collector": "scripts/estate-health.mjs"
   },
   "summary": {
-    "repos": 22,
+    "repos": 21,
     "green": 16,
     "red": 1,
     "amber": 1,
-    "none": 2,
+    "none": 1,
     "exempt": 0,
     "unreadable": 2,
     "open_prs": 16,
@@ -155,85 +155,6 @@
       },
       "notes": [
         "no qualifying run on HEAD e6b7628; the latest runs are on older commits (d2780e2, 7d80fe6, 8537435) and were red, reported none"
-      ]
-    },
-    {
-      "name": "agentbox",
-      "full_name": "DreamLab-AI/agentbox",
-      "url": "https://github.com/DreamLab-AI/agentbox",
-      "provenance": "first-party",
-      "role": "sovereign agent runtime; skill and MCP count sources",
-      "visibility": "public",
-      "archived": false,
-      "readable": true,
-      "default_branch": "main",
-      "head": {
-        "sha": "23997e038add49decea482eac612123061b2f47d",
-        "short": "23997e0",
-        "date": "2026-12-12T11:10:16Z",
-        "message": "test(memory): refresh the frozen recall fixture after corpus upkeep",
-        "url": "https://github.com/DreamLab-AI/agentbox/commit/23997e038add49decea482eac612123061b2f47d"
-      },
-      "ci": {
-        "state": "none",
-        "runs": [
-          {
-            "workflow": "CI",
-            "conclusion": "success",
-            "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47530052606",
-            "updated_at": "2026-12-05T14:22:02Z"
-          },
-          {
-            "workflow": "Contract tests",
-            "conclusion": "success",
-            "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47363293258",
-            "updated_at": "2026-12-04T15:19:50Z"
-          },
-          {
-            "workflow": "Manifest validate",
-            "conclusion": "success",
-            "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47339447649",
-            "updated_at": "2026-12-04T13:01:00Z"
-          },
-          {
-            "workflow": "Secret Scan",
-            "conclusion": "success",
-            "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47530052570",
-            "updated_at": "2026-12-05T14:21:58Z"
-          },
-          {
-            "workflow": "Security Invariants",
-            "conclusion": "success",
-            "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47530052573",
-            "updated_at": "2026-12-05T14:22:46Z"
-          },
-          {
-            "workflow": "Security VEX contracts",
-            "conclusion": "success",
-            "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47530052600",
-            "updated_at": "2026-12-05T14:21:45Z"
-          },
-          {
-            "workflow": "TUI helper tests",
-            "conclusion": "success",
-            "status": "completed",
-            "url": "https://github.com/DreamLab-AI/agentbox/actions/runs/47339447546",
-            "updated_at": "2026-12-04T13:00:33Z"
-          }
-        ]
-      },
-      "open_prs": 0,
-      "open_issues": 8,
-      "release": null,
-      "pages": null,
-      "notes": [
-        "no qualifying run on HEAD 23997e0; the latest runs are on older commits (9062dc6, e038fc8, 2496889) and were green, reported none"
       ]
     },
     {
@@ -917,7 +838,7 @@
       "full_name": "DreamLab-AI/visioncraft",
       "url": "https://github.com/DreamLab-AI/visioncraft",
       "provenance": "first-party",
-      "role": "expectation-driven development method and skill; published crate, pinned by agentbox",
+      "role": "expectation-driven development method and skill; published crate, pinned by stratum",
       "visibility": "public",
       "archived": false,
       "readable": true,

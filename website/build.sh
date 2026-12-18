@@ -19,6 +19,8 @@ mkdir -p dist
 
 echo "==> Copying static assets..."
 cp -r static/* dist/
+# Retain the retired film in source only. Its subtitles describe the former runtime.
+rm -f dist/video/the-next-shift.mp4
 # `static/*` deliberately does not glob dotfiles; tool state such as
 # static/.claude-flow/ must never reach the published artefact.
 rm -rf dist/.claude-flow

@@ -134,7 +134,7 @@ export function initMesh(canvas) {
 
   // ---- FIGURE: substrate helix (labelled), parked screen-right ----
   const SUBS = [
-    { nm: 'VisionClaw', col: CYAN }, { nm: 'agentbox', col: PURPLE }, { nm: 'solid-pod-rs', col: EMERALD },
+    { nm: 'VisionClaw', col: CYAN }, { nm: 'Stratum', col: PURPLE }, { nm: 'solid-pod-rs', col: EMERALD },
     { nm: 'nostr-rust-forum', col: AMBER }, { nm: 'dreamlab-ai-website', col: CRIMSON }, { nm: 'Ontology Loom', col: GOLD },
   ];
   const helixArr = [], helixPos = [];
