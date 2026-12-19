@@ -198,7 +198,7 @@ The paper was also read against the published ontology it discusses, the 7,875-c
 
 [38] DreamLab AI, VisionClaw ontology-grounding evaluation report (F1 and hallucination results across seven models). https://github.com/DreamLab-AI/VisionClaw/blob/main/archive/visionclaw-docs/eval/report.pdf
 
-[39] DreamLab AI, "agentbox: sovereign agent runtime" (did:nostr identities, 116 skills, RuVector memory). https://github.com/DreamLab-AI/agentbox
+[39] DreamLab AI, "agentbox: sovereign agent runtime" (did:nostr identities, 116 skills, RuVector memory). Repository private since December 2026; public successor: https://github.com/DreamLab-AI/stratum
 
 [40] DreamLab AI, "solid-pod-rs: Rust Solid pod server" (a port of M. Carvalho's JavaScriptSolidServer at ~96% strict parity; git-mark provenance on every write, Bitcoin anchoring on high-value writes). https://github.com/DreamLab-AI/solid-pod-rs
 

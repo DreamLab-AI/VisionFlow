@@ -164,4 +164,4 @@ user's perspective, authentication is seamless across tiers.
 - [ADR-089](https://github.com/DreamLab-AI/nostr-rust-forum/blob/main/docs/adr/ADR-089-git-pods-cf-workers-limitation.md) -- Git-pods unavailability on CF Workers
 - [ADR-093](https://github.com/DreamLab-AI/nostr-rust-forum/blob/main/docs/adr/ADR-093-native-pod-mesh.md) -- Native pod mesh: hybrid two-tier architecture
 - [ADR-086](https://github.com/DreamLab-AI/nostr-rust-forum/blob/main/docs/adr/ADR-086-nip05-pod-federation.md) -- NIP-05 pod federation
-- [agentbox.toml](https://github.com/DreamLab-AI/agentbox/blob/main/agentbox.toml) -- pod adapter and git configuration
+- `agentbox.toml` in Agentbox (a private repository since 19 December 2026) -- pod adapter and git configuration
