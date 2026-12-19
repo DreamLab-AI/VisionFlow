@@ -1,16 +1,16 @@
 {
   "schema": "visionflow.estate-health/1",
-  "generated_at": "2026-12-18T08:33:22.894Z",
+  "generated_at": "2026-12-19T08:13:43.774Z",
   "generator": {
-    "revision": "ca4d2186290df99116ca98b167baac2610b51f92",
-    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/50257737421",
+    "revision": "5af49a51961de9223e0ee7880570ad8ca03db973",
+    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/50463945177",
     "collector": "scripts/estate-health.mjs"
   },
   "summary": {
     "repos": 21,
-    "green": 16,
+    "green": 17,
     "red": 1,
-    "amber": 1,
+    "amber": 0,
     "none": 1,
     "exempt": 0,
     "unreadable": 2,
@@ -30,11 +30,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "ca4d2186290df99116ca98b167baac2610b51f92",
-        "short": "ca4d218",
-        "date": "2026-12-17T08:40:10Z",
-        "message": "chore(estate-health): nightly snapshot 2026-12-17 — 17/22 green",
-        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/ca4d2186290df99116ca98b167baac2610b51f92"
+        "sha": "5af49a51961de9223e0ee7880570ad8ca03db973",
+        "short": "5af49a5",
+        "date": "2026-12-18T17:08:33Z",
+        "message": "Present Stratum across the VisionFlow homepage and retire obsolete runtime assets",
+        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/5af49a51961de9223e0ee7880570ad8ca03db973"
       },
       "ci": {
         "state": "green",
@@ -50,15 +50,15 @@
             "workflow": "Copyright Source Guard",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/49239171204",
-            "updated_at": "2026-12-14T07:54:15Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/50345957869",
+            "updated_at": "2026-12-18T17:08:57Z"
           },
           {
             "workflow": "Deploy to GitHub Pages",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/50012390256",
-            "updated_at": "2026-12-17T08:41:01Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/50345956926",
+            "updated_at": "2026-12-18T17:09:57Z"
           },
           {
             "workflow": "Diagrams-as-code index gate",
@@ -78,8 +78,8 @@
             "workflow": "Nightly estate health",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/50012289650",
-            "updated_at": "2026-12-17T08:40:17Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/50257737421",
+            "updated_at": "2026-12-18T08:33:31Z"
           }
         ]
       },
@@ -341,11 +341,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "c042f1d6d1ed63539ce51ffea76e7634fc1e1a17",
-        "short": "c042f1d",
-        "date": "2026-12-08T13:17:42Z",
-        "message": "deploy: backend address settable from deploy/.env",
-        "url": "https://github.com/DreamLab-AI/loom/commit/c042f1d6d1ed63539ce51ffea76e7634fc1e1a17"
+        "sha": "7350f79ca6f12aa4619b9114796c1a92ec48f5d9",
+        "short": "7350f79",
+        "date": "2026-12-18T14:52:05Z",
+        "message": "Add the KramaBench ontology-arms replication: report, pre-registration and our own harness",
+        "url": "https://github.com/DreamLab-AI/loom/commit/7350f79ca6f12aa4619b9114796c1a92ec48f5d9"
       },
       "ci": {
         "state": "green",
@@ -354,8 +354,8 @@
             "workflow": "Rust contracts",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/loom/actions/runs/48068589952",
-            "updated_at": "2026-12-08T13:35:28Z"
+            "url": "https://github.com/DreamLab-AI/loom/actions/runs/50319976085",
+            "updated_at": "2026-12-18T14:56:21Z"
           }
         ]
       },
@@ -452,11 +452,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "ec43c76efc39dd78a437fe24b46797f3c98d9beb",
-        "short": "ec43c76",
-        "date": "2026-12-04T18:13:56Z",
-        "message": "docs(adr): re-pin ADR-OM-014 at 9c107ea (ontomark-write 0.1.1)",
-        "url": "https://github.com/DreamLab-AI/ontomark/commit/ec43c76efc39dd78a437fe24b46797f3c98d9beb"
+        "sha": "391a032fae1d9e9ffec8d3f2155fbc48195a2f10",
+        "short": "391a032",
+        "date": "2026-12-18T11:28:49Z",
+        "message": "docs(adr): re-pin ADR-OM-014 at cda3c5f (ontomark-write 0.1.2)",
+        "url": "https://github.com/DreamLab-AI/ontomark/commit/391a032fae1d9e9ffec8d3f2155fbc48195a2f10"
       },
       "ci": {
         "state": "green",
@@ -465,17 +465,17 @@
             "workflow": "ci",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/ontomark/actions/runs/47395499869",
-            "updated_at": "2026-12-04T18:18:23Z"
+            "url": "https://github.com/DreamLab-AI/ontomark/actions/runs/50285920531",
+            "updated_at": "2026-12-18T11:33:09Z"
           }
         ]
       },
       "open_prs": 0,
       "open_issues": 0,
       "release": {
-        "tag": "v0.15.0",
-        "date": "2026-12-04T15:22:43Z",
-        "url": "https://github.com/DreamLab-AI/ontomark/releases/tag/v0.15.0"
+        "tag": "v0.16.0",
+        "date": "2026-12-18T10:53:59Z",
+        "url": "https://github.com/DreamLab-AI/ontomark/releases/tag/v0.16.0"
       },
       "pages": null,
       "notes": []
@@ -491,11 +491,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "59c56b2e416b1115337cf2d66db0364ab1f92c98",
-        "short": "59c56b2",
-        "date": "2026-12-04T15:31:01Z",
-        "message": "release: 0.9.0, engine v0.15.0",
-        "url": "https://github.com/DreamLab-AI/ontomark-obsidian/commit/59c56b2e416b1115337cf2d66db0364ab1f92c98"
+        "sha": "e379f6b476243ac202d0c6d5c2b6774d35200679",
+        "short": "e379f6b",
+        "date": "2026-12-18T11:27:19Z",
+        "message": "feat(engine): adopt Ontomark engine 0.16.0 (scaffold index alias key; wasm surface unchanged)",
+        "url": "https://github.com/DreamLab-AI/ontomark-obsidian/commit/e379f6b476243ac202d0c6d5c2b6774d35200679"
       },
       "ci": {
         "state": "green",
@@ -504,8 +504,8 @@
             "workflow": "Plugin checks",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/ontomark-obsidian/actions/runs/47365693720",
-            "updated_at": "2026-12-04T15:31:39Z"
+            "url": "https://github.com/DreamLab-AI/ontomark-obsidian/actions/runs/50285692795",
+            "updated_at": "2026-12-18T11:27:54Z"
           }
         ]
       },
@@ -883,21 +883,21 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "8dd3c4d728d86ec426dfa132b2a86b6a9b5a5896",
-        "short": "8dd3c4d",
-        "date": "2026-12-18T08:02:22Z",
-        "message": "Refresh the image lock file for the memory crate's hex and sha2 dependencies",
-        "url": "https://github.com/DreamLab-AI/stratum/commit/8dd3c4d728d86ec426dfa132b2a86b6a9b5a5896"
+        "sha": "8c7b1f2446f6a295015600a204498d05fbdfd179",
+        "short": "8c7b1f2",
+        "date": "2026-12-18T21:13:38Z",
+        "message": "Orbit the hot spring as the delighted capybara jumps and splashes",
+        "url": "https://github.com/DreamLab-AI/stratum/commit/8c7b1f2446f6a295015600a204498d05fbdfd179"
       },
       "ci": {
-        "state": "amber",
+        "state": "green",
         "runs": [
           {
             "workflow": "ci",
-            "conclusion": null,
-            "status": "in_progress",
-            "url": "https://github.com/DreamLab-AI/stratum/actions/runs/50253138741",
-            "updated_at": "2026-12-18T08:02:45Z"
+            "conclusion": "success",
+            "status": "completed",
+            "url": "https://github.com/DreamLab-AI/stratum/actions/runs/50389642899",
+            "updated_at": "2026-12-18T21:58:41Z"
           }
         ]
       },
@@ -915,7 +915,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 83,
+      "latency_ms": 238,
       "note": null
     },
     {
@@ -924,7 +924,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 67,
+      "latency_ms": 223,
       "note": null
     },
     {
@@ -933,7 +933,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/ld+json",
-      "latency_ms": 69,
+      "latency_ms": 238,
       "note": null
     },
     {
@@ -942,7 +942,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/json; charset=utf-8",
-      "latency_ms": 86,
+      "latency_ms": 241,
       "note": "classes=9900 pages=9898 nodes=9900"
     },
     {
@@ -951,7 +951,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 128,
+      "latency_ms": 306,
       "note": null
     },
     {
@@ -960,7 +960,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/octet-stream",
-      "latency_ms": 269,
+      "latency_ms": 276,
       "note": null
     }
   ],
@@ -1040,8 +1040,8 @@
     {
       "registry": "crates.io",
       "name": "ontomark-compile",
-      "version": "0.15.0",
-      "published_at": "2026-12-04T18:01:19.394276Z",
+      "version": "0.16.0",
+      "published_at": "2026-12-18T11:29:04.357969Z",
       "url": "https://crates.io/crates/ontomark-compile",
       "note": null
     },
