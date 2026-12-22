@@ -57,7 +57,7 @@ The shape of governance events (kinds 31400 to 31405): panel definitions, propos
 
 Between: nostr-rust-forum, stratum, visionclaw.
 
-41 live, 0 unverified, 61 closed.
+43 live, 0 unverified, 59 closed.
 
 ### Live
 
@@ -86,6 +86,7 @@ Between: nostr-rust-forum, stratum, visionclaw.
 | FORUM-ADR-2035-KANBAN-AGENT-COLUMNS (also ADR-2035 (nostr-rust-forum)) | forum ADR-2035: build kanban agent columns, off by default; only forum admins may set one up; the result returns as a governed 31402 case | nostr-rust-forum, stratum | engineering | open | 2026-12-22 |
 | FORUM-H-0515 | Owner act (forum), after the relay is deployed: run the read-only case checks in the runbook `governance-case-ownership.md` | nostr-rust-forum | owner-act | open | 2026-12-21 |
 | FWP-11 | The relay governance schema lives in both migration 0002 and `ensure_schema`, and has already drifted (`superseded_by`) | nostr-rust-forum, dreamlab-ai-website | untriaged | open | 2026-12-21 |
+| FORUM-KANBAN-CARD-ZONE-UNBOUND | forum: zone checks on kanban cards | nostr-rust-forum | deployment | open | 2026-12-21 |
 | FORUM-H-0215 | forum ADR-2024: how an agent's review tier is set | nostr-rust-forum | deployment | fixed on an unmerged branch: nostr-rust-forum fix/estate-audit-2026-12-20 (70a40569) | 2026-12-21 |
 | FORUM-H-0774 | forum: after the relay is deployed, members must ask again for kanban approvals requested before the change | nostr-rust-forum, dreamlab-ai-website | deployment | open | 2026-12-21 |
 | VC-ELEVATION-REFUSED-RECORD-UNTESTED | VisionClaw: the elevation actor's branch that opens no pull request when the decision record is refused (dfc130782) has no test | visionclaw | engineering | open | 2026-12-21 |
@@ -102,8 +103,9 @@ Between: nostr-rust-forum, stratum, visionclaw.
 | VC-ELEVATION-RISK-TIER | VisionClaw: elevation cases declare the highest risk tier, and a voice command inherits its action's tier | visionclaw, nostr-rust-forum | engineering | open | 2026-12-22 |
 | FORUM-H-0121 | forum: moderation, one timing case; the operator's instructions cover it | nostr-rust-forum | engineering | open | 2026-12-21 |
 | FORUM-H-0115 | forum: moderation, small follow-ups, and a browser test of the reports page | nostr-rust-forum | engineering | open | 2026-12-21 |
+| FORUM-H-0177 | forum relay: second round of follow-ups (pull request 214) | nostr-rust-forum | deployment | open | 2026-12-22 |
 | FORUM-RELAY-INFO-KANBAN-GATE-MODE | forum relay: publish the mode of the kanban approval gate in the relay information document, as it does for panel binding | nostr-rust-forum, stratum | engineering | open | 2026-12-22 |
-| FORUM-PR-229 | forum: approval screen hardened (pull request 229) | nostr-rust-forum | engineering | fixed on an unmerged branch: nostr-rust-forum fix/kanban-approver-check-2026-12-22 (e2744b1a), pull request 229 | 2026-12-22 |
+| FORUM-PR-229 | forum: approval screen hardened (pull request 229) | nostr-rust-forum | engineering | fixed on an unmerged branch: nostr-rust-forum pull request 229 | 2026-12-22 |
 
 <a id="agent-control-api"></a>
 
@@ -200,7 +202,7 @@ Between: stratum, dreamlab-stratum, nostr-rust-forum, dreamlab-ai-website, visio
 | STRATUM-D22-ANY-ENV-REFUSED-ON-UPGRADE | Stratum: after f94cdcc a node-scoped hub server with ANY `env` value (even LOG_LEVEL) is refused on a multi-member node; operators see this on upgrade and must move such settings into a member hub's env_file or the application | stratum | engineering | open | 2026-12-21 |
 | STRATUM-H-0824 | Stratum D04: rotation of the pod admin key | stratum | engineering | open | 2026-12-21 |
 | VC-TYPED-DECISION-VENDOR | Owner decision: may VisionClaw's typed-decision text go to the cloud vendor System One uses by default? (ADR-2148) (recommended: no; use the local backend for anything not already public) | visionclaw, dreamlab-stratum | owner-decision | open | 2026-12-21 |
-| FORUM-PR-230 | forum: agent signer follow-ups: relay floods, terminal mode, a passphrase at approval and the service unit (pull request 230) | nostr-rust-forum | engineering | fixed on an unmerged branch: nostr-rust-forum fix/agent-signer-hardening-2026-12-22 (d630603d), pull request 230 | 2026-12-22 |
+| FORUM-PR-230 | forum: agent signer, second round of follow-ups (pull request 230) | nostr-rust-forum | engineering | fixed on an unmerged branch: nostr-rust-forum fix/agent-signer-hardening-2026-12-22 (d630603d), pull request 230 | 2026-12-22 |
 
 <a id="forum-zones"></a>
 
@@ -227,7 +229,7 @@ Between: nostr-rust-forum, dreamlab-ai-website, stratum.
 | FORUM-PR-211-ATTACHMENTS | Live step (forum ADR-2052): deploy encrypted attachments (pull request 211, merged) in the order its runbook gives | nostr-rust-forum | deployment | open | 2026-12-22 |
 | FORUM-H-0937 | Owner decision (forum): tidying up earlier uploads | nostr-rust-forum, dreamlab-ai-website | owner-decision | open | 2026-12-22 |
 | FORUM-ADR-2016-SIGN-OUT-LIMIT | Owner decision (forum ADR-2016, stage 2 of sign-out): what happens to a zone key when the admin who granted it steps down after the member has signed out. Choose: (1) count only keys granted by two current admins; (2) keep an encrypted backup of the keys on the relay for the member; (3) leave it as built and say so in the text (recommended now) | nostr-rust-forum | owner-decision | open | 2026-12-22 |
-| FORUM-PR-227 | forum: private messages open through an extension when the member asks (pull request 227) | nostr-rust-forum | engineering | fixed on an unmerged branch: nostr-rust-forum fix/private-messages-ask-first-2026-12-22 (db50208a), pull request 227 | 2026-12-22 |
+| FORUM-PR-227 | forum: private messages and signing extensions (pull request 227) | nostr-rust-forum | engineering | fixed on an unmerged branch: nostr-rust-forum fix/private-messages-ask-first-2026-12-22 (db50208a), pull request 227 | 2026-12-22 |
 | FORUM-PR-228 | forum: ADR-2016, stage 2 of sign-out (pull request 228) | nostr-rust-forum | engineering | fixed on an unmerged branch: nostr-rust-forum feat/zone-keys-log-out-2026-12-22 (4fb5d2da), pull request 228 | 2026-12-22 |
 
 <a id="pod-api"></a>
@@ -238,7 +240,7 @@ The pod server as others consume it: the storage and access-control interface, t
 
 Between: solid-pod-rs, visionclaw, stratum, nostr-rust-forum, dreamlab-ai-website.
 
-26 live, 0 unverified, 37 closed.
+28 live, 0 unverified, 35 closed.
 
 ### Live
 
@@ -265,11 +267,13 @@ Between: solid-pod-rs, visionclaw, stratum, nostr-rust-forum, dreamlab-ai-websit
 | VC-POD-INIT-NIP98-401 | VisionClaw: `POST /api/solid/pods/init-nip98` answers 401 to every signed caller | visionclaw | engineering | fixed on an unmerged branch: VisionClaw fix/socket-followups-2026-12-22 (485348ba3), pull request 63 | 2026-12-22 |
 | VC-POD-NOTIFICATIONS-PROTOCOL | VisionClaw: browser pod notifications connect but deliver nothing, because client and server speak different protocols | visionclaw | engineering | fixed on an unmerged branch: VisionClaw fix/socket-followups-2026-12-22 (485348ba3), pull request 63 | 2026-12-22 |
 | FORUM-POD-WORKER-EPUB-CHECK | Owner act (forum), after the pod worker is deployed: upload a small EPUB and check two hours later that it is still there | nostr-rust-forum | owner-act | open | 2026-12-22 |
+| SP-H-0821 | solid-pod-rs: pull request 32, released; what is left is to run it | solid-pod-rs | deployment | open | 2026-12-22 |
+| SP-H-0637 | solid-pod-rs: what a signed copy request covers | solid-pod-rs | deployment | open | 2026-12-22 |
 | VC-POD-STORE-CHECK-BEFORE-START | Owner act (VisionClaw): before the first start of a version that contains pull request 63, follow the pod-store steps in `docs/reference/cli.md` | visionclaw | owner-act | open | 2026-12-22 |
 | VC-POD-PUT-500 | VisionClaw pods: a `PUT` answers 500 where a folder already has the name, or where the server cannot open the document it would replace | visionclaw | engineering | open | 2026-12-22 |
 | VC-POD-PROXY-TWO-TESTS | VisionClaw pods: two tests are missing (a folder named like a rule file; a `Slug` that names a document the server cannot open) | visionclaw | engineering | open | 2026-12-22 |
 | VC-ROOT-ACCESS-RULE-REPORT | VisionClaw: small improvements to what the `root-access-rule` command reports | visionclaw | engineering | open | 2026-12-22 |
-| FORUM-PR-231 | forum: pod worker response headers hardened (pull request 231) | nostr-rust-forum | engineering | fixed on an unmerged branch: nostr-rust-forum fix/pod-content-headers-2026-12-22 (9a674b90), pull request 231 | 2026-12-22 |
+| FORUM-PR-231 | forum: pod worker response headers hardened (pull request 231) | nostr-rust-forum | engineering | fixed on an unmerged branch: nostr-rust-forum pull request 231 | 2026-12-22 |
 
 <a id="member-pods"></a>
 

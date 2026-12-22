@@ -17,11 +17,11 @@ Items are filed by **seam**: the contract between components that would have to 
 
 | State | Items | Meaning |
 |---|---|---|
-| Live | 422 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
+| Live | 426 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
 | Live, due a re-check | 0 | Live items last checked more than 30 days before the register's newest check (2026-12-22). Included in Live |
 | Unverified | 1 | Recorded as open in an older list and not re-checked since. Not known to be open |
 | Parked | 31 | Deliberately set aside with a re-open trigger |
-| Closed | 544 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
+| Closed | 540 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
 
 ## Waiting on the owner (130)
 
@@ -169,12 +169,12 @@ None. Every live item was checked within 30 days of the register's newest check 
 | Seam | Between | Live | Unverified |
 |---|---|---|---|
 | [Who decided](by-seam.md#decision-attribution) | nostr-rust-forum, stratum, visionclaw | 30 | 0 |
-| [Governance events](by-seam.md#governance-events) | nostr-rust-forum, stratum, visionclaw | 41 | 0 |
+| [Governance events](by-seam.md#governance-events) | nostr-rust-forum, stratum, visionclaw | 43 | 0 |
 | [Agent control and activity](by-seam.md#agent-control-api) | stratum, visionclaw | 10 | 1 |
 | [Identity checks](by-seam.md#identity) | nostr-rust-forum, solid-pod-rs, stratum, visionclaw, dreamlab-ai-website, podkey | 19 | 0 |
 | [Keys and secrets](by-seam.md#key-custody) | stratum, dreamlab-stratum, nostr-rust-forum, dreamlab-ai-website, visionclaw | 17 | 0 |
 | [Forum zones and message keys](by-seam.md#forum-zones) | nostr-rust-forum, dreamlab-ai-website, stratum | 13 | 0 |
-| [Pod storage](by-seam.md#pod-api) | solid-pod-rs, visionclaw, stratum, nostr-rust-forum, dreamlab-ai-website | 26 | 0 |
+| [Pod storage](by-seam.md#pod-api) | solid-pod-rs, visionclaw, stratum, nostr-rust-forum, dreamlab-ai-website | 28 | 0 |
 | [Pods as Stratum ships them](by-seam.md#member-pods) | stratum, solid-pod-rs, dreamlab-stratum | 3 | 0 |
 | [Value transfer](by-seam.md#payments) | sidestr-rs, sidestr-estate, solid-pod-rs, nostr-rust-forum, visionclaw | 14 | 0 |
 | [Ontology from corpus to consumers](by-seam.md#ontology-pipeline) | visiongraph, ontomark, loom, visionclaw, stratum | 38 | 0 |
@@ -193,9 +193,9 @@ An item that touches two components is counted under both.
 |---|---|---|---|
 | visionclaw | 109 | 53 | 1 |
 | agentbox (retired) | 14 | 0 | 1 |
-| nostr-rust-forum | 89 | 23 | 0 |
+| nostr-rust-forum | 91 | 23 | 0 |
 | dreamlab-ai-website | 18 | 9 | 0 |
-| solid-pod-rs | 40 | 5 | 0 |
+| solid-pod-rs | 42 | 5 | 0 |
 | sidestr-rs | 5 | 2 | 0 |
 | loom | 18 | 7 | 0 |
 | ontomark | 36 | 4 | 0 |
@@ -222,7 +222,7 @@ An item that touches two components is counted under both.
 | Waiting on an owner decision | 101 |
 | Waiting on an owner act | 29 |
 | Ordinary engineering: can start now | 168 |
-| Needs a live deployment | 22 |
+| Needs a live deployment | 26 |
 | Needs a device | 4 |
 | Waiting on an external party | 3 |
 | Not yet triaged | 95 |
