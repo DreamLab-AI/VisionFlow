@@ -1,6 +1,6 @@
 # Pod Tier Capability Matrix
 
-The VisionFlow ecosystem deploys Solid pods across four deployment tiers, each
+The VisionFlow ecosystem deploys Solid pods across several deployment tiers, each
 with different capability envelopes. This document is the single reference for
 what works where.
 
@@ -9,13 +9,16 @@ what works where.
 | Tier | Identifier | Runtime | Storage | Default consumers |
 |------|-----------|---------|---------|-------------------|
 | **CF Workers** | `nostr-bbs-pod-worker` | Cloudflare Workers (`wasm32-unknown-unknown`) | R2 + Workers KV | `nostr-rust-forum`, `dreamlab-ai-website` |
-| **Embedded agentbox** | `solid-pod-rs` library | Tokio (Linux container) | Host filesystem (`/var/lib/solid`) | agentbox sovereign mesh |
+| **Stratum pod** | `solid-pod-rs-server` 0.5.0-alpha.28, default features | Tokio (Linux container, no direct network route from agents) | Host filesystem | Stratum |
+| **Embedded agentbox (retired)** | `solid-pod-rs` library | Tokio (Linux container) | Host filesystem (`/var/lib/solid`) | none since December 2026 |
 | **Native server** | `solid-pod-rs-server` binary | Tokio (standalone) | Filesystem, memory, or S3 | Standalone operators, Cloudflare Tunnel exposure |
 | **Git-capable** | `solid-pod-rs-server --features git` | Tokio (standalone) | Filesystem + git repository | Developer-cohort users via admin provisioning |
 
 ## Capability Matrix
 
-| Capability | CF Workers | Embedded agentbox | Native server | Git-capable |
+The matrix has no Stratum column because its rows were not checked for Stratum one by one. What is known: Stratum installs the released server binary with default features, so it has no git, forge or mirror. The "Embedded agentbox" column is history.
+
+| Capability | CF Workers | Embedded agentbox (retired) | Native server | Git-capable |
 |---|:---:|:---:|:---:|:---:|
 | **Protocol** | | | | |
 | LDP (Basic Containers) | Y | Y | Y | Y |
@@ -83,7 +86,7 @@ what works where.
 |-----------|-------------|-----------|
 | `nostr-rust-forum` | CF Workers | Edge deployment; R2/KV/D1/Durable Objects ecosystem; global PoPs |
 | `dreamlab-ai-website` | CF Workers | Same CF Workers deployment as the forum |
-| `agentbox` (sovereign mesh) | Embedded agentbox | Full Linux runtime; `solid-pod-rs` library at `:8484`; WAC against `did:nostr` |
+| Stratum | Stratum pod | Released server binary with default features: no git, forge or mirror. Reached only through Stratum's gate |
 | Standalone operators | Native server | `solid-pod-rs-server` binary with config.json; full feature surface |
 | Developer cohort (DreamLab) | Git-capable | Native server + `--features git`; Cloudflare Tunnel at `pods-native.dreamlab-ai.com` |
 
@@ -100,6 +103,8 @@ These constraints are structural, not configuration gaps. ADR-087 documents the
 wasm32/Tokio wall; ADR-089 documents the git-specific unavailability.
 
 ## Migration Path: CF Workers to Native Tier
+
+> **Changed, December 2026.** The forum has removed its native pod tier; private member storage is now a Stratum node that the browser reaches directly ([ADR-2045](https://github.com/DreamLab-AI/nostr-rust-forum/blob/main/docs/adr/ADR-2045-stratum-node-replaces-native-pod-tier.md), proposed, built). The admin route below belongs to the removed tier. No migration to a Stratum node is documented.
 
 Moving a user's pod from the CF Workers tier to the native (or git-capable) tier
 is an admin-driven process, not a self-service operation.

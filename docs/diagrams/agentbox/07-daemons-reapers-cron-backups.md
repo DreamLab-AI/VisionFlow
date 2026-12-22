@@ -21,6 +21,7 @@ sources:
   - ../project/agentbox/aisp/cli.js
   - ../project/agentbox/services/agentbox-manifest/src/cred_sync.rs
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): scheduled jobs and leases in the controller's work engine, the node backup and host units; Stratum diagrams `docs/diagrams/work/02-schedules-jobs-and-leases.md` (WK-02), `docs/diagrams/node/07-backup-restore-purge-and-archive.md` (ND-07) and `docs/diagrams/operations/06-host-scripts-instances-and-the-gpu-host.md` (OP-06)."
 ---
 
 Repair follow-up, 2026-11-03: [AB-41.1](41-process-governance-and-dream-repairs.md#ab-411-pin-a-process-before-signalling-it) records captured identity and pidfd signalling in the repaired reaper, and AB-07.5 now draws that flow.

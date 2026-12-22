@@ -28,12 +28,13 @@ sources:
   - ../project/src/app_state.rs
   - ../project/docs/adr/ADR-2138-directed-cycles-are-a-server-analysis-with-one-adjacency.md
   - ../project/docs/adr/ADR-2140-physics-forces-have-one-stored-definition-and-no-scale-factors.md
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-These are the analytics support handlers: feature flags, parameters, performance, stress majorization, insights, the analytics WebSocket and the cycles report. Several of them reach ForceComputeActor stubs, and the register records which ones answer success without having any effect.
+These are the analytics support handlers: feature flags, parameters, performance, stress majorization, insights, the analytics WebSocket and the cycles report. Several of them reach ForceComputeActor stubs, and the register records which ones answer success without having any effect. Re-read at a33927b16 (local `main`): citations re-anchored (the state-at SPARQL builders left `ontology/mod.rs` for `visionclaw-adapters`), nothing drawn here changed.
 
 ## For the business
 
@@ -101,7 +102,7 @@ sequenceDiagram
     participant FH as feature_flags_handlers<br/>src/handlers/api_handler/analytics/feature_flags_handlers.rs:20
     participant ST as FEATURE_FLAGS static<br/>analytics/state.rs:15
     participant SS as sssp_handlers<br/>analytics/sssp_handlers.rs:172
-    participant ON as ontology check_feature_enabled<br/>api_handler/ontology/mod.rs:330
+    participant ON as ontology check_feature_enabled<br/>api_handler/ontology/mod.rs:335
 
     C->>FH: GET /analytics/feature-flags (route reg analytics/mod.rs:302)
     FH->>FH: reported_flags feature_flags_handlers.rs:13-18
@@ -116,7 +117,7 @@ sequenceDiagram
 
     rect rgb(250,228,228)
         Note over ST,ON: What the flags actually do
-        ON->>ST: if !flags.ontology_validation (api_handler/ontology/mod.rs:333)
+        ON->>ST: if !flags.ontology_validation (api_handler/ontology/mod.rs:338)
         Note over ON: ontology_validation is the ONLY flag read as a real GATE - it short-circuits ontology validation with an ErrorResponse
         Note over SS: sssp_integration is display-only and mirrors the store, the FEATURE_FLAGS copy is a placeholder (types.rs:314-317)
     end
@@ -133,7 +134,7 @@ sequenceDiagram
     participant C as Client
     participant PH as params_handlers<br/>src/handlers/api_handler/analytics/params_handlers.rs:17
     participant SET as OptimizedSettingsActor
-    participant GPU as ForceComputeActor<br/>get_gpu_compute_addr app_state.rs:1591
+    participant GPU as ForceComputeActor<br/>get_gpu_compute_addr app_state.rs:1607
 
     C->>PH: GET /analytics/params (route reg analytics/mod.rs:271)
     PH->>SET: send(GetSettings) params_handlers.rs:20
@@ -178,7 +179,7 @@ sequenceDiagram
     participant C as Client
     participant PF as performance_handlers<br/>src/handlers/api_handler/analytics/performance_handlers.rs:55
     participant TEL as analytics_telemetry<br/>src/actors/gpu/analytics_telemetry.rs:190
-    participant GPU as ForceComputeActor<br/>get_gpu_compute_addr app_state.rs:1591
+    participant GPU as ForceComputeActor<br/>get_gpu_compute_addr app_state.rs:1607
 
     C->>PF: GET /analytics/stats (route reg analytics/mod.rs:273)
     PF->>GPU: get_performance_stats :55 sends GetPhysicsStats performance_handlers.rs:60
@@ -213,7 +214,7 @@ sequenceDiagram
     autonumber
     participant C as Client
     participant SH as stress_handlers<br/>src/handlers/api_handler/analytics/stress_handlers.rs:12
-    participant FCA as ForceComputeActor<br/>get_gpu_compute_addr app_state.rs:1591
+    participant FCA as ForceComputeActor<br/>get_gpu_compute_addr app_state.rs:1607
     participant SMA as StressMajorizationActor<br/>src/actors/gpu/stress_majorization_actor.rs:311
 
     C->>SH: POST /stress-majorization/trigger (route reg analytics/mod.rs:222)
@@ -403,7 +404,7 @@ sequenceDiagram
 
 **Debt:** resolved — `toggle_sssp` now writes through `apply_physics_patch` (`src/handlers/api_handler/analytics/sssp_handlers.rs:126`, `src/settings/api/settings_routes.rs:695`), and ADR-2140 records the item as closed (`docs/adr/ADR-2140-physics-forces-have-one-stored-definition-and-no-scale-factors.md:44`).
 
-**Debt:** every `/analytics/stress-majorization/*` route sends to `ForceComputeActor`, because `get_gpu_compute_addr` returns that actor (`src/app_state.rs:1591`). Its handlers are stubs. Trigger, stats and reset return `Err`; params returns `Ok` without forwarding (`src/actors/gpu/force_compute_actor.rs:3731-3784`). The real `StressMajorizationActor` handlers (`src/actors/gpu/stress_majorization_actor.rs:311`) are unreachable from HTTP. Closing this needs the routes to address the supervised stress actor, or the routes to be removed.
+**Debt:** every `/analytics/stress-majorization/*` route sends to `ForceComputeActor`, because `get_gpu_compute_addr` returns that actor (`src/app_state.rs:1607`). Its handlers are stubs. Trigger, stats and reset return `Err`; params returns `Ok` without forwarding (`src/actors/gpu/force_compute_actor.rs:3731-3784`). The real `StressMajorizationActor` handlers (`src/actors/gpu/stress_majorization_actor.rs:311`) are unreachable from HTTP. Closing this needs the routes to address the supervised stress actor, or the routes to be removed.
 
 **Tension (ADR-2140):** `POST /stress-majorization/configure` rewrites `unified_params.temperature` and `unified_params.damping` in `ForceComputeActor` (`src/actors/gpu/force_compute_actor.rs:4020-4030`) outside the stored physics document. That is a second write path for a physics value. This trace does not establish whether the value reaches the device before the next resync from the store.
 

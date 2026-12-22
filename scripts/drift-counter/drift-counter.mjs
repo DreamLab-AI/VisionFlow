@@ -16,6 +16,13 @@
  * queried source, or when a second distinct figure for an axis appears at a
  * policed site.
  *
+ * Agentbox was retired and made private in December 2026, so no runner can
+ * check it out. Its counts at the pinned revision cannot change, and
+ * allowlist.json records them (`source_pin.frozen_truth`). An axis with a frozen
+ * truth is enforced against that record with no checkout; when a checkout is
+ * supplied (DRIFT_AGENTBOX_DIR, at the pin) the counts are re-derived and must
+ * agree with the record.
+ *
  * Four axes (ADR-005 §Decision 2):
  *   - skills                → agentbox scripts/skill-count-check.js (invoked)
  *   - mcp-ontology-tools    → agentbox mcp/servers/ontology-bridge.js TOOLS length
@@ -43,7 +50,8 @@
  *   node scripts/drift-counter/drift-counter.mjs --strict   # unavailable axis fails
  *
  * Env:
- *   DRIFT_AGENTBOX_DIR                agentbox checkout (skills + mcp sources)
+ *   DRIFT_AGENTBOX_DIR                optional agentbox checkout at the pin, to
+ *                                     re-derive the frozen skill and mcp counts
  *   DRIFT_VISIONCLAW_CLASS_COUNT      integer ontology class count (source override)
  *   DRIFT_VISIONCLAW_CLASS_COUNT_FILE path to a committed count file (single integer)
  */
@@ -64,20 +72,16 @@ const QUIET = argv.has('--quiet');
 const STRICT = argv.has('--strict');
 const ALLOW_PIN_DRIFT = argv.has('--allow-pin-drift');
 
-/** Resolve the agentbox checkout that exposes the skill + mcp count sources. */
+/**
+ * The agentbox checkout to re-derive counts from: only one named explicitly.
+ * (The old auto-detected locations, a CI checkout and Agentbox-era workspace
+ * paths, no longer exist; guessing would only find a checkout off the pin.)
+ */
 function resolveAgentbox() {
-  const candidates = [
-    process.env.DRIFT_AGENTBOX_DIR,
-    join(REPO_ROOT, '_agentbox'),
-    join(REPO_ROOT, 'agentbox'),
-    join(REPO_ROOT, '..', 'agentbox'),
-    '/home/devuser/workspace/project/agentbox',
-  ].filter(Boolean);
-  for (const c of candidates) {
-    if (c && existsSync(join(c, 'mcp', 'servers', 'ontology-bridge.js'))) return c;
-  }
-  return null;
+  const c = process.env.DRIFT_AGENTBOX_DIR;
+  return c && existsSync(join(c, 'mcp', 'servers', 'ontology-bridge.js')) ? c : null;
 }
+const FROZEN = (ALLOWLIST.source_pin && ALLOWLIST.source_pin.frozen_truth) || {};
 
 /**
  * Verify the sibling count-source checkout sits at the pinned revision.
@@ -97,6 +101,9 @@ function checkSourcePin(agentbox) {
     return { state: 'no-pin', reason: 'allowlist declares no source_pin' };
   }
   if (!agentbox) {
+    if (Object.keys(FROZEN).length) {
+      return { state: 'frozen', pinned: pin.revision, reason: 'no checkout supplied; the truth recorded at the pin is used' };
+    }
     return { state: 'pin-unverifiable', pinned: pin.revision, reason: 'agentbox checkout not found' };
   }
   let actual = null;
@@ -239,11 +246,27 @@ function checkSites(axis, truth, spec) {
 function run() {
   const agentbox = resolveAgentbox();
   const pin = checkSourcePin(agentbox);
-  const sources = {
+  const live = {
     'skills': querySkills(agentbox),
     'mcp-ontology-tools': queryMcpTools(agentbox),
     'ontology-classes': queryOntologyClasses(),
   };
+  // An axis with a frozen truth takes it from the record. A checkout, when one
+  // is supplied, re-derives the count; a disagreement is a hard failure, since
+  // either the record or the checkout is wrong.
+  const sources = { ...live };
+  const frozenProblems = [];
+  const pinLabel = ALLOWLIST.source_pin ? String(ALLOWLIST.source_pin.revision || '').slice(0, 12) : '';
+  for (const [axis, value] of Object.entries(FROZEN)) {
+    if (!Number.isInteger(value)) { frozenProblems.push(`${axis}: frozen truth is not an integer`); continue; }
+    const got = live[axis];
+    let note = 'frozen record';
+    if (agentbox && got && got.status === 'available') {
+      if (got.truth !== value) frozenProblems.push(`${axis}: frozen record says ${value}, but the checkout at ${agentbox} counts ${got.truth}`);
+      else note = 'frozen record confirmed against the checkout';
+    }
+    sources[axis] = { status: 'available', truth: value, source: `${note}, agentbox @ ${pinLabel} (allowlist.json source_pin.frozen_truth)` };
+  }
 
   const axisReports = [];
   let hardFail = false;
@@ -252,6 +275,7 @@ function run() {
   // truth for every axis that reads from it — fail before comparing figures.
   if (pin.state === 'pin-mismatch' && !ALLOW_PIN_DRIFT) hardFail = true;
   if (pin.state === 'pin-unverifiable' && STRICT) hardFail = true;
+  if (frozenProblems.length) hardFail = true;
 
   for (const [axis, spec] of Object.entries(ALLOWLIST.axes)) {
     // Roster: declared planned in the allowlist, no source, no sites.
@@ -287,6 +311,7 @@ function run() {
     truth_as_of: ALLOWLIST.truth_as_of,
     agentbox: agentbox || null,
     source_pin: pin,
+    frozen_problems: frozenProblems,
     strict: STRICT,
     allow_pin_drift: ALLOW_PIN_DRIFT,
     axes: axisReports,
@@ -309,11 +334,14 @@ function printHuman(result) {
     out.push(`  source pin  : OK — agentbox @ ${p.pinned.slice(0, 12)}`);
   } else if (p.state === 'pin-mismatch') {
     out.push(`  source pin  : ${result.allow_pin_drift ? 'WARN' : 'FAIL'} — ${p.reason}`);
+  } else if (p.state === 'frozen') {
+    out.push(`  source pin  : FROZEN — agentbox @ ${p.pinned.slice(0, 12)} is retired; ${p.reason}`);
   } else if (p.state === 'pin-unverifiable') {
     out.push(`  source pin  : UNVERIFIABLE — ${p.reason}`);
   } else {
     out.push('  source pin  : NONE — sibling count sources are unpinned');
   }
+  for (const f of result.frozen_problems) out.push(`  FAIL frozen truth — ${f}`);
   out.push('');
   for (const a of result.axes) {
     if (a.state === 'planned') {

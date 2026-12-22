@@ -19,6 +19,7 @@ sources:
   - ../project/agentbox/management-api/lib/uris.js
   - ../project/agentbox/management-api/lib/sidestr-spend-key.js
 verified_commit: 1ea5494a1a9eca5e8da62a3f7db7354970b1c0f2
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (elsewhere): the private `sidestr-estate` repository holds the sealed chain documents (`config/sidechain/dreamlab/chain.json`, `config/sidechain/README.md`)."
 ---
 
 ## For developers

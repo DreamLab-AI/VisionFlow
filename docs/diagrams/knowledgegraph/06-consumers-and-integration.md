@@ -20,6 +20,7 @@ sources:
   - ../loom/crates/loom-facade/src/lib.rs
   - ../loom/crates/loom-facade/src/bundle.rs
 verified_commit: {knowledgegraph: 22c9bb8f54eafbc68faa3c0f2186bbae40364a93, visiongraph: dbc50f2f1075cab9fe108d4dcf917c4917d6f454, visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, loom: 355946dd2deacfdef21171d53eafd025887e447e}
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/knowledgeGraph`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## For developers

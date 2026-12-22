@@ -26,6 +26,7 @@ sources:
   - ../project/agentbox/docs/adr/ADR-2153-session-plane-replaces-aoe.md
   - ../project/agentbox/docs/adr/ADR-2079-aoe-is-the-dispatch-plane-of-a-fleet-model-router.md
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (none): MetaHarness route selection is only planned in Stratum (Step 4d in `docs/design/roadmap.md`; `docs/design/agent-runtime.md`), not built."
 ---
 
 ## AB-29.1 Composition — what is baked, and why the npm tarball lacks it

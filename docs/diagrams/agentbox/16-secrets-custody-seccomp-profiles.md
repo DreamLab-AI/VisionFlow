@@ -50,6 +50,7 @@ sources:
   - ../project/agentbox/tests/runtime-contract/RC-X1-06.sh
   - ../project/agentbox/docs/adr/ADR-2101-federation-topology-and-key-separation.md
 verified_commit: {agentbox: 3f66d51ff7614db0e6fac23f6d3d4350bccd4bd4, visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): key custody in `crates/stratum-signer`, job secrets and egress, and the container boundaries; Stratum diagrams `docs/diagrams/node/06-key-custody-the-signer.md` (ND-06), `docs/diagrams/work/07-egress-and-secrets.md` (WK-07), `docs/diagrams/estate/03-trust-boundaries.md` (ES-03) and `docs/diagrams/estate/07-keys-and-cryptography-inventory.md` (ES-07)."
 ---
 
 ## AB-16.1 Container hardening posture — what actually confines the box

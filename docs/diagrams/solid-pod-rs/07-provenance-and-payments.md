@@ -25,6 +25,7 @@ sources:
   - ../solid-pod-rs/crates/solid-pod-rs/src/storage/fs.rs
   - ../solid-pod-rs/crates/solid-pod-rs/docs/adr/ADR-2008-port-bitcoin-tx-to-rust-bitcoin-and-make-the-web-ledger-a-chain-view.md
 verified_commit: d7a04bcd854729a0e8722ed2e56a89f5ac374fea
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/solid-pod-rs`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 **Repair note — 2026-11-03:** selected counterexamples below have a [scoped successor verification](15-authority-and-payment-repairs.md). The panels the 2026-11-23 repair superseded (SP-07.9, SP-07.17 and SP-07.19) are frozen at a28a748 and point to their successors; the rest of the topic is stamped at d7a04bc, where the only cited file changed outside that repair is `storage/fs.rs` (its lock fixes do not alter what SP-07.15 states).

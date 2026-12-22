@@ -6,6 +6,10 @@
 
 This document defines the first end-to-end VisionFlow mesh smoke test. The local repository can run the preflight. The full smoke requires live sibling services, configured keys, and reachable relays.
 
+> **History note (December 2026).** Stratum replaced Agentbox as the estate's agent runtime, and the Agentbox repository is private ([ADR-2026](../adr/ADR-2026-agentbox-to-stratum.md), proposed, not ratified). Every statement here about Agentbox describes the retired runtime. It does not describe Stratum, and no Stratum equivalent is implied.
+>
+> This page is the May 2026 smoke plan with a September 2026 extension. Its Agentbox rows, steps and blockers cannot be run now: Stratum has no agent control surface, so no runtime plays the agent's part drawn here. The extension has since been merged. The versions in the tables are those of the day they were written. The path as the code has it now is [the golden thread](../diagrams/estate-today/01-the-golden-thread.md); it has not been run against the live services either.
+
 ## Preflight
 
 ```sh
@@ -57,9 +61,9 @@ sequenceDiagram
 | Pod write | NIP-98 request verifies, WAC grants access, provenance resource is persisted |
 | Traceability | The final resource links agent DID, human DID, broker case, event IDs, and pod URI |
 
-## Augmentation-Conditions Extension (branch `feat/augmentation-conditions`, not merged, not deployed)
+## Augmentation-Conditions Extension (since merged; line numbers are those of the branch heads cited)
 
-Additional steps for the substrate branches implementing [ADR-2011](../adr/ADR-2011-task-properties-set-the-boundary-not-agent-self-tiering.md) — see [PRD-augmentation-conditions](../PRD-augmentation-conditions.md). None of these run against main; each cites the branch head where the behaviour exists.
+Additional steps for the substrate branches implementing [ADR-2011](../adr/ADR-2011-task-properties-set-the-boundary-not-agent-self-tiering.md) — see [PRD-augmentation-conditions](../PRD-augmentation-conditions.md). When this was written none of it was on main; each row cites the branch head where the behaviour was first written.
 
 | Step | Expected observation |
 |---|---|

@@ -17,6 +17,7 @@ sources:
   - ../project/agentbox/docs/BASELINE-container.md
   - ../project/agentbox/lib/sidestr-agent.nix
 verified_commit: {agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, sidestr-rs: 17da8b8e5b2c2decf94551ecb4ea47c732669214}
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (elsewhere): the crates live in the public `sidestr-rs` repository; `sidestr-estate` records the consumption boundary (`docs/adr/ADR-2106…`, `docs/adr/ADR-2112…`)."
 ---
 
 ## For developers

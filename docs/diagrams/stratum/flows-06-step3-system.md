@@ -35,6 +35,7 @@ sources:
   - ../stratum/crates/stratum-e2e/tests/e2e/step3b1.rs
   - ../stratum/crates/stratum-e2e/tests/e2e/compose.rs
 verified_commit: 7b9c652
+frozen: "2026-12-20. Stratum now maintains its own, newer diagram corpus in its repository (`DreamLab-AI/stratum`, `docs/diagrams/`); this topic records Stratum at its stamped commit and is no longer maintained or re-stamped here. Current equivalent there: `docs/diagrams/estate/02-one-request-end-to-end.md` (ES-02) and `docs/diagrams/estate/03-trust-boundaries.md` (ES-03)."
 ---
 
 > Historical snapshot at `7b9c652`. See the [Stratum diagram index](README.md) for current workspace and federation coverage.

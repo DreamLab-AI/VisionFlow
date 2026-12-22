@@ -17,7 +17,7 @@ sources:
   - ../ontomark/docs/adr/ADR-OM-002-shared-graph-and-obsidian-boundary.md
   - ../ontomark-obsidian/src/settings.ts
   - ../ontomark-obsidian/package.json
-verified_commit: {ontomark: 8222170c5243f58f1f9a93ac800660dfe0197ac4, ontomark-obsidian: e1f2e4c85fccb4587f96c07e4fca79014d5a7103}
+verified_commit: {ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55, ontomark-obsidian: e379f6b476243ac202d0c6d5c2b6774d35200679}
 ---
 
 ## For developers
@@ -84,12 +84,12 @@ flowchart TD
     PKG --> DEV --> CI
     CI --> SAME
     CI --> SEP
-    OBS["EXTERNAL: ontomark-obsidian 0.6.0 pins graph 0.4.0 and defaults its Graph layout settings<br/>to RECOMMENDED_LAYOUT_PARAMS, see OO-03.1 and OO-04.5<br/>ontomark-obsidian/package.json:25<br/>settings.ts:59,60,61,62"]
+    OBS["EXTERNAL: ontomark-obsidian (0.6.0 added the settings; 0.9.0 at the tip) pins graph 0.4.0 and defaults its Graph layout settings<br/>to RECOMMENDED_LAYOUT_PARAMS, see OO-03.1 and OO-04.5<br/>ontomark-obsidian/package.json:25<br/>settings.ts:59,60,61,62"]
     SEP --> OBS
     WVC["EXTERNAL: WasmVOWL pins graph 0.4.0 too, with collideRadius 23 over the recommended set,<br/>see WV-03.4"]
     SEP --> WVC
-    DRIFT["DOC-DRIFT: ADR-OM-002's graph addendum stops at package 0.3.0 and vowl-wasm 0.2.3<br/>ADR-OM-002-shared-graph-and-obsidian-boundary.md:60,66"]
-    PKG --- DRIFT
+    ADRN["ADR-OM-002 now carries a status note of 24 November 2026 that records package 0.4.0, the parameter pass-through and vowl-wasm 0.4.0<br/>ADR-OM-002-shared-graph-and-obsidian-boundary.md:68,70,81"]
+    PKG --- ADRN
 ```
 
 **What it shows.** The "exactly 0.3.0 without params" claim is a recorded-position test against the real bundle, not an assertion in prose, and CI cannot skip it.

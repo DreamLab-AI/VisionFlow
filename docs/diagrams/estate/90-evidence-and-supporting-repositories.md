@@ -8,6 +8,8 @@ governing:
 adrs: [visionflow:ADR-2020, visionflow:ADR-2004, visionflow:ADR-2006, visionflow:ADR-2007, dream-machine:ADR-0003, dream-machine:ADR-0005, dream-machine:ADR-0006, dream-machine:ADR-0007, WasmVOWL:ADR-001]
 sources:
   - scripts/estate-health/roster.json
+  - docs/architecture/repository-map.md
+  - docs/diagrams/agentbox-to-stratum.md
   - scripts/estate-doc-audit.py
   - scripts/diagram-index-gen.cjs
   - ../dream-machine/packages/compile/src/index.ts
@@ -29,14 +31,17 @@ sources:
   - ../diagram-ir/Cargo.toml
   - ../loom/Cargo.toml
   - docs/estate-review/2026-09-07-estate-audit.md
-verified_commit: {visionflow: dae9ac06e01e0cc49fb4a880d889946352063bee, agentbox: 1ea5494a1a9eca5e8da62a3f7db7354970b1c0f2, dream-engine: f438e031fbb5792274fb5f0dd73075ff771c0123, wasmvowl: af25086a605482c8234580ccd1062cf506e0b181, loom: 355946dd2deacfdef21171d53eafd025887e447e, dream-machine: b77093e564ef689923fb523b0e0b18d2bb4a21a4, prose-sanitiser: 0e2641a7030de880371d4bfb904af323688f8fbb, diagram-ir: d0b6ba40c46d6a283ba2b4b33da0b3526db327dc}
+verified_commit: {visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, agentbox: 1ea5494a1a9eca5e8da62a3f7db7354970b1c0f2, dream-engine: f438e031fbb5792274fb5f0dd73075ff771c0123, wasmvowl: af25086a605482c8234580ccd1062cf506e0b181, loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9, dream-machine: b77093e564ef689923fb523b0e0b18d2bb4a21a4, prose-sanitiser: 0e2641a7030de880371d4bfb904af323688f8fbb, diagram-ir: d0b6ba40c46d6a283ba2b4b33da0b3526db327dc}
+frozen_repositories: [wasmvowl]
+frozen_repositories_note: "2026-12-21. This topic cites WasmVOWL only in ES-90.3, a frozen panel (superseded by ES-11.6), so what it says of WasmVOWL is a record at its stamp (wasmvowl af25086). At the tip (53b8446) useWasmSimulation.ts lays out through the ontomark-graph driver instead of loadOntology with graph JSON; ES-11.6 is the maintained view. The rest of the topic is maintained."
 ---
 
 ## ES-90.1 Three scopes — health roster, source review and workspace neighbours
 ```mermaid
 flowchart TB
-    R["Declared health roster: 21 repositories<br/>scripts/estate-health/roster.json:5-25"] --> P["Primary diagram directories include:<br/>VisionFlow, VisionClaw, Agentbox, pod, forum,<br/>website, knowledgeGraph, visionGraph, vowl-wasm,<br/>sidestr-rs (roster.json:13), ontomark (roster.json:14),<br/>visiontouch-rs (roster.json:22), Dream Engine (roster.json:21)"]
-    R --> S["Also on roster: Loom (see LM-01), ontomark-obsidian (see OO-01), WasmVOWL (see WV-01),<br/>vitrine-object-sidecar (see VO-01), THG-world-record-attempt (see TH-01),<br/>prose-sanitiser, diagram-ir, codescape, sealmap, visioncraft. The Dream Engine row still<br/>describes a fork of ruvnet/dream-machine, roster.json:21<br/>(see DE-01)"]
+    R["Declared health roster: 21 repositories<br/>scripts/estate-health/roster.json:5-25"] --> P["Primary diagram directories include:<br/>VisionFlow, VisionClaw, Stratum (roster.json:25), pod, forum,<br/>website, knowledgeGraph, visionGraph, vowl-wasm,<br/>sidestr-rs (roster.json:12), ontomark (roster.json:13),<br/>visiontouch-rs (roster.json:21), Dream Engine (roster.json:20)"]
+    R -.-> AB["Agentbox is NOT on the roster: retired and private since 19 December 2026,<br/>its diagram directory is a frozen record, repository-map.md:36 and :40"]
+    R --> S["Also on roster: Loom (see LM-01), ontomark-obsidian (see OO-01), WasmVOWL (see WV-01),<br/>vitrine-object-sidecar (see VO-01), THG-world-record-attempt (see TH-01),<br/>prose-sanitiser, diagram-ir, codescape, sealmap, visioncraft. The Dream Engine row still<br/>describes a fork of ruvnet/dream-machine, roster.json:20<br/>(see DE-01)"]
     C["Git census and ADR candidate discovery<br/>scripts/estate-doc-audit.py"] --> R
     C --> D["Consumed or historical extension:<br/>RuVector, RuView, archived Logseq"]
     C --> N["Other checkouts: inventory only,<br/>no estate adoption from directory proximity"]
@@ -72,13 +77,13 @@ sequenceDiagram
     Note over A,R: EXTERNAL: the Rust judgement and loop moved to DreamLab-AI/dream-engine<br/>(DE-01, public with five crates at 0.1.0) and the estate adapter is AB-23.<br/>Toolkit tests do not identify the loaded Nix binary or prove a nightly run
 ```
 
-**Drift:** the toolkit this diagram traces is no longer the estate's dream engine. The previous TypeScript fork is renamed DreamLab-AI/dream-machine and archived, and the slug DreamLab-AI/dream-engine now belongs to the Rust repository that holds the extracted judgement and loop crates (mapped in DE-01; its workspace declares dream-cli at 0.4.0, `../dream-engine/Cargo.toml:11`, dream-core sets its own 0.5.0 since the 2026-11-23 automerge head-pin release (0.4.1 at the earlier stamp), `../dream-engine/crates/dream-core/Cargo.toml:3`, and dream-gate stays at 0.3.0, `../dream-engine/crates/dream-gate/Cargo.toml:3`; the agentbox adapter pins `dream-core =0.5.0` (adopted in agentbox PR #53, e31fe2f) and `dream-gate =0.3.0`, `../project/agentbox/services/dream-engine/Cargo.toml:26-27`). The Darwin path drawn above is not carried into it: the Rust core keeps only a readiness refusal for a darwin entrypoint run without a sandbox flag, a safety check that appends a problem to the admission report and mutates nothing (`../dream-engine/crates/dream-core/src/readiness.rs:228-232`). The estate adapter is AB-23.
+**Drift:** the toolkit this diagram traces is no longer the estate's dream engine. The previous TypeScript fork is renamed DreamLab-AI/dream-machine and archived, and the slug DreamLab-AI/dream-engine now belongs to the Rust repository that holds the extracted judgement and loop crates (mapped in DE-01; its workspace declares dream-cli at 0.4.0, `../dream-engine/Cargo.toml:11`, dream-core sets its own 0.5.0 since the 2026-11-23 automerge head-pin release (0.4.1 at the earlier stamp), `../dream-engine/crates/dream-core/Cargo.toml:3`, and dream-gate stays at 0.3.0, `../dream-engine/crates/dream-gate/Cargo.toml:3`; the agentbox adapter pins `dream-core =0.5.0` (adopted in agentbox PR #53, e31fe2f) and `dream-gate =0.3.0`, `../project/agentbox/services/dream-engine/Cargo.toml:26-27`). The Darwin path drawn above is not carried into it: the Rust core keeps only a readiness refusal for a darwin entrypoint run without a sandbox flag, a safety check that appends a problem to the admission report and mutates nothing (`../dream-engine/crates/dream-core/src/readiness.rs:228-232`). The estate adapter was AB-23 (frozen); the nightly roster job it served now lives in dreamlab-stratum `jobs/dream-roster` (`docs/diagrams/agentbox-to-stratum.md:31`), and the repository map records that no nightly dream cycle is documented as running under Stratum (`docs/architecture/repository-map.md:44`).
 
 **Drift:** `darwin-entrypoint.sh` cites ADR-0008 for the exact `npx <pin>` head rule (`../dream-machine/scripts/darwin-entrypoint.sh:36,113`) while the archived repository's decision records stop at ADR-0007 (`../dream-machine/docs/adrs/ADR-0007-darwin-mutator-loom-shim.md:1`); the toolkit paths above were re-read at `b77093e`, where only the entrypoint script among them had changed since `6426583`.
 
 ## ES-90.3 WasmVOWL demo is a separate consumer from the published engine
 
-> **Superseded** by ES-11.6 at 2bb54b3.
+> **Superseded** by ES-11.6 at 2bb54b3 (frozen at 3eb8575c485e).
 
 ```mermaid
 sequenceDiagram
@@ -96,11 +101,14 @@ sequenceDiagram
 ```
 
 ## ES-90.4 Tool packages and sensing remain distinct acceptance surfaces
+
+> **Superseded** by ET-17.2 at d2312dc (frozen at 3eb8575c485e).
+
 ```mermaid
 flowchart TB
     PS["prose-sanitiser workspace<br/>prose-sanitiser/Cargo.toml:20 members<br/>core, unicode, UK, slop, media, CLI, server"] --> PT["Tool capability, not proof every publisher invokes it"]
     DI["diagram-ir Cargo.toml<br/>diagram extraction and self-check binaries"] --> PT
-    L["Loom Cargo.toml<br/>sibling RuVector core path dependency, loom/Cargo.toml:67,<br/>and the published ontomark-compile 0.9.0 and ontomark-parse 0.1.4 crates, loom/Cargo.toml:56-57"] --> INPUT["Declared dependency input must match<br/>the reproducible build and served generation"]
+    L["Loom Cargo.toml<br/>sibling RuVector core path dependency, loom/Cargo.toml:73,<br/>and the published ontomark-compile 0.9.0 and ontomark-parse 0.1.4 crates, loom/Cargo.toml:62-63"] --> INPUT["Declared dependency input must match<br/>the reproducible build and served generation"]
     RV["RuView sensing server, a consumed extension repository<br/>OPEN: outside this audit's scope, no source claim made"] --> SIM["a simulated sensing source is a separate mode<br/>from real hardware input, unverified here"]
     SIM --> BOUND["INVARIANT: simulation output is not hardware sensing evidence"]
     PT --> BOUND
@@ -112,11 +120,11 @@ flowchart TB
 ## ES-90.5 Evidence types do not imply one another
 ```mermaid
 flowchart TB
-    F["Source paths and ADR metadata"] --> G["Structural/index gate: writeIndexes<br/>diagram-index-gen.cjs:799"]
-    F --> C["Citation diagnostics; strict mode refuses warnings<br/>citeCheck, diagram-index-gen.cjs:571"]
-    F --> SYM["Symbol-anchor check: warns when a cited line<br/>falls outside the labelled function's body<br/>symbolCheck, diagram-index-gen.cjs:709"]
-    F --> JEV["Opt-in advisory per-citation review (--jev, or env VISIONFLOW_JEV, with --cite-check), off by default,<br/>stderr only, never changes an exit code or an index; one Noul per resolved citation,<br/>flagged only for jev-* models at p_defect 0.9 or more<br/>jevCitationReview, diagram-index-gen.cjs:884"]
-    F --> R["Optional Mermaid rendering with pinned Pele, no browser: renderAll<br/>diagram-index-gen.cjs:775"]
+    F["Source paths and ADR metadata"] --> G["Structural/index gate: writeIndexes<br/>diagram-index-gen.cjs:872"]
+    F --> C["Citation diagnostics; strict mode refuses warnings<br/>citeCheck, diagram-index-gen.cjs:644"]
+    F --> SYM["Symbol-anchor check: warns when a cited line<br/>falls outside the labelled function's body<br/>symbolCheck, diagram-index-gen.cjs:782"]
+    F --> JEV["Opt-in advisory per-citation review (--jev, or env VISIONFLOW_JEV, with --cite-check), off by default,<br/>stderr only, never changes an exit code or an index; one Noul per resolved citation,<br/>flagged only for jev-* models at p_defect 0.9 or more<br/>jevCitationReview, diagram-index-gen.cjs:957"]
+    F --> R["Optional Mermaid rendering with pinned Pele, no browser: renderAll<br/>diagram-index-gen.cjs:848"]
     F --> S["Semantic source review with file hashes<br/>scripts/estate-doc-audit.py"]
     G --> DOC["Documentation evidence"]
     C --> DOC
@@ -124,11 +132,11 @@ flowchart TB
     R --> DOC
     JEV -.->|"a pointer for a human reviewer, not evidence"| DOC
     S --> DOC
-    ALLOW["citation-allowlist.json waives a citation<br/>that exists in no commit, with a reason;<br/>a stale entry fails the run<br/>loadAllowlist, diagram-index-gen.cjs:458"] --> DOC
-    VER["VERIFICATION.md: declared-revisions anchor,<br/>records what actually resolved at HEAD<br/>writeVerificationReport, diagram-index-gen.cjs:523"] --> DOC
+    ALLOW["citation-allowlist.json waives a citation<br/>that exists in no commit, with a reason;<br/>a stale entry fails the run<br/>loadAllowlist, diagram-index-gen.cjs:520"] --> DOC
+    VER["VERIFICATION.md: declared-revisions anchor,<br/>records what actually resolved at HEAD<br/>writeVerificationReport, diagram-index-gen.cjs:586"] --> DOC
     TEST["Named local test and raw result"] --> LOCAL["Only the exercised contract"]
     RUN["Loaded binary, effective config,<br/>identity and cross-service receipt"] --> ACCEPT["Only the observed system journey"]
     DOC -.->|"does not establish"| ACCEPT
     LOCAL -.->|"does not establish"| ACCEPT
-    NOTE["INVARIANT: default citations may read declared revisions;<br/>worktree-citations explicitly checks current source.<br/>Neither mode proves behaviour or deployment.<br/>revisionLines, diagram-index-gen.cjs:421,424"] --> DOC
+    NOTE["INVARIANT: default citations may read declared revisions;<br/>worktree-citations explicitly checks current source.<br/>Neither mode proves behaviour or deployment.<br/>revisionLines, diagram-index-gen.cjs:483,486"] --> DOC
 ```

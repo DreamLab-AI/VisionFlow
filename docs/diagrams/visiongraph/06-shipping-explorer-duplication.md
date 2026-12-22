@@ -4,7 +4,7 @@ title: Publishing explorer — shared renderer, corpus adapters, layout settings
 area: visiongraph
 governing:
   - ../visionGraph/docs/PUBLICATION-contract.md
-adrs: [ADR-VG-007]
+adrs: [ADR-VG-007, ADR-VG-014]
 sources:
   - ../visionGraph/publishing-tools/WasmVOWL/CLAUDE.md
   - ../visionGraph/publishing-tools/WasmVOWL/CAPABILITIES.md
@@ -28,12 +28,12 @@ sources:
   - ../visionGraph/publishing-tools/WasmVOWL/modern/src/pages/GraphPage.tsx
   - ../knowledgeGraph/README.md
   - ../knowledgeGraph/LICENSING.md
-verified_commit: {visiongraph: dbc50f2f1075cab9fe108d4dcf917c4917d6f454, knowledgegraph: 22c9bb8f54eafbc68faa3c0f2186bbae40364a93}
+verified_commit: {visiongraph: 29d6a86dcda466977aeeb3d4faefaeba5f387c0a, knowledgegraph: e7120119a6538363b4516c14df4499dfc12097f4}
 ---
 
 ## For developers
 
-The configured publisher builds this host, whose renderer and codec come from pinned releases. Since knowledgeGraph retired its stale explorer/ copy (PR 6, 2026-11-23) this is the only explorer source in the estate; the duplication this topic was named for is gone.
+The configured publisher builds this host, whose renderer and codec come from pinned releases. Since knowledgeGraph retired its stale explorer/ copy (PR 6, 2026-11-23) this is the only explorer source in the estate; the duplication this topic was named for is gone. The site link table still names agentbox (`mesh.ts:18`), whose side is frozen at its stamp; Stratum is now the agent runtime.
 
 ## For the business
 
@@ -43,11 +43,11 @@ Readers can explore relationships and open corpus prose, but a successful graph 
 
 ```mermaid
 flowchart TB
-    %% Source: ../visionGraph/.github/workflows/publish.yml:441
-    A["visionGraph publisher builds<br/>publishing-tools/WasmVOWL/modern"]
-    %% Source: ../visionGraph/.github/workflows/publish.yml:460
+    %% Source: ../visionGraph/.github/workflows/publish.yml:578
+    A["visionGraph build-and-deploy job builds<br/>publishing-tools/WasmVOWL/modern after the gate job"]
+    %% Source: ../visionGraph/.github/workflows/publish.yml:598
     A --> B["Copy built shell/assets into www<br/>preserve authoritative machine trees"]
-    %% Source: ../visionGraph/.github/workflows/publish.yml:544
+    %% Source: ../visionGraph/.github/workflows/publish.yml:679
     B --> C["Deploy assembled site to<br/>knowledgeGraph gh-pages"]
     %% Source: ../knowledgeGraph/README.md:95
     %% Source: ../knowledgeGraph/LICENSING.md:28-29
@@ -58,8 +58,8 @@ flowchart TB
     %% Source: ../visionGraph/publishing-tools/WasmVOWL/Dockerfile:6
     %% Source: ../visionGraph/publishing-tools/WasmVOWL/Dockerfile:13
     F["Legacy Dockerfile downloads WebVOWL WAR<br/>Tomcat path is separate from this publisher"]
-    %% Source: ../visionGraph/.github/workflows/publish.yml:57
-    %% Source: ../visionGraph/.github/workflows/publish.yml:335
+    %% Source: ../visionGraph/.github/workflows/publish.yml:223
+    %% Source: ../visionGraph/.github/workflows/publish.yml:470
     H["Publisher runner pinned to Ubuntu 24.04<br/>explorer dependencies and Chromium installed<br/>before the long Quartz render"]
     A --> H
 ```
@@ -104,9 +104,9 @@ flowchart TB
     A --> B["Historical claim: focus does not simulate"]
     %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/src/components/Canvas/GraphCanvas.tsx:47
     B -.-> C["DRIFT: current host simulates every scope<br/>with a worker buffer, overview included"]
-    %% Source: ../visionGraph/.github/workflows/publish.yml:48
-    %% Source: ../visionGraph/.github/workflows/publish.yml:175
-    D["Current publisher uses ontomark v0.9.0<br/>all-vault public build"]
+    %% Source: ../visionGraph/.github/workflows/publish.yml:61
+    %% Source: ../visionGraph/.github/workflows/publish.yml:319
+    D["Current publisher uses ontomark v0.16.0<br/>all-vault public build"]
     %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/package.json:8
     %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/package.json:24-25
     D --> E["npm installs released graph and WASM<br/>local Rust builds runtime-notices tool"]
@@ -126,7 +126,7 @@ flowchart TB
 flowchart TB
     %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/src/site/mesh.ts:15
     %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/src/site/mesh.ts:22
-    A["Publishing host: nine MESH_REPOS<br/>Loom and sidestr-rs included"]
+    A["Publishing host: nine MESH_REPOS<br/>Loom and sidestr-rs included<br/>agentbox still listed, frozen at its stamp"]
     %% Source: ../knowledgeGraph/README.md:95
     B["CHANGED at knowledgeGraph d77a41c:<br/>the sibling's seven-entry link table<br/>left main with explorer/"]
     A -.->|"one link table now"| B
@@ -146,24 +146,24 @@ flowchart TB
 **What it shows:** The earlier missing-Loom statement is obsolete. Sub-path routing, root data paths and legacy identity handling are separate contracts.
 **Why it is this way:** Site chrome and routes remain local under ADR-VG-007; a mesh hyperlink is not evidence of live Loom integration or consumer convergence.
 
-## VG-06.5 Nine domain IDs and bounded scope validation
+## VG-06.5 Ten domain IDs and bounded scope validation
 
 ```mermaid
 flowchart TB
-    %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/src/types/scope.ts:77-87
-    A["Publishing host: nine ordered domain slugs<br/>index is NGG1 domain ID"]
-    %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/src/site/domains.ts:60
+    %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/src/types/scope.ts:78-89
+    A["Publishing host: ten ordered domain slugs<br/>index is NGG1 domain ID, domain 9 is fabrication"]
+    %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/src/site/domains.ts:63-70
     A --> B["Descriptor table derives IDs, labels<br/>icons and tints from that order"]
     %% Source: ../knowledgeGraph/README.md:95
     C["Removed sibling held six slugs, same first six IDs<br/>no second domain table on main now"]
     C -.->|"retired d77a41c"| A
     %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/src/stores/scopeStore.ts:522
-    %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/src/types/scope.ts:154
+    %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/src/types/scope.ts:157
     D["Overview builder copies supplied arrays<br/>assertScope enforces count ceilings"]
     D --> E["DEBT: count ceilings do not establish<br/>finite integer counts, array lengths<br/>or valid overview edge endpoints"]
 ```
 
-**What it shows:** Domain order remains a public identity contract. Binary codec validation and the JSON overview builder have different validation boundaries.
+**What it shows:** Domain order remains a public identity contract; domain 9 (Digital Fabrication and Physical Computing, ADR-VG-014) was appended at the end without renumbering (`scope.ts:88`). Binary codec validation and the JSON overview builder have different validation boundaries.
 **Why it is this way:** The profile and consumer taxonomy must agree without renumbering existing IDs. Passing domain presence gates does not establish a structurally valid graph.
 
 ## VG-06.6 Prose lookup, compression and freshness limits
@@ -211,7 +211,7 @@ flowchart TB
     R --> C["CHANGED at be8f9de (PR 5): overview camera fits every frame<br/>until wheel, pointerdown or keydown in that generation<br/>other tiers fit on the first frame only"]
     %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/src/pages/GraphPage.tsx:5
     %% Source: ../visionGraph/publishing-tools/WasmVOWL/CAPABILITIES.md:22
-    C --- N["GraphPage route comment now reads overview T0 worker-settled<br/>DOC-DRIFT: CAPABILITIES.md still says the worker drives domain scopes"]
+    C --- N["GraphPage route comment reads overview T0 worker-settled<br/>CAPABILITIES.md row corrected 2026-11-24, its historical focus note stays, see VG-06.3"]
 ```
 
 **What it shows:** every tier, the overview included, now settles in the worker under one sticky set of vowl-wasm 0.4.0 collision and component-gravity settings; the overview camera follows the contraction until the user takes the view.

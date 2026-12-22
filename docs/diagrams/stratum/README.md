@@ -1,5 +1,7 @@
 # Stratum diagrams
 
+> **Frozen on 20 December 2026.** Stratum now maintains its own, newer diagram corpus in its repository at [`docs/diagrams/`](https://github.com/DreamLab-AI/stratum/tree/main/docs/diagrams). The topics below record Stratum at their stamped commits (`v0.1.0-alpha.20` and `7b9c652`); they are no longer maintained or re-stamped, and each topic's `frozen:` frontmatter line names its current equivalent there.
+
 Stratum runs member-owned Solid pods, approved applications and interactive workspaces on an operator-run node. The [Stratum repository](https://github.com/DreamLab-AI/stratum) holds the implementation and release instructions. Every topic here cites `path:line` in that repository at the revision named in its own frontmatter, and the generator checks each citation against that revision.
 
 ## Current topics, verified for the alpha.20 release

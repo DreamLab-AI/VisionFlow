@@ -16,7 +16,16 @@ const jev = require('./lib/jev.cjs');
 const jevQ = require('./lib/jev-questions.cjs');
 
 const root = (() => { const i = process.argv.indexOf('--root'); return i > -1 ? process.argv[i + 1] : path.resolve(__dirname, '..', '..'); })();
-const SUBSTRATE_DIRS = { 'nostr-rust-forum': 'nostr-rust-forum', agentbox: 'agentbox', VisionClaw: 'project' };
+// Where each substrate is checked out under --root, first existing wins: the
+// old sibling layout (`project`, with Agentbox inside it) or a Stratum
+// workspace's /projects (VisionClaw as AR-AI-Knowledge-Graph).
+const SUBSTRATE_CANDIDATES = {
+  'nostr-rust-forum': ['nostr-rust-forum'],
+  agentbox: ['agentbox', 'project/agentbox', 'AR-AI-Knowledge-Graph/agentbox'],
+  VisionClaw: ['project', 'AR-AI-Knowledge-Graph'],
+};
+const SUBSTRATE_DIRS = Object.fromEntries(Object.entries(SUBSTRATE_CANDIDATES)
+  .map(([k, names]) => [k, names.find((n) => fs.existsSync(path.join(root, n))) || names[0]]));
 const CONDITIONS = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'];
 // What a `measured` grade may cite: source, config, schema, migration, or a receipt.
 const EVIDENCE_EXT = new Set(['.rs', '.js', '.cjs', '.mjs', '.ts', '.tsx', '.sql', '.toml', '.json', '.sh', '.yml', '.yaml', '.nix']);

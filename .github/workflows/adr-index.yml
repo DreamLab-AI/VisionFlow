@@ -12,12 +12,26 @@ on:
     paths:
       - 'docs/adr/**'
       - 'scripts/adr-index-gen.cjs'
+      - 'scripts/adr-index-gen.js'
+      - 'scripts/adr-index-gen.js.license'
+      - 'docs/architecture/adr-status-contract.md'
+      - 'tests/gates/adr-checker-pin.test.sh'
+      - 'scripts/adr-index-gen-run.cjs'
+      - 'scripts/adr-ledger-check.cjs'
+      - 'tests/gates/adr-ledger-canonical.test.cjs'
       - 'scripts/adr-ratchet.sh'
       - '.github/workflows/adr-index.yml'
   pull_request:
     paths:
       - 'docs/adr/**'
       - 'scripts/adr-index-gen.cjs'
+      - 'scripts/adr-index-gen.js'
+      - 'scripts/adr-index-gen.js.license'
+      - 'docs/architecture/adr-status-contract.md'
+      - 'tests/gates/adr-checker-pin.test.sh'
+      - 'scripts/adr-index-gen-run.cjs'
+      - 'scripts/adr-ledger-check.cjs'
+      - 'tests/gates/adr-ledger-canonical.test.cjs'
       - 'scripts/adr-ratchet.sh'
       - '.github/workflows/adr-index.yml'
   workflow_dispatch: {}
@@ -47,6 +61,17 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: bash scripts/adr-ratchet.sh docs/adr "${BASE:-0}" "${{ github.sha }}"
+
+      # The canonical checker consumers fetch from here must stay byte-identical
+      # to the sha256 they pin (docs/architecture/adr-status-contract.md).
+      - name: Published canonical checker matches its pin and works
+        run: bash tests/gates/adr-checker-pin.test.sh
+
+      # The canon's own ledger is held to that canonical checker, run unchanged.
+      # Its only latitude is the named allowlist of cross-repository
+      # verifications in scripts/adr-ledger-check.cjs; a stale entry also fails.
+      - name: Canon ledger passes the canonical checker (named allowlist)
+        run: node scripts/adr-ledger-check.cjs docs/adr
 
       # (2) Regenerate the index and fail if the committed README.md drifted.
       - name: Verify README.md index is in sync

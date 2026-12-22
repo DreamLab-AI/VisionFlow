@@ -1,6 +1,6 @@
 # Jev option
 
-An opt-in, **advisory** step that asks a typed-decision model (TypeSafe System One: Choice / Score / Noul over `POST /v1/systemone`) a bounded question beside four existing deterministic checks. **The library defaults off; the Agentbox estate deployment enables all four through `[system_one.consumers].visionflow_advisories`.** With the flag off, or with Jev unavailable for any reason, every script prints exactly what it printed before and exits with the same code (asserted against the pre-change scripts in `tests/gates/jev-option.test.cjs`).
+An opt-in, **advisory** step that asks a typed-decision model (TypeSafe System One: Choice / Score / Noul over `POST /v1/systemone`) a bounded question beside four existing deterministic checks. **The library defaults off. Under Agentbox, retired in December 2026, the estate deployment enabled all four; Stratum does not set `VISIONFLOW_JEV`, so enable them per run.** With the flag off, or with Jev unavailable for any reason, every script prints exactly what it printed before and exits with the same code (asserted against the pre-change scripts in `tests/gates/jev-option.test.cjs`).
 
 Status of every item: *proposed research candidate; no measured uplift.* The tests prove wiring and fallback, not value.
 
@@ -13,7 +13,7 @@ Status of every item: *proposed research candidate; no measured uplift.* The tes
 | VF-03-S1-01 health priority | `scripts/estate-health.mjs check` | `--jev[=health]` | public | One Score per failed/unreadable observation; `JEV priority N ...` lines before the verdict sentinel. |
 | ES-09-S1-01 failure triage | `scripts/estate-health.mjs check` | `--jev[=triage]` | public | One Choice per failed CI run (`source-build / stale-bind-path / pin-or-schema / dependency / gpu-xr / runtime-evidence-gap / insufficient`); `JEV triage ...` lines before the sentinel. |
 
-`VISIONFLOW_JEV` enables the same items from the environment: `1`/`all`, or a comma list (`diagram,claim,health,triage`). `--jev` on the command line wins. Agentbox projects `VISIONFLOW_JEV=all` and an explicit sovereign endpoint into service and shell environments at boot. This covers local diagram/claim checks and health/triage CLIs without changing their library defaults. Hosted CI and the isolated dream annexe do not inherit Agentbox environment: an unset flag there still makes no call. The annexe remains token-free.
+`VISIONFLOW_JEV` enables the same items from the environment: `1`/`all`, or a comma list (`diagram,claim,health,triage`). `--jev` on the command line wins. Agentbox used to set `VISIONFLOW_JEV=all` and an explicit endpoint at boot; nothing does so now. Hosted CI and the isolated dream annexe never inherited it: an unset flag makes no call. The annexe remains token-free.
 
 **Authority stays in code.** The CI-colour rule, HEAD verdict, `unknown`/`red`/`green`/exempt rules, citation resolution, syntax/render gates, ADR checks and the sentinel line are untouched and run first. Jev output cannot change a pass/fail result, write an index, restamp a topic, or edit the snapshot. `collect` never calls Jev.
 
@@ -30,7 +30,7 @@ VF-01 reads source from sibling checkouts. It takes the shared proxy (the select
 Endpoint resolution (first match wins; `scripts/lib/jev.cjs`):
 
 1. `VISIONFLOW_JEV_ENDPOINT` (+ `VISIONFLOW_JEV_MODEL`, default `jev-latest`; `VISIONFLOW_JEV_KEY_ENV` names the env var holding a Bearer key).
-2. `AGENTBOX_SYSTEM_ONE_ENDPOINT` (or `AGENTBOX_SKILL_ROUTE_API`) + `AGENTBOX_SYSTEM_ONE_MODEL` (or `AGENTBOX_SKILL_ROUTE_MODEL`) when `AGENTBOX_SYSTEM_ONE_PROXY=1` (loopback proxy; no `Authorization` header sent).
+2. Under their historical names, which the code still reads: `AGENTBOX_SYSTEM_ONE_ENDPOINT` (or `AGENTBOX_SKILL_ROUTE_API`) + `AGENTBOX_SYSTEM_ONE_MODEL` (or `AGENTBOX_SKILL_ROUTE_MODEL`) when `AGENTBOX_SYSTEM_ONE_PROXY=1` (loopback proxy; no `Authorization` header sent).
 3. `https://api.typesafe.ai/v1/systemone`, model `jev-latest`, Bearer `$TYPESAFE_API_KEY`, only if that key is set.
 4. Otherwise Jev is unavailable and the script falls back.
 
@@ -56,7 +56,7 @@ A multiple-choice variant (cited lines / elsewhere in the window / not supported
 
 ## Host-owned: VF-04-S1-01 (dream hypotheses vs repo disciplines)
 
-VisionFlow owns the disciplines (`dream.config.json` `extraDisciplines`) but nothing in this repository receives a hypothesis: hypotheses are generated and judged inside the dream engine, outside this tree, and the annexe that runs a night holds no tokens. A screening script here would have no caller, which this repo already records as a defect class (VF-06.13). That host hook now exists: Agentbox `services/dream-engine/src/jev_triage.rs` screens hypotheses and the repository’s declared `extraDisciplines` before candidate evaluation, enabled by `[dream_machine].jev_triage`. It runs in the host process, not by injecting tokens into the annexe.
+VisionFlow owns the disciplines (`dream.config.json` `extraDisciplines`) but nothing in this repository receives a hypothesis: hypotheses are generated and judged inside the dream engine, outside this tree, and the annexe that runs a night holds no tokens. A screening script here would have no caller, which this repo already records as a defect class (VF-06.13). Agentbox's dream engine had such a hook until it was retired. No current host screens hypotheses this way.
 
 ## Tests
 

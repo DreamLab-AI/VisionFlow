@@ -15,6 +15,7 @@ sources:
   - ../project/agentbox/services/dream-engine/Cargo.toml
   - ../project/agentbox/services/dream-engine/Cargo.lock
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (none): the process-identity reaper and promotion digest have no Stratum counterpart; the Dream host seams went with Dream to `dreamlab-stratum` (see AB-23)."
 ---
 
 ## For developers

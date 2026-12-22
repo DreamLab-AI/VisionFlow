@@ -26,7 +26,6 @@
 # Locally:
 #   ./scripts/check-fixture-drift.sh \
 #     --canonical /path/to/VisionClaw/tests/fixtures \
-#     /path/to/agentbox/tests/contract/upstream_vectors \
 #     /path/to/solid-pod-rs/crates/solid-pod-rs-nostr/tests/fixtures \
 #     /path/to/nostr-rust-forum/tests/fixtures
 

@@ -59,6 +59,7 @@ sources:
   - ../solid-pod-rs/crates/solid-pod-rs-server/src/activitypub.rs
   - ../solid-pod-rs/crates/solid-pod-rs-forge/src/operator_relays.rs
 verified_commit: {solid-pod-rs: a28a74832dd0a6e47a531e34e4adc46a3946dfd3, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/solid-pod-rs`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 Split 2026-11-23: SP-08.1 to SP-08.4, SP-08.17, SP-08.19 and SP-08.23 moved to [SP-16](16-solid-notifications-and-the-legacy-adapters.md) as SP-16.1 to SP-16.7; SP-08.10 to SP-08.15, SP-08.18 and SP-08.22 moved to [SP-17](17-forge-and-mcp-tool-surface.md) as SP-17.1 to SP-17.8. The old IDs resolve through the aliases declared there.
 

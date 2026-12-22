@@ -31,6 +31,7 @@ sources:
   - ../project/agentbox/docs/adr/ADR-2085-colloquy-knowledge-units-on-the-forum.md
   - ../project/agentbox/docs/adr/ADR-2086-confirmation-weight-follows-authorising-principals.md
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): the profile projector and its ownership ledger (`crates/stratum-skills`) and the MCP hub (`crates/stratum-hub`); Stratum diagrams `docs/diagrams/workspace/02-the-projector.md` (WS-02) and `docs/diagrams/workspace/05-the-mcp-hub.md` (WS-05)."
 ---
 
 ## AB-09.1 Registry ownership classes — what the projector may touch

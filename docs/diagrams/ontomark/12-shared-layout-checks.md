@@ -18,8 +18,9 @@ sources:
   - ../ontomark/crates/ontomark-compile/src/check/repair.rs
   - ../ontomark/crates/ontomark-cli/src/main.rs
   - ../ontomark/crates/ontomark-cli/src/migrate_cmd.rs
+  - ../ontomark/crates/ontomark-write/src/fs.rs
   - ../project/src/services/corpus_source/local.rs
-verified_commit: {ontomark: 8222170c5243f58f1f9a93ac800660dfe0197ac4, visionclaw: d2780e26f870ce21fa92bccb29fa47f001015b16}
+verified_commit: {ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55, visionclaw: d2780e26f870ce21fa92bccb29fa47f001015b16}
 ---
 
 ## For developers
@@ -50,8 +51,8 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    START["Canonicalise discovery start<br/>vocabulary.rs:507-510"] --> FIND["Walk ancestors for vocabulary<br/>vocabulary.rs:512-518"]
-    FIND --> CLI["CLI validates profile layout<br/>main.rs:672"]
+    START["Canonicalise discovery start<br/>vocabulary.rs:685-688"] --> FIND["Walk ancestors for vocabulary<br/>vocabulary.rs:690-696"]
+    FIND --> CLI["CLI validates profile layout<br/>main.rs:725"]
     CLI --> MIG["Selected migration role must exist in layout<br/>migrate_cmd.rs:142-145"]
     BUILD["Build validates profile layout<br/>mod.rs:645"] --> EX["Built-in exclusions plus profile additions<br/>profile.rs:530-537"]
     EX --> LOAD["Load under exact resolved role<br/>mod.rs:655-667"]
@@ -82,10 +83,11 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    JOURNAL["Reject linked journal root before separate walk<br/>page.rs:527-538"] --> PLAN["Planner applies the same journal-root guard<br/>plan.rs:341-349"]
+    JOURNAL["Reject linked journal root before separate walk<br/>page.rs:527-538"] --> PLAN["Planner applies the same journal-root guard<br/>plan.rs:372-380"]
+    PREP["TENSION: plan calls migration.prepare before Layout::validate,<br/>so m0002 reads its inputs from fixed paths with plain std::fs<br/>plan.rs:498,502"] -.-> PLAN
     REPAIR["Body and fence repair reject linked scope roots<br/>bodies.rs:791; repair.rs:387"]
-    APPLY["Resolve migration log directory and children<br/>apply.rs:145-146"] --> TARGET["Check planned target containment<br/>apply.rs:182"]
-    ROLLBACK["Canonical journal must belong to repository<br/>apply.rs:298-305"] --> RESTORE["Check target before restoring bytes<br/>apply.rs:347"]
+    APPLY["Resolve migration log directory and children<br/>apply.rs:155-156"] --> TARGET["Check planned target containment<br/>apply.rs:192"]
+    ROLLBACK["Canonical journal must belong to repository<br/>apply.rs:308-315"] --> RESTORE["Check target before restoring bytes<br/>apply.rs:357"]
     APPLY --> SHARED["Reuse owner resolver for paths and log children<br/>apply.rs:80-90"]
     TARGET --> SHARED
     RESTORE --> SHARED
@@ -93,4 +95,4 @@ flowchart TD
 
 **What it shows.** Separate walk roots need explicit guards: child-link traversal settings did not protect a linked `journals/`. A matching content hash likewise did not prevent a parent directory from being redirected outside the repository between planning and application.
 
-**Why it is this way.** The follow-up checks stable path redirection before reading or writing. It does not claim race-safe filesystem capabilities. Repair deliberately refuses linked scope roots even where a configured read-role root could resolve to a permitted in-repository target.
+**Why it is this way.** The follow-up checks stable path redirection before reading or writing. It does not claim race-safe filesystem capabilities. Apply now re-reads the migration's context and refuses a changed external input digest (`apply.rs:142`), and the `edit`, `create` and `apply` writes go through the write engine's file store, which refuses a symlink anywhere below the vault root (`fs.rs:67`). The planner's early `prepare` read is the one input that does not pass the layout check first; the ADR records it as a qualification. Repair deliberately refuses linked scope roots even where a configured read-role root could resolve to a permitted in-repository target.

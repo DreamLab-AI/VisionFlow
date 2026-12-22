@@ -14,17 +14,16 @@ name: Deploy to GitHub Pages
 # split into two classes:
 #
 #   BLOCKING  asset inventory, build sentinel, internal-link integrity, meta
-#             tags, structured data, diagram baseline. All are self-contained:
-#             they need only this checkout, so they are enforceable here and a
-#             failure is a genuine defect in the candidate.
+#             tags, structured data, diagram baseline, and the self-description
+#             drift counter. All are self-contained: they need only this
+#             checkout, so they are enforceable here and a failure is a genuine
+#             defect in the candidate.
 #
-#   REPORTED  the self-description drift counter, which reads its truth from a
-#             pinned agentbox checkout. Where that sibling checkout is
-#             unavailable (no credentials on this runner) the axis cannot be
-#             evaluated, so the counter runs in reported mode and does not block
-#             — the partial-source failure mode of ADR-005 §Decision 2. When the
-#             checkout succeeds it blocks, because then it is measuring
-#             something real.
+# The drift counter used to read its truth from a pinned agentbox checkout and
+# ran in reported mode whenever that checkout failed, which it has on every run
+# since Agentbox became private (19 December 2026). The truth at the pin cannot
+# change, so it is now recorded in scripts/drift-counter/allowlist.json
+# (source_pin.frozen_truth) and the counter blocks again.
 #
 # The build receipt (website/build-receipt.json) records the published artefact
 # revision, the dist tree digest, per-asset hashes, and each gate's verdict, and
@@ -55,18 +54,6 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-
-      # Pinned to the same revision as scripts/drift-counter/allowlist.json
-      # .source_pin.revision. Optional: without credentials this step fails and
-      # the drift counter degrades to reported mode rather than blocking.
-      - name: Check out agentbox (drift-counter count sources, pinned)
-        id: agentbox
-        continue-on-error: true
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          repository: DreamLab-AI/agentbox
-          ref: b859b37d2ffb74c08cfbb9aa9ad7e1cc61d6b188
-          path: _agentbox
 
       # ── build ───────────────────────────────────────────────────────────
       # build.sh itself fails on any missing REQUIRED asset declared in
@@ -128,21 +115,13 @@ jobs:
       - name: Gate — diagram baseline (text visibility)
         run: node scripts/check-diagram-text.js presentation/report/diagrams/rendered
 
-      # ── REPORTED (or blocking, when the sibling checkout landed) ─────────
+      # ── BLOCKING: self-description drift counter (frozen agentbox truth) ─
       - name: Gate — self-description drift counter
         id: drift
-        env:
-          DRIFT_AGENTBOX_DIR: ${{ github.workspace }}/_agentbox
         run: |
-          set -uo pipefail
-          if [[ "${{ steps.agentbox.outcome }}" != "success" ]]; then
-            echo "::warning::agentbox checkout unavailable — drift counter runs in REPORTED mode and does not block."
-            node scripts/drift-counter/drift-counter.mjs || true
-            echo "verdict=reported" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
+          set -euo pipefail
           node scripts/drift-counter/drift-counter.mjs
-          echo "verdict=enforced-pass" >> "$GITHUB_OUTPUT"
+          echo "verdict=blocking-pass" >> "$GITHUB_OUTPUT"
 
       # ── record the gate verdicts in the receipt ──────────────────────────
       - name: Record gate verdicts in the build receipt

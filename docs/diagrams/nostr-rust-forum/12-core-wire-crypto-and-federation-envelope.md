@@ -5,7 +5,7 @@ area: nostr-rust-forum
 governing:
   - ../nostr-rust-forum/docs/IDENTITY-keys-and-trust.md
   - ../nostr-rust-forum/docs/BASELINE-architecture.md
-adrs: [ADR-2002, ADR-2003, ADR-2005, ADR-2023, ADR-2025]
+adrs: [ADR-2002, ADR-2003, ADR-2005, ADR-2017, ADR-2023, ADR-2025]
 sources:
   - ../nostr-rust-forum/docs/archive/adr/ADR-100-key-lifecycle.md
   - ../nostr-rust-forum/scripts/identity-vector-parity.mjs
@@ -47,17 +47,19 @@ sources:
   - ../nostr-rust-forum/benchmarks/js-vs-wasm/bench.mjs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/mesh.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip42.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/relay.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/mod.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/relay.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/mod.rs
   - ../nostr-rust-forum/crates/nostr-bbs-rate-limit/src/replay.rs
   - ../nostr-rust-forum/docs/adr/ADR-2027-nip17-overlay-for-nostr-chat-interop.md
   - ../nostr-rust-forum/docs/adr/ADR-2028-zones-adopt-nip171-key-plane.md
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/dm/requests.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/dm/requests.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/zone_groups.rs
-verified_commit: de31aaa6e6c6b672cc310a2659cf33fd4887602c
+verified_commit: 9b551c1d4419f26fb6258607ea81ca5f2657216e
 ---
 
 ## NF-12.1 Module map — what the workers and clients all link
+
+> **Superseded** by ET-13.1 at 6ca6ce7 (frozen at 9b551c1d4419).
 
 ```mermaid
 flowchart LR
@@ -73,7 +75,7 @@ flowchart LR
         GW["gift_wrap NIP-59 nostr-bbs-core/src/lib.rs:32"]
         N98["nip98 HTTP auth nostr-bbs-core/src/lib.rs:39"]
         KY["keys nostr-bbs-core/src/lib.rs:34"]
-        SEL["sealed zone-history migration ADR-2017 nostr-bbs-core/src/lib.rs:42 - see NF-12.11"]
+        SEL["sealed zone-history migration ADR-2017 nostr-bbs-core/src/lib.rs:42 - see NF-12.12"]
     end
     subgraph domain["Domain kinds"]
         CAL["calendar NIP-52 nostr-bbs-core/src/lib.rs:29"]
@@ -93,17 +95,19 @@ flowchart LR
         BP["boot_profile nostr-bbs-core/src/lib.rs:48"]
         D1H["d1_helpers nostr-bbs-core/src/lib.rs:50"]
         ASH["admin_shared nostr-bbs-core/src/lib.rs:47 - see NF-08.7"]
-        WB["wasm_bridge - wasm32 only nostr-bbs-core/src/lib.rs:57"]
+        WB["wasm_bridge - wasm32 only nostr-bbs-core/src/lib.rs:59"]
+        PL["pod_layout - recorded WebID layout, did feature only nostr-bbs-core/src/lib.rs:57"]
+        ZR["zone_rotation_sql - ADR-2040 rotation-debt pieces both workers share nostr-bbs-core/src/lib.rs:61"]
     end
 
     N1["INVARIANT ADR-2002: this layer is what the upstream nostr absorption would REPLACE. Nothing here has<br/>been deleted - the canary gates that, see NF-01.5"]
-    N2["wasm_bridge is compiled ONLY for wasm32 nostr-bbs-core/src/lib.rs:57 and exports NIP-44, subkey<br/>derivation and Schnorr signing to JS - nostr-bbs-core/src/wasm_bridge.rs:20 wasm_bridge.rs:88<br/>wasm_bridge.rs:228. ANOMALY O10 re-verified: no production JS consumer - the only importer in this repo is<br/>the js-vs-wasm benchmark, through the @dreamlab/nostr-core-wasm package benchmarks/js-vs-wasm/bench.mjs:32-39"]
+    N2["wasm_bridge is compiled ONLY for wasm32 nostr-bbs-core/src/lib.rs:58 and exports NIP-44, subkey<br/>derivation and Schnorr signing to JS - nostr-bbs-core/src/wasm_bridge.rs:20 wasm_bridge.rs:88<br/>wasm_bridge.rs:228. ANOMALY O10 re-verified: no production JS consumer - the only importer in this repo is<br/>the js-vs-wasm benchmark, through the @dreamlab/nostr-core-wasm package benchmarks/js-vs-wasm/bench.mjs:32-39"]
     N3["did wraps solid_pod_rs::did_nostr_types rather than re-encoding nostr-bbs-core/src/did.rs:27 and<br/>re-exports its full-key encoder did.rs:30 - EXTERNAL: the encoder of record is the solid-pod-rs<br/>area (SP-*), see NF-02.2 and ES-04"]
     N8["INVARIANT: the default build is MIT OR Apache-2.0 end to end; enabling the did feature pulls solid-pod-rs,<br/>which is AGPL-3.0-only, so a build with it on is AGPL as a whole nostr-bbs-core/Cargo.toml:6,<br/>nostr-bbs-core/Cargo.toml:23-28. The pod-worker enables it nostr-bbs-pod-worker/Cargo.toml:32"]
     N7["did:nostr parity model, did-nostr#145: decoding accepts both fe70102 and fe70103 Multikey<br/>prefixes and returns the same x-only key nostr-bbs-core/src/did.rs:109; read as a point a Multikey<br/>keeps its own parity did.rs:121, while a bare identifier denotes the even-y lift did.rs:74.<br/>Every forum route renders from the D1 identifier, so it only ever emits fe70102 did.rs:15"]
     N4["feature_gate is why the two workers cannot disagree on what DEVICE_KEYS_ENABLED means - each reads its<br/>OWN binding nostr-bbs-core/src/feature_gate.rs:42 but shares the PARSE rule<br/>nostr-bbs-core/src/feature_gate.rs:64, so ADR-2004's lockstep requirement holds by construction rather<br/>than by review - see NF-02.7 and NF-08.8"]
-    N5["boot_profile's BOOTPROFILE_MODE nostr-bbs-core/src/boot_profile.rs:41 and is_pwa_boot<br/>nostr-bbs-core/src/boot_profile.rs:97 gate the BBS client's zone-bound one-shot PWA boot - see NF-31.1"]
-    N6["nip19 is the only place bech32 npub nostr-bbs-core/src/nip19.rs:77, nsec nip19.rs:84, nprofile<br/>nip19.rs:178 and naddr nip19.rs:230 are encoded in production code - the forum client's own bech32 encode calls sit<br/>under cfg(test) nostr-bbs-forum-client/src/auth/mod.rs:843; the recovery sheet's QR codes carry its output -<br/>see NF-05.8"]
+    N5["boot_profile's BOOTPROFILE_MODE nostr-bbs-core/src/boot_profile.rs:41 and is_pwa_boot<br/>nostr-bbs-core/src/boot_profile.rs:115 gate the BBS client's zone-bound one-shot PWA boot - see NF-31.1"]
+    N6["nip19 is the only place bech32 npub nostr-bbs-core/src/nip19.rs:77, nsec nip19.rs:84, nprofile<br/>nip19.rs:178 and naddr nip19.rs:230 are encoded in production code - the shared client core's own raw bech32 encode calls sit<br/>under cfg(test) nostr-bbs-client-core/src/auth/mod.rs:1271; the recovery sheet's QR codes carry its output -<br/>see NF-05.8"]
 ```
 
 ## NF-12.2 Event identity and the signing path
@@ -127,8 +131,9 @@ sequenceDiagram
     R->>V: on admission
     V->>V: rebuild the id and compare, then Schnorr verify nostr-bbs-core/src/event.rs:225 nostr-bbs-core/src/event.rs:256
 
-    Note over V: The single verification the WHOLE estate leans on - verify_event is a thin wrapper over it nostr-bbs-core/src/event.rs:212-213. The relay calls it before any side effect nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1117 (NF-03.4 step 4)
-    Note over V: NIP-42 AUTH calls it nostr-bbs-relay-worker/src/relay_do/nip42.rs:208 (NF-03.2), and the forum client re-runs it on every inbound event rather than trusting the relay nostr-bbs-forum-client/src/relay.rs:1342 (NF-05.5)
+    Note over V: The single verification the WHOLE estate leans on - verify_event is a thin wrapper over it nostr-bbs-core/src/event.rs:212-213. The relay calls it before any side effect nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1166 (NF-03.4 step 4)
+    Note over V: NIP-42 AUTH calls it nostr-bbs-relay-worker/src/relay_do/nip42.rs:208 (NF-03.2), and the shared client core re-runs it on every new inbound event rather than trusting the relay nostr-bbs-client-core/src/relay.rs:1809 (NF-05.5)
+    Note over V: Since 9e3a175 the client keeps a per-session verified set, so an exact re-delivery<br/>of an event it already verified skips only the Schnorr check nostr-bbs-client-core/src/relay.rs:1807-1808.<br/>Any field that differs means a full verify
     Note over V: Since 7df61ae an AUTH whose relay tag cannot be checked,<br/>because neither RELAY_URL nor RELAY_URL_ALIASES is set,<br/>is REFUSED, never skipped nostr-bbs-relay-worker/src/relay_do/nip42.rs:226-228.<br/>RESOLVED at 4a73a7a: the evaluate_auth_event doc comment now<br/>says the caller builds the set from those vars only, never<br/>from the request host nostr-bbs-relay-worker/src/relay_do/nip42.rs:190-193
     Note over S: sign_event_deterministic nostr-bbs-core/src/event.rs:175 exists for test vectors
     Note over S: sign_event_upstream nostr-bbs-core/src/event.rs:334 is the absorption seam onto the upstream nostr crate
@@ -136,6 +141,8 @@ sequenceDiagram
 ```
 
 ## NF-12.3 The two key derivations, side by side
+
+> **Superseded** by ET-13.3 at 6ca6ce7 (frozen at 9b551c1d4419).
 
 ```mermaid
 flowchart TB
@@ -196,9 +203,11 @@ sequenceDiagram
     Note over WR: The throwaway secret is held in Zeroizing so it scrubs<br/>on drop and on every early return gift_wrap.rs:434. The previous<br/>copy-then-zeroize left the original binding live, so that<br/>defence-in-depth scrub was a no-op
 ```
 
+**Debt:** the seal's plaintext is not reproducible across builds. `rumor_json_with_id` turns the rumor into a JSON value, inserts `id` and serialises it, so where `id` lands depends on whether serde_json's `preserve_order` feature is unified into the build (`../nostr-rust-forum/crates/nostr-bbs-core/src/gift_wrap.rs:342-356`). Receivers parse the JSON, so interop holds; the agent-intent path fixed the same class of fault (NF-06).
+
 **Open:** ADR-2027 (NIP-17 overlay for nostr.chat interop) is accepted, partial and inactive, and ADR-2028 (NIP-171 key plane for zones, superseding ADR-2026) is proposed, partial and inactive, so none of that DM or zone-key routing is drawn as live here (`../nostr-rust-forum/docs/adr/ADR-2027-nip17-overlay-for-nostr-chat-interop.md:5-7`, `../nostr-rust-forum/docs/adr/ADR-2028-zones-adopt-nip171-key-plane.md:5-7`). The core primitives the overlay needs (NIP-17 rumor kinds and caller-built rumors, NF-12.4) are present at the beta.20 release commit d423833 whether or not the overlay is switched on; the crates.io artefact was not inspected.
 
-**Resolved (ADR records, 4a73a7a):** both records now describe what is on main, built and off. ADR-2027's 2026-11-22 note withdraws the earlier "not built" note and names the Phase 3 overlay modules behind `RECIPIENT_KEYS_ENABLED` (`../nostr-rust-forum/docs/adr/ADR-2027-nip17-overlay-for-nostr-chat-interop.md:33-40`, `../nostr-rust-forum/crates/nostr-bbs-forum-client/src/dm/requests.rs:1`); ADR-2028 moves to implementation partial (`../nostr-rust-forum/docs/adr/ADR-2028-zones-adopt-nip171-key-plane.md:6`), with steps 1 to 3 behind `ZONE_GROUPS_ENABLED` and the owner-only epoch binding of step 4 not landed (`../nostr-rust-forum/docs/adr/ADR-2028-zones-adopt-nip171-key-plane.md:36-45`, `../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/zone_groups.rs:1-4`).
+**Resolved (ADR records, 4a73a7a):** both records now describe what is on main, built and off. ADR-2027's 2026-11-22 note withdraws the earlier "not built" note and names the Phase 3 overlay modules behind `RECIPIENT_KEYS_ENABLED` (`../nostr-rust-forum/docs/adr/ADR-2027-nip17-overlay-for-nostr-chat-interop.md:33-40`, `../nostr-rust-forum/crates/nostr-bbs-client-core/src/dm/requests.rs:1`, which ADR-2036 moved out of the forum client while the record still names the old path at `../nostr-rust-forum/docs/adr/ADR-2027-nip17-overlay-for-nostr-chat-interop.md:37`); ADR-2028 moves to implementation partial (`../nostr-rust-forum/docs/adr/ADR-2028-zones-adopt-nip171-key-plane.md:6`), with steps 1 to 3 behind `ZONE_GROUPS_ENABLED` and the owner-only epoch binding of step 4 not landed (`../nostr-rust-forum/docs/adr/ADR-2028-zones-adopt-nip171-key-plane.md:36-45`, `../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/zone_groups.rs:1-4`).
 
 ## NF-12.5 NIP-98 — the ten checks every authenticated REST call passes
 
@@ -208,18 +217,19 @@ flowchart TB
     C1["Authorization must start with the Nostr prefix<br/>nostr-bbs-core/src/nip98.rs:427 constant nip98.rs:77"]
     C2["token and decoded JSON both capped at 64 KiB<br/>nostr-bbs-core/src/nip98.rs:432 nip98.rs:438 constant nip98.rs:74"]
     C3["kind must be 27235<br/>nostr-bbs-core/src/nip98.rs:444 constant nip98.rs:62"]
-    C4["pubkey must be 64 hex nostr-bbs-core/src/nip98.rs:449<br/>then created_at within the tolerance window<br/>nostr-bbs-core/src/nip98.rs:454, default 60 s nip98.rs:65"]
-    C5["Schnorr signature and id integrity<br/>nostr-bbs-core/src/nip98.rs:462"]
-    C6["u tag present and EXACTLY equal to the expected URL<br/>nostr-bbs-core/src/nip98.rs:468 nip98.rs:469"]
-    C7["method tag present, compared case-insensitively<br/>nostr-bbs-core/src/nip98.rs:478 nip98.rs:480"]
-    C8["payload tag REQUIRED when a body is present<br/>nostr-bbs-core/src/nip98.rs:490"]
-    C9["payload hash must equal SHA-256 of the body<br/>nostr-bbs-core/src/nip98.rs:494"]
+    C4["pubkey must be 64 LOWER-case hex nostr-bbs-core/src/nip98.rs:453<br/>then created_at within the tolerance window<br/>nostr-bbs-core/src/nip98.rs:458, default 60 s nip98.rs:65"]
+    C5["Schnorr signature and id integrity<br/>nostr-bbs-core/src/nip98.rs:467"]
+    C6["u tag present and EXACTLY equal to the expected URL<br/>nostr-bbs-core/src/nip98.rs:472 nip98.rs:473"]
+    C7["method tag present, compared case-insensitively<br/>nostr-bbs-core/src/nip98.rs:482 nip98.rs:483"]
+    C8["payload tag REQUIRED when a body is present<br/>nostr-bbs-core/src/nip98.rs:496"]
+    C9["payload hash must equal SHA-256 of the body<br/>nostr-bbs-core/src/nip98.rs:498"]
 
     T --> C1 --> C2 --> C3 --> C4 --> C5 --> C6 --> C7 --> C8 --> C9
 
     N1["INVARIANT: the URL and method are bound into the SIGNATURE, so a token minted for one endpoint cannot<br/>be replayed against another. The payload hash extends that binding to the body."]
     N2["Replay is a SEPARATE concern layered on top: REPLAY_CACHE_TTL_SECS is twice the tolerance, a safe<br/>upper bound for cache entries nostr-bbs-core/src/nip98.rs:71. The single-use INSERT OR IGNORE lives in<br/>nostr-bbs-rate-limit - see NF-02.5 and NF-07.8"]
-    N3["The ten checks live once, in verify_token_full: verify_nip98 nostr-bbs-core/src/nip98.rs:314 and the<br/>replay path nostr-bbs-core/src/nip98.rs:576 both call it. Workers enter through<br/>nostr_bbs_rate_limit::verify_nip98, which delegates to that replay path nostr-bbs-rate-limit/src/replay.rs:165. EXTERNAL: agentbox terminates NIP-98 at its own proxy with an independent<br/>single-use cache - see AB-10"]
+    N3["The ten checks live once, in verify_token_full: verify_nip98 nostr-bbs-core/src/nip98.rs:314 and the<br/>replay path nostr-bbs-core/src/nip98.rs:580 both call it. Workers enter through<br/>nostr_bbs_rate_limit::verify_nip98, which delegates to that replay path nostr-bbs-rate-limit/src/replay.rs:165. EXTERNAL: agentbox terminates NIP-98 at its own proxy with an independent<br/>single-use cache - see AB-10"]
+    N4["INVARIANT one key, one spelling: NIP-01 allows only lower-case hex, and every consumer compares<br/>verified pubkeys as strings, so an upper-case spelling of a real, correctly signed key is refused rather<br/>than becoming a second identity nostr-bbs-core/src/nip98.rs:448-454. The same rule is exported as<br/>is_canonical_pubkey for callers that take a key from a path or body nostr-bbs-core/src/nip98.rs:608"]
 ```
 
 ## NF-12.6 Domain kinds this crate owns
@@ -348,6 +358,8 @@ sequenceDiagram
 
 ## NF-12.11 Sealed originals — zone-history migration envelope (ADR-2017)
 
+> **Superseded** by NF-12.12 at 9b551c1 (frozen at de31aaa).
+
 ```mermaid
 flowchart TB
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:312
@@ -384,3 +396,54 @@ flowchart TB
 The [1 November audit](../../estate-review/2026-11-01-forum-spaces-and-replication.md) verifies both metadata signatures and their incompatible address tags. Builders are not evidence of the proposed group engine or membership authority.
 
 The [sealed-history audit](../../estate-review/2026-11-01-forum-sealed-history.md) reassesses NF-12.11 only in this topic. NF-26 records migration, reader-parity and purge-completion gaps.
+
+## NF-12.12 Sealed originals — envelope, topic tags and the seven open checks (ADR-2017)
+
+> **Superseded** by ET-13.1 at 6ca6ce7 (frozen at 9b551c1d4419).
+
+```mermaid
+flowchart TB
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:464
+    O["Signed plaintext original<br/>kind 42, valid signature, no zk and a channel"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:504-505
+    E["Encrypt full original JSON with NIP-44<br/>outer author is the migrator"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:424
+    K["Bulk path: OriginalSealer derives the conversation key once<br/>same checks and tags, fresh nonce per envelope"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:510
+    M["Public outer tags: channel, zk and the sealed original ID<br/>plus a reply's topic root, or the topic marker on a root"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1532
+    RS["Relay: a sealed tag only on kind 42, never a topic marker<br/>beside a reply tag"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1614
+    R["Relay: admin and encrypted-zone gates<br/>ciphertext shape check"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:2174
+    T["Past-only timestamp exemption<br/>future bound still applies"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:625
+    D["Reader: version 1 and strict inner JSON<br/>zone secret, or a conversation key bound to the outer author"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:644-664
+    C["Six checks: kind, signature, marker ID,<br/>no inner zk, matching channel and timestamp"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:668-690
+    C7["Check 7: exact outer tag shape, the topic tag equals the inner reply root,<br/>a topic marker only on a root-shaped inner event"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:691
+    I["Return original signed event<br/>any failed check refuses restoration"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:81-86
+    B["Caller must verify outer signature<br/>and bind the chosen key to zk"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/engine.rs:736
+    G["Migrator verifies outer signature<br/>key-tag binding gap remains: NF-26.2"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/engine.rs:787
+    A["Before sealing: the zone's current key must be the highest epoch<br/>and the single key its live encrypted posts name, else nothing is sealed"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/engine.rs:283
+    U["Opt-in first encryption of an all-plaintext zone: authenticated session,<br/>expected key named, a grant from another admin, no other event in the zone"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/engine.rs:957
+    UP["Purge stays refused until a member, not the sealer,<br/>posts encrypted at the sealed epoch and key"]
+    A --> E
+    A -. refused .-> U --> E
+    U -.-> UP
+    O --> E --> M --> RS --> R --> T --> D --> C --> C7 --> I
+    K --> M
+    B --> G
+    B -. caller duty .-> D
+```
+
+NF-12.11's debt is closed: `--allow-unanchored-first-encryption` admits the first encryption only under the conditions of `first_encryption_refusal` (`../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/engine.rs:850-867`). **Drift:** the format now runs seven open checks, but the module doc still lists six (`../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:41-49`) and `open_sealed` promises "all six checks" (`../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:531`); check 7 is in the code (`../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:668`).
+
+**Tension:** this project-specific envelope is public API of the published `nostr-bbs-core` crate, declared at `../nostr-rust-forum/crates/nostr-bbs-core/src/lib.rs:42` and re-exported at `../nostr-rust-forum/crates/nostr-bbs-core/src/lib.rs:146-148`, at version 1.0.0-beta.23 (`../nostr-rust-forum/crates/nostr-bbs-core/Cargo.toml:3`). It builds on the upstream NIP-44, so no primitive is hand-rolled; the December 2026 audit recommends moving it to a private crate.

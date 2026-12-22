@@ -7,7 +7,9 @@
 
 This note separates source-supported mechanisms from historical estimates and deployed acceptance. The [compatibility matrix](compatibility-matrix.md#current-compatibility--2026-09-07) is the current cross-repository view; the [estate audit](../estate-review/2026-09-07-estate-audit.md) and its source reports provide evidence and remaining work.
 
-## Current reconciliation — 2026-09-07
+## Reconciliation of 2026-09-07 (history for Agentbox)
+
+> **History note (December 2026).** Stratum replaced Agentbox as the estate's agent runtime, and the Agentbox repository is private ([ADR-2026](../adr/ADR-2026-agentbox-to-stratum.md), proposed, not ratified). Every statement here about Agentbox describes the retired runtime. It does not describe Stratum, and no Stratum equivalent is implied.
 
 | Earlier claim | Current source-supported reading |
 |---|---|

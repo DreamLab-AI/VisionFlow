@@ -20,6 +20,7 @@ sources:
   - ../project/agentbox/docs/archive/adr/ADR-024-setup-dashboard.md
   - ../project/agentbox/docs/BASELINE-container.md
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): the node's own age-encrypted backup (`crates/stratum-controller/src/backup.rs`), first-boot configuration and claim, and guided deployment; Stratum diagrams `docs/diagrams/node/07-backup-restore-purge-and-archive.md` (ND-07), `docs/diagrams/node/03-node-configuration.md` (ND-03) and `docs/diagrams/operations/04-guided-deployment.md` (OP-04). The https-bridge has no counterpart."
 ---
 
 **Debt (title vs panels):** the title names secret-backup and `sources:` lists `../project/agentbox/services/secret-backup/src/main.rs`, but no panel draws it; the topic starts at AB-30.2. Either a secret-backup panel is owed or the title and source entry should go.

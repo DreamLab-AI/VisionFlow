@@ -41,6 +41,7 @@ sources:
   - ../project/agentbox/management-api/lib/agent-event-auth.js
   - ../project/agentbox/management-api/lib/action-plane.js
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): the request filter `crates/stratum-gate` and signed-request verification in `crates/stratum-node-core`; Stratum diagrams `docs/diagrams/gate/01-request-pipeline.md` (GT-01) and `docs/diagrams/node/02-identity-and-signed-requests.md` (ND-02)."
 ---
 
 ## AB-10.1 Door inventory and port topology

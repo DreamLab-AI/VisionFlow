@@ -32,6 +32,7 @@ sources:
   - ../project/agentbox/docs/adr/ADR-2155-system-one-consumer-activation.md
   - ../project/agentbox/docs/adr/ADR-2154-pele-renders-mermaid-in-the-image.md
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): images are built from digest-pinned Dockerfiles in `deploy/`, not a Nix flake, and apply classes live in the node configuration schema (`crates/stratum-node-config`); Stratum diagrams `docs/diagrams/operations/05-images-and-the-node-project.md` (OP-05) and `docs/diagrams/node/03-node-configuration.md` (ND-03)."
 ---
 
 ## AB-01.1 agentbox.toml gates to flake.nix conditionals to package set and supervisord text

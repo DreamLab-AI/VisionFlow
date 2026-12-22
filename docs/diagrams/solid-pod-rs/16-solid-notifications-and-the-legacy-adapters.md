@@ -22,6 +22,7 @@ aliases:
   SP-08.17: SP-16.5
   SP-08.19: SP-16.6
   SP-08.23: SP-16.7
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/solid-pod-rs`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 Split from SP-08 on 2026-11-23: the Solid Notifications surface (formerly SP-08.1 to SP-08.4, SP-08.17, SP-08.19 and SP-08.23). ActivityPub and the relay stay in SP-08. Old panel IDs resolve through the `aliases:` map above; the stamp is SP-08's, and the panels were not re-read.
 

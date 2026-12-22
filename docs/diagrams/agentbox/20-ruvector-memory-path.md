@@ -31,6 +31,7 @@ sources:
   - ../project/agentbox/scripts/ruvector-pattern-distill.mjs
   - ../project/agentbox/management-api/lib/trajectory-store.js
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): the memory server `crates/stratum-memory` (the same `memory_*` MCP tools over a governed store); Stratum diagram `docs/diagrams/workspace/06-memory.md` (WS-06)."
 ---
 
 ## AB-20.1 Server boot — fail-closed on Postgres, advisory on Xinference

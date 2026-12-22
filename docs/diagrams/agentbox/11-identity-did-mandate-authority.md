@@ -40,6 +40,7 @@ sources:
   - ../project/agentbox/management-api/lib/bc20-provenance-bridge.js
   - ../project/agentbox/management-api/routes/sessions-boundary.js
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): `did:nostr` identity and signed requests (`crates/stratum-node-core`), the signer and application grants; Stratum diagrams `docs/diagrams/node/02-identity-and-signed-requests.md` (ND-02), `docs/diagrams/node/06-key-custody-the-signer.md` (ND-06) and `docs/diagrams/work/01-applications-installations-grants.md` (WK-01). URN kinds and mandates have no counterpart."
 ---
 
 ## AB-11.1 Identity, URN and mandate type model

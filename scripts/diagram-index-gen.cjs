@@ -33,6 +33,16 @@
  *               allowlist is well formed and names real topics. This is how a hosted
  *               runner, which cannot resolve cross-repository revisions at all, gates the
  *               freshness of the local --strict-citations run. See docs/diagrams/README.md.
+ *   --partial-verification  a whole-tree citation run that cannot reach every
+ *               repository the topics declare does NOT write VERIFICATION.md (it
+ *               names the absent repositories instead), because its counts would
+ *               understate the corpus. This flag writes it anyway, marked as a
+ *               partial record listing what was absent; --check-verification
+ *               always refuses a partial record.
+ *   --revisions-json P  no source access needed: write, per repository key, the
+ *               revisions the topics declare for it (frozen panels' included) and
+ *               the cited paths at each, as JSON to P. The scheduled citation job
+ *               (scripts/diagram-fetch-stamped.cjs) fetches exactly those.
  *   --render    additionally render every mermaid block with Pele (the
  *               sha256-pinned build in scripts/vendor/pele, in-process, no
  *               browser) into <dir>/rendered/<file>/<id>.svg; any parse error
@@ -49,6 +59,39 @@
  *               that are stale. It can never add one.
  *   --no-source-paths  skip the sources:/governing: existence checks (hosted CI has no
  *               sibling checkouts); --cite-check is meaningless with it.
+ *   --drift-report  measure how far each stamp is behind the code: for every topic not
+ *               marked `frozen:`, and each repository it cites, the commits on that
+ *               repository's default branch since the stamp that touch a file in the
+ *               topic's sources:, and how many cited line ranges have since changed
+ *               (scripts/lib/diagram-drift.cjs). Prints a table per area, worst first,
+ *               and writes <dir>/DRIFT.md (not under --only). Reports; never fails.
+ *   --drift-json P  also write the measurement as JSON to P (implies --drift-report).
+ *   --drift-ref K=R measure repository key K against ref R instead of its detected
+ *               default branch (repeatable; implies --drift-report).
+ *   --max-drift N   fail when a topic has more than N such commits across the
+ *               repositories it cites (implies --drift-report). Also fails when
+ *               fewer than --min-measured topics (default 1) were measured, and
+ *               when a topic cites a repository that could not be measured
+ *               (absent, no default branch, stamp missing): a 0 that is not a
+ *               count is not within budget.
+ *   --min-measured N  the fewest topics a drift run must measure (implies
+ *               --drift-report; fails on its own when fewer were measured).
+ *
+ * Where other repositories are found. `sources:` and `governing:` spell a path
+ * into another repository as a sibling of VisionFlow (`../project/src/main.rs`)
+ * and keep that spelling everywhere. The directory behind each sibling name is
+ * resolved by scripts/lib/diagram-repo-roots.cjs, first match wins:
+ *   DIAGRAM_REPO_ROOTS  explicit `name=path` pairs (comma, semicolon or space
+ *                       separated); name is a sibling name (`project`) or a
+ *                       repository key (`visionclaw`, `agentbox`). Final.
+ *   DIAGRAM_REPO_ROOT   a directory of checkouts, tried before the sibling layout;
+ *                       setting it turns off the /projects auto-detection.
+ *   (sibling layout)    the directory holding this checkout, as before.
+ *   /projects           auto-detected, the Stratum workspace layout.
+ * Under a root, the sibling name is tried, then its aliases: `project` is also
+ * `AR-AI-Knowledge-Graph` (VisionClaw); `codescape` is also VisionClaw's
+ * submodule. Every source-reading run prints where each repository was found
+ * and which are absent.
  *
  * Exit codes: 0 ok, 1 validation/render error, 2 usage / IO error.
  *
@@ -92,14 +135,16 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const conv = require('./lib/diagram-convention.cjs');
+const { createRepoLocator } = require('./lib/diagram-repo-roots.cjs');
+const drift = require('./lib/diagram-drift.cjs');
 
-const AREAS = new Set(['visionflow', 'visionclaw', 'agentbox', 'solid-pod-rs', 'nostr-rust-forum', 'dreamlab-ai-website', 'vowl-wasm', 'knowledgegraph', 'visiongraph', 'sidestr-rs', 'ontomark', 'dream-engine', 'visiontouch-rs', 'sealmap', 'codescape', 'visioncraft', 'prose-sanitiser', 'diagram-ir', 'loom', 'ontomark-obsidian', 'vitrine-object-sidecar', 'thg-world-record-attempt', 'wasmvowl', 'stratum', 'estate']);
+const AREAS = new Set(['visionflow', 'visionclaw', 'agentbox', 'solid-pod-rs', 'nostr-rust-forum', 'dreamlab-ai-website', 'vowl-wasm', 'knowledgegraph', 'visiongraph', 'sidestr-rs', 'ontomark', 'dream-engine', 'visiontouch-rs', 'sealmap', 'codescape', 'visioncraft', 'prose-sanitiser', 'diagram-ir', 'loom', 'ontomark-obsidian', 'vitrine-object-sidecar', 'thg-world-record-attempt', 'wasmvowl', 'stratum', 'estate', 'estate-today']);
 // Areas imported from a repository's own narrative corpus (the diagrams-as-code
 // skill dialect: "For developers" / "For the business" sections and register
 // paragraphs around each diagram). The diagrams-only prose limit does not apply
 // to them; instead every `path:line` in their prose is cite-checked exactly as a
 // diagram's is, so the narrative is never less verified than the diagrams.
-const NARRATIVE_AREAS = new Set(['sealmap', 'dream-engine', 'prose-sanitiser', 'diagram-ir', 'stratum']);
+const NARRATIVE_AREAS = new Set(['sealmap', 'dream-engine', 'prose-sanitiser', 'diagram-ir', 'stratum', 'estate-today']);
 const SKIP_DIRS = new Set(['hero', 'archive', 'rendered', 'src', 'upgraded', 'regen-2026-06-14', 'triptych-src', '.claude-flow', 'node_modules']);
 const SKIP_FILES = new Set(['README.md', 'COVERAGE.md']);
 // Hand-written, non-topic files an area may carry beside its topics.
@@ -109,7 +154,7 @@ const REQUIRED = ['id', 'title', 'area', 'governing', 'adrs', 'sources', 'verifi
 
 function usage(msg) {
   if (msg) console.error(msg);
-  console.error('Usage: node scripts/diagram-index-gen.cjs <dir> [--check] [--render] [--cite-check] [--strict-citations] [--worktree-citations] [--check-verification] [--no-source-paths] [--jobs N] [--only S] [--jev[=diagram]] [--jev-report PATH] [--jev-max N] [--report PATH] [--update-resolved-baseline]');
+  console.error('Usage: node scripts/diagram-index-gen.cjs <dir> [--check] [--render] [--cite-check] [--strict-citations] [--worktree-citations] [--check-verification] [--partial-verification] [--revisions-json PATH] [--no-source-paths] [--jobs N] [--only S] [--jev[=diagram]] [--jev-report PATH] [--jev-max N] [--report PATH] [--update-resolved-baseline] [--drift-report] [--drift-json PATH] [--drift-ref KEY=REF] [--max-drift N] [--min-measured N]');
   process.exit(2);
 }
 
@@ -128,17 +173,26 @@ for (let i = 1; i < argv.length; i++) {
   else if (a === '--only') flags.only = argv[++i];
   else if (a === '--no-source-paths') flags.noSourcePaths = true; // CI: sibling checkouts absent
   else if (a === '--check-verification') flags.checkVerification = true;
+  else if (a === '--partial-verification') flags.partialVerification = true;
+  else if (a === '--revisions-json') { flags.revisionsJson = argv[++i]; if (!String(flags.revisionsJson || '').trim()) usage('--revisions-json needs a path'); }
   else if (a === '--jev' || a.startsWith('--jev=')) flags.jev = a === '--jev' ? true : a.slice(6); // opt-in advisory review, see docs/jev-option.md
   else if (a === '--jev-report') flags.jevReport = argv[++i];
   else if (a === '--jev-max') flags.jevMax = parseInt(argv[++i], 10) || 5;
   else if (a === '--report') flags.report = argv[++i];
   else if (a === '--update-resolved-baseline') flags.updateBaseline = true;
+  else if (a === '--drift-report') flags.drift = true;
+  else if (a === '--drift-json') { flags.drift = true; flags.driftJson = argv[++i]; if (!String(flags.driftJson || '').trim()) usage('--drift-json needs a path'); }
+  else if (a === '--drift-ref') { flags.drift = true; (flags.driftRefs = flags.driftRefs || []).push(String(argv[++i] || '')); }
+  else if (a === '--min-measured') { flags.drift = true; const n = argv[++i]; if (!/^\d+$/.test(String(n || ''))) usage('--min-measured needs a whole number of topics'); flags.minMeasured = Number(n); }
+  else if (a === '--max-drift') { flags.drift = true; const n = argv[++i]; if (!/^\d+$/.test(String(n || ''))) usage('--max-drift needs a whole number of commits'); flags.maxDrift = Number(n); }
   else usage(`unknown flag ${a}`);
 }
 if (flags.strictCitations && flags.noSourcePaths) usage('--strict-citations requires source paths; do not combine with --no-source-paths');
 if (flags.report !== undefined && !String(flags.report || '').trim()) usage('--report needs a path');
 if (flags.updateBaseline && flags.only) usage('--update-resolved-baseline judges the whole tree; do not combine with --only');
 if (flags.checkVerification && flags.only) usage('--check-verification judges the whole tree; do not combine with --only');
+if (flags.partialVerification && (!flags.cite || flags.noSourcePaths || flags.only)) usage('--partial-verification records a whole-tree citation run that could not reach every repository; it needs --cite-check (or --strict-citations), and neither --no-source-paths nor --only');
+if (flags.drift && flags.noSourcePaths) usage('--drift-report reads every cited repository; do not combine with --no-source-paths');
 if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) usage(`not a directory: ${root}`);
 const repoRoot = path.resolve(root, '..', '..');
 
@@ -207,7 +261,7 @@ const existsCache = new Map();
 // checker's own resolvers, so a path is judged against exactly the repository
 // and sha its citations are judged against.
 function existsForTopic(fm, p, frozenRevisions = []) {
-  if (fs.existsSync(path.join(repoRoot, p))) return 'worktree';
+  if (fs.existsSync(LOCATOR.physical(p))) return 'worktree';
   const r = repoOf(p);
   if (!r) return null;
   const revisions = [shaFor({ fm }, r.key)];
@@ -253,6 +307,22 @@ function parseTopic(file, errors) {
     } else if (v && typeof v === 'object') ok = Object.values(v).every((sha) => SHA.test(String(sha)));
     else ok = SHA.test(String(v || ''));
     if (!ok) errors.push(`${rel}: verified_commit '${v}' is not a git sha (7-40 hex) or a {repo: sha} map`);
+  }
+  {
+    // A frozen part: the repositories in `frozen_repositories` are retired, so what
+    // the topic says of them is history at its stamp, while the rest of the topic
+    // stays maintained. The drift report skips those repositories for this topic.
+    // The dated note is required, as for `frozen:`, and the two do not combine.
+    const fr = fm.frozen_repositories;
+    const note = fm.frozen_repositories_note;
+    if (fr !== undefined || note !== undefined) {
+      const keys = Array.isArray(fr) ? fr : [];
+      const cited = new Set((fm.sources || []).map((s) => { const r = repoOf(String(s).split(':')[0]); return r ? r.key : null; }).filter(Boolean));
+      if (!Array.isArray(fr) || keys.length === 0) errors.push(`${rel}: frozen_repositories must be a non-empty list of repository keys, e.g. [agentbox]`);
+      for (const k of keys) if (!cited.has(k)) errors.push(`${rel}: frozen_repositories names '${k}', which no entry in sources: is in`);
+      if (typeof note !== 'string' || !/^\d{4}-\d{2}-\d{2}\. \S/.test(note)) errors.push(`${rel}: frozen_repositories needs frozen_repositories_note: "YYYY-MM-DD. <why that part is history>"`);
+      if (fm.frozen && String(fm.frozen).trim()) errors.push(`${rel}: frozen_repositories with frozen: the whole topic is already frozen`);
+    }
   }
 
   // headings + mermaid blocks
@@ -379,12 +449,52 @@ const REPO_PREFIXES = [
   { key: 'stratum', prefix: '../stratum/' },
   { key: 'visionflow', prefix: '' },
 ];
+// Where each sibling is checked out (sibling layout, DIAGRAM_REPO_ROOT, /projects,
+// or DIAGRAM_REPO_ROOTS pairs): see scripts/lib/diagram-repo-roots.cjs. The
+// prefixes above stay the corpus's spelling; only the directory behind them moves.
+let LOCATOR;
+try { LOCATOR = createRepoLocator({ repoRoot, prefixes: REPO_PREFIXES }); }
+catch (e) { usage(e.message); }
 const AREA_REPO = { visionflow: 'visionflow', visionclaw: 'visionclaw', agentbox: 'agentbox', 'solid-pod-rs': 'solid-pod-rs', 'nostr-rust-forum': 'nostr-rust-forum', 'dreamlab-ai-website': 'dreamlab-ai-website', 'vowl-wasm': 'vowl-wasm', knowledgegraph: 'knowledgegraph', visiongraph: 'visiongraph', 'sidestr-rs': 'sidestr-rs', ontomark: 'ontomark', 'dream-engine': 'dream-engine' , 'visiontouch-rs': 'visiontouch-rs', sealmap: 'sealmap', codescape: 'codescape', visioncraft: 'visioncraft', 'prose-sanitiser': 'prose-sanitiser', 'diagram-ir': 'diagram-ir', loom: 'loom', 'ontomark-obsidian': 'ontomark-obsidian', 'vitrine-object-sidecar': 'vitrine-object-sidecar', 'thg-world-record-attempt': 'thg-world-record-attempt', wasmvowl: 'wasmvowl', stratum: 'stratum' };
 function repoOf(p) {
   const clean = p.replace(/^\.\//, '');
-  for (const r of REPO_PREFIXES) if (r.prefix && clean.startsWith(r.prefix)) return { key: r.key, rel: clean.slice(r.prefix.length), abs: path.join(repoRoot, r.prefix) };
+  for (const r of REPO_PREFIXES) if (r.prefix && clean.startsWith(r.prefix)) return { key: r.key, prefix: r.prefix, rel: clean.slice(r.prefix.length), abs: LOCATOR.dirFor(r) };
   if (!clean.startsWith('../')) return { key: 'visionflow', rel: clean, abs: repoRoot };
   return null;
+}
+// Every repository outside VisionFlow that the topics' `sources:` and
+// `governing:` paths reach, where it was found, and which topics need it. A run
+// that judges citations must be able to say what it could not read.
+function declaredRepositories(topics) {
+  const out = new Map();
+  for (const t of topics) {
+    const paths = [...(t.fm.sources || []).map((s) => String(s).split(':')[0]), ...(t.fm.governing || []).map((g) => String(g).split('#')[0])];
+    for (const p of paths) {
+      const clean = p.replace(/^\.\//, '');
+      if (!clean.startsWith('../')) continue;
+      const seg = clean.split('/')[1];
+      const r = repoOf(clean);
+      const key = r ? r.key : `../${seg}`;
+      if (!out.has(key)) {
+        const sib = LOCATOR.sibling(seg);
+        const dir = r ? r.abs : sib.dir;
+        let present = false;
+        try { present = fs.statSync(dir).isDirectory(); } catch { present = false; }
+        const pinned = r && LOCATOR.pairs.has(r.key);
+        out.set(key, { key, dir, spelt: r ? r.prefix : `../${seg}/`, present, via: pinned ? 'DIAGRAM_REPO_ROOTS' : sib.via, as: pinned || sib.as === seg ? null : sib.as, topics: new Set() });
+      }
+      out.get(key).topics.add(t.fm.id);
+    }
+  }
+  return [...out.values()].sort((a, b) => a.key.localeCompare(b.key));
+}
+function printRepositories(repos) {
+  const absent = repos.filter((r) => !r.present);
+  console.log(`repositories: ${repos.length} declared outside VisionFlow, ${repos.length - absent.length} present, ${absent.length} absent`);
+  for (const r of repos) {
+    if (r.present) console.log(`  ${r.key}: ${r.dir} (${r.via}${r.as ? `, as ${r.as}` : ''})`);
+    else console.log(`  ${r.key}: ABSENT — ${r.spelt} not found (${r.topics.size} topic${r.topics.size === 1 ? '' : 's'})`);
+  }
 }
 function shaFor(t, repoKey) {
   if (FROZEN_SHA && AREA_REPO[t.fm.area] === repoKey) return FROZEN_SHA;
@@ -434,7 +544,7 @@ function revisionLines(t, p) {
       resolution = 'revision';
     } catch { lines = null; resolution = 'revision-read-failed'; }
   }
-  if (!lines) { try { lines = fs.readFileSync(path.join(repoRoot, p), 'utf8').split('\n'); } catch { lines = null; } }
+  if (!lines) { try { lines = fs.readFileSync(LOCATOR.physical(p), 'utf8').split('\n'); } catch { lines = null; } }
   const res = { lines, resolution, repoKey: r ? r.key : null, sha };
   revCache.set(key, res);
   return res;
@@ -498,7 +608,41 @@ let CITE_LINE = '';
 // that --strict-citations, which turns every warning into an error, cannot turn
 // a waiver into one.
 let CITE_NOTES = [];
+// Resolved live citations, for the drift report.
+const DRIFT_CITES = [];
 function newCiteStats() { return { checked: 0, unverified: 0, unresolvable: 0, allowlisted: 0, byReason: {}, byTopic: {} }; }
+
+// ── The citation set each topic makes ─────────────────────────────────────────
+// Per topic file: one token per citation, `<panel> <repo>@<sha>:<path>:<a>[-<b>]`
+// (or `<panel> ?<as written>` for one that resolves to no sources: entry), and,
+// when the bytes were read, the cited lines themselves. The tokens are computed
+// from the topic text and frontmatter alone, so a hosted runner with no other
+// repository can recompute them; that is what binds VERIFICATION.md to the
+// citations rather than only to the revisions. The content is recorded by the
+// local run that read it and cannot be recomputed without the repositories.
+// A prose unit's id carries its line number, so prose citations are keyed by
+// `<topic>.prose` instead: moving a paragraph is not a citation change.
+let CITE_SET = new Map();
+// Set by --check-verification without --cite-check: enumerate citations, read nothing.
+let CITE_COLLECT_ONLY = false;
+const sha256 = (s) => require('crypto').createHash('sha256').update(s).digest('hex');
+function citationDigests(topics) {
+  const out = new Map();
+  for (const t of topics) {
+    const e = CITE_SET.get(t.rel) || { tokens: [], content: [] };
+    out.set(t.rel, {
+      count: e.tokens.length,
+      set: sha256([...e.tokens].sort().join('\n')),
+      content: sha256([...e.content].sort().join('\n\0')),
+    });
+  }
+  return out;
+}
+const DIGESTS_ANCHOR = '<!-- citation-digests: v1 -->';
+const SUMMARY_RE = /<!-- verification-summary: verified=(\d+) repositories=(\d+) date=(\d{4}-\d{2}-\d{2}) -->/;
+// The one sentence that says what a green CI run means, used verbatim in the
+// gate's output, the record's header and docs/diagrams/README.md.
+const ciMeaning = (n, date, k) => `${n} citations recorded as verified on ${date} against ${k} repositories; CI checks that the record matches the citations and does not re-resolve them`;
 
 // The set of revisions the tree currently declares, as sorted `repo@sha` tokens.
 // Derived from frontmatter alone, so it is computable without any source access —
@@ -517,11 +661,47 @@ function declaredRevisions(topics) {
 }
 const REVISIONS_ANCHOR = '<!-- declared-revisions: ';
 
-function writeVerificationReport(st, topics) {
+// Per repository key: the revisions topics declare for it and the paths they
+// cite there, from frontmatter alone. A sha may be short, as written.
+function revisionsByRepository(topics) {
+  const out = {};
+  for (const t of topics) {
+    const frozen = [...new Set(t.diagrams.map((d) => d.frozenAt).filter(Boolean))];
+    const paths = [...(t.fm.sources || []).map((x) => String(x).split(':')[0]), ...(t.fm.governing || []).map((g) => String(g).split('#')[0])];
+    for (const p of paths) {
+      const r = repoOf(p);
+      if (!r) continue;
+      const shas = [shaFor(t, r.key), ...(AREA_REPO[t.fm.area] === r.key ? frozen : [])].filter(Boolean);
+      const e = (out[r.key] = out[r.key] || { prefix: r.prefix || '', revisions: {} });
+      for (const sha of shas) (e.revisions[sha] = e.revisions[sha] || new Set()).add(r.rel);
+    }
+  }
+  for (const e of Object.values(out)) for (const sha of Object.keys(e.revisions)) e.revisions[sha] = [...e.revisions[sha]].sort();
+  return out;
+}
+
+const PARTIAL_ANCHOR = '<!-- partial-record: ';
+function writeVerificationReport(st, topics, repos = []) {
+  const absent = repos.filter((r) => !r.present);
+  // The repositories outside VisionFlow the run found on disk (VisionFlow, this
+  // checkout, is always read and not counted, as in the run's own summary line).
+  const reached = repos.filter((r) => r.present).length;
+  const date = new Date().toISOString().slice(0, 10);
   const rows = Object.entries(st.byTopic).filter(([, r]) => r.unverified || r.unresolvable || r.allowlisted).sort();
   const out = [
     '<!-- GENERATED BY scripts/diagram-index-gen.cjs --cite-check — DO NOT EDIT BY HAND -->',
     '# Citation verification',
+    '',
+    `<!-- verification-summary: verified=${st.checked} repositories=${reached} date=${date} -->`,
+    `**${ciMeaning(st.checked, date, reached)}.**`,
+    '',
+    `The resolution below was done by a local run with VisionFlow and the ${reached} other repositories the topics cite checked out${absent.length ? ` (${absent.length} more absent)` : ''}.`,
+    'No CI job repeats it: `.github/workflows/diagram-index.yml` runs',
+    '`--check-verification`, which recomputes from the topics alone the revisions they',
+    'declare and, per topic, the digest of every citation it makes, and refuses this',
+    'file when either differs from what is recorded here. So a citation added, removed',
+    'or renumbered without a new local run fails CI; whether the cited lines say what',
+    'the diagrams claim is known only from the local run recorded here.',
     '',
     'What the last local `--cite-check` run actually resolved. A citation counts as',
     'verified only when its bytes were read from the revision its topic declares',
@@ -530,6 +710,16 @@ function writeVerificationReport(st, topics) {
     'commit. That distinction is invisible in a warning count, which is why it is',
     'stated here: a green run reports what it checked, not merely that nothing objected.',
     '',
+    ...(absent.length ? [
+      `${PARTIAL_ANCHOR}${absent.map((r) => r.key).join(' ')} -->`,
+      '',
+      `**This is a partial record.** It was written on purpose (\`--partial-verification\`) by a run that could not reach ${absent.length} of the repositories the topics cite, so every citation into them is counted unresolvable below and nothing about them was verified. \`--check-verification\` refuses this file; regenerate it on a machine with every repository checked out.`,
+      '',
+      '| Absent repository | Spelt in sources: | Topics |',
+      '|---|---|---|',
+      ...absent.map((r) => `| ${r.key} | \`${r.spelt}\` | ${r.topics.size} |`),
+      '',
+    ] : []),
     `- **${st.checked}** verified at the declared revision`,
     `- **${st.unverified}** unverified (read from the working tree)`,
     `- **${st.unresolvable}** unresolvable (never checked at all)`,
@@ -543,8 +733,8 @@ function writeVerificationReport(st, topics) {
     '',
     'The comment above records the revisions the tree declared when this file was',
     'written. `--check-verification` recomputes it from the topics and refuses a',
-    'mismatch, which is how CI knows a re-stamped topic has had its citations',
-    're-resolved locally rather than merely renumbered.',
+    'mismatch, so a topic re-stamped without a new local run fails CI. It does the',
+    'same with the citation digests at the end of this file.',
     '',
   ];
   for (const [reason, n] of Object.entries(st.byReason).sort((a, b) => b[1] - a[1])) {
@@ -558,8 +748,23 @@ function writeVerificationReport(st, topics) {
   } else {
     out.push('Every citation in the tree resolved against its declared revision.', '');
   }
+  out.push(
+    '## Citation digests',
+    '',
+    'Per topic file: how many citations it makes, the sha256 of its citation set (each',
+    '`<panel> <repo>@<sha>:<path>:<lines>`, sorted) and the sha256 of the cited lines',
+    'this run read. `--check-verification` recomputes the first two from the topic and',
+    'refuses any difference; the third is the record of what was read and needs the',
+    'repositories to recompute.',
+    '',
+    DIGESTS_ANCHOR,
+    '| Topic | Citations | Citation set (sha256) | Resolved content (sha256) |',
+    '|---|---|---|---|',
+  );
+  for (const [rel, d] of [...citationDigests(topics)].sort((a, b) => a[0].localeCompare(b[0]))) out.push(`| \`${rel}\` | ${d.count} | ${d.set} | ${d.content} |`);
+  out.push('');
   fs.writeFileSync(path.join(root, 'VERIFICATION.md'), out.join('\n'));
-  console.log('wrote VERIFICATION.md');
+  console.log(absent.length ? `wrote VERIFICATION.md (PARTIAL: ${absent.length} repositor${absent.length === 1 ? 'y' : 'ies'} absent)` : 'wrote VERIFICATION.md');
 }
 function bumpTopic(t, k) {
   const r = (CITE_STATS.byTopic[t.rel] = CITE_STATS.byTopic[t.rel] || { checked: 0, unverified: 0, unresolvable: 0, allowlisted: 0 });
@@ -577,12 +782,37 @@ function citeCheck(topics) {
   // The lookahead keeps `:1.2` (a version, a decimal) out, but must not reject a
   // citation that ends a sentence (`…at :936.`): that skipped real line numbers.
   const BARE_RE = /(^|[^A-Za-z0-9_./:-]):(\d+)(?:\s*-\s*(\d+))?(?!\d|\.\d)/g;
+  CITE_SET = new Map();
   for (const t of topics) {
     CURRENT_TOPIC = t;
+    const entry = { tokens: [], content: [] };
+    CITE_SET.set(t.rel, entry);
     for (const d of [...t.diagrams, ...(t.prose || [])]) {
       FROZEN_SHA = d.frozenAt || null;
+      const panel = d.kind === 'prose' ? `${t.fm.id}.prose` : d.id;
+      const range = (a, b) => `${a}${b ? '-' + b : ''}`;
       const check = (cited, a, b) => {
         if (/^\d+(\.\d+)+$/.test(cited)) return; // host:port such as 127.0.0.1:8080, not a citation
+        // Record the citation before anything can return early: the set must hold
+        // every citation the topic makes, resolved or not, waived or not.
+        const srcPathsAll = (t.fm.sources || []).map((s) => s.split(':')[0]);
+        const exactAll = srcPathsAll.filter((sp) => sp === cited || sp === './' + cited);
+        const hitsAll = exactAll.length ? exactAll : srcPathsAll.filter((sp) => sp.endsWith('/' + cited));
+        let token;
+        if (hitsAll.length !== 1) token = `${panel} ?${cited}:${range(a, b)}`;
+        else {
+          const r = repoOf(hitsAll[0]);
+          token = r ? `${panel} ${r.key}@${shaFor(t, r.key) || '-'}:${r.rel}:${range(a, b)}` : `${panel} ?${hitsAll[0]}:${range(a, b)}`;
+        }
+        entry.tokens.push(token);
+        if (CITE_COLLECT_ONLY) return;
+        const recordContent = (lines) => {
+          if (!lines) { entry.content.push(`${token}\n<unread>`); return; }
+          const lo = Number(a), hi = Number(b || a);
+          entry.content.push(`${token}\n${lines.slice(lo - 1, hi).join('\n')}`);
+        };
+        if (hitsAll.length !== 1) recordContent(null);
+        else recordContent(linesOf(hitsAll[0]).lines);
         // An allowlisted citation is waived, counted apart and printed as such.
         // Returns true when the caller should stop: the diagnostic it was about
         // to raise is the one the allowlist exists to waive.
@@ -621,7 +851,12 @@ function citeCheck(topics) {
             bumpTopic(t, 'unverified');
             warnings.push(`${t.rel}:${d.id} — ${src}:${a} was read from the working tree, not the declared revision: ${UNVERIFIED_REASON[resolution] || resolution} (unverified)`);
           }
-        } else if (resolution === 'revision') { CITE_STATS.checked++; bumpTopic(t, 'checked'); }
+        } else if (resolution === 'revision') {
+          CITE_STATS.checked++; bumpTopic(t, 'checked');
+          // The drift report measures live panels against their topic's stamp; a
+          // frozen panel is read at its own revision and is left out.
+          if (!d.frozenAt) DRIFT_CITES.push({ topic: t, src, a, b });
+        }
         // Both endpoints must exist; only the anchor line's CONTENT is judged —
         // a range legitimately ends on a closing brace.
         for (const n of [a, b].filter(Boolean).map(Number)) {
@@ -674,9 +909,9 @@ function citeCheck(topics) {
           const off = bm.index + bm[1].length;
           const before = paths.filter((p) => p.off < off);
           const lc = before.length ? null : lineContext(line);
-          if (lc === 'UNBOUND') { warnings.push(`${t.rel}:${d.id} — bare :${bm[2]} on a message whose participant is declared without a path (bind the participant to a file, or qualify the ref)`); continue; }
+          if (lc === 'UNBOUND') { entry.tokens.push(`${panel} ?unbound:${range(bm[2], bm[3])}`); warnings.push(`${t.rel}:${d.id} — bare :${bm[2]} on a message whose participant is declared without a path (bind the participant to a file, or qualify the ref)`); continue; }
           const ctx = before.length ? before[before.length - 1].cited : (lc || lastPath);
-          if (!ctx) { warnings.push(`${t.rel}:${d.id} — bare :${bm[2]} has no path anywhere before it in the diagram (qualify it, or reword if it is a port)`); continue; }
+          if (!ctx) { entry.tokens.push(`${panel} ?bare:${range(bm[2], bm[3])}`); warnings.push(`${t.rel}:${d.id} — bare :${bm[2]} has no path anywhere before it in the diagram (qualify it, or reword if it is a port)`); continue; }
           check(ctx, bm[2], bm[3]);
         }
       }
@@ -979,7 +1214,18 @@ function writeReport(topics, result, errors, total) {
   }
   const total = topics.reduce((n, t) => n + t.diagrams.length, 0);
   console.log(`parsed ${topics.length} topic files, ${total} mermaid diagrams`);
+  // Nothing parsed is nothing checked: an empty (or wrongly named) tree used to
+  // pass every mode, the render gate included, with "rendered 0/0".
+  if (!topics.length) errors.push(flags.only ? `no topic file matches --only ${flags.only}` : `no topic files under ${root}: an empty diagrams tree is refused, not read as valid`);
   const convention = runConvention(topics, allFiles, errors);
+  if (flags.revisionsJson) {
+    const abs = path.resolve(flags.revisionsJson);
+    fs.mkdirSync(path.dirname(abs), { recursive: true });
+    fs.writeFileSync(abs, JSON.stringify(revisionsByRepository(topics), null, 2) + '\n');
+    console.log(`wrote revisions JSON ${abs}`);
+  }
+  const REPOS = flags.noSourcePaths ? [] : declaredRepositories(topics);
+  if (!flags.noSourcePaths) printRepositories(REPOS);
   for (const x of SOURCE_AT_REVISION) console.log(`  ~ ${x}`);
   // An allowlist entry for a topic that no longer exists is as stale as one for a
   // citation that no longer exists, and is caught here because it never reaches
@@ -1004,32 +1250,90 @@ function writeReport(topics, result, errors, total) {
     // on a true statement. The gate stays honest by not diffing this file.
     // A partial (--only) run would overwrite the whole-tree report with its own
     // subset counts, which --check-verification then refuses.
-    if (!flags.only) writeVerificationReport(st, topics);
+    // A run that could not reach every declared repository counts each citation
+    // into the missing ones as unresolvable; written down, that reads as a
+    // degraded corpus rather than a degraded machine. So it is not written
+    // unless a partial record is asked for by name, and then it says so.
+    if (!flags.only) {
+      const absent = REPOS.filter((r) => !r.present);
+      if (absent.length && !flags.partialVerification) {
+        console.log(`VERIFICATION.md not written: ${absent.length} declared repositor${absent.length === 1 ? 'y' : 'ies'} absent: ${absent.map((r) => `${r.key} (${r.topics.size} topic${r.topics.size === 1 ? '' : 's'})`).join(', ')}. Check them out or map them (DIAGRAM_REPO_ROOT, DIAGRAM_REPO_ROOTS), or pass --partial-verification to record a partial run on purpose.`);
+      } else writeVerificationReport(st, topics, REPOS);
+    }
     for (const x of CITE_NOTES) console.log(`  ~ ${x}`);
     for (const x of w) console.warn(`  ! ${x}`);
     if (flags.strictCitations) errors.push(...w.map(x => `citation: ${x}`));
   }
+  if (flags.drift) {
+    // The citation pass is what resolves each `path:line` to a file and range;
+    // run it quietly when only the drift report was asked for.
+    if (!flags.cite) citeCheck(topics);
+    let overrides;
+    try { overrides = drift.parseRefOverrides(flags.driftRefs); } catch (e) { usage(e.message); }
+    const result = drift.measure({ topics, repoOf, shaFor: (t, k) => { FROZEN_SHA = null; return shaFor(t, k); }, citations: DRIFT_CITES, overrides, present: (d) => { try { return fs.statSync(d).isDirectory(); } catch { return false; } } });
+    drift.printSummary(result);
+    if (!flags.only) { fs.writeFileSync(path.join(root, 'DRIFT.md'), drift.renderMarkdown(result)); console.log('wrote DRIFT.md'); }
+    if (flags.driftJson) {
+      const abs = path.resolve(flags.driftJson);
+      fs.mkdirSync(path.dirname(abs), { recursive: true });
+      fs.writeFileSync(abs, JSON.stringify(result, null, 2) + '\n');
+      console.log(`wrote drift JSON ${abs}`);
+    }
+    if (flags.maxDrift !== undefined || flags.minMeasured !== undefined) {
+      errors.push(...drift.unjudgeable(result, flags.minMeasured === undefined ? 1 : flags.minMeasured).filter((e) => flags.maxDrift !== undefined || !/: not measured \(/.test(e)));
+    }
+    if (flags.maxDrift !== undefined) {
+      for (const t of drift.overLimit(result, flags.maxDrift)) errors.push(`drift: ${t.id}: ${t.commits} commits touching cited files since its stamp exceed --max-drift ${flags.maxDrift}`);
+    }
+  }
   await jevCitationReview().catch(() => {});
   if (flags.checkVerification) {
     // The runner cannot resolve cross-repository revisions, so it cannot repeat
-    // the citation check. What it CAN do is refuse a VERIFICATION.md written
-    // against revisions the tree no longer declares — which is exactly the case
-    // where a topic was re-stamped without its citations being re-resolved.
+    // the citation check. What it CAN do, from the topics alone, is refuse a
+    // VERIFICATION.md written against revisions the tree no longer declares, or
+    // against a citation set any topic no longer makes: a re-stamp, or a citation
+    // added, removed or renumbered, without a new local run.
     const vfile = path.join(root, 'VERIFICATION.md');
     const text = fs.existsSync(vfile) ? fs.readFileSync(vfile, 'utf8') : null;
     const m = text && text.match(/<!-- declared-revisions:([^>]*?)-->/);
-    if (!text) errors.push('VERIFICATION.md is absent — run: node scripts/diagram-index-gen.cjs docs/diagrams --check --strict-citations');
-    else if (!m) errors.push('VERIFICATION.md carries no declared-revisions anchor — regenerate it: node scripts/diagram-index-gen.cjs docs/diagrams --check --strict-citations');
-    else {
+    const regen = 'node scripts/diagram-index-gen.cjs docs/diagrams --check --strict-citations';
+    if (!text) errors.push(`VERIFICATION.md is absent — run: ${regen}`);
+    else if (!m) errors.push(`VERIFICATION.md carries no declared-revisions anchor — regenerate it: ${regen}`);
+    else if (text.includes(PARTIAL_ANCHOR)) {
+      const pm = text.match(/<!-- partial-record:([^>]*?)-->/);
+      errors.push(`VERIFICATION.md is a partial record (absent: ${pm ? pm[1].trim().split(/\s+/).join(', ') : 'unknown'}): it does not verify the corpus. Regenerate it on a machine with every repository: ${regen}`);
+    } else if (!text.includes(DIGESTS_ANCHOR) || !SUMMARY_RE.test(text)) {
+      errors.push(`VERIFICATION.md carries no citation digests or no verification summary (it predates the citation-set binding): CI cannot tell whether its citations are the ones it verified. Regenerate it: ${regen}`);
+    } else {
+      const before = errors.length;
+      const [, vN, vK, vDate] = text.match(SUMMARY_RE);
       const recorded = m[1].trim().split(/\s+/).filter(Boolean);
       const current = declaredRevisions(topics);
       const added = current.filter((x) => !recorded.includes(x));
       const gone = recorded.filter((x) => !current.includes(x));
       if (added.length || gone.length) {
-        errors.push(`VERIFICATION.md is stale: declared revisions have moved since it was written${added.length ? `; now declared but not recorded: ${added.join(', ')}` : ''}${gone.length ? `; recorded but no longer declared: ${gone.join(', ')}` : ''}. Re-resolve the citations locally and commit the result: node scripts/diagram-index-gen.cjs docs/diagrams --check --strict-citations`);
-      } else {
-        console.log(`verification: fresh — VERIFICATION.md records all ${current.length} declared revision(s)`);
+        errors.push(`VERIFICATION.md is stale: declared revisions have moved since it was written${added.length ? `; now declared but not recorded: ${added.join(', ')}` : ''}${gone.length ? `; recorded but no longer declared: ${gone.join(', ')}` : ''}. Re-resolve the citations locally and commit the result: ${regen}`);
       }
+      // Recompute every topic's citation set from its text; no file is read.
+      if (!flags.cite) { CITE_COLLECT_ONLY = true; citeCheck(topics); CITE_COLLECT_ONLY = false; }
+      const now = citationDigests(topics);
+      const rec = new Map();
+      const tail = text.slice(text.indexOf(DIGESTS_ANCHOR));
+      for (const dm of tail.matchAll(/^\| `([^`]+)` \| (\d+) \| ([0-9a-f]{64}) \| ([0-9a-f]{64}) \|$/gm)) rec.set(dm[1], { count: Number(dm[2]), set: dm[3] });
+      const changed = [], unrecorded = [], vanished = [];
+      for (const [rel, d] of now) {
+        const r = rec.get(rel);
+        if (!r) unrecorded.push(rel);
+        else if (r.set !== d.set || r.count !== d.count) changed.push(`${rel} (${r.count} recorded, ${d.count} now)`);
+      }
+      for (const rel of rec.keys()) if (!now.has(rel)) vanished.push(rel);
+      const list = (xs) => xs.slice(0, 20).join(', ') + (xs.length > 20 ? `, and ${xs.length - 20} more` : '');
+      if (changed.length) errors.push(`VERIFICATION.md does not match the citations: ${changed.length} topic(s) cite differently from the set recorded as verified: ${list(changed)}. Re-resolve the citations locally and commit the result: ${regen}`);
+      if (unrecorded.length) errors.push(`VERIFICATION.md does not match the citations: ${unrecorded.length} topic(s) have no recorded citation set: ${list(unrecorded)}. ${regen}`);
+      if (vanished.length) errors.push(`VERIFICATION.md does not match the citations: ${vanished.length} recorded topic(s) are no longer in the tree: ${list(vanished)}. ${regen}`);
+      const total = [...now.values()].reduce((n, d) => n + d.count, 0);
+      console.log(`verification: ${ciMeaning(vN, vDate, vK)}.`);
+      if (errors.length === before) console.log(`verification: record matches — ${now.size} topic citation set(s), ${total} citation(s), ${current.length} declared revision(s)`);
     }
     console.log(`allowlist: ${ALLOWLIST.length} well-formed entr${ALLOWLIST.length === 1 ? 'y' : 'ies'}`);
   }

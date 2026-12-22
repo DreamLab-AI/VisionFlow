@@ -13,8 +13,9 @@ sources:
   - ../project/src/main.rs
   - ../project/src/services/ontology_checkpoint.rs
   - ../project/docker-compose.unified.yml
-verified_commit: {visionclaw: bc6ac309e0c9e6c415b24d98a9ba1b7fdfd050f8}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## VC-62.1 SQLite online backup (`scripts/backup-sqlite.sh`, ADR-2017) — ADR-2103 activation live
 ```mermaid
@@ -54,7 +55,7 @@ sequenceDiagram
     Note over SH: Oxigraph is backed up outside this script: the visionclaw-backup crate is a workspace member on main (Cargo.toml:21)<br/>and the server checkpoints its own store on a timer (main.rs:755-759, ontology_checkpoint.rs:80-95), compose default dir<br/>and 21600 s interval (docker-compose.unified.yml:27-28), the repository schedules nothing, the host runs a nightly timer<br/>(DATA-authority-erasure.md:118-121)
 ```
 
-**What it shows.** Successor to the frozen VC-22.7, re-read at visionclaw bc6ac309e (VC-22 stays at 4900ec60b). The SQLite path is unchanged; ADR-2103 is no longer drawn as proposed and partial only: its activation axis moved to live on 2026-11-23, on a running six-hourly checkpoint and the host's nightly timer and timed restore (`../project/docs/adr/ADR-2103-oxigraph-point-in-time-backup.md:218-232`), while the decision stays proposed and implementation partial.
+**What it shows.** Successor to the frozen VC-22.7, written at visionclaw bc6ac309e and re-read at a33927b16, where none of its cited lines changed. The SQLite path is unchanged; ADR-2103 is no longer drawn as proposed and partial only: its activation axis moved to live on 2026-11-23, on a running six-hourly checkpoint and the host's nightly timer and timed restore (`../project/docs/adr/ADR-2103-oxigraph-point-in-time-backup.md:218-232`), while the decision stays proposed and implementation partial.
 
 ## VC-62.2 SQLite membership contract vs KPI/enrichment sole-source risk — the Oxigraph backup text now matches main
 ```mermaid

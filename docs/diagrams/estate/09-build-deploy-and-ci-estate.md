@@ -51,9 +51,9 @@ sources:
   - ../project/agentbox/.github/workflows/adr-checker.yml
   - ../project/agentbox/.github/workflows/security-vex.yml
   - ../project/build.rs
-  - ../project/env.example
   - ../project/src/uri/mod.rs
-  - ../project/agentbox/schema/federation-kinds.json
+  - ../project/src/uri/federation-kinds.json
+  - docs/diagrams/agentbox-to-stratum.md
   - ../project/agentbox/scripts/ci/check-ports-loopback.sh
   - ../project/agentbox/scripts/ci/check-ports-loopback.mjs
   - ../project/agentbox/scripts/ci/check-no-logseq-paths.sh
@@ -77,7 +77,11 @@ sources:
   - ../project/agentbox/docs/adr/ADR-2153-session-plane-replaces-aoe.md
   - ../project/agentbox/docs/adr/ADR-2013-loopback-publish-except-9096.md
   - ../project/agentbox/docker-compose.system-one.yml
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+aliases:
+  ES-09.20: ES-09.25
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+frozen_repositories: [agentbox]
+frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
 ## ES-09.1 The host-vs-container build trap — wrong path vs sanctioned path
 ```mermaid
@@ -105,7 +109,7 @@ flowchart TB
     EDIT ---|"bind mount, always in sync"| HOSTSRC
     LAUNCHTRY -->|"socket-forwarded request"| BUILDREQ:::wrong
     SSHTRY -.->|"refused: no LAN IP path from CC to host shell"| REFUSED(("blocked")):::wrong
-    BUILDREQ -->|"resolves HOST_PROJECT_ROOT-relative<br/>bind-mount paths against ITS OWN (host-side)<br/>cwd/view, not the CC container path"| MISBIND["docker-compose.unified.yml:190-227<br/>bind source path mismatch"]:::wrong
+    BUILDREQ -->|"resolves HOST_PROJECT_ROOT-relative<br/>bind-mount paths against ITS OWN (host-side)<br/>cwd/view, not the CC container path"| MISBIND["docker-compose.unified.yml:190-226<br/>bind source path mismatch"]:::wrong
     MISBIND --> STALE["Running dev container serves the<br/>image-build-time COPY'd source,<br/>NOT the just-edited host file"]:::wrong
     STALE -.->|"the trap: container starts, health check passes,<br/>edits never take effect"| TRAPEND(("silent stale-code failure")):::wrong
 
@@ -124,7 +128,7 @@ flowchart TB
     GOODBUILD ==> MONITOR:::right
 
     DOCKEREXEC["docker exec (safe from CC — no bind-path resolution involved)"]
-    CCBOX -.->|"agentbox equivalent: ./agentbox.sh rebuild, host only"| AGENTBOXREBUILD["agentbox rebuild (host tmux tab 6)"]:::right
+    CCBOX -.->|"Stratum workspace image: launch.sh workspace-build<br/>scripts/launch.sh:1294-1295"| WSBUILD["workspace-build stages and builds a local image<br/>(agentbox rebuild is retired, ES-21.2)"]:::right
     CCBOX -.->|"read-only inspection, always fine"| DOCKEREXEC
 ```
 
@@ -144,9 +148,9 @@ sequenceDiagram
     rect rgb(230,235,245)
     Note over T6,DD: container/host process boundary — build MUST cross here, never from CC
     Dev->>T6: tmux send-keys -t 6 ./scripts/launch.sh up dev Enter
-    T6->>T6: sync_dev_inputs publishes Cargo.toml, Cargo.lock, build.rs and the Vite root files<br/>into the gitignored .dev-inputs, stamped with the source commit<br/>scripts/launch.sh:641-652
+    T6->>T6: sync_dev_inputs publishes Cargo.toml, Cargo.lock, build.rs and the Vite root files<br/>into the gitignored .dev-inputs, stamped with the source commit<br/>scripts/launch.sh:656-667
     T6->>DD: docker compose --profile dev up -d
-    DD->>DD: resolve HOST_PROJECT_ROOT bind mounts, directories only plus the<br/>stamped .dev-inputs (create_host_path false)<br/>docker-compose.unified.yml:190-227
+    DD->>DD: resolve HOST_PROJECT_ROOT bind mounts, directories only plus the<br/>stamped .dev-inputs (create_host_path false)<br/>docker-compose.unified.yml:190-226
     DD->>DC: recreate container with correct host-side binds
     end
     DC->>W: supervisord starts program:rust-backend<br/>supervisord.dev.conf:34
@@ -172,11 +176,11 @@ sequenceDiagram
 flowchart LR
     BASE["base<br/>Dockerfile.unified:27<br/>cachyos-v3 pinned digest<br/>ARG CUDA_ARCH=75 (:30) promoted to ENV:39-46"]
     RUSTDEPS["rust-deps<br/>Dockerfile.unified:145<br/>COPY Cargo.toml/crates, cargo fetch:183,<br/>cargo build --release --features gpu:184"]
-    RUSTBUILD["rust-builder<br/>Dockerfile.unified:190<br/>COPY src:193, cargo build --release --features gpu:213<br/>strip target/release/visionclaw-server:214"]
-    NODEDEPS["node-deps<br/>Dockerfile.unified:221<br/>npm ci --prefer-offline --no-audit:233"]
-    NODEBUILD["node-builder<br/>Dockerfile.unified:238<br/>npx vite build:247"]
-    DEV["development target<br/>Dockerfile.unified:254<br/>FROM base — NO rust-builder/node-builder<br/>COPY src SOURCE (not binaries):288, COPY client:293<br/>ENTRYPOINT ./dev-entrypoint.sh at Dockerfile.unified:339"]
-    PROD["production target<br/>Dockerfile.unified:347<br/>FROM cachyos-v3 fresh, NOT from base<br/>COPY --from=rust-builder binary:406<br/>COPY --from=node-builder dist:409<br/>USER appuser:427, ENTRYPOINT prod-entrypoint.sh at Dockerfile.unified:437"]
+    RUSTBUILD["rust-builder<br/>Dockerfile.unified:190<br/>COPY src:193, cargo build --release --features gpu:207<br/>strip target/release/visionclaw-server:208"]
+    NODEDEPS["node-deps<br/>Dockerfile.unified:215<br/>npm ci --prefer-offline --no-audit:227"]
+    NODEBUILD["node-builder<br/>Dockerfile.unified:232<br/>npx vite build:241"]
+    DEV["development target<br/>Dockerfile.unified:248<br/>FROM base — NO rust-builder/node-builder<br/>COPY src SOURCE (not binaries):282, COPY client:287<br/>ENTRYPOINT ./dev-entrypoint.sh at Dockerfile.unified:333"]
+    PROD["production target<br/>Dockerfile.unified:341<br/>FROM cachyos-v3 fresh, NOT from base<br/>COPY --from=rust-builder binary:400<br/>COPY --from=node-builder dist:403<br/>USER appuser:421, ENTRYPOINT prod-entrypoint.sh at Dockerfile.unified:431"]
 
     BASE --> RUSTDEPS --> RUSTBUILD
     BASE --> NODEDEPS --> NODEBUILD
@@ -304,38 +308,38 @@ stateDiagram-v2
         agentbox supervisord also runs as PID1 root,
         the default service blocks drop to devuser
         per-program. Here the image switches to USER appuser
-        before the entrypoint (Dockerfile.unified 427), so the
+        before the entrypoint (Dockerfile.unified 421), so the
         user=root line cannot raise privilege and every program
         runs as appuser
     end note
     note left of rustBackendProd
         DEBT: the command path does not exist in the image
         that uses this file. Dockerfile.unified copies the
-        binary to /app/visionclaw-server (lines 393 and 406),
+        binary to /app/visionclaw-server (lines 387 and 400),
         not /app/target/release
     end note
 ```
 
-**Divergence (which production path uses this file):** only `Dockerfile.unified`'s `production` target copies this config (`../project/Dockerfile.unified:414`) and execs it (`../project/scripts/prod-entrypoint.sh:23`). The compose `visionclaw-production` service builds `Dockerfile.production` instead (`../project/docker-compose.unified.yml:278-280`), whose entrypoint is `/app/start.sh` (`../project/Dockerfile.production:237`, `:245`). That script starts the backend on port 4001 in the background and runs nginx in the foreground itself, with no supervisord (`../project/scripts/production-startup.sh:38-41`, `:68-70`). From source, nothing on the compose production path restarts a backend that crashes after startup: nginx keeps the container alive, so `restart: unless-stopped` (`../project/docker-compose.unified.yml:346`) does not fire.
+**Divergence (which production path uses this file):** only `Dockerfile.unified`'s `production` target copies this config (`../project/Dockerfile.unified:408`) and execs it (`../project/scripts/prod-entrypoint.sh:23`). The compose `visionclaw-production` service builds `Dockerfile.production` instead (`../project/docker-compose.unified.yml:268-270`), whose entrypoint is `/app/start.sh` (`../project/Dockerfile.production:237`, `:245`). That script starts the backend on port 4001 in the background and runs nginx in the foreground itself, with no supervisord (`../project/scripts/production-startup.sh:38-41`, `:68-70`). From source, nothing on the compose production path restarts a backend that crashes after startup: nginx keeps the container alive, so `restart: unless-stopped` (`../project/docker-compose.unified.yml:336`) does not fire.
 
-**Debt (binary path):** the `rust-backend` program runs `/app/target/release/visionclaw-server` (`../project/supervisord.production.conf:29`), but the image that reads this file puts the binary at `/app/visionclaw-server` (`../project/Dockerfile.unified:406`, with `WORKDIR /app` at `:393`). Traced in source only and not run: from source, the `Dockerfile.unified` production target would fail its backend start. Closing it means pointing the command at `/app/visionclaw-server`, or retiring the target if `Dockerfile.production` is the only production build.
+**Debt (binary path):** the `rust-backend` program runs `/app/target/release/visionclaw-server` (`../project/supervisord.production.conf:29`), but the image that reads this file puts the binary at `/app/visionclaw-server` (`../project/Dockerfile.unified:400`, with `WORKDIR /app` at `:387`). Traced in source only and not run: from source, the `Dockerfile.unified` production target would fail its backend start. Closing it means pointing the command at `/app/visionclaw-server`, or retiring the target if `Dockerfile.production` is the only production build.
 
 ## ES-09.8 Compose profiles — dev, production, tunnel, loom
 ```mermaid
 flowchart TB
     subgraph PROFILES["docker-compose.unified.yml services block"]
-        DEVSVC["visionclaw<br/>docker-compose.unified.yml:86 target development, compose-hash label :81<br/>profiles development and dev, docker-compose.unified.yml:265-267<br/>ports 3001 and 4000 on 127.0.0.1 unless VISIONCLAW_BIND=0.0.0.0, docker-compose.unified.yml:246-248<br/>source-bind volumes docker-compose.unified.yml:190-227,<br/>docker.sock read-only docker-compose.unified.yml:236"]
-        VAULTMOUNT["ADR-2114 corpus vault mount<br/>agent-workspace:/vault:ro docker-compose.unified.yml:240-243<br/>external named volume multi-agent-docker_workspace<br/>declared docker-compose.unified.yml:703-705"]
-        PRODSVC["visionclaw-production<br/>docker-compose.unified.yml:270<br/>profiles production and prod, docker-compose.unified.yml:355-357<br/>port 3001 only, docker-compose.unified.yml:329-331<br/>NO source mounts and NO docker.sock, docker-compose.unified.yml:325-328"]
-        CLOUDFLARED["cloudflared<br/>docker-compose.unified.yml:362, image cloudflare/cloudflared at a pinned<br/>digest :365, its OWN profile tunnel docker-compose.unified.yml:381-382 (ADR-2119)<br/>depends_on visionclaw OR visionclaw-production (optional)"]
-        LOOM["loom<br/>docker-compose.unified.yml:405, image loom:rust built outside this repo :407<br/>loom compose profile docker-compose.unified.yml:476-477<br/>host port 8090 to container port 8080 docker-compose.unified.yml:461<br/>hostname loom :408, alias ontology-loom docker-compose.unified.yml:466"]
-        CODESCAPE["codescape (ADR-2143, opt-in profile codescape)<br/>the Codescape submodule built and run as a sidecar on port 4100,<br/>ingest token as a compose secret<br/>docker-compose.unified.yml:486-499, docker-compose.unified.yml:682-683,<br/>docker-compose.unified.yml:691-692"]
-        SYS1["System One (VisionClaw ADR-2148, accepted / complete / live, close-out of ADR-2148-enable-local-typed-decisions, amended 2026-10-30): the x-system-one-environment anchor, docker-compose.unified.yml:2-11,<br/>is merged into the VisionClaw common environment :14,25, loom :410-418 and codescape :498,528. All three<br/>reach the agentbox proxy agentbox:8094, not the laya facade systemone:8097. CHANGED 2026-11-16 (owner ruling):<br/>JEV_ALLOW_CLOUD now defaults to 0 in all three, so private-content items use the proxy only when<br/>the backend is declared local, otherwise their non-judge fallback, docker-compose.unified.yml:19-23<br/>(still an opt-in local backend, agentbox docker-compose.system-one.yml:3 and :111). Thresholds stay unset and uncalibrated.<br/>Codescape command acceptance is qualified in VC-42. LIVE: both activation conditions (the agentbox rebuild and the host recreate)<br/>happened on 2026-10-30, per the ADR-2148 close-out"]
+        DEVSVC["visionclaw<br/>docker-compose.unified.yml:86 target development, compose-hash label :81<br/>profiles development and dev, docker-compose.unified.yml:255-257<br/>ports 3001 and 4000 on 127.0.0.1 unless VISIONCLAW_BIND=0.0.0.0, docker-compose.unified.yml:236-238<br/>source-bind volumes docker-compose.unified.yml:190-226,<br/>docker.sock read-only docker-compose.unified.yml:226"]
+        VAULTMOUNT["ADR-2114 corpus vault mount<br/>agent-workspace:/vault:ro docker-compose.unified.yml:230-233<br/>external named volume multi-agent-docker_workspace<br/>declared docker-compose.unified.yml:691-693"]
+        PRODSVC["visionclaw-production<br/>docker-compose.unified.yml:260<br/>profiles production and prod, docker-compose.unified.yml:345-347<br/>port 3001 only, with NO bind address so every host interface, docker-compose.unified.yml:319-321<br/>NO source mounts and NO docker.sock, docker-compose.unified.yml:314-318"]
+        CLOUDFLARED["cloudflared<br/>docker-compose.unified.yml:352, image cloudflare/cloudflared at a pinned<br/>digest :355, its OWN profile tunnel docker-compose.unified.yml:371-372 (ADR-2119)<br/>depends_on visionclaw OR visionclaw-production (optional)"]
+        LOOM["loom<br/>docker-compose.unified.yml:395, image loom:rust built outside this repo :397<br/>loom compose profile docker-compose.unified.yml:466-467<br/>host port 8090 (127.0.0.1 unless LOOM_BIND) to container port 8080 docker-compose.unified.yml:451<br/>hostname loom :398, alias ontology-loom docker-compose.unified.yml:456"]
+        CODESCAPE["codescape (ADR-2143, opt-in profile codescape)<br/>the Codescape submodule built and run as a sidecar on port 4100,<br/>ingest token as a compose secret<br/>docker-compose.unified.yml:476-489, docker-compose.unified.yml:537-538,<br/>docker-compose.unified.yml:679-680, published on 127.0.0.1 unless CODESCAPE_PUBLISH_ADDR, docker-compose.unified.yml:652"]
+        SYS1["System One (VisionClaw ADR-2148, accepted / complete / live, close-out of ADR-2148-enable-local-typed-decisions, amended 2026-10-30): the x-system-one-environment anchor, docker-compose.unified.yml:2-11,<br/>is merged into the VisionClaw common environment :14,25, loom :400-410 and codescape :488. All three<br/>reach the agentbox proxy agentbox:8094, not the laya facade systemone:8097. CHANGED 2026-11-16 (owner ruling):<br/>JEV_ALLOW_CLOUD now defaults to 0 in all three, so private-content items use the proxy only when<br/>the backend is declared local, otherwise their non-judge fallback, docker-compose.unified.yml:19-23<br/>(still an opt-in local backend, agentbox docker-compose.system-one.yml:3 and :111). Thresholds stay unset and uncalibrated. DRIFT at a33927b: the compose default endpoint still names the retired agentbox proxy, docker-compose.unified.yml:9, while launch.sh checks a Stratum decision route when STRATUM_DECISIONS is local or openjev, scripts/launch.sh:826-854.<br/>Codescape command acceptance is qualified in VC-42. LIVE: both activation conditions (the agentbox rebuild and the host recreate)<br/>happened on 2026-10-30, per the ADR-2148 close-out"]
     end
     subgraph EXTFILE["docker-compose.cloudflared.yml (standalone)"]
         CFSTANDALONE["cloudflared<br/>joins external visionclaw_network<br/>alias visionclaw-server:3001"]
     end
-    NET["visionclaw_network (external, pre-created)<br/>docker-compose.unified.yml:694-697"]
+    NET["visionclaw_network (external, pre-created)<br/>docker-compose.unified.yml:682-685"]
     INGRESS["launch.sh up prod reads VISIONCLAW_INGRESS from .env.prod,<br/>lan or tunnel, undeclared means tunnel, scripts/launch.sh:177-190<br/>tunnel activates prod,tunnel, lan activates prod alone :296-300;<br/>dev adds the codescape profile only when the sidecar is chosen :270-275"]
     INGRESS -->|"tunnel"| CLOUDFLARED
     INGRESS -->|"prod in both modes"| PRODSVC
@@ -405,6 +409,7 @@ flowchart LR
 ```
 
 ## ES-09.10 agentbox flake rebuild gate, and the submodule pointer-bump flow
+> **Superseded** by ES-21.1 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 flowchart TB
     subgraph FLAKE["agentbox/flake.nix — image composition"]
@@ -603,6 +608,7 @@ sequenceDiagram
 **Drift (Actions status):** the workflow header says Actions is off on this repo (`../project/.github/workflows/xr-godot-ci.yml:16`), but ADR-2037's 2026-11-15 review records `dev-auth-release-gate` passing on pull request #44 (`../project/docs/adr/ADR-2037-production-build-excludes-dev-auth.md:212`), and the 2026-11-15 workflow commit `d1d3fa0d5` describes the change as cutting Actions volume, not as running none. Actions is restricted, not shown to be off, so the manual-only gating of the advisory jobs in ES-09.11, ES-09.12 and ES-09.14 is a cost control rather than a record that nothing runs.
 
 ## ES-09.15 agentbox invariants.yml — security invariant gates including loopback-publish
+> **Superseded** by ES-21.3 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -647,6 +653,7 @@ sequenceDiagram
 **Open:** ADR-2153 has replaced Agent of Empires and is live, with implementation still recorded partial (`../project/agentbox/docs/adr/ADR-2153-session-plane-replaces-aoe.md:5-7`): the supervisor runs `[program:agentbox-sessions]` and no longer `aoe serve` (`../project/agentbox/flake.nix:3153`), and the invariants job runs the contract and notify steps (`../project/agentbox/.github/workflows/invariants.yml:163-167`) and the generalised regression guard is now named `scripts-never-switch-operator-tmux.test.mjs` (`../project/agentbox/.github/workflows/invariants.yml:160-161`).
 
 ## ES-09.16 agentbox contract-tests.yml — adapter contract suites
+> **Superseded** by ES-21.3 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -665,10 +672,11 @@ sequenceDiagram
     CU->>CU: cargo test --locked services/nostr-pod-bridge - the identity port<br/>(transport, SO_PEERCRED ACL, receipts) and the Rust role-isolation<br/>readers - contract-tests.yml:255-257
     CU->>CU: builds the bridge binary and runs the JS identity-port end to end,<br/>failing on any skip :259-270
     CU->>CU: role-isolation rehearsal decides correctly against a scratch root<br/>with fake /proc, supervisorctl, stat, docker, sudo and curl :276-277
-    Note over C,CU: RESOLVED 2026-10-03 (by 6466e3931): the role-secret loader suite<br/>that invariants.yml points at now runs here - contract-tests.yml:163-165<br/>- and the custody job executes the identity port and the rehearsal<br/>that previously ran only on a developer's box. see ES-09.24
+    Note over C,CU: resolved 2026-10-03 (by 6466e3931): the role-secret loader suite<br/>that invariants.yml points at now runs here - contract-tests.yml:163-165<br/>- and the custody job executes the identity port and the rehearsal<br/>that previously ran only on a developer's box. see ES-09.24
 ```
 
 ## ES-09.17 agentbox manifest-validate.yml — config validator and TUI round-trip
+> **Superseded** by ES-21.3 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -697,6 +705,7 @@ sequenceDiagram
 ```
 
 ## ES-09.18 agentbox ci.yml aggregate gate, and the structurally-identical workflow family
+> **Superseded** by ES-21.3 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -711,7 +720,7 @@ sequenceDiagram
         AGG->>GH: aggregate gate fails, branch protection blocks merge
     end
     Note over AGG: structurally-identical family (each is its own workflow<br/>file, one job, checkout+setup+run+upload pattern) —<br/>flake-check.yml (Nix eval x86_64/aarch64, statix lint)<br/>secret-scan.yml (gitleaks), shellcheck.yml (severity matrix)<br/>image-scan.yml (Trivy HIGH/CRITICAL gate + SBOM CycloneDX/SPDX)<br/>deepsec.yml (deepsec-gate against PR diff, Anthropic route)<br/>tui-tests.yml (cargo clippy+test services/agentbox-manifest)<br/>build-multi-arch.yml (Nix image build, GHCR push, manifest list)<br/>nix-flake-update.yml (scheduled flake update, branch always pushed with<br/>GITHUB_TOKEN, PR opened only if NIX_FLAKE_UPDATE_TOKEN is set, else a<br/>tracking issue — org disallows Actions-created PR approval)<br/>release.yml (CHANGELOG-derived GitHub Release body)
-    Note over AGG: RESOLVED: the stale copy of the pre-2026-09-06 VisionClaw ontology-publish.yml<br/>is deleted (agentbox 7b2811272) and absent at this stamp. Two workflows<br/>outside this family are new: adr-checker.yml (the canonical ledger checker's<br/>consumer contract) and security-vex.yml (VEX contracts, pull requests only)
+    Note over AGG: resolved: the stale copy of the pre-2026-09-06 VisionClaw ontology-publish.yml<br/>is deleted (agentbox 7b2811272) and absent at this stamp. Two workflows<br/>outside this family are new: adr-checker.yml (the canonical ledger checker's<br/>consumer contract) and security-vex.yml (VEX contracts, pull requests only)
 ```
 
 ## ES-09.19 End-to-end artefact flow — source to running container
@@ -724,7 +733,7 @@ flowchart LR
     COMPOSEUP["docker compose --profile dev|production up<br/>docker-compose.unified.yml"]
     CONTAINER["visionclaw_container: supervisord manages nginx, rust-backend, vite-dev<br/>visionclaw_prod_container: production-startup.sh runs the backend and nginx itself,<br/>no supervisord (ES-09.7)"]
     NGINXROUTE["nginx.dev.conf or nginx.production.conf<br/>route table (ES-09.9)"]
-    HEALTH["/api/health, /readyz<br/>docker-compose.unified.yml:258, docker-compose.unified.yml:348"]
+    HEALTH["/api/health, /readyz<br/>docker-compose.unified.yml:248, docker-compose.unified.yml:338"]
 
     SRC --> CIGATE
     CIGATE --> DOCKERBUILD
@@ -734,69 +743,67 @@ flowchart LR
     CONTAINER --> NGINXROUTE
     CONTAINER --> HEALTH
 
-    subgraph AGENTBOXPARALLEL["Parallel estate path: agentbox"]
-        ABGATE["agentbox invariants.yml, contract-tests.yml,<br/>manifest-validate.yml (ES-09.15 to ES-09.17)"]
-        ABFLAKE["agentbox.sh rebuild -> flake.nix<br/>(ES-09.10), host tmux tab 6 only"]
-        ABIMAGE["agentbox image<br/>Nix-composed, supervisord PID1 root"]
+    subgraph STRATUMPATH["Successor path: Stratum builds and CI (ES-21)"]
+        STGATE["stratum .github/workflows/ci.yml jobs (ES-21.3)"]
+        STIMG["digest-pinned deploy/Dockerfile targets (ES-21.1)<br/>workspace images (ES-21.2)"]
+        STCOMP["deploy/compose.yml, loopback publish only (ES-21.4)"]
+        STGATE --> STIMG --> STCOMP
     end
-    SRC --> ABGATE --> ABFLAKE --> ABIMAGE
-    ABIMAGE -.->|"submodule pointer bump<br/>records the pinned commit (ES-09.10)"| SRC
+    subgraph RETIRED["Retired parallel path: agentbox (frozen ES-09.10, ES-09.15 to ES-09.17)"]
+        ABGATE["agentbox invariants.yml, contract-tests.yml,<br/>manifest-validate.yml"]
+        ABFLAKE["agentbox.sh rebuild -> flake.nix"]
+        ABGATE --> ABFLAKE
+    end
+    LAUNCH["scripts/launch.sh workspace and workspace-build<br/>exec the stratum client (ES-21.6)<br/>scripts/launch.sh:1292-1295"]
+    COMPOSEUP -.->|"VisionClaw consumes Stratum as a client,<br/>no submodule pin"| LAUNCH
+    LAUNCH --> STIMG
 ```
 
-## ES-09.20 The compile-time submodule input — why the dev image mounts agentbox/schema
-```mermaid
-sequenceDiagram
-    autonumber
-    participant CB as "cargo build (dev container)"<br/>rust-backend-wrapper.sh:66
-    participant URI as visionclaw-server src/uri<br/>src/uri/mod.rs:665
-    participant FK as federation-kinds artefact<br/>agentbox/schema/federation-kinds.json:2-4
-    participant CMP as dev compose mounts<br/>docker-compose.unified.yml:224
-    participant BR as "BC20 bridge (agentbox, JS)"
-
-    Note over URI,FK: ADR-2061 — federation-kinds.json is the SINGLE versioned<br/>authority for which urn:agentbox kinds cross the boundary.<br/>cross_from_agentbox derives its closed map from it — the JS bridge<br/>reads the same bytes at load. Neither side transcribes the list.
-    URI->>FK: "const FEDERATION_KINDS_JSON = include_str!(\"../../agentbox/schema/federation-kinds.json\")"<br/>src/uri/mod.rs:665
-    Note over URI: include_str! is COMPILE time, so the file must exist under /app<br/>or the lib cannot build at all — not a runtime read.
-    CMP->>CB: "bind ${HOST_PROJECT_ROOT}/agentbox/schema -> /app/agentbox/schema:ro"<br/>docker-compose.unified.yml:224
-    CB->>URI: compiles, artefact bytes baked into the binary
-    FK-->>BR: EXTERNAL — the same file is read at load by the agentbox<br/>management-api bridge. see AB-17 and ES-03.1
-    Note over CMP: INVARIANT — mount schema/ ONLY, never the whole submodule.<br/>agentbox carries 262 files ADR-2008 counts as build inputs, so a<br/>full mount would turn every agentbox bump into a spurious ~12 min<br/>visionclaw rebuild — schema/ is JSON alone and matches no input glob<br/>(docker-compose.unified.yml:215-223)
-    Note over CB: RESOLVED 2026-09 — before this mount the dev image (which carries<br/>no source of its own) failed every build with<br/>the missing federation-kinds.json include<br/>docker-compose.unified.yml:224
-```
-
-## ES-09.21 scripts/launch.sh — env-file resolution and the two divergent code paths
+## ES-09.21 scripts/launch.sh — env-file resolution, the Stratum commands and the retired workstation path
 ```mermaid
 flowchart TB
-    START["launch.sh main()<br/>scripts/launch.sh:1556<br/>PROJECT_ROOT = dirname SCRIPT_DIR :15"]
+    START["launch.sh main()<br/>scripts/launch.sh:1290<br/>PROJECT_ROOT = dirname SCRIPT_DIR :15"]
 
     subgraph SANCTIONED["Sanctioned path — up / rebuild dev|prod"]
+        LAUNCHSTACK["launch_stack :1326 validates, then load_env_config :1335<br/>sidecars chosen for dev up and restart :1337-1339"]
         LOADENV["load_env_config<br/>looks for .env.$ENVIRONMENT :193-194"]
         INGR["prod: resolve_prod_ingress reads VISIONCLAW_INGRESS,<br/>lan or tunnel, anything else exits :200, function :177-190"]
         PRODREQ["production: .env.prod REQUIRED<br/>refuses four forbidden dev settings :205-210<br/>demands concrete values :225-232, the tunnel token only<br/>for tunnel, CORS_ALLOWED_ORIGINS for lan :215-223<br/>hard error if absent :241-244"]
         DEVFALL["dev: falls back to plain .env :246-251<br/>hard error if neither exists :253-254"]
-        HPR["HOST_PROJECT_ROOT export :360, :368, :376<br/>— the DinD path translation the schema<br/>mount in ES-09.20 depends on"]
+        DECIDE["check_decision_route before anything is stopped :1341-1343<br/>STRATUM_DECISIONS external, local or openjev :826-833,<br/>local needs a healthy engine and facade on a private network :834-853"]
+        HPR["detect_dind: HOST_PROJECT_ROOT export :364, :372, :380<br/>the DinD path translation the dev-inputs bind in<br/>docker-compose.unified.yml:207 depends on"]
     end
 
-    subgraph LEGACY["rebuild_agent_container — legacy MAD path"]
-        CD["cd $PROJECT_ROOT/multi-agent-docker :1022"]
-        MK[".env absent -> cp env.example .env :1027-1030<br/>then blocks on an interactive read :1032"]
+    subgraph STRATUMCMD["Stratum commands, handled before the stack"]
+        WS["workspace -> exec stratum attach scripts/launch.sh:1292<br/>workspace-status -> stratum app capabilities :1293"]
+        WSB["workspace-stage and workspace-build -> exec<br/>PROJECT_ROOT/stratum/scripts/workspace.sh scripts/launch.sh:1294-1295"]
+        WITH["up or restart with --with-workspace launches the stack,<br/>then attaches, with deployment variables unset scripts/launch.sh:1300-1321"]
     end
 
-    START --> LOADENV
+    subgraph RETIRED["Retired workstation path"]
+        RA["restart-agent and rebuild-agent print<br/>Retired workstation command, return 64 scripts/launch.sh:1296-1298"]
+    end
+
+    START --> LAUNCHSTACK
+    START --> WS
+    START --> WSB
+    START --> WITH
+    START --> RA
+    LAUNCHSTACK --> LOADENV
     LOADENV --> INGR --> PRODREQ
     LOADENV --> DEVFALL
-    LOADENV --> HPR
-    START -->|"launch.sh rebuild-agent, scripts/launch.sh:1633-1637"| CD --> MK
+    LAUNCHSTACK --> DECIDE
+    LAUNCHSTACK --> HPR
+    WITH --> LAUNCHSTACK
 
-    FIX["RESOLVED 2026-09-06 — the auto-create branch tested for a dotted<br/>.env.example that has never existed in the tree, so it always fell<br/>through to the error exit. It now copies env.example, the template<br/>that actually ships (scripts/launch.sh:1027-1030, env.example)."]
-    DIV["DIVERGENCE — multi-agent-docker/ is not present in this checkout,<br/>so rebuild_agent_container cds into a missing directory before it<br/>reaches the fixed branch. The repaired .env creation is correct but<br/>currently unreachable; the MAD stack is the deprecated predecessor<br/>whose only surviving trace is the mad-workspace volume. see ES-01.4"]
+    GAP["GAP: the path stratum/scripts/workspace.sh is not tracked in the<br/>VisionClaw tree at a33927b. It belongs to the separate dreamlab-stratum<br/>repository (docs/diagrams/agentbox-to-stratum.md:33), so a fresh clone<br/>cannot run workspace-stage. see ES-21.6"]
+    WSB -.-> GAP
     INV["INVARIANT ADR-2027 — profile selection is env-file driven, and the<br/>production branch fails closed: a missing or dev-contaminated<br/>.env.prod aborts the launch rather than defaulting. see ES-10"]
-
-    MK --> FIX
-    CD --> DIV
     PRODREQ --> INV
 ```
 
 ## ES-09.22 The agentbox invariants gate grew six checks, and each one names the record it enforces
+> **Superseded** by ES-21.5 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 flowchart TB
     TRIG["push or PR touching compose, ADRs, entrypoint, management-api,<br/>lib, scripts, tests/security, flake.nix, skills, mcp, schema<br/>or the manifest<br/>agentbox/.github/workflows/invariants.yml:6-118"]
@@ -871,6 +878,7 @@ sequenceDiagram
 **Drift (comment vs code):** the block comment says records without `verified_paths` "only get a soft nudge toward full 40-char SHAs" (`../project/scripts/adr-index-gen.js:190-191`), but the nudge is guarded on `verified_paths` being a non-empty list (`../project/scripts/adr-index-gen.js:204`), and those records skip the block at `:207`. A record with no `verified_paths` therefore gets no message at all. Either the comment or the guard should change; source tracing alone cannot say which one the authors meant.
 
 ## ES-09.24 Custody X-1 step 1 in agentbox CI — what is gated, and the two suites nothing runs
+> **Superseded** by ES-21.5 at 1cef320 (frozen at 59b1aca).
 
 ```mermaid
 flowchart TB
@@ -914,9 +922,30 @@ flowchart TB
     NONE --> D["RESIDUAL DEBT: the G-5 dual-admit and the baked-producer bake have<br/>no CI step; everything else custody needs - the port's uid admission,<br/>the role-only reads, PATH and the one-shot Stage B - is now executed<br/>by invariants and the custody job"]
 ```
 
-**Debt (custody tests vs CI), RESOLVED at agentbox 6466e3931 except two suites:** through 2026-10-03 only the env-class inventory, RC-X1-06, the supervisor-drift, delivery and flag-off boot tests, the manifest crate's unit tests and the browsercontainer tests were wired. Now the RC-X1-01..07 runtime contracts run in invariants (`../project/agentbox/.github/workflows/invariants.yml:196-209`), and a `custody` job in contract-tests builds the bridge and runs the identity port's Rust and JS suites plus the rehearsal, failing on skips (`../project/agentbox/.github/workflows/contract-tests.yml:255-277`). The G-5 dual-admit key-split suite (`../project/agentbox/tests/sovereign/g5-key-split.node-test.js:3`) and the baked-producer test (`../project/agentbox/tests/config/sidechain-producer-baked.test.sh:2`) still have no step.
+**Debt (custody tests vs CI), resolved at agentbox 6466e3931 except two suites:** through 2026-10-03 only the env-class inventory, RC-X1-06, the supervisor-drift, delivery and flag-off boot tests, the manifest crate's unit tests and the browsercontainer tests were wired. Now the RC-X1-01..07 runtime contracts run in invariants (`../project/agentbox/.github/workflows/invariants.yml:196-209`), and a `custody` job in contract-tests builds the bridge and runs the identity port's Rust and JS suites plus the rehearsal, failing on skips (`../project/agentbox/.github/workflows/contract-tests.yml:255-277`). The G-5 dual-admit key-split suite (`../project/agentbox/tests/sovereign/g5-key-split.node-test.js:3`) and the baked-producer test (`../project/agentbox/tests/config/sidechain-producer-baked.test.sh:2`) still have no step.
 
-**Drift (invariants.yml comment vs contract-tests.yml), RESOLVED:** the invariants job's env-secret-inventory label used to claim the role-secret loader "runs in contract-tests" with no such step existing — the workflow now records that honestly (`../project/agentbox/.github/workflows/invariants.yml:184-186`), and the step it names is real: contract-tests runs the loader and its consumers (`../project/agentbox/.github/workflows/contract-tests.yml:163-165`).
+**Drift (invariants.yml comment vs contract-tests.yml), resolved:** the invariants job's env-secret-inventory label used to claim the role-secret loader "runs in contract-tests" with no such step existing — the workflow now records that honestly (`../project/agentbox/.github/workflows/invariants.yml:184-186`), and the step it names is real: contract-tests runs the loader and its consumers (`../project/agentbox/.github/workflows/contract-tests.yml:163-165`).
 
 
 **Drift (31 October audit):** Unset thresholds do not imply that every consumer accepts nothing. Codescape accepts an offered view command at confidence exactly one; see [VC-42](../visionclaw/42-codescape-command-policy-and-runtime-artefacts.md). The deployment topology retains its historical pins.
+
+## ES-09.25 federation-kinds.json is a frozen in-repo copy, not a compile-time submodule input
+```mermaid
+sequenceDiagram
+    autonumber
+    participant URI as visionclaw-server src/uri<br/>src/uri/mod.rs:636
+    participant FK as src/uri/federation-kinds.json<br/>version 1.1.0, ADR-2061
+    participant DF as Dockerfile.unified rust-builder<br/>Dockerfile.unified:190
+    participant CMP as dev compose mounts<br/>docker-compose.unified.yml:212-214
+    participant AB as agentbox submodule<br/>.gitmodules:1-3
+
+    URI->>FK: const FEDERATION_KINDS_JSON = include_str federation-kinds.json<br/>src/uri/mod.rs:636
+    Note over URI,FK: the bytes sit beside mod.rs, frozen at 1.1.0 for historical ingest<br/>src/uri/mod.rs:632-636. The path no longer leaves the crate
+    DF->>DF: COPY src and COPY data/schema only<br/>Dockerfile.unified:193-194, no agentbox COPY
+    CMP->>CMP: src, crates and docs binds only<br/>docker-compose.unified.yml:212-214, no agentbox/schema bind
+    AB--xURI: no build input reaches the submodule any more
+    Note over AB: the gitlink and the .gitmodules entry remain, .gitmodules:1-3,<br/>but nothing in the build reads them. The previous mount and COPY are gone
+    Note over URI: INVARIANT — the kind list is still not transcribed in Rust:<br/>cross_from_agentbox derives its map from the embedded artefact<br/>src/uri/mod.rs:760
+```
+
+**Drift (record vs code):** ADR-2061 is still written around a shared artefact that both translators read, while the Rust side now reads a frozen copy and the JSON `description` still describes the old submodule path (`../project/src/uri/mod.rs:632-636`, `../project/src/uri/mod.rs:760`). The optional migration check compares the snapshot with the bridge before an update is accepted (`../project/src/uri/mod.rs:632-635`). No Stratum counterpart exists: the mapping table records no agent-event stream and no BC20 bridge (`docs/diagrams/agentbox-to-stratum.md:27`).

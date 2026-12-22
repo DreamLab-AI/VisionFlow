@@ -29,12 +29,13 @@ sources:
   - ../project/src/handlers/api_handler/analytics/community.rs
   - ../project/src/handlers/api_handler/analytics/pathfinding.rs
   - ../project/src/handlers/api_handler/analytics/mod.rs
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-GPU work hangs off one supervision tree. GPUManagerActor starts the resource, physics, analytics and graph-analytics supervisors. ResourceSupervisor initialises CUDA under a total timeout and hands the SharedGPUContext to each supervisor by direct message. The context bus only adds a broadcast for observers. Read this topic before touching GPU start-up, restarts or the GPU-absent behaviour of any actor.
+GPU work hangs off one supervision tree. GPUManagerActor starts the resource, physics, analytics and graph-analytics supervisors. ResourceSupervisor initialises CUDA under a total timeout and hands the SharedGPUContext to each supervisor by direct message. The context bus only adds a broadcast for observers. Read this topic before touching GPU start-up, restarts or the GPU-absent behaviour of any actor. Re-read at a33927b16 (local `main`): citations re-anchored (`app_state.rs` gained the ADR-2219 boot guard above the GPU block), nothing drawn here changed.
 
 ## For the business
 
@@ -44,7 +45,7 @@ Physics and the graph analytics only run once the GPU is up. If it fails, layout
 
 ```mermaid
 flowchart TD
-    APP["AppState::new<br/>src/app_state.rs:929 starts GPUManagerActor"]
+    APP["AppState::new<br/>src/app_state.rs:945 starts GPUManagerActor"]
     GM["GPUManagerActor<br/>gpu_manager_actor.rs:57 struct, :146 impl Actor"]
     RS["ResourceSupervisor<br/>resource_supervisor.rs:40 struct, :353 impl Actor"]
     PS["PhysicsSupervisor<br/>physics_supervisor.rs"]
@@ -98,7 +99,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     autonumber
-    participant APP as AppState::new<br/>src/app_state.rs:929
+    participant APP as AppState::new<br/>src/app_state.rs:945
     participant GM as GPUManagerActor<br/>gpu_manager_actor.rs:259
     participant RS as ResourceSupervisor<br/>resource_supervisor.rs:40
     participant GRA as GPUResourceActor<br/>gpu_resource_actor.rs:451
@@ -287,13 +288,13 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     autonumber
-    participant APP as AppState::new<br/>src/app_state.rs:996
+    participant APP as AppState::new<br/>src/app_state.rs:1012
     participant GM as GPUManagerActor<br/>gpu_manager_actor.rs:714
     participant PS as PhysicsSupervisor<br/>physics_supervisor.rs:385 restart_actor
     participant FCA as ForceComputeActor (new)<br/>force_compute_actor.rs:1939
     participant PO as PhysicsOrchestratorActor<br/>src/actors/physics_orchestrator_actor.rs:1257
 
-    APP->>GM: SetPhysicsSettingsSource (app_state.rs:996)
+    APP->>GM: SetPhysicsSettingsSource (app_state.rs:1012)
     GM->>PS: do_send(SetPhysicsSettingsSource) (gpu_manager_actor.rs:717-719)
     PS->>PS: settings_source = Some(repo), restore_saved_physics (physics_supervisor.rs:791-794)
     Note over GM,PS: SubscribeForceComputeReplaced is forwarded the same way (gpu_manager_actor.rs:696-707) and appended to replacement_subscribers (physics_supervisor.rs:780-781)

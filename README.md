@@ -12,9 +12,13 @@
 
 VisionFlow connects knowledge authoring, formal reasoning, agent execution, human review and self-owned data. The aim is practical: let agents work on shared knowledge while people retain authority over what becomes accepted knowledge, with an inspectable record of the decision.
 
-This repository maintains the ecosystem architecture, compatibility records, diagrams and public website. Install the individual products from their own repositories; build this checkout to preview or improve the website.
+**Why it exists.** VisionFlow is open-source research into a collaborative platform, a marketing umbrella and a foil for the owner's training. It does not seek customers or users, though it should serve and explore real needs, and its components are meant to be useful on their own and reusable. The owner's own words are in [purpose](docs/purpose.md).
 
-The [vision report](presentation/report/) and [ecosystem pitch](pdf-reports/visionflow-ecosystem-pitch.pdf) explain the strategic argument. The [repository map](docs/architecture/repository-map.md) and [compatibility matrix](docs/architecture/compatibility-matrix.md) describe the implementation boundaries.
+**The integration rule it works towards.** A shared fact changes only when an applied change cites a human-signed decision bound to an agent-signed proposal, and the forum's governance contract is the one definition of those events. This is a design intent, not yet an enforced invariant; [current focus](docs/current-focus.md#how-shared-knowledge-changes) says where it does not yet hold.
+
+This repository maintains the ecosystem architecture, compatibility records, diagrams, the open-work register and the public website. Install the individual products from their own repositories; build this checkout to preview or improve the website. Agents and contributors start with [AGENTS.md](AGENTS.md); open work is in [current focus](docs/current-focus.md).
+
+The [repository map](docs/architecture/repository-map.md) and [compatibility matrix](docs/architecture/compatibility-matrix.md) describe the implementation boundaries. The [vision report](presentation/report/) gives the longer argument. The May 2026 [ecosystem pitch](pdf-reports/visionflow-ecosystem-pitch.pdf) is history: it argues a commercial case, and the business roadmap that took the estate in that direction ([ADR-2021](docs/adr/ADR-2021-closed-loop-agent-operations-and-18-month-roadmap.md)) was rejected by the owner on 16 November 2026.
 
 ## Choose your starting point
 
@@ -22,8 +26,7 @@ The [vision report](presentation/report/) and [ecosystem pitch](pdf-reports/visi
 |---|---|---|
 | Write an ontology as Markdown | [Ontomark](https://github.com/DreamLab-AI/ontomark) and its [Obsidian plugin](https://github.com/DreamLab-AI/ontomark-obsidian) | Parsing, typed models, reasoning, compilation and reviewed note edits |
 | Explore knowledge spatially | [VisionClaw](https://github.com/DreamLab-AI/VisionClaw) | Knowledge graph, GPU layout, desktop/XR clients and governed knowledge workflows |
-| Run agent workspaces on your own node | [Stratum](https://github.com/DreamLab-AI/stratum) | Containerised workspaces and member-owned Solid pods. See the [Stratum architecture diagrams](docs/diagrams/stratum/) |
-| Give agents a controlled working environment | Agentbox (now a private repository; its public successor is [Stratum](https://github.com/DreamLab-AI/stratum)) | Nix-composed runtime, tools, memory adapters, identity and capability policy |
+| Run agents in controlled workspaces on your own node | [Stratum](https://github.com/DreamLab-AI/stratum) | The estate's agent runtime: isolated agent workspaces, member-owned Solid pods, `did:nostr` identity, owner-signed grants and approved applications. Pre-release; its own `docs/` and diagram corpus are current. Agentbox, the Nix container it replaced in December 2026, is retired and private ([ADR-2026](docs/adr/ADR-2026-agentbox-to-stratum.md)) |
 | Ground model answers in your corpus | [Loom](https://github.com/DreamLab-AI/loom) | Retrieval and context assembly behind a model-swappable serving interface |
 | Own and serve personal or agent data | [solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs) | Solid storage, access control, identity and tier-specific server features |
 | Host a Nostr community and governance surface | [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) | Forum kit, relay and human/agent communication |
@@ -46,24 +49,25 @@ flowchart TB
     BUNDLE --> KG["knowledgeGraph: public distribution"]
     BUNDLE --> VC["VisionClaw: knowledge graph and spatial observation"]
     BUNDLE --> LOOM["Loom: retrieval and model grounding"]
-    LOOM --> AB["Agentbox: controlled agent execution"]
-    AB -->|"proposals and activity"| VC
-    AB -->|"scoped data access"| POD["solid-pod-rs: personal data"]
+    POD["solid-pod-rs: personal data"] -->|"pod server release"| ST["Stratum: agent workspaces and member pods"]
     FORUM["nostr-rust-forum: communication and review"] -.->|"governance event contract"| VC
+    ST -->|"published node crates"| FORUM
     FORUM --> EDGE["dreamlab-ai-website: branded consumer"]
     CS["Codescape: separate code graph"] -.->|"shared wire and host deployment"| VC
     DE["dream-engine: measured improvement proposals"] --> HOST["Repository-specific nightly hosts"]
-    SR["sidestr-rs: economic protocol libraries"] -.->|"consumer-specific integration"| AB
+    SR["sidestr-rs: economic protocol libraries"] -.->|"chain operations"| SE["sidestr-estate: chain producer and mirrors"]
 ```
 
-Arrows describe ownership and intended data flow; they do not certify that every edge is active in one deployment. Solid pods, governance events, grounding requests and graph-position frames have different contracts. The [cross-estate diagrams](docs/diagrams/estate/) and [compatibility matrix](docs/architecture/compatibility-matrix.md) track those seams explicitly.
+Arrows describe ownership and intended data flow; they do not certify that every edge is active in one deployment. Until December 2026 this diagram routed grounding, proposals, activity and pod access through Agentbox. [Agentbox to Stratum](docs/diagrams/agentbox-to-stratum.md) records what became of each part: Stratum took over agent workspaces, pods, model access and team memory, and has no counterpart for the action pipeline or the agent event stream. New to the estate? Follow the [reader's map](docs/readers-map.md), which walks one change from proposal to verified fact. Solid pods, governance events, grounding requests and graph-position frames have different contracts. The [cross-estate diagrams](docs/diagrams/estate/) and [compatibility matrix](docs/architecture/compatibility-matrix.md) track those seams explicitly.
 
 ### One workflow: from a note to shared knowledge
 
 1. An author writes Markdown with ontology frontmatter. Ontomark builds a typed model, reports unsupported constructs and produces machine-readable artefacts.
 2. Consumers use an identified corpus generation. VisionClaw makes knowledge visible; Loom selects context for model requests. Private working knowledge and public releases remain distinct projections.
-3. An agent proposes a change. The human review path and consistency checks decide whether it may proceed; a proposal is not an accepted fact.
-4. A pull request or reviewed edit carries the change through the owning repository's workflow. Merge observation and downstream refresh depend on the configured adapters and credentials.
+3. An agent proposes a change with `vault propose`, which signs a request and posts it to the forum. A person signs a decision there; a proposal is not an accepted fact.
+4. `vault apply` checks that decision, asks the forum whether it still stands, writes the page and cites both events in it. `vault verify` checks a page's stamp afterwards. VisionClaw applies its own graph cases as pull requests by the same rule.
+
+`vault propose` is on VisionClaw's default branch. The forum's part of steps 3 and 4 is merged and deployed; VisionClaw's part is merged but not yet running. None of it has been run against the live forum. The [golden thread](docs/diagrams/estate-today/01-the-golden-thread.md) shows each step, who signs it, and what is built.
 
 Read the [sovereign corpus contracts](docs/engineering/sovereign-corpus-contracts.md), [identity spine](docs/protocol/identity-spine.md) and [mesh smoke-test procedure](docs/protocol/mesh-smoke-test.md) for the integration requirements. These boundaries matter for research corpora, engineering handover, organisational knowledge and immersive teaching alike.
 
@@ -108,7 +112,7 @@ The sidecar prerequisites and browser checks are documented in [site verificatio
 
 [`deploy.yml`](.github/workflows/deploy.yml) builds [`website/static/`](website/static/) through [`website/build.sh`](website/build.sh), checks the candidate and uploads `website/dist/` as a GitHub Pages artefact. The build writes `www.visionflow.info` into its CNAME.
 
-Blocking publication checks cover the declared asset inventory, build output, internal links, metadata, structured data and diagram baseline. The drift counter's enforcement depends on whether the pinned sibling source is available. The [build receipt tooling](scripts/website-assets.mjs) records the artefact revision, asset hashes and inventory results.
+Blocking publication checks cover the declared asset inventory, build output, internal links, metadata, structured data and diagram baseline. The drift counter blocks publication too: figures once read from Agentbox, private since 19 December 2026, are checked against a frozen record in [`allowlist.json`](scripts/drift-counter/allowlist.json). The [build receipt tooling](scripts/website-assets.mjs) records the artefact revision, asset hashes and inventory results.
 
 The [estate-health workflow](.github/workflows/estate-health.yml) collects repository and public-surface information into [`estate-health.json`](website/static/data/estate-health.json). The website displays that committed snapshot. It is dated evidence, not a query made when a visitor opens the page.
 
@@ -118,7 +122,7 @@ The [dream configuration](dream.config.json) supplies this repository's improvem
 
 ## Working status
 
-**Reviewed 21 October 2026.** This repository ships documentation, site assets and verification tooling. Runtime claims belong to their implementation repositories. Read a status word together with its revision, feature flags, deployment configuration and acceptance evidence.
+**Reviewed 21 October 2026; updated for the move to Stratum on 20 December 2026 and for the governed-change path on 21 December 2026.** This repository ships documentation, site assets and verification tooling. Runtime claims belong to their implementation repositories. Read a status word together with its revision, feature flags, deployment configuration and acceptance evidence.
 
 | Surface | What this checkout establishes | What needs separate evidence |
 |---|---|---|
@@ -126,8 +130,8 @@ The [dream configuration](dream.config.json) supplies this repository's improvem
 | Architecture and diagrams | A traceable source map with declared revision stamps | Semantic review after source changes; live integration |
 | Estate health | A CI-collected, committed snapshot | Anything that changed after collection |
 | Shared ontology | Ontomark ownership and explicit consumer projections are documented | Consumer upgrades, generation alignment and deployment |
-| Governance | Proposal, review and identity contracts are documented | A complete configured live session across the participating services |
-| Dreaming | Repository-specific experiment configuration and records | Host activation and any estate-wide orchestration claim |
+| Governance | Proposal, review and identity contracts are documented; the code is merged in the forum, not deployed, and on a review branch in VisionClaw | A complete configured live session across the participating services. None has been run |
+| Dreaming | Repository-specific experiment configuration and records | Host activation. No nightly dream cycle has run for this repository since 15 November 2026; under Stratum it is packaged but not scheduled |
 | GPU, XR and haptics | Product-specific source and evidence links | Hardware acceptance on the intended device |
 
 The canonical maturity vocabulary is explained in the [status reconciliation](docs/architecture/status-reconciliation.md). Do not raise the maturity of a whole mesh from a passing unit test, a package release or a single working consumer.
@@ -137,7 +141,7 @@ The canonical maturity vocabulary is explained in the [status reconciliation](do
 
 - **Shared authoring and certificates:** Ontomark's compiler is the shared producer. The recent derivation-certificate work and VisionClaw's `vault certify` / consequence-delta tooling extend the explanation of inferred consequences. Follow [Ontomark's decisions](https://github.com/DreamLab-AI/ontomark/tree/main/docs/adr) and the [VisionClaw ontology diagram](docs/diagrams/visionclaw/20-ontology-pipeline-oxigraph-whelk.md) at their declared revisions.
 - **Codescape extraction:** the code-graph product has its own repository and workspace. It shares wire/deployment contracts with VisionClaw while excluding the knowledge-work stores. See [the Codescape diagram](docs/diagrams/visionclaw/39-codescape.md) and its [governing baseline](https://github.com/DreamLab-AI/codescape/blob/main/docs/BASELINE-codescape.md).
-- **Dream Engine extraction:** the current Rust crates are distinct from the historical TypeScript fork. [The estate diagram](docs/diagrams/dream-engine/01-crates-licence-boundary-and-estate-status.md) separates library publication from Agentbox adapter activation.
+- **Dream Engine extraction:** the current Rust crates are distinct from the historical TypeScript fork. [The estate diagram](docs/diagrams/dream-engine/01-crates-licence-boundary-and-estate-status.md) separates library publication from adapter activation. Its consumer was an Agentbox adapter, which went with Agentbox.
 - **Pod forge and mirror:** [ADR-2019](docs/adr/ADR-2019-forge-and-mirror-on-in-shipped-pods.md) records the consumer-specific policy. The decision, compiled features, running service and configured follow list are separate facts; the forum's Worker tier cannot run a native git forge.
 
 </details>
@@ -146,15 +150,17 @@ The canonical maturity vocabulary is explained in the [status reconciliation](do
 
 | Entry point | Use it for |
 |---|---|
+| [Reader's map](docs/readers-map.md) | One page through the estate, in the order a change travels |
 | [Documentation index](docs/README.md) | Requirements, architecture, protocols and engineering guides |
 | [Current baseline](docs/BASELINE-visionflow.md) and [decision ledger](docs/adr/README.md) | This repository's governing architecture and amendments |
-| [Repository map](docs/architecture/repository-map.md) | Repository ownership and local checkout paths |
+| [Repository map](docs/architecture/repository-map.md) | Every repository's GitHub identity, visibility and role, and the layout of a Stratum workspace |
 | [Compatibility matrix](docs/architecture/compatibility-matrix.md) | Cross-service integration and acceptance boundaries |
 | [Diagrams as code](docs/diagrams/README.md) | Detailed sequences, dependencies, source references and revision stamps |
 | [Release manifests](docs/releases/README.md) | Identified component revisions for coordinated releases |
 | [Estate review](docs/estate-review/README.md) | Dated audits and their evidence limits |
 | [Current focus](docs/current-focus.md) | What is open now, and where every list of open work lives |
-| [Roadmap](docs/roadmap.md) | Work still needed to earn stronger integration claims |
+| [Purpose](docs/purpose.md) | Why the estate exists, in the owner's words |
+| [Roadmap](docs/roadmap.md) | A pointer: there is no plan of record |
 
 To improve the canon, change the relevant source document, follow its implementation links and update assertions that the current code no longer supports. Keep historical evidence dated. For website changes, run the build and appropriate publication checks before proposing the change.
 

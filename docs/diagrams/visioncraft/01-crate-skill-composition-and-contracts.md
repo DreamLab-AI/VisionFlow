@@ -23,6 +23,7 @@ sources:
   - ../visioncraft/docs/adr/0002-specialist-upstream-boundaries.md
   - ../visioncraft/docs/MIGRATION.md
 verified_commit: 6add68eebf1e8fb81a05eb86e2e27e732c4da1c3
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/visioncraft`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## VK-01.1 Three surfaces and who owns what

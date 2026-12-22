@@ -19,12 +19,13 @@ sources:
   - ../project/codescape/crates/codescape-layout/src/lib.rs
   - ../project/docker-compose.unified.yml
   - ../project/docs/adr/ADR-2148-enable-local-typed-decisions.md
-verified_commit: {codescape: e3b76f63e801c6a8460110b93e88a0b420e9b0b4, visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {codescape: a9c407af4fc556b8b054be8858601ed3bdf37ff7, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-Consumer scope checked on 16 November 2026: VisionClaw main `d2780e26f870ce21fa92bccb29fa47f001015b16` still pins Codescape gitlink `e3b76f63e801c6a8460110b93e88a0b420e9b0b4`. This topic retains that producer revision; the standalone Codescape area describes newer source. No deployment was requalified by this pin check. Re-checked on 23 November 2026: `git ls-tree` at VisionClaw `4900ec60bc1ba9075343fe848c62e64434126c7e` still names `e3b76f63e801c6a8460110b93e88a0b420e9b0b4`, so the `codescape` key stays at the submodule pin although standalone Codescape is at `a9c407af4fc556b8b054be8858601ed3bdf37ff7`; only the VisionClaw key moved. This topic distinguishes dependency isolation, endpoint admission, model command selection and runtime artefact reuse. The [audit and executable probe](../../estate-review/2026-10-31-codescape-boundaries.md) compare standalone source with the consumed submodule. Cited at the submodule commit `e3b76f6` that VisionClaw `ec785afa9` records, not at standalone `main`, which is ahead by a formatting-only `jev.rs` change and the presence fence of VC-43. No source pin here establishes current service activation.
+Consumer scope checked on 16 November 2026: VisionClaw main `d2780e26f870ce21fa92bccb29fa47f001015b16` still pins Codescape gitlink `e3b76f63e801c6a8460110b93e88a0b420e9b0b4`. This topic retains that producer revision; the standalone Codescape area describes newer source. No deployment was requalified by this pin check. Re-checked on 23 November 2026: `git ls-tree` at VisionClaw `4900ec60bc1ba9075343fe848c62e64434126c7e` still names `e3b76f63e801c6a8460110b93e88a0b420e9b0b4`, so the `codescape` key stays at the submodule pin although standalone Codescape is at `a9c407af4fc556b8b054be8858601ed3bdf37ff7`; only the VisionClaw key moved. Re-checked on 20 December 2026: `git ls-tree` at VisionClaw local `main` `a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301` (not yet on the remote) still names `e3b76f63e801c6a8460110b93e88a0b420e9b0b4`; only the VisionClaw key moved. Re-verified on 21 December 2026 against standalone Codescape `origin/main` `a9c407af4fc556b8b054be8858601ed3bdf37ff7`: the `codescape` key now names that tip, not the VisionClaw gitlink, which `git ls-tree` at `3105227a63aa4f6ce8226af5844e504ad4e14bb1` still gives as `e3b76f63e801c6a8460110b93e88a0b420e9b0b4`. Anchors into Codescape therefore describe standalone source, which is ahead of what VisionClaw consumes; no deployment was requalified. This topic distinguishes dependency isolation, endpoint admission, model command selection and runtime artefact reuse. The [audit and executable probe](../../estate-review/2026-10-31-codescape-boundaries.md) compare standalone source with the consumed submodule. Cited at standalone `main` `a9c407af4`. Between the submodule pin `e3b76f6` and that tip `voice/jev.rs` changed by formatting only (rustfmt), so the policy described here is unchanged and every `jev.rs` anchor moved; `routes/mod.rs` gained the fixed-string reply of VC-39.5 and the presence fence is VC-43. No source pin here establishes current service activation. The shared proxy that the VC-42.2 fallback tries is Agentbox's System One proxy, which VisionClaw's compose block still names (`docker-compose.unified.yml:9`, `http://agentbox:8094/v1/systemone`); Agentbox is retired and Stratum is now the runtime, that side was not re-read, and only `STRATUM_DECISIONS=local` or `openjev` reroutes it (`scripts/launch.sh:414-422`).
 
 ## For the business
 
@@ -34,10 +35,10 @@ An enabled model can choose a bounded view action even before anyone calibrates 
 
 ```mermaid
 flowchart TD
-    DEC["Separate repository and published wire dependency<br/>ADR-0001-extraction-from-visionclaw.md:28,33"] --> ISO["Check default and cuda resolution<br/>only visionclaw-wire prefix exception<br/>codescape-server/tests/isolation.rs:106,121,139"]
+    DEC["Separate repository and published wire dependency<br/>ADR-0001-extraction-from-visionclaw.md:59,64"] --> ISO["Check default and cuda resolution<br/>only visionclaw-wire prefix exception<br/>codescape-server/tests/isolation.rs:106,121,139"]
     ISO --> PATH["Reject VisionClaw git sources and external path packages<br/>codescape-server/tests/isolation.rs:215"]
     PATH --> LIC["Inspect normal and build dependency licences<br/>codescape-server/tests/isolation.rs:324"]
-    DEC --> GPU["PTX crosses at runtime with manifest and ABI checks<br/>ADR-0001-extraction-from-visionclaw.md:34"]
+    DEC --> GPU["PTX crosses at runtime with manifest and ABI checks<br/>ADR-0001-extraction-from-visionclaw.md:65"]
     GPU --> LOAD["Read pair from configured directory<br/>codescape-layout/src/ptx_source.rs:93,105"]
 ```
 
@@ -47,40 +48,40 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    ON["Jev enabled?<br/>voice/jev.rs:157"] -->|yes| EP["Explicit endpoint configured?<br/>voice/jev.rs:175"]
-    ON -->|no| OFF["FlagOff<br/>voice/jev.rs:158"]
-    EP -->|yes| RES["Return resolved endpoint<br/>voice/jev.rs:177"]
-    EP -->|no| PERM["Local assertion or cloud permission?<br/>voice/jev.rs:172,185"]
-    PERM -->|no| NO["NoEndpoint<br/>voice/jev.rs:186"]
-    PERM -->|yes| FALL["Try shared proxy then public API key<br/>voice/jev.rs:188,195"]
+    ON["Jev enabled?<br/>voice/jev.rs:172"] -->|yes| EP["Explicit endpoint configured?<br/>voice/jev.rs:190"]
+    ON -->|no| OFF["FlagOff<br/>voice/jev.rs:173"]
+    EP -->|yes| RES["Return resolved endpoint<br/>voice/jev.rs:192"]
+    EP -->|no| PERM["Local assertion or cloud permission?<br/>voice/jev.rs:187,200"]
+    PERM -->|no| NO["NoEndpoint<br/>voice/jev.rs:201"]
+    PERM -->|yes| FALL["Try shared proxy then public API key<br/>voice/jev.rs:203,218"]
     FALL -->|found| RES
     FALL -->|none usable| NO
-    RES --> LIST["Same resolver supplies allowlist URL<br/>voice/jev.rs:208; codescape-server/src/config.rs:282"]
-    LIST --> SEND["Check origin before request and on redirects<br/>voice/jev.rs:279; codescape-server/src/egress.rs:103"]
+    RES --> LIST["Same resolver supplies allowlist URL<br/>voice/jev.rs:231; codescape-server/src/config.rs:282"]
+    LIST --> SEND["Check origin before request and on redirects<br/>voice/jev.rs:315; codescape-server/src/egress.rs:103"]
 ```
 
-**What it shows.** An explicit remote endpoint can resolve while every local/cloud permission flag is false. The implicit proxy branch is refused under those same permissions. Host Compose no longer grants cloud routing: `CODESCAPE_JEV_ALLOW_CLOUD` now defaults to 0 (`docker-compose.unified.yml:528`) and the backend is not declared local (`docker-compose.unified.yml:11`), so under the defaults only an explicit endpoint resolves.
+**What it shows.** An explicit remote endpoint can resolve while every local/cloud permission flag is false. The implicit proxy branch is refused under those same permissions. Host Compose no longer grants cloud routing: `CODESCAPE_JEV_ALLOW_CLOUD` now defaults to 0 (`docker-compose.unified.yml:518`) and the backend is not declared local (`docker-compose.unified.yml:11`), so under the defaults only an explicit endpoint resolves.
 **Why it is this way.** Endpoint configuration is trusted earlier than the documented locality gate. The probe establishes resolution and allowlist admission without contacting a remote service.
 
-**Drift:** The local-only promise in `voice/jev.rs:11` and the resolver contract at `voice/jev.rs:154` do not cover the explicit-endpoint return at `voice/jev.rs:175`.
+**Drift:** The local-only promise in `voice/jev.rs:11` and the resolver contract at `voice/jev.rs:169` do not cover the explicit-endpoint return at `voice/jev.rs:190`.
 
 ## VC-42.3 Confidence one remains an accepting value
 
 ```mermaid
 flowchart TD
-    GR["Bound command text to 512 characters and parse<br/>codescape-server/src/routes/mod.rs:269,300"] --> MISS["Only NoMatch consults Jev<br/>voice/jev.rs:381"]
-    MISS --> SHAPE["Require choice type, finite confidence in range<br/>voice/jev.rs:336,340"]
-    SHAPE --> SET["Reject none and unknown command keys<br/>voice/jev.rs:345,348"]
-    SET --> COMP["Reject confidence below threshold<br/>default threshold is 1.0<br/>voice/jev.rs:167,171,349"]
-    COMP -->|equal or above| VALID["Validate offered argument-free command<br/>voice/jev.rs:89,353"]
-    VALID --> RETURN["Replace NoMatch with typed command<br/>voice/jev.rs:382"]
-    RETURN --> ROUTE["Route accepts the command normally<br/>codescape-server/src/routes/mod.rs:302"]
+    GR["Bound command text to 512 characters and parse<br/>codescape-server/src/routes/mod.rs:269,306"] --> MISS["Only NoMatch consults Jev<br/>voice/jev.rs:441"]
+    MISS --> SHAPE["Require choice type, finite confidence in range<br/>voice/jev.rs:389,396"]
+    SHAPE --> SET["Reject none and unknown command keys<br/>voice/jev.rs:401,404"]
+    SET --> COMP["Reject confidence below threshold<br/>default threshold is 1.0<br/>voice/jev.rs:182,186,409"]
+    COMP -->|equal or above| VALID["Validate offered argument-free command<br/>voice/jev.rs:89,413"]
+    VALID --> RETURN["Replace NoMatch with typed command<br/>voice/jev.rs:443"]
+    RETURN --> ROUTE["Route accepts the command normally<br/>codescape-server/src/routes/mod.rs:308"]
 ```
 
 **What it shows.** An exact-one response passes the default threshold. Lower confidence, an unknown choice or abstention preserves fallback. Grammar hits bypass the model.
-**Why it is this way.** The implementation uses an inclusive acceptance threshold rather than an explicit disabled state. Host Compose enables the option and leaves the threshold empty (`docker-compose.unified.yml:527,531`).
+**Why it is this way.** The implementation uses an inclusive acceptance threshold rather than an explicit disabled state. Host Compose enables the option and leaves the threshold empty (`docker-compose.unified.yml:517,521`).
 
-**Tension:** Compose calls the enabled model advisory (`docker-compose.unified.yml:530`), while the selection path can return an action at confidence one (`voice/jev.rs:349,354`). This is a bounded view-command path, not an ontology writer.
+**Tension:** Compose calls the enabled model advisory (`docker-compose.unified.yml:520`), while the selection path can return an action at confidence one (`voice/jev.rs:409,414`). This is a bounded view-command path, not an ontology writer.
 
 ## VC-42.4 A failed refresh can retain a loader-valid PTX pair
 

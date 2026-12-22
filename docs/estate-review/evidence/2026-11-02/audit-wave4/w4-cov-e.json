@@ -114,7 +114,7 @@
       "component": "assets",
       "files": 1,
       "disposition": "out-of-scope",
-      "evidence": "visionGraph:assets/comfyui_1719066564707_0.py:9; visionGraph:working/Server Setup.md:246",
+      "evidence": "visionGraph:assets/comfyui_1719066564707_0.py:9; visionGraph:working/<private page>.md:246",
       "note": "An Open WebUI ComfyUI adapter kept as a note attachment ('copy into open-webui container', Server Setup.md:246). It imports `config.SRC_LOG_LEVELS` (:9), and no `config.py` exists in the repository. Nothing imports it."
     },
     {

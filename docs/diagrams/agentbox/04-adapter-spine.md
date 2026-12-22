@@ -45,6 +45,7 @@ sources:
   - ../project/agentbox/management-api/adapters/memory/external-pg.js
   - ../project/agentbox/mcp/servers/lib/memory-evidence.js
 verified_commit: 76ad253ae575d61eb43a2bdefeb163f8247cabb8
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (none): Stratum has no adapter-slot spine; pods, memory and work are separate services (`stratum-pod-proxy`, `stratum-memory`, `stratum-runner`), described in Stratum's `docs/diagrams/work/` and `docs/diagrams/workspace/` topics."
 ---
 
 ## AB-04.1 resolveAdapters — slot to implementation resolution

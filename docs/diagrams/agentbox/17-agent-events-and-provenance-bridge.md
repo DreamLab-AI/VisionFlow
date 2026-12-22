@@ -23,6 +23,7 @@ sources:
   - ../project/agentbox/management-api/lib/elevation-publisher.js
   - ../project/agentbox/docs/PROTOCOL-registry.md
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (none): Stratum has no agent-event stream and no provenance bridge to VisionClaw."
 ---
 
 ## AB-17.1 The agent-event wire envelope — single canonical builder

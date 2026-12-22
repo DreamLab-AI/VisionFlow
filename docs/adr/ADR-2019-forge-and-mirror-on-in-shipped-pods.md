@@ -4,13 +4,13 @@ title: The solid-pod-rs forge and mirror are on in shipped pods; open edit, main
 date: 2026-10-20
 decision_status: accepted
 implementation_status: partial
-activation_status: live
+activation_status: inactive
 supersedes: []
 superseded_by: []
 verified_commit: 7d55032
 verified_paths: []
 owner: jjohare
-review_trigger: the shipped agentbox pod sets FORGE_MIRROR_FOLLOW so the kind-30618 mirror starts (completes this record); VisionClaw gains a `/forge` adapter; the owner changes the open-edit, mainnet or follow-list defaults; JSS plugins/forge changes its contract
+review_trigger: the owner decides whether Stratum pods should run the forge and mirror (Stratum then building solid-pod-rs-server with forge-full would reactivate this record; see the 2026-12-20 note); the shipped agentbox pod sets FORGE_MIRROR_FOLLOW so the kind-30618 mirror starts (completes this record); VisionClaw gains a `/forge` adapter; the owner changes the open-edit, mainnet or follow-list defaults; JSS plugins/forge changes its contract
 repo: visionflow
 domain: BASELINE-visionflow.md
 lineage: "Amends ADR-2018 decision bullet 4 (forge and mirror default-off in every consumer). Companion to solid-pod-rs ADR-2010 (the implementation record) and consumer ADRs in agentbox and VisionClaw."
@@ -45,3 +45,14 @@ Status is partial and inactive: nothing is released or built by a consumer yet. 
 - Runtime: the running agentbox pod is `/nix/store/…-solid-pod-rs-server-0.5.0-alpha.18/bin/solid-pod-rs-server`. `/var/log/solid-pod.log` records `forge: started` at 2026-10-30T14:22:46Z, and `GET http://127.0.0.1:8484/forge` answers 200 with the forge page.
 - Opt-in defaults hold: the pod's environment carries `FORGE_OPEN_EDIT=0`, `FORGE_ALLOW_MAINNET=0` and `FORGE_PRIVATE_REPOS=0`, with chain `txbt4`. Announce emission is logged `DISABLED (set announce_relays to opt in)`.
 - Gap: `FORGE_MIRROR_FOLLOW` is empty in the pod environment. solid-pod-rs `crates/solid-pod-rs-server/src/lib.rs:4965-4981` (`mirror_config`) returns `None` without a follow list, and `:5022-5027` starts the mirror only on `Some`. `grep -c "mirror on kind-30618" /var/log/solid-pod.log` returns 0. The Decision's shipped follow list (the operator's own key) is therefore not wired, so the mirror is compiled in but not started. Closing this is an agentbox change (populate the follow list in the pod launcher), not a VisionFlow one.
+
+## Re-verification note 2026-12-20: shipped pods no longer carry the forge
+
+Agentbox, the carrier this record names, was replaced by Stratum as the estate's agent runtime in December 2026 and its repository is private ([ADR-2026](ADR-2026-agentbox-to-stratum.md)). Members' pods now ship from Stratum, and Stratum builds the pod server without the forge:
+
+- stratum `deploy/Dockerfile:33-36` (at `1cef320`, five commits after tag `v0.1.0-alpha.30`): `solid-pod-rs-server` comes from crates.io "at exactly SOLID_POD_RS_SERVER_VERSION … built with the lock file packaged inside it and default features". The build step at `:200-213` passes no `--features`. The version is pinned at `:50` to `0.5.0-alpha.28`.
+- solid-pod-rs `crates/solid-pod-rs-server/Cargo.toml` at tag `v0.5.0-alpha.28`: `default = []`. So neither `forge-full` nor the mirror is compiled into a Stratum pod.
+
+`activation_status` therefore moves from `live` to `inactive`: the decision is not active in the pods the estate now ships. The 2026-10-30 runtime evidence above was for an Agentbox pod. Whether that pod still runs on any host was not checked (Agentbox's host retirement is held, per DreamLab's migration record of 2026-12-19); this note makes no claim about it either way. `implementation_status` stays `partial`: the forge exists in solid-pod-rs releases, and the mirror gap recorded above is unchanged.
+
+The decision itself is not altered. Whether Stratum pods should run the forge and the mirror at all is the owner's decision, not recorded here; until it is made, this record is parked with that question as its review trigger.

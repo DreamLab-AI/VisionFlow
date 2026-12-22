@@ -18,6 +18,7 @@ sources:
   - ../sidestr-rs/sidestr-evm/tests/pools_markets.rs
   - ../project/agentbox/config/sidechain/dreamlab/chain.json
 verified_commit: {sidestr-rs: 17da8b8e5b2c2decf94551ecb4ea47c732669214, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, visionflow: 3ae784ed0b547b562e1f94d017996f8ad197f5cb}
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/sidestr-rs`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 21 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## For developers

@@ -16,6 +16,7 @@ sources:
   - ../ontomark/crates/ontomark-compile/src/build/mod.rs
   - docs/adr/ADR-2013-sovereign-corpus-is-ecosystem-canon.md
 verified_commit: {knowledgegraph: 22c9bb8f54eafbc68faa3c0f2186bbae40364a93, visiongraph: dbc50f2f1075cab9fe108d4dcf917c4917d6f454, ontomark: 8222170c5243f58f1f9a93ac800660dfe0197ac4, visionflow: a4a6c20c34c0e298bc4a6725e71e58e00685f64c}
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/knowledgeGraph`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## For developers

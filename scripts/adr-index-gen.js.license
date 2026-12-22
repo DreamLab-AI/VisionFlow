@@ -1,0 +1,10 @@
+SPDX-License-Identifier: AGPL-3.0-only
+SPDX-FileCopyrightText: the contributors to DreamLab-AI/agentbox
+
+scripts/adr-index-gen.js is the estate's canonical ADR ledger checker, copied
+byte for byte from DreamLab-AI/agentbox scripts/adr-index-gen.js at commit
+1ea5494a1a9eca5e8da62a3f7db7354970b1c0f2 (AGPL-3.0-only there) on 2026-12-20,
+after that repository became private. Consumers verify its sha256 before running
+it, so it is never edited in place: a change is a new pin, recorded in
+docs/architecture/adr-status-contract.md in the same commit, and
+tests/gates/adr-checker-pin.test.sh fails until it is.

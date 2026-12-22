@@ -19,6 +19,7 @@ sources:
   - ../visioncraft/tests/core.rs
   - ../visioncraft/docs/adr/0001-portable-quality-contract.md
 verified_commit: 952c9d2e443d114a39186e67d6afeaf3fd887d86
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/visioncraft`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## VK-02.1 Seven EDD steps and the typed record each one leaves

@@ -32,46 +32,50 @@ sources:
   - ../dreamlab-ai-website/docs/adr/ADR-2002-split-hosting-pages-workers.md
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/pod_browser.rs
   - ../nostr-rust-forum/crates/nostr-bbs-config/src/schema.rs
-verified_commit: {dreamlab-ai-website: 5dc4c644517ff36219b7fe6cc1a70f20dc6a8d83, nostr-rust-forum: de31aaa6e6c6b672cc310a2659cf33fd4887602c}
+verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
 ---
 
-## DW-03.1 The four-zone model plus the encryption master gate
+## DW-03.1 The five-zone model plus the encryption master gate
 ```mermaid
 flowchart TB
-    TOML["forum-config/dreamlab.toml [[zones]]<br/>dreamlab.toml:101-151"] --> Z1["zone1 welcome<br/>public, no cohorts, unencrypted"]
-    TOML --> Z2["zone2 minimoonoir<br/>locked, cohorts zone2+minimoonoir<br/>ENCRYPTED, section_order pins zone2-rants"]
+    TOML["forum-config/dreamlab.toml [[zones]]<br/>dreamlab.toml:75-146"] --> Z1["zone1 welcome<br/>public, no cohorts, unencrypted<br/>write_cohorts members, agent, minimoonoir, family, dreamlab (:82)"]
+    TOML --> Z2["zone2 minimoonoir<br/>locked, cohorts zone2+minimoonoir<br/>ENCRYPTED, section_order pins zone2-rants,<br/>history_from_epoch 5 (:96-107)"]
     TOML --> Z3["zone3 family<br/>locked, cohorts zone3+family<br/>ENCRYPTED, kanban 30301/30302"]
     TOML --> Z4["zone4 dreamlab<br/>locked, cohorts zone4+dreamlab<br/>ENCRYPTED, agent_keys=true, kanban 30301/30302"]
-    TOML --> ENC["[encryption] enabled=true<br/>dreamlab.toml:33,37 — master E2EE gate"]
+    TOML --> Z5["chat-with-agents<br/>locked, single cohort chat-with-agents<br/>ENCRYPTED, agent_keys=true, channels pins one kind-40 section<br/>dreamlab.toml:132-146"]
+    TOML --> ENC["[encryption] enabled=true<br/>dreamlab.toml:35-39 — master E2EE gate"]
     ENC -.->|"false suppresses every zone's flag<br/>(keys already held still decrypt)"| Z2
     TOML -.->|projected| RELAY["relay ZONE_CONFIG + ENCRYPTION_ENABLED [vars]<br/>server enforcement"]
     TOML -.->|projected| CLIENT["client window.__ENV__.ZONE_CONFIG<br/>rendering"]
 ```
-- INVARIANT (`IDENTITY-zones.md:179-180`): `required_cohorts` must stay dual-accept (zone id + legacy slug) until every legacy slug grant is migrated, or locked-zone members lose access — dropping either arm collapsed legacy members to welcome-only in a 2026-07-20 regression (`dreamlab.toml:116-119` comment).
-- DOC-DRIFT: `IDENTITY-zones.md`'s invariant "only `zone3` is encrypted" (`IDENTITY-zones.md:181-182`) no longer holds — `zone2`/`zone3`/`zone4` all carry `encrypted = true` (`dreamlab.toml:123,137,148`) and `zone4` additionally sets `agent_keys = true` (`dreamlab.toml:149`); the new `[encryption].enabled` gate is the actual global override (`dreamlab.toml:33-37`) and is itself a hand-synced mirror — see DW-03.6 M7.
-- **Drift:** `IDENTITY-zones.md` still records that the README markets locked "Friends, Family, and DreamLab" zones although the config has no `friends` zone — the second zone is `minimoonoir` (`IDENTITY-zones.md:155-158`, `dreamlab.toml:112-115`) — and that "Public MiniMooNoir landing" is misleading because `minimoonoir` (`zone2`) is `visibility = "locked"` (`IDENTITY-zones.md:159-162`, `dreamlab.toml:107,121`). The rewritten README now lists the public **Welcome** zone and locked **Minimoonoir**, **Family** and **DreamLab** zones (`dreamlab-ai-website/README.md:69`) and mentions Friends only in captions of earlier screenshots (`dreamlab-ai-website/README.md:99-101`), so the divergence entry outlives the README text it describes.
-- DOC-DRIFT: `dreamlab_zone_names()` (`branding.rs:40-42`) documents a legacy 3-zone naming scheme (`home`/`members`/`private` displayed as `Lobby`/`DreamLab`/`MiniMooNoir`) predating this four-zone model; its only caller is its own unit test (`branding.rs:65-71`) — not `workers.rs`, `lib.rs`, or any deploy step — so it is dead code describing a superseded scheme.
-- The branding overlay matches the authored TOML: `dreamlab_branding()` sets `node_name` to `MINIMOONOIR` and `logo_url` to `/brand/mark.svg` (`branding.rs:17,28`), the values `dreamlab.toml:82,86` author, and a unit test pins the pair so the programmatic mirror cannot diverge again (`branding.rs:54-63`; dream-cycle candidate `5dbf18b`, 2026-10-02). The golden-field mark replaced the earlier state in which the overlay returned `None` because `/assets/logo.svg` was a 404.
-- The earlier **Drift** on the BBS logo is closed: `BBS_LOGO_URL` is now `https://dreamlab-ai.com/brand/mark.svg` (`deploy.yml:120`), injected as `window.__ENV__.LOGO_URL` (`deploy.yml:361`), agreeing with the overlay and TOML in asset though not in form (absolute URL in the deploy env, root-relative path in `dreamlab.toml:86` and `branding.rs:17`); `BBS_NODE_NAME` (`deploy.yml:116`) still agrees.
+- INVARIANT (`IDENTITY-zones.md:187-188`): `required_cohorts` must stay dual-accept (zone id + legacy slug) until every legacy slug grant is migrated, or locked-zone members lose access (`dreamlab.toml:92-95` comment, 2026-07-20 regression). The fifth zone has no legacy slug and one cohort (`dreamlab.toml:140`); posts made in its section before the 2026-11-28 pin stay under the zone4 key (`dreamlab.toml:132-135`).
+- **Drift:** `IDENTITY-zones.md` still describes "four zones" (`IDENTITY-zones.md:58-69`), says only `zone4` gives agents its key (`IDENTITY-zones.md:78-79`) and keeps the invariant "Only `zone3` (Family) is encrypted" (`IDENTITY-zones.md:189-190`). The config has five zones, four of them encrypted, and `chat-with-agents` also sets `agent_keys = true` (`dreamlab.toml:99,116,127-128,143-144`). Its anchors `dreamlab.toml:101-149` and `deploy.yml:73-75` now point at other text (the latter is the DM-recipient comment). The same stale count sits in the TOML comment (`dreamlab.toml:67`), the mirror check's label (`config-mirrors.mjs:260`) and the README (`dreamlab-ai-website/README.md:69`).
+- **Drift:** `IDENTITY-zones.md` still records that the README markets a locked "Friends" zone and a "Public MiniMooNoir landing" (`IDENTITY-zones.md:163-170`). The README now lists Welcome, Minimoonoir, Family and DreamLab (`dreamlab-ai-website/README.md:69`) and mentions Friends only in captions of earlier screenshots (`dreamlab-ai-website/README.md:99-101`), so the entry outlives the text it describes; `minimoonoir` is still `visibility = "locked"` (`dreamlab.toml:90,97`).
+- DOC-DRIFT: `dreamlab_zone_names()` (`branding.rs:40-42`) documents a legacy 3-zone naming scheme (`home`/`members`/`private` displayed as `Lobby`/`DreamLab`/`MiniMooNoir`); its only caller is its own unit test (`branding.rs:65-71`), so it is dead code describing a superseded scheme.
+- The branding overlay matches the authored TOML: `dreamlab_branding()` sets `logo_url` to `/brand/mark.svg` and `node_name` to `MINIMOONOIR` (`branding.rs:17,28`), the values `dreamlab.toml:56,60` author, and a unit test pins them (`branding.rs:54-63`). The BBS receives `BBS_LOGO_URL` as an absolute URL (`deploy.yml:128`, injected as `LOGO_URL` at `deploy.yml:430`) and `BBS_NODE_NAME` (`deploy.yml:124`), which agree in asset and value.
 
-## DW-03.3 Admin roster — four trust domains, one unsplit key
+## DW-03.3 Admin roster — four trust domains, one static admin
+
+> **Superseded** by ET-15.2 at 275c02b (frozen at 46730393c543).
+
 ```mermaid
 flowchart TB
-    subgraph Operator["Trust domain: Operator (human)"]
-        OP["operator-jjohare<br/>6407eed8...425a, ADMIN, trust 3<br/>forum-config/README.md:47"]
+    subgraph Operator["Trust domain: Operator"]
+        OP["operator-jjohare<br/>6407eed8...425a, human, authorises every agent<br/>forum-config/README.md:47"]
+        BM["beema, v2 operator key bfcf20d4...a452<br/>the ONLY static admin<br/>dreamlab.toml:41-46"]
     end
     subgraph Agents["Trust domain: Agents (11)"]
-        MB["moderation-bot ADMIN"]
+        MB["moderation-bot"]
         WB["welcome-bot"]
         CB["calendar-bot"]
         SI["search-indexer"]
         MA["marketplace-agent"]
         KE["knowledge-enrichment-agent"]
         JJ["junkiejarvis — Talk-to-AI recipient<br/>see DW-04"]
-        PC["poker-citizen — house seat, DREAM table<br/>dreamlab.toml:386-392"]
-        PCK["poker-coach — practice-table advice DMs<br/>dreamlab.toml:393-399"]
-        PCB["poker-citizen-blakes7 — house seat,<br/>BLAKES7 table, dreamlab.toml:400-406"]
-        WI["website-info — monitor copy recipient,<br/>cohorts = [], dreamlab.toml:407-412"]
+        PC["poker-citizen — house seat, DREAM table<br/>dreamlab.toml:433-438"]
+        PCK["poker-coach — practice-table advice DMs<br/>dreamlab.toml:440-445"]
+        PCB["poker-citizen-blakes7 — house seat,<br/>BLAKES7 table, dreamlab.toml:447-452"]
+        WI["website-info — monitor copy recipient,<br/>cohorts = [], dreamlab.toml:454-459"]
     end
     subgraph TestUsers["Trust domain: Test users (3)"]
         TA["test-trainer-alice"]
@@ -79,16 +83,18 @@ flowchart TB
         TC["test-private-carol"]
     end
     subgraph VC["Trust domain: VisionClaw server"]
-        VS["visionclaw-server<br/>11ed6422...663c<br/>governance publisher AND primary admin"]
+        VS["visionclaw-server<br/>11ed6422...663c<br/>governance publisher only<br/>dreamlab.toml:280-282"]
     end
-    VS -.->|"SAME key, two roles — see DW-03.4"| OP
+    BM -.->|"same key: site-inbox ingress, VITE_ADMIN_PUBKEY"| OP
 ```
-- **Drift:** `forum-config/README.md:18` says "Three trust domains" while its own diagram draws four (`forum-config/README.md:22-38`) and `IDENTITY-zones.md:86-87` says four.
-- All entities carry `authorised_by` naming the human operator `operator-jjohare` (`forum-config/README.md`, `IDENTITY-zones.md:86-87`); admin pubkeys are static (`[admin].mode = "static"`, `dreamlab.toml:39-40`), not resolved from D1.
-- DOC-DRIFT: `authorised_by` is authored in `[[agents]]` but not rendered — the kit renders the authorising principal from server-side D1 `agent_registry.registered_by`, and `ForumConfig` does not parse the `[[agents]]` table at all (`IDENTITY-zones.md:169-172`, `dreamlab.toml` `[[agents]]` comment).
-- **Drift:** `[[agents]]` has grown from seven to eleven — `poker-citizen`, `poker-coach` and `poker-citizen-blakes7` joined for the poker table (`dreamlab.toml:386-405`, ADR-2009/kit ADR-2021) and `website-info` (ADR-2011) is labelled with `cohorts = []` because the `agent` cohort would receive the zone4 key (`dreamlab.toml:407-412`) — but `IDENTITY-zones.md:89` still reads "Seven agents and three test users". Three recipients are also declared under `[[ingress]]` (`dreamlab.toml:421-441`), which `forum-config/tests/ingress_mirror.rs:24-58` holds equal to the relay's `INGRESS_RECIPIENTS` var.
+- **Drift:** `forum-config/README.md:18` says "Three trust domains" while its diagram draws four (`forum-config/README.md:20-41`), and its table marks `operator-jjohare` and `moderation-bot` as admins (`forum-config/README.md:47-48`); the static admin set is beema alone (`dreamlab.toml:41-46`), a key no README trust domain names. beema and `operator-jjohare` are the two default Stratum delegates (`dreamlab.toml:252-256`).
+- The old unsplit key is gone from every admin site: beema is `[admin].static_pubkeys`, `VITE_ADMIN_PUBKEY` and the relay, search and pod `ADMIN_PUBKEYS` (`dreamlab.toml:45`, `deploy.yml:81`, `relay-worker.wrangler.toml:30`, `search-worker.wrangler.toml:38`, `pod-worker.wrangler.toml:38`); the secret push refuses a value that differs from the TOML (`set-worker-secrets.yml:86-99`), though the live auth-worker secret is not readable here. `visionclaw-server` stays only under `[governance].agent_pubkeys`. DW-03.4 is therefore historical.
+- **Drift:** the records still describe the split as staged: `IDENTITY-zones.md:100-106` and `IDENTITY-zones.md:174-176`, and the comment over `VITE_ADMIN_PUBKEY` still calls it the INTERIM visionclaw-server key that the runbook must re-point (`deploy.yml:76-80`). `IDENTITY-zones.md:96` still reads "Seven agents", and `IDENTITY-zones.md:145-148` names three ingress recipients where the TOML declares six (`dreamlab.toml:468-494,516-528`), which `ingress_mirror.rs:24-57` asserts and `ingress_mirror.rs:59-72` holds equal to the relay's `INGRESS_RECIPIENTS`.
+- DOC-DRIFT: `authorised_by` is authored in `[[agents]]` but not rendered: the kit reads D1 `agent_registry.registered_by`, and `ForumConfig` does not parse `[[agents]]` (`IDENTITY-zones.md:177-180`, `dreamlab.toml:374-383`).
 
 ## DW-03.4 Open, staged: the admin/governance key split
+> **Superseded** by DW-03.3 at 4673039 (frozen at 5dc4c64).
+
 ```mermaid
 stateDiagram-v2
     [*] --> Unsplit
@@ -109,9 +115,9 @@ stateDiagram-v2
 ```mermaid
 flowchart TB
     T["forum-config/dreamlab.toml<br/>authored source"] --> M1
-    subgraph M1["admin-pubkeys — 3 readable sites + 1 secret"]
+    subgraph M1["admin-pubkeys — 4 readable sites + 1 secret<br/>config-mirrors.mjs:163-202"]
         direction LR
-        A1["[admin].static_pubkeys"] --- A2["relay wrangler [vars].ADMIN_PUBKEYS"] --- A3["search wrangler [vars].ADMIN_PUBKEYS"]
+        A1["[admin].static_pubkeys"] --- A2["relay wrangler [vars].ADMIN_PUBKEYS"] --- A3["search wrangler [vars].ADMIN_PUBKEYS"] --- A5["pod wrangler [vars].ADMIN_PUBKEYS<br/>compared when present"]
         A4["auth-worker CF secret ADMIN_PUBKEYS<br/>verifiable: false, pushed by set-worker-secrets.yml"]
     end
     T --> M2
@@ -120,49 +126,50 @@ flowchart TB
         J1["[[agents]] junkiejarvis"] --- J2["deploy.yml VITE_JARVIS_PUBKEY"] --- J3["deploy.yml BBS __ENV__.JARVIS_PUBKEY (by reference)"]
     end
     T --> M3
-    subgraph M3["zone-model — 4 sites"]
+    subgraph M3["zone-model — 5 sites<br/>config-mirrors.mjs:237-260"]
         direction LR
-        Z1["[[zones]]"] --- Z2["deploy.yml ZONE_CONFIG_JSON"] --- Z3["relay wrangler [vars].ZONE_CONFIG"] --- Z4["auth wrangler [vars].ZONE_CONFIG"]
+        Z1["[[zones]]"] --- Z2["deploy.yml ZONE_CONFIG_JSON"] --- Z3["relay wrangler [vars].ZONE_CONFIG"] --- Z4["auth wrangler [vars].ZONE_CONFIG"] --- Z6["pod wrangler [vars].ZONE_CONFIG<br/>compared when present"]
     end
 ```
-- `scripts/lib/config-mirrors.mjs:1-18` frames the whole mechanism: ADR-2005 accepts hand-synced mirrors as a deferred single-source-generator; before 2026-09-05 CI compared only ONE of these (admin pubkeys across relay+search), leaving the rest unchecked — a rotation that updated the TOML and missed a mirror shipped stale keys or zones silently.
-- INVARIANT (`config-mirrors.mjs:187-193`): a plaintext `ADMIN_PUBKEYS` entry in the auth-worker's wrangler `[vars]` is itself an error — it would shadow the Cloudflare secret and silently win, so the check asserts the key is absent from `[vars]` there.
+- `scripts/lib/config-mirrors.mjs:1-19` frames the mechanism: ADR-2005 accepts hand-synced mirrors in place of a deferred single-source generator, which is safe only while every mirror is enumerated and compared. The pod worker gained its own `ADMIN_PUBKEYS` and `ZONE_CONFIG` for zone-restricted media (`pod-worker.wrangler.toml:35-38`), and both are compared only when present (`config-mirrors.mjs:174,249`).
+- INVARIANT (`config-mirrors.mjs:189-195`): a plaintext `ADMIN_PUBKEYS` entry in the auth-worker's `[vars]` is itself an error, because it would shadow the Cloudflare secret; the manifest header repeats the rule (`auth-worker.wrangler.toml:1-3`).
 
-## DW-03.6 The hand-synced mirror set (2/2) — pod, client-admin, relay
+## DW-03.6 The hand-synced mirror set (2/2) — pod, client-admin, relay, encryption, preview
 ```mermaid
 flowchart TB
     T["forum-config/dreamlab.toml<br/>authored source"] --> M4
     subgraph M4["pod-base-url — 4 sites"]
         direction LR
-        P1["[pod].base_url<br/>dreamlab.toml:21"] --- P2["deploy.yml VITE_POD_API_URL<br/>deploy.yml:59"] --- P3["pod wrangler [vars].POD_BASE_URL<br/>pod-worker.wrangler.toml:52"] --- P4["auth wrangler [vars].POD_BASE_URL<br/>auth-worker.wrangler.toml:84"]
+        P1["[pod].base_url<br/>dreamlab.toml:23"] --- P2["deploy.yml VITE_POD_API_URL<br/>deploy.yml:67"] --- P3["pod wrangler [vars].POD_BASE_URL<br/>pod-worker.wrangler.toml:34"] --- P4["auth wrangler [vars].POD_BASE_URL<br/>auth-worker.wrangler.toml:51"]
     end
-    T --> M5["client-admin-pubkey — 2 sites<br/>deploy.yml:73 VITE_ADMIN_PUBKEY must be a MEMBER of<br/>[admin].static_pubkeys, dreamlab.toml:39,41"]
-    T --> M6["relay-url — 3 sites<br/>[relay].url dreamlab.toml:27, deploy.yml:57 VITE_RELAY_URL,<br/>relay wrangler [vars].RELAY_URL relay-worker.wrangler.toml:29"]
+    T --> M5["client-admin-pubkey — 2 sites<br/>deploy.yml:81 VITE_ADMIN_PUBKEY must be a MEMBER of<br/>[admin].static_pubkeys, dreamlab.toml:43-46"]
+    T --> M6["relay-url — 3 sites<br/>[relay].url dreamlab.toml:29, deploy.yml:65 VITE_RELAY_URL,<br/>relay wrangler [vars].RELAY_URL relay-worker.wrangler.toml:21"]
     T --> M7
     subgraph M7["encryption-enabled — 3 sites (ADR-2016)"]
         direction LR
-        E1["[encryption].enabled<br/>dreamlab.toml:33,37"] --- E2["deploy.yml env.ENCRYPTION_ENABLED<br/>deploy.yml:106"] --- E3["relay wrangler [vars].ENCRYPTION_ENABLED<br/>relay-worker.wrangler.toml:24"]
+        E1["[encryption].enabled<br/>dreamlab.toml:39"] --- E2["deploy.yml env.ENCRYPTION_ENABLED<br/>deploy.yml:114"] --- E3["relay wrangler [vars].ENCRYPTION_ENABLED<br/>relay-worker.wrangler.toml:18"]
     end
+    T --> M8["preview-allowed-hosts — 2 sites, bare hostnames only<br/>[preview].allowed_hosts dreamlab.toml:345-367,<br/>preview wrangler PREVIEW_ALLOWED_HOSTS preview-worker.wrangler.toml:16<br/>config-mirrors.mjs:473-498"]
 ```
-- Seven mirror groups total across DW-03.5/DW-03.6 — this is the actual shape of the brief's "known three-way manual sync anomaly": not three locations but seven independently-tracked governed data points, each with its own site count. `encryption-enabled` is the newest of the enumerated seven, added alongside `[encryption].enabled` (see DW-03.1).
-- `check-config-mirrors.mjs` now imports and runs `checkOperatorVarMirrors` beside `checkConfigMirrors` (`check-config-mirrors.mjs:15,27-35`), so the `Config mirror parity` CI step gates `[webauthn]` `rp_id`/`expected_origin`, `[mesh]` `mode`/`peer_relays`/`allowed_remote_dids`/`federated_kinds`, `[features].poker` and `[poker]` (`config-mirrors.mjs:337-353,416-506`, estate register ER-23); the vitest bench test covers them too (`operator-var-mirrors.test.mjs:53-60`). The poker pair is compared as key-sorted JSON against `deploy.yml` `POKER`/`POKER_CONFIG_JSON` (`deploy.yml:101-102`, injected at `deploy.yml:289,361`; `config-mirrors.mjs:468-506`), so the earlier unenumerated eighth mirror is now checked, though it is not one of the `MIRROR_BEARING_KEYS` the DW-03.7 sweep scans (`config-mirrors.mjs:41-47`, wrangler `[vars]` only).
-- **Debt:** `[nip05]` is still not compared at all: its `dreamlab.toml` section is "still elided from source views" in the checker's own header (`config-mirrors.mjs:360-361`).
+- `checkConfigMirrors` still compares seven governed data points plus the unreadable auth secret (DW-03.5/DW-03.6). `checkOperatorVarMirrors` adds `[webauthn]`, `[mesh]`, the preview allow-list and the poker pair (`config-mirrors.mjs:372-540`), and `checkOperationalMirrors` adds the surfaces the v2 cutover left on v1 with every gate green: inbox-watch and contact-embed defaults, the backup resource set and cron timeout, and the worker names and deploy matrix in two workflows (`config-mirrors.mjs:583-740`). The CLI runs all three and fails on any (`check-config-mirrors.mjs:32-43`).
+- The poker pair is compared as key-sorted JSON against `deploy.yml` `POKER`/`POKER_CONFIG_JSON` (`deploy.yml:109-110`, injected at `deploy.yml:322,430`; `config-mirrors.mjs:500-537`); it is not one of the `MIRROR_BEARING_KEYS` the DW-03.7 sweep scans (`config-mirrors.mjs:41-48`, wrangler `[vars]` only).
+- **Debt:** `[nip05]` is still not compared (`config-mirrors.mjs:365-366`); the overlay README's example `pod_base_url` (`forum-config/README.md:215`) is not the value the TOML authors (`dreamlab.toml:211`).
 
 ## DW-03.7 Completeness sweep — catching an unenumerated mirror
 ```mermaid
 sequenceDiagram
     autonumber
     participant CI as check-config-mirrors.mjs --github<br/>test-and-lint.yml gate step "Config mirror parity"
-    participant LIB as checkConfigMirrors()<br/>config-mirrors.mjs:109
+    participant LIB as checkConfigMirrors()<br/>config-mirrors.mjs:111
     participant W as five deploy/*.wrangler.toml files
-    CI->>LIB: run all seven named mirror comparisons (DW-03.5/DW-03.6), then checkOperatorVarMirrors<br/>check-config-mirrors.mjs:28-29,tomlZones() also extracts agent_keys, config-mirrors.mjs:80,95
-    LIB->>LIB: build `covered` set of every {mirror site} string<br/>config-mirrors.mjs:315-316
-    LIB->>W: scan every [vars] key against MIRROR_BEARING_KEYS<br/>ADMIN_PUBKEYS, ZONE_CONFIG, POD_BASE_URL, RELAY_URL, JARVIS_PUBKEY, ENCRYPTION_ENABLED<br/>config-mirrors.mjs:41-47
+    CI->>LIB: run the named mirror comparisons (DW-03.5/DW-03.6), then the operator-var and operational checks<br/>check-config-mirrors.mjs:32-36, tomlZones() also extracts agent_keys, history_from_epoch, channels, config-mirrors.mjs:80,95-97
+    LIB->>LIB: build `covered` set of every {mirror site} string<br/>config-mirrors.mjs:320-321
+    LIB->>W: scan every [vars] key against MIRROR_BEARING_KEYS<br/>ADMIN_PUBKEYS, ZONE_CONFIG, POD_BASE_URL, RELAY_URL, JARVIS_PUBKEY, ENCRYPTION_ENABLED<br/>config-mirrors.mjs:41-48
     W-->>LIB: any governed key present but NOT in `covered`
-    LIB-->>CI: error "unenumerated mirror: ... add it to MIRRORS"<br/>config-mirrors.mjs:321-326
-    CI->>CI: print MIRRORS-OK or MIRROR-DRIFT, exit 0/1<br/>check-config-mirrors.mjs:51-52
+    LIB-->>CI: error "unenumerated mirror: ... add it to MIRRORS"<br/>config-mirrors.mjs:326-331
+    CI->>CI: print MIRRORS-OK or MIRROR-DRIFT, exit 0/1<br/>check-config-mirrors.mjs:60-61
 ```
-- This is the second half of the ADR-2005 mitigation: enumerating seven mirrors is only safe if the sweep also proves nothing ELSE governed exists unchecked — a future worker `[vars]` entry reusing one of the six `MIRROR_BEARING_KEYS` fails CI until it is added to `MIRRORS`.
+- This is the second half of the ADR-2005 mitigation: enumerating the mirrors is only safe if the sweep also proves nothing else governed exists unchecked. The pod worker's `ADMIN_PUBKEYS` and `ZONE_CONFIG` pass the sweep only because the compare lists add those sites when present (`config-mirrors.mjs:174,249`).
 
 ## DW-03.8 KV placeholder and required-secret fail-closed gates
 > **Superseded** by DW-03.13 at 5dc4c64 (frozen at e255b2b).
@@ -186,53 +193,57 @@ flowchart TB
 ## DW-03.9 Per-worker wrangler bindings (1/2) — auth-worker and pod-worker
 ```mermaid
 flowchart TB
-    subgraph AUTHW["auth-worker: dreamlab-auth-api<br/>auth-worker.wrangler.toml:7"]
-        A_DB["D1 DB: dreamlab-auth<br/>:14-16"]
-        A_RDB["D1 RELAY_DB: dreamlab-relay (cross-worker read)<br/>:23-25"]
-        A_SESS["KV SESSIONS<br/>:28-29"]
-        A_PODM["KV POD_META (legacy reads)<br/>:34-35"]
-        A_ADMIN["KV ADMIN_KV — placeholder id<br/>:40-41, see DW-03.8"]
-        A_KV["KV KV<br/>:50-51"]
-        A_R2["R2 PODS: dreamlab-pods<br/>:54-56"]
-        A_ZONE["[vars] ZONE_CONFIG — auto-approval mirror<br/>:58,78, see DW-03.5"]
+    subgraph AUTHW["auth-worker: dreamlab-auth-api-v2<br/>auth-worker.wrangler.toml:4"]
+        A_DB["D1 DB: dreamlab-auth-v2, migrations_dir<br/>:11-15"]
+        A_RDB["D1 RELAY_DB: dreamlab-relay-v2 (cross-worker read)<br/>:17-20"]
+        A_SESS["KV SESSIONS and KV KV<br/>one namespace id bound twice, :22-28"]
+        A_PODM["KV POD_META<br/>:30-32"]
+        A_ADMIN["KV ADMIN_KV — resolved id<br/>:34-36"]
+        A_R2["R2 PODS: dreamlab-pods-v2<br/>:38-40"]
+        A_VARS["[vars] JEV_RATIONALE_CHECK :43, RP_ID :44, EXPECTED_ORIGIN :48,<br/>ZONE_CONFIG :49, POD_BASE_URL :51, RECIPIENT_KEYS_ENABLED false :53"]
     end
-    subgraph PODW["pod-worker: dreamlab-pod-api<br/>pod-worker.wrangler.toml:6"]
-        P_R2["R2 PODS: dreamlab-pods (shared)<br/>:13-15"]
-        P_KVRO["KV ADMIN_KV_RO — placeholder id<br/>:22-23"]
-        P_PODM["KV POD_META (shared)<br/>:26-27"]
-        P_RDB["D1 REPLAY_DB: dreamlab-auth (shared)<br/>:35-37"]
-        P_RELDB["D1 RELAY_DB: dreamlab-relay (shared)<br/>:45-47"]
+    subgraph PODW["pod-worker: dreamlab-pod-api-v2<br/>pod-worker.wrangler.toml:3"]
+        P_R2["R2 PODS: dreamlab-pods-v2 (shared)<br/>:10-12"]
+        P_KVRO["KV ADMIN_KV_RO — same namespace id<br/>:14-16"]
+        P_PODM["KV POD_META (shared)<br/>:18-20"]
+        P_RDB["D1 REPLAY_DB: dreamlab-auth-v2 (shared)<br/>:22-25"]
+        P_RELDB["D1 RELAY_DB: dreamlab-relay-v2 (shared)<br/>:27-30"]
+        P_VARS["[vars] POD_BASE_URL :34, ZONE_CONFIG :37, ADMIN_PUBKEYS :38,<br/>zone media and payments :44-51, hourly expiry cron :54-55"]
     end
     A_DB -.->|"shared physical D1"| P_RDB
     A_R2 -.->|"shared physical R2"| P_R2
     A_ADMIN -.->|"same namespace, RO here"| P_KVRO
 ```
-- `ADMIN_KV` (auth, read/write) and `ADMIN_KV_RO` (pod, read-only) are a deliberate split; both ship the unresolved `REPLACE_WITH_NEW_ADMIN_KV_ID` placeholder (DW-03.8). `workers-deploy.yml`'s `provision-kv` job resolves or creates the one namespace (`workers-deploy.yml:75-85`), and the per-worker deploy job then substitutes its id into each manifest with `sed` (`workers-deploy.yml:232-238`).
+- `ADMIN_KV` (auth, read/write) and `ADMIN_KV_RO` (pod, read-only) now carry the same resolved namespace id in the checked-in manifests (`auth-worker.wrangler.toml:34-36`, `pod-worker.wrangler.toml:14-16`). The `provision-kv` job and its `sed` substitution are gone; instead `workers-deploy.yml` refuses any manifest that still carries a placeholder (`workers-deploy.yml:94-99`) and deploys only the auth, pod and preview workers, by manual dispatch (`workers-deploy.yml:16-18,63-75`).
 
 ## DW-03.10 Per-worker wrangler bindings (2/2) — relay, search, preview
+
+> **Superseded** by ET-15.1 at 275c02b (frozen at 46730393c543).
+
 ```mermaid
 flowchart TB
-    subgraph RELAYW["relay-worker: dreamlab-nostr-relay<br/>relay-worker.wrangler.toml:6"]
-        R_DB["D1 DB: dreamlab-relay (canonical)<br/>:74-77"]
-        R_DO["Durable Object RELAY: NostrRelayDO<br/>:80-82, new_sqlite_classes :84-86"]
-        R_RDB["D1 REPLAY_DB: dreamlab-auth (shared)<br/>:93-96"]
-        R_VARS["[vars] JEV_TRIAGE and TypeSafe endpoint :15-20 + ENCRYPTION_ENABLED :22,24 + RELAY_URL :26,29 + ZONE_CONFIG :38,41<br/>+ ADMIN_PUBKEYS :43,49 + INGRESS_RECIPIENTS :51,55<br/>+ PUSH_ENABLED/VAPID_* :57-65; five-minute cron :98-100 — server enforcement, see DW-03.5/03.6"]
+    subgraph RELAYW["relay-worker: dreamlab-nostr-relay-v2<br/>relay-worker.wrangler.toml:4, deployed by hand, never by CI :1-2"]
+        R_DB["D1 DB: dreamlab-relay-v2 (canonical)<br/>:49-52"]
+        R_DO["Durable Object RELAY: NostrRelayDO<br/>:59-61, new_sqlite_classes :63-65"]
+        R_RDB["D1 REPLAY_DB: dreamlab-auth-v2 (shared)<br/>:54-57"]
+        R_VARS["[vars] JEV_TRIAGE and TypeSafe endpoint :13-16 + ENCRYPTION_ENABLED :18 + RELAY_URL :21 + ZONE_CONFIG :28<br/>+ ADMIN_PUBKEYS :30 + INGRESS_RECIPIENTS :32 + PUSH_ENABLED/VAPID_* :40-43<br/>+ MESH_* :44-47, five-minute cron :68-69 — server enforcement, see DW-03.5/03.6"]
     end
-    subgraph SEARCHW["search-worker: dreamlab-search-api<br/>search-worker.wrangler.toml:3"]
-        S_AI["Workers AI binding AI<br/>:11-12"]
-        S_R2["R2 VECTORS: dreamlab-vectors<br/>:14-16"]
-        S_KV["KV SEARCH_CONFIG<br/>:18-19"]
-        S_RDB["D1 REPLAY_DB: dreamlab-auth (shared)<br/>:25-27"]
-        S_ADMIN["[vars] ADMIN_PUBKEYS<br/>:30,46, own copy (JEV_SEARCH_RERANK and TypeSafe endpoint :32-37) — see DW-03.5 mirror set"]
+    subgraph SEARCHW["search-worker: dreamlab-search-api-v2<br/>search-worker.wrangler.toml:9, NOT provisioned :1-5"]
+        S_R2["R2 VECTORS: dreamlab-vectors-v2<br/>:16-18"]
+        S_KV["KV SEARCH_CONFIG — placeholder id<br/>:20-22"]
+        S_RDB["D1 REPLAY_DB: dreamlab-auth-v2 (shared)<br/>:24-27"]
+        S_ADMIN["[vars] ADMIN_PUBKEYS :38, own copy<br/>JEV_SEARCH_RERANK and TypeSafe endpoint :30-33"]
     end
-    subgraph PREVIEWW["preview-worker: dreamlab-link-preview<br/>preview-worker.wrangler.toml:3"]
-        PR_KV["KV RATE_LIMIT<br/>:13-14"]
+    subgraph PREVIEWW["preview-worker: dreamlab-link-preview-v2<br/>preview-worker.wrangler.toml:2"]
+        PR_VARS["[vars] fetcher pubkey :10, relay URL :11,<br/>PREVIEW_ALLOWED_HOSTS :16"]
+        PR_KV["KV RATE_LIMIT<br/>:22-24"]
+        PR_SVC["service bindings POD_V2 and PREVIEW_RELAY<br/>:26-32"]
     end
-    R_RDB -.->|"both bind dreamlab-auth,<br/>the auth-worker DB, see DW-03.9"| S_RDB
+    R_RDB -.->|"both bind dreamlab-auth-v2,<br/>the auth-worker DB, see DW-03.9"| S_RDB
 ```
-- INVARIANT (corrected): `dreamlab-auth` D1 hosts the `nip98_replay` table (`001_init.sql:78`) and is bound as `DB` by the auth worker (`auth-worker.wrangler.toml:14-17`) and as `REPLAY_DB` by the pod, search and relay workers (`pod-worker.wrangler.toml:35-38`, `search-worker.wrangler.toml:25-28`, `relay-worker.wrangler.toml:93-96`). The relay's own `DB` is a different database, `dreamlab-relay` (`relay-worker.wrangler.toml:74-77`), which the auth and pod workers bind as `RELAY_DB` (`auth-worker.wrangler.toml:23-26`, `pod-worker.wrangler.toml:45-48`). An earlier reading had the relay's `DB` and the others' `REPLAY_DB` as one database; the database ids show otherwise.
-- `preview-worker` is the only one of the five with no D1/R2 binding at all — its state is a single rate-limit KV namespace, consistent with it being a stateless SSRF-guarded link-preview fetcher (see DW-04.8).
-- `search-worker`'s `ADMIN_PUBKEYS` is its own separate `[vars]` copy, not read from `ADMIN_KV`/`ADMIN_KV_RO` — the gap DW-04.6 notes (D1-promoted admins invisible to search) follows directly from this file's binding shape.
+- INVARIANT (corrected): `dreamlab-auth-v2` hosts the `nip98_replay` table (`001_init.sql:78`), bound as `DB` by the auth worker (`auth-worker.wrangler.toml:11-15`) and as `REPLAY_DB` by the pod, search and relay workers (`pod-worker.wrangler.toml:22-25`, `search-worker.wrangler.toml:24-27`, `relay-worker.wrangler.toml:54-57`). The relay's own `DB` is `dreamlab-relay-v2` (`relay-worker.wrangler.toml:49-52`), which the auth and pod workers bind as `RELAY_DB` (`auth-worker.wrangler.toml:17-20`, `pod-worker.wrangler.toml:27-30`).
+- `preview-worker` still has no D1 or R2 binding, but it is no longer a lone fetcher: for public sites outside `[preview].allowed_hosts` it sends the URL over the forum relay as a NIP-59 request to a VPS fetcher and takes the reply back the same way (`forum-config/README.md:153-157`), which is why it binds the relay and pod workers as services.
+- The search worker's manifest is a placeholder for an optional worker that does not exist on v2; its separate `ADMIN_PUBKEYS` copy (the gap DW-04.6 notes) matters only if it is provisioned.
 
 ## DW-03.11 The forum's only D1 DDL — `migrations/001_init.sql`
 ```mermaid
@@ -244,31 +255,29 @@ flowchart TB
     MIG --> PAY["Payments/quota:<br/>webledger_accounts :295, txo_deposits :303,<br/>quota_usage :320"]
     MIG --> MISC["profiles :416, agent_jobs :448"]
 ```
-- 24 `CREATE TABLE IF NOT EXISTS` statements, run against the `dreamlab-auth` D1 database via `auth-worker.wrangler.toml:18` `migrations_dir = "migrations"` — this file is the only `.sql` file in the repo.
-- **Open:** the relay worker's own D1, `dreamlab-relay` (`relay-worker.wrangler.toml:74-77`), declares no `migrations_dir` in this overlay, so its schema is authored in kit code this repo does not carry; the `NostrRelayDO` Durable Object is a separate SQLite-backed class (`relay-worker.wrangler.toml:84-86`). An earlier reading conflated the D1 database with the Durable Object's storage.
-- `moderation_actions`/`mod_reports` back `docs/api/MODERATION_API.md`'s kind 30910-30914 projections (see DW-06.5); `whitelist` (`001_init.sql:266`) and `members` (`001_init.sql:160`) are created in `dreamlab-auth`, while the governing security doc reads `whitelist.is_admin` from the relay D1 (DW-04.6) — **Open:** which copy the kit's admin resolution reads cannot be settled from this repo; `nip98_replay` backs the replay-protection binding shared across all four HTTP workers (DW-03.9/DW-03.10).
+- 24 `CREATE TABLE IF NOT EXISTS` statements, run against the `dreamlab-auth-v2` D1 database via `migrations_dir = "migrations"` (`auth-worker.wrangler.toml:15`); this file is still the only `.sql` file in the repository.
+- **Open:** the relay worker's own D1, `dreamlab-relay-v2` (`relay-worker.wrangler.toml:49-52`), declares no `migrations_dir` in this overlay, so its schema is authored in kit code this repository does not carry; the `NostrRelayDO` Durable Object is a separate SQLite-backed class (`relay-worker.wrangler.toml:63-65`).
+- `whitelist` (`001_init.sql:266`) and `members` (`001_init.sql:160`) are created in `dreamlab-auth-v2`, while the relay manifest says `/api/check-whitelist` reads D1 and that the imported dump carries beema's row with `is_admin=1` (`relay-worker.wrangler.toml:29`) — **Open:** which database the kit's admin resolution reads cannot be settled from this repository; `nip98_replay` backs the replay-protection binding shared across the four HTTP workers (DW-03.9/DW-03.10).
 
-## DW-03.12 Native pod tier — authored in the TOML, gated by secrets, host unreachable
+## DW-03.12 Native pod tier retired — private storage on the Stratum node
 ```mermaid
 flowchart TB
-    TOML["[native_pod] enabled = true<br/>base_url pods-native.dreamlab-ai.com, cohorts zone2-4<br/>dreamlab.toml:253-258"]
-    SCHEMA["kit config crate parses the table<br/>nostr-bbs-config/src/schema.rs:51"]
-    GHSEC["GH secret NATIVE_POD_URL<br/>baked into the forum build<br/>deploy.yml:249"]
-    CARD["Pod Browser mesh card<br/>rendered only when NATIVE_POD_URL is non-empty<br/>pod_browser.rs:128,999"]
-    CFSEC["auth-worker CF secrets NATIVE_POD_URL, NATIVE_POD_ADMIN_KEY<br/>set-worker-secrets.yml:23,45, optional at deploy<br/>workers-deploy.yml:319"]
-    PROV["/api/native-pod/provision<br/>503 when unset<br/>auth-worker.wrangler.toml:86-89"]
-    HOST["pods-native.dreamlab-ai.com via CF Tunnel<br/>DIVERGENCE: no DNS record on 2026-11-22<br/>ADR-2002-split-hosting-pages-workers.md:138-143"]
-    TOML --> SCHEMA
-    TOML -.->|"value copied by hand, no mirror check"| GHSEC
-    TOML -.->|"value copied by hand"| CFSEC
-    GHSEC --> CARD --> HOST
-    CFSEC --> PROV --> HOST
+    TOML["[stratum] origin + node DID, mesh_nodes, default_delegated_pubkeys<br/>dreamlab.toml:249-263"]
+    SCHEMA["kit config crate parses an optional Stratum section<br/>nostr-bbs-config/src/schema.rs:56-58, struct :651-670"]
+    ENV["deploy.yml runs the kit's forum-env on dreamlab.toml and merges<br/>STRATUM_* into the forum window.__ENV__, deploy.yml:347-368,<br/>and into the BBS window.__ENV__, deploy.yml:432-435"]
+    CARD["Pod page Private storage card<br/>renders nothing unless __ENV__ names a node<br/>pod_browser.rs:953-955"]
+    NODE["Stratum node decides membership,<br/>the browser signs every request with the member's key<br/>dreamlab.toml:236-248"]
+    GONE["Retired by kit 1.0.0-beta.21 (ADR-2045): [native_pod],<br/>NATIVE_POD_* secrets, the auth-worker provision route<br/>ADR-2002-split-hosting-pages-workers.md:171-175"]
+    TOML --> SCHEMA --> ENV --> CARD --> NODE
+    GONE -.->|"replaced by"| TOML
 ```
-- DIVERGENCE: the tier is advertised but unreachable; ADR-2002 records the missing DNS record as observed on 2026-11-22 (not re-checked here) and the owner has parked it (`ADR-2002-split-hosting-pages-workers.md:130-146`).
-- **Open (closed):** ADR-2002's second remedy now says the card is not controlled by `[native_pod] enabled` but by the `NATIVE_POD_URL` build variable, so clear that secret and set `enabled = false` as well (`ADR-2002-split-hosting-pages-workers.md:156-163`). The kit agrees at `4a73a7a`: the card's only gate is the build variable (`pod_browser.rs:128-131,997-999`) and the auth worker reads its own secrets (`auth-worker.wrangler.toml:93-98`). The ADR still marks the remedy untested.
-- **Debt:** none of the three copies is in the `config-mirrors.mjs` set; the auth-worker comment is the only record that its secret equals `base_url` (`auth-worker.wrangler.toml:89-91`).
+- The tier this panel described (an advertised native pod host with no DNS record) is gone, closed by removal on 2026-12-09 (`ADR-2002-split-hosting-pages-workers.md:171-175`). Neither workflow handles `NATIVE_POD_*` any longer (`workers-deploy.yml:204-207`, `set-worker-secrets.yml:23-25`) and the Rust list no longer requires them (`deploy_config.rs:70-74`). Whether the old secrets were deleted from the auth worker, as its header asks (`auth-worker.wrangler.toml:3`), is not visible from the repository.
+- Unlike every other projection in DW-03.5/DW-03.6, the `[stratum]` values are not hand-copied: the kit's `forum-env` validates `dreamlab.toml`, fails the deploy if it does not validate, and prints the merge script (`deploy.yml:338-346`).
+- DOC-DRIFT: the step comment says only the forum client reads the pair and the BBS does not (`deploy.yml:345`), but a later step merges the same output into the BBS for delegated Stratum sessions (`deploy.yml:432-435`).
 
 ## DW-03.13 KV placeholder and required-secret gates, with the credential check covering all three System One consumers
+> **Superseded** by DW-03.14 at 4673039 (frozen at 5dc4c64).
+
 ```mermaid
 flowchart TB
     KVID["ADMIN_KV id = REPLACE_WITH_NEW_ADMIN_KV_ID<br/>shipped in auth-worker + pod-worker wrangler.toml"] --> SCAN["collect_placeholder_ids()<br/>deploy_config.rs:151-179<br/>walks every TOML table/array"]
@@ -283,3 +292,23 @@ flowchart TB
 ```
 - The deploy-time `TYPESAFE_API_KEY` presence check now runs for the auth worker as well as search and relay (`.github/workflows/workers-deploy.yml:289`), closing the gap DW-03.8 recorded; it checks the secret name only, never its value.
 - The Rust validator tension is unchanged: `validate_required_secrets` and `validate_deploy_dir` still have no workflow caller (`deploy_config.rs:232-253`, `deploy_config.rs:192-215`).
+
+## DW-03.14 Deploy gates at the v2 manifests — placeholder guard, two required secrets, System One check on the auth worker
+
+> **Superseded** by ET-15.1 at 275c02b (frozen at 46730393c543).
+
+```mermaid
+flowchart TB
+    MAN["five wrangler manifests<br/>deploy_config.rs:49-55"] --> SCAN["scan_manifest_value(): REPLACE_WITH_* and angle-bracket placeholders,<br/>KV ids 32 hex, D1 ids lower-case UUID<br/>deploy_config.rs:164-169, collect_malformed_ids :194-246"]
+    SCAN --> DIR["validate_deploy_dir(deploy_dir)<br/>deploy_config.rs:290-322"]
+    DIR --> TEST["unit test expects exactly one defect:<br/>search-worker SEARCH_CONFIG placeholder<br/>deploy_config.rs:370-385"]
+    SECRETS["REQUIRED_AUTH_SECRETS: PRF_SERVER_SECRET, ADMIN_PUBKEYS<br/>deploy_config.rs:74"] --> CHECK["validate_required_secrets(configured)<br/>deploy_config.rs:330-356<br/>called only from this crate's unit tests"]
+    GREP["workers-deploy.yml grep refuses any REPLACE_WITH_ or angle-bracket id<br/>workers-deploy.yml:94-99"]
+    BASH["workers-deploy.yml bash secret gate: the same two names<br/>workers-deploy.yml:193-220"]
+    SECRETS -.->|"same rule, second implementation"| BASH
+    SCAN -.->|"same rule, second implementation"| GREP
+    PUSH["set-system-one-secrets pushes TYPESAFE_API_KEY to relay and auth,<br/>retrying a Cloudflare 409 up to five times<br/>set-worker-secrets.yml:111-149"] --> SYS["Validate public System One credential: auth worker only<br/>workers-deploy.yml:179-191"]
+```
+- DW-03.13's four-versus-two tension is gone: the Rust list and the bash step both require `PRF_SERVER_SECRET` and `ADMIN_PUBKEYS` (`deploy_config.rs:74`, `workers-deploy.yml:208`), and a test pins that the retired `NATIVE_POD_*` names are not required (`deploy_config.rs:581-595`). The validator now fails only on the unprovisioned search worker, which is outside the deploy matrix (`workers-deploy.yml:12-14`).
+- **Tension:** `validate_deploy_dir` and `validate_required_secrets` still have no workflow caller, so the deploy job re-implements both rules in shell (`workers-deploy.yml:94-99,193-220`), as the security closeout recorded (`CLOSEOUT-SECURITY-AUDIT.md:148-152`). DOC-DRIFT: the module doc still says the auth and pod manifests ship the `ADMIN_KV` placeholder (`deploy_config.rs:8-12`); both now carry a resolved id (`auth-worker.wrangler.toml:34-36`, `pod-worker.wrangler.toml:14-16`).
+- **Drift:** the auth-worker header says "No TYPESAFE_API_KEY (no JEV)" (`auth-worker.wrangler.toml:3`), but its `[vars]` turn `JEV_RATIONALE_CHECK` on and say the cloud route needs that secret (`auth-worker.wrangler.toml:43`), the secrets workflow pushes it to the auth worker (`set-worker-secrets.yml:122`), and the deploy refuses to proceed without it (`workers-deploy.yml:179-191`). The relay, the other System One consumer, is deployed by hand, so no CI credential check covers it (`relay-worker.wrangler.toml:1-2`).

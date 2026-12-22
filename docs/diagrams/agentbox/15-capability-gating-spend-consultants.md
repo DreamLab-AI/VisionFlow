@@ -53,6 +53,7 @@ sources:
   - ../project/agentbox/config/harness-wrappers/router.sh
   - ../project/agentbox/docs/adr/ADR-2080-metaharness-router-console-under-aoe.md
 verified_commit: 1ea5494a1a9eca5e8da62a3f7db7354970b1c0f2
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): metered budgets and consented routes in the model gateway (`crates/stratum-gateway`), consultants as hub profile fragments (`deploy/examples/consultant-deepseek.profile.inc.toml`); Stratum diagrams `docs/diagrams/workspace/07-the-model-gateway.md` (WS-07) and `docs/diagrams/workspace/05-the-mcp-hub.md` (WS-05). HTTP payment moved to `dreamlab-stratum` `providers/payment`."
 ---
 
 ## AB-15.1 Gate lattice — manifest to package set to supervisor to runtime trace

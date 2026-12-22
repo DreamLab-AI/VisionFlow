@@ -8,7 +8,7 @@ activation_status: staged
 supersedes: []
 superseded_by: []
 depends_on: [ADR-2013, ADR-2014, ADR-2022]
-verified_commit: add1aa703
+verified_commit: add1aa703842f35fc625b0b2f61cef175bca7eab
 verified_paths: [ontomark:crates/ontomark-ingest/src/certification.rs, ontomark:crates/ontomark-ingest/src/coverage.rs, ontomark:crates/ontomark-ingest/src/accept.rs, ontomark:crates/ontomark-cli/src/ground_cmd.rs, ontomark:crates/ontomark-compile/src/build/okf.rs, ontomark:crates/ontomark-compile/src/build/page_api.rs, ontomark:docs/adr/ADR-OM-012-certification-grounding-and-context-v2.md, visiongraph:ontology/vocabulary.yaml, visiongraph:vault.toml, visiongraph:.github/workflows/publish.yml, visiongraph:docs/adr/ADR-VG-009-header-v2-keyed-certification-and-generated-context.md, visionclaw:crates/visionclaw-domain/src/vault/mod.rs, visionclaw:crates/visionclaw-ontology/src/services/jsonld_validator/frame.rs, loom:crates/loom-bench/src/lib.rs, loom:crates/loom-bench/src/main.rs, agentbox:skills/ontology-augment/SKILL.md]
 owner: jjohare
 review_trigger: Activation — an ontomark release carrying ADR-OM-012 is pinned by the visionGraph publisher, narrativegoldmine.com serves identical bytes at /context/v2.jsonld and /ns/v2.jsonld, and the agentbox image ships an ontomark with `ground`. Reopen certification when the first `verified` stamp with `keys` lands, or when a hand edit after certification is found. Reopen the deferred items (relational-schema Source, Ossie interchange) when a real database or a semantic-model consumer appears.
@@ -156,3 +156,7 @@ Found during activation (not caused by this work):
   visionGraph's `corpus-sync` dispatches (HTTP 204) produce no runs, so its
   ontology release refresh is not happening.
 
+
+## Frontmatter note — 2026-12-21
+
+`verified_commit` is written in full: `add1aa703` is visionGraph `add1aa703842f35fc625b0b2f61cef175bca7eab` (`git rev-parse` in `/projects/visionGraph`; no other estate repository has a commit with that prefix). It is another repository's commit by design, so VisionFlow's run of the canonical checker allowlists this record's "does not exist" error by name (`scripts/adr-ledger-check.cjs`). No status changed.

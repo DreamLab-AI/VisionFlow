@@ -38,7 +38,7 @@ sources:
   - ../project/client/src/services/powerUserStatus.ts
   - ../project/src/handlers/admin_rbac_handler.rs
   - ../project/src/utils/nip98.rs
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 ## For developers
 
@@ -300,6 +300,9 @@ sequenceDiagram
 ```
 
 ## VC-33.6 RBAC-driven UI gating — client has no role model, only isPowerUser (DIVERGENCE)
+
+> **Superseded** by ET-11.2 at 57e2960 (frozen at a33927b16f6c).
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -317,7 +320,7 @@ sequenceDiagram
     opt user.isPowerUser false (every non-dev sign-in)
         App->>PUS: fetchPowerUserStatus(pubkey) -- ER-26, client/src/app/App.tsx:53-65
         PUS->>SRV: GET /admin/rbac/whoami through the shared API client (base /api),<br/>signed by it -- client/src/services/powerUserStatus.ts:28
-        Note over PUS,SRV: RESOLVED since 010e110 (was DEBT, the doubled /api/api prefix): the call now passes /admin/rbac/whoami<br/>(powerUserStatus.ts:28) and the client's buildUrl joins a path that already repeats the base once<br/>(client/src/services/api/UnifiedApiClient.ts:91, :212-218, :221), so it reaches /api/admin/rbac/whoami<br/>(src/handlers/admin_rbac_handler.rs:282-286). Errors still return null (powerUserStatus.ts:36-38)
+        Note over PUS,SRV: Resolved since 010e110 (was DEBT, the doubled /api/api prefix): the call now passes /admin/rbac/whoami<br/>(powerUserStatus.ts:28) and the client's buildUrl joins a path that already repeats the base once<br/>(client/src/services/api/UnifiedApiClient.ts:91, :212-218, :221), so it reaches /api/admin/rbac/whoami<br/>(src/handlers/admin_rbac_handler.rs:282-286). Errors still return null (powerUserStatus.ts:36-38)
         Note over SRV: RbacGate lets any signed-in user read it (AccessLevel<br/>Authenticated), every other method or sub-path stays Admin<br/>src/middleware/rbac_gate.rs:164-166, handler<br/>src/handlers/admin_rbac_handler.rs:81-98
         SRV-->>PUS: pubkey, role, is_power_user
         PUS-->>App: boolean, or null on error or when the answer names another<br/>key client/src/services/powerUserStatus.ts:29-38
@@ -335,12 +338,12 @@ sequenceDiagram
         Ctl->>Ctl: show "Power User - Full access" badge NostrAuthControl.tsx:56-60
     end
 
-    Note over Row,Ctl: DIVERGENCE. this is the ENTIRE client-side gating surface<br/>— a binary<br/>power-user flag, not the server's UserRole lattice (Owner<br/>greater than Admin greater<br/>than Editor greater than Viewer,<br/>docs/BASELINE-architecture.md:378). The client reads only<br/>the is_power_user bit of its own whoami answer<br/>(client/src/services/powerUserStatus.ts:35), never the<br/>role. All real enforcement happens server-side per-request<br/>in<br/>RbacGate and a rejected write surfaces only as a 401/403<br/>after the fact, not as<br/>pre-emptive UI disablement of non-power-user fields tied<br/>to WriteGraph/Admin
-    Note over Row: DOC-DRIFT. docs/BASELINE-architecture.md:382 cites the<br/>structural default at<br/>rbac_gate.rs:122-128 - public_reads_enabled is now at<br/>src/middleware/rbac_gate.rs:135-141 with its doc at<br/>:130-134, pushed down by the routed_path helper added<br/>above it.<br/>DOC-DRIFT. docs/BASELINE-architecture.md:378-387 documents<br/>server RBAC<br/>posture only. It makes no claim the client UI reflects<br/>role — none of the governing docs<br/>claim client-side role gating exists, matching what was<br/>found here
+    Note over Row,Ctl: DIVERGENCE. this is the ENTIRE client-side gating surface<br/>— a binary<br/>power-user flag, not the server's UserRole lattice (Owner<br/>greater than Admin greater<br/>than Editor greater than Viewer,<br/>docs/BASELINE-architecture.md:386). The client reads only<br/>the is_power_user bit of its own whoami answer<br/>(client/src/services/powerUserStatus.ts:35), never the<br/>role. All real enforcement happens server-side per-request<br/>in<br/>RbacGate and a rejected write surfaces only as a 401/403<br/>after the fact, not as<br/>pre-emptive UI disablement of non-power-user fields tied<br/>to WriteGraph/Admin
+    Note over Row: DOC-DRIFT. docs/BASELINE-architecture.md:390 cites the<br/>structural default at<br/>rbac_gate.rs:122-128 - public_reads_enabled is now at<br/>src/middleware/rbac_gate.rs:135-141 with its doc at<br/>:130-134, pushed down by the routed_path helper added<br/>above it.<br/>DOC-DRIFT. docs/BASELINE-architecture.md:386-395 documents<br/>server RBAC<br/>posture only. It makes no claim the client UI reflects<br/>role — none of the governing docs<br/>claim client-side role gating exists, matching what was<br/>found here
 
-    Note over Row,Ctl: server posture (not client-enforced). structural default<br/>RBAC_PUBLIC_READS=false src/middleware/rbac_gate.rs:141<br/>unwrap_or(false), but<br/>docker-compose.unified.yml:150 sets RBAC_PUBLIC_READS=1 in<br/>the dev/unified compose<br/>service. An unassigned authenticated pubkey resolves to<br/>Editor via<br/>UserRole::default_authenticated()<br/>src/models/rbac.rs:68-70,<br/>src/services/role_store.rs:188,196-198, a default the<br/>compose sets to editor (RBAC_DEFAULT_ROLE,<br/>docker-compose.unified.yml:158) — see<br/>docs/BASELINE-architecture.md:378-384
+    Note over Row,Ctl: server posture (not client-enforced). structural default<br/>RBAC_PUBLIC_READS=false src/middleware/rbac_gate.rs:141<br/>unwrap_or(false), but<br/>docker-compose.unified.yml:150 sets RBAC_PUBLIC_READS=1 in<br/>the dev/unified compose<br/>service. An unassigned authenticated pubkey resolves to<br/>Editor via<br/>UserRole::default_authenticated()<br/>src/models/rbac.rs:68-70,<br/>src/services/role_store.rs:188,196-198, a default the<br/>compose sets to editor (RBAC_DEFAULT_ROLE,<br/>docker-compose.unified.yml:158) — see<br/>docs/BASELINE-architecture.md:386-392
     Note over SRV: INVARIANT the gate classifies routed_path(req), which is<br/>req.match_info().as_str(), the percent-decoded path the<br/>router matches, not the raw req.path(). Classifying the<br/>raw path let /api/%73ettings route to the settings<br/>handlers under the graph-write level and /api/%61dmin skip<br/>the Admin rule (ER, 2026-10-18 security review).<br/>src/middleware/rbac_gate.rs:69-71, :262
-    Note over Row,Ctl: DOC-DRIFT: docs/BASELINE-architecture.md:382 still cites<br/>docker-compose.unified.yml:93 for RBAC_PUBLIC_READS=1 and<br/>:94 (line 273) for<br/>RBAC_ALLOW_OWNERLESS=1. The block has since moved<br/>repeatedly - ADR-2108 to :99/:100,<br/>ADR-2114's corpus-source env additions to :106/:107, and<br/>the System One shared block and VISIONCLAW_JEV_* env (compose :2-25, ADR-2148 amendment 2026-10-30) and further additions above it to :132/:133 at 010e110, then to :150/:151 at this stamp -<br/>the citations were<br/>never re-anchored. The posture is unchanged, the citations<br/>are not.<br/>docker-compose.unified.yml:150, :151
+    Note over Row,Ctl: DOC-DRIFT: docs/BASELINE-architecture.md:390 still cites<br/>docker-compose.unified.yml:93 for RBAC_PUBLIC_READS=1 and<br/>:94 (line 273) for<br/>RBAC_ALLOW_OWNERLESS=1. The block has since moved<br/>repeatedly - ADR-2108 to :99/:100,<br/>ADR-2114's corpus-source env additions to :106/:107, and<br/>the System One shared block and VISIONCLAW_JEV_* env (compose :2-25, ADR-2148 amendment 2026-10-30) and further additions above it to :132/:133 at 010e110, then to :150/:151 at this stamp -<br/>the citations were<br/>never re-anchored. The posture is unchanged, the citations<br/>are not.<br/>docker-compose.unified.yml:150, :151
     Note over Row,Ctl: DIVERGENCE. compose ships public reads open and<br/>unassigned-pubkey-is-Editor by default, while the Rust<br/>struct-level default is<br/>fail-closed (no public reads) — two different postures<br/>depending whether you read the<br/>binary default or the shipped compose env
 ```
 
@@ -441,7 +444,7 @@ classDiagram
     SimpleNostrUser --> WebIdUrl : bootstraps did-nostr issuer for
     PasskeyCredentialId --> LocalPrivateKeyMaterial : PRF output HKDF-derives
 
-    note for SimpleNostrUser "DOC-DRIFT-adjacent co-storage risk. The taxonomy makes the owner pubkey 64-char<br/>lowercase hex (IDENTIFIER-taxonomy.md:60) and npub display-only (IDENTIFIER-taxonomy.md:113-114), yet<br/>nostr_user persists BOTH together. Not a breach - invariant 1 scopes hex-canonical to persisted URN, DID<br/>and ACL entries (IDENTIFIER-taxonomy.md:230-231), not a browser-local UI cache - but it is exactly the<br/>mixing pattern the taxonomy warns about (IDENTIFIER-taxonomy.md:196-199)."
+    note for SimpleNostrUser "DOC-DRIFT-adjacent co-storage risk. The taxonomy makes the owner pubkey 64-char<br/>lowercase hex (IDENTIFIER-taxonomy.md:60) and npub display-only (IDENTIFIER-taxonomy.md:113-114), yet<br/>nostr_user persists BOTH together. Not a breach - invariant 1 scopes hex-canonical to persisted URN, DID<br/>and ACL entries (IDENTIFIER-taxonomy.md:239-240), not a browser-local UI cache - but it is exactly the<br/>mixing pattern the taxonomy warns about (IDENTIFIER-taxonomy.md:205-208)."
     note for LegacySessionBearer "DOC-DRIFT-adjacent. ADR-2009 lists authInterceptor, restClient, endpoints,<br/>ldpClient and contextLoader as client dependents of this realm, but none of them<br/>builds an X-Nostr-Token header. They emit only Bearer dev-session-token or a<br/>NIP-98 Nostr token. Verified by reading every cited client file in this diagram<br/>set. ADR-2009 itself now records the realm as opt-in, default off."
 ```
 

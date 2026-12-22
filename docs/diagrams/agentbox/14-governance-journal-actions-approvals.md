@@ -78,6 +78,7 @@ sources:
   - ../project/agentbox/scripts/dream-forum-suggestions.mjs
   - ../project/agentbox/docs/adr/ADR-2122-role-service-accounts-run-secrets-and-the-identity-port.md
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (none): Stratum has no agent action pipeline or execution journal; operator approval covers only applications and egress destinations (Stratum's `docs/diagrams/work/01-applications-installations-grants.md`, WK-01), and the nearest record is the controller's hash-chained audit log (`docs/diagrams/node/04-durable-state.md`, ND-04)."
 ---
 
 ## AB-14.1 Governance plane — surfaces that reach the decision point vs surfaces that miss it

@@ -19,7 +19,8 @@ Framework for systematic regulation of agent behaviour through paired feedforwar
 | Template schema | `schemas/harness-template.schema.json` | JSON Schema for harness template validation |
 | Canonical templates | `templates/*.json` | 4 topology-specific guide-sensor bundles |
 | Pairing audit | `../../scripts/harness-audit.sh` | Automated pairing ratio **and source-backing** calculation |
-| Fitness gates CI | `../../.github/workflows/harness-fitness-gates.yml` | CI workflow for merge-time template JSON validation |
+| Gates, and what a green run means | [gates.md](gates.md) | Every gate: what it guards, what it needs, what it does when that is absent, whether CI runs it |
+| Fitness gates CI | `../../.github/workflows/harness-fitness-gates.yml` | CI fitness gates: harness audit, template schemas and fixture parity, release manifest, gate suites, ontomark pins and the open-work register |
 
 ## Quick Start
 
@@ -41,7 +42,7 @@ jq empty docs/engineering/templates/*.json && echo "All templates valid"
 - **Pairing** — binding between a guide and its validating sensor
 - **Harness template** — declarative bundle of guides + sensors + pairings per topology
 - **Fitness gate** — computational sensor promoted to a blocking CI check
-- **`source_status`** — per-control honesty flag: `present` (source resolves to real code today) or `planned` (declared but not yet implemented). `harness-audit.sh` reports paired-ratio and source-backed-ratio separately so a template cannot look complete while citing sources that do not exist.
+- **`source_status`** — per-control honesty flag: `present` (source resolves to real code today), `planned` (declared but not yet implemented) or `retired` (the source went with a retired component). `harness-audit.sh` reports paired-ratio and source-backed-ratio separately so a template cannot look complete while citing sources that do not exist.
 
 ## Tooling honesty
 

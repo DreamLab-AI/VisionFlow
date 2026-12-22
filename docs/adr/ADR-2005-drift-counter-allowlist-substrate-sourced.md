@@ -148,3 +148,7 @@ Governed paths changed: `scripts/drift-counter/allowlist.json`,
 `tests/gates/drift-counter.test.sh` (new), and the seven corrected figures in
 `README.md`, `docs/ecosystem-map.md`, `docs/PRD-website.md`,
 `website/static/index.html`.
+
+## Correction note — 2026-12-21
+
+The decision above says CI fetches its truth sources by checking out Agentbox beside the canon. Agentbox is private and retired, and no workflow checks it out any more (`37c338a`). The Agentbox figures are frozen in `scripts/drift-counter/allowlist.json` (`source_pin.frozen_truth`) at their pin, and CI compares canon with those. Do not restore the checkout.

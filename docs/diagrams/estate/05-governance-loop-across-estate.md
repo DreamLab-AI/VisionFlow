@@ -54,9 +54,11 @@ sources:
   - ../dream-engine/docs/adr/ADR-DE-006-automerge-is-an-option.md
   - ../dream-engine/docs/adr/ADR-DE-007-a-night-is-identified-by-its-directory.md
   - ../project/agentbox/docs/adr/ADR-2122-role-service-accounts-run-secrets-and-the-identity-port.md
+frozen: "2026-12-20. Agentbox, which carried most of this loop, is retired; this topic records the human-approval loop at its stamped commits and is no longer re-stamped. Current equivalent: ES-23 (estate/23-governed-change-across-the-estate.md), which redraws the forum-signed path, VisionClaw's REST decide routes and Stratum's absent part at current heads."
 verified_commit: {dream-engine: 881075377625a9e20e69e9137f679506e93f4b68, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, visionflow: 3ae784ed0b547b562e1f94d017996f8ad197f5cb, nostr-rust-forum: 4a73a7a94bfb4d92fea03f04926cccd38c14e9af, dreamlab-ai-website: e255b2b113ee47d58a0c872c6b4702afc62a46e5}
 ---
 ## ES-05.2 Wire fields and exact response binding
+> **Superseded** by ES-23.2 at a33927b (frozen at 4900ec6).
 ```mermaid
 classDiagram
     class ActionRequest {
@@ -84,6 +86,7 @@ classDiagram
 ```
 
 ## ES-05.6 Mutation-owner acknowledgement and replay refusal
+> **Superseded** by ES-23.9 at 3eb8575 (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     participant Bridge as broker-bridge.js:435 decide route
@@ -108,6 +111,7 @@ sequenceDiagram
 ```
 
 ## ES-05.7 Governed ontology elevation — dry-run gate, then federated over Nostr
+> **Superseded** by ES-23.9 at 3eb8575 (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -154,6 +158,7 @@ sequenceDiagram
 **Open:** after the card is signed and published, `elevation-publisher.js` can compute an advisory evidence-quality signal (four questions, bound to the request digest) and return it beside the publish result, behind `AGENTBOX_JEV_GOVERNANCE_RUBRIC`, off by default; the module's own header says the signal runs after the card is built, writes only to a sidecar and carries `authority: none` (`../project/agentbox/management-api/lib/elevation-publisher.js:248-257`, `../project/agentbox/management-api/lib/governance-evidence-rubric.js:21-28`). The manifest now enables it (`governance_rubric = true` under `[system_one.consumers]`, boot-projected and baked on rebuild, so staged rather than live, `../project/agentbox/agentbox.toml:955-956`, `../project/agentbox/agentbox.toml:971`); its local-only gate is now the env flag `AGENTBOX_JEV_GOVERNANCE_RUBRIC_LOCAL_ONLY`, off unless `[system_one].local_only` names the consumer, so once activated the card text reaches the selected backend, TypeSafe by default (`../project/agentbox/management-api/lib/governance-evidence-rubric.js:118`).
 
 ## ES-05.8 Approval, dispatch and application remain distinct
+> **Superseded** by ES-23.2 at a33927b (frozen at 59b1aca).
 ```mermaid
 stateDiagram-v2
     [*] --> Requested
@@ -175,6 +180,7 @@ stateDiagram-v2
 ```
 
 ## ES-05.9 Mandate and receipt — the durable authority artefacts
+> **Superseded** by ES-23.9 at 3eb8575 (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -214,6 +220,7 @@ sequenceDiagram
 **Drift (corrected at agentbox c57d9c0):** the panel used to say `idempotencyKey` makes a retried decision unable to double-spend. The minter only derives a deterministic URN from its inputs and returns it (`../project/agentbox/management-api/lib/receipt-minter.js:33-34`, `:45-56`); it keeps no record and refuses nothing, so replay safety rests on whichever consumer dedupes on that URN.
 
 ## ES-05.10 Remaining governance boundaries after execution closeout
+> **Superseded** by ES-23.1 at a33927b (frozen at 59b1aca).
 ```mermaid
 flowchart TB
     Local["Implemented local guards and receipts"] --> AB["Agentbox operation/request binding<br/>durable broker received/outcome records"]
@@ -230,6 +237,7 @@ flowchart TB
 ```
 
 ## ES-05.11 Journal coverage is route-specific
+> **Superseded** by ES-23.9 at 3eb8575 (frozen at 59b1aca).
 
 ```mermaid
 flowchart LR
@@ -246,6 +254,7 @@ flowchart LR
 Grounded in Agentbox `management-api/lib/action-plane.js`, `routes/tasks.js` and, since ADR-2071 Phase 1, `routes/exec-record.js`; broader governance routes retain their individual contracts. A working task-spawn journal does not establish complete mediation of shell commands or nightly egress. See [audit](../../estate-review/2026-09-07-agentbox-audit.md).
 
 ## ES-05.12 The augmentation conditions — one canon decision landing in four repositories
+> **Superseded** by ES-23.6 at 3eb8575 (frozen at 59b1aca).
 ```mermaid
 flowchart TB
     CANON["THE SOURCE — VisionFlow canon adopts the six augmentation<br/>conditions as the audit lens for every surface where a human<br/>decides on an agent's behalf<br/>docs/adr/ADR-2010-augmentation-conditions-are-the-canon-audit-lens.md:26"]
@@ -275,6 +284,7 @@ flowchart TB
 ```
 
 ## ES-05.13 The rationale gate — a predicate that refuses, on both the host core and the relay
+> **Superseded** by ES-23.4 at 9b551c1 (frozen at 4900ec6).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -318,6 +328,7 @@ sequenceDiagram
 ```
 
 ## ES-05.14 Where each record of the loop stands on 2 October, and the correlation fix that let a UI decision land
+> **Superseded** by ES-23.6 at 3eb8575 (frozen at 4a73a7a).
 
 **What it shows.** The governance loop's records by activation state at the stamped revisions, and the
 forum relay defect that sat between the human's decision and every downstream receipt: until `a5b809e`
@@ -366,6 +377,7 @@ flowchart TB
 The former drift on the FR3.2 client read is closed: forum ADR-2011 now records it on the edge with kit `341c5d2` (`../nostr-rust-forum/docs/adr/ADR-2011-operator-task-properties-set-the-escalation-boundary.md:209`), and the Workers deploy now pins kit `fd311930`, tag `v1.0.0-beta.21-rc.3` and a descendant of the earlier pin `6064622d` (`../dreamlab-ai-website/.github/workflows/workers-deploy.yml:45`). The earlier drift, a deploy pin behind a forum main that was already fixed for RUSTSEC-2026-0387, stays closed; the repository does not show what production runs. Separately, the relay worker's advisory System One triage (`JEV_TRIAGE`, `../nostr-rust-forum/crates/nostr-bbs-relay-worker/wrangler.toml:11`, errors retain the existing result) now calls TypeSafe directly with `JEV_ENDPOINT` `https://api.typesafe.ai/v1/systemone` and the `TYPESAFE_API_KEY` Worker secret (`../nostr-rust-forum/crates/nostr-bbs-relay-worker/wrangler.toml:12-14`), live now, and the deploy refuses to proceed without that secret (`../dreamlab-ai-website/.github/workflows/workers-deploy.yml:288-300`).
 
 ## ES-05.15 Who signs which governance kind, and what the agentbox identity port will never sign
+> **Superseded** by ES-23.5 at 9b551c1 (frozen at 59b1aca).
 
 ```mermaid
 flowchart TB
@@ -389,11 +401,12 @@ flowchart TB
 
 **Invariant (under role_isolation):** the agentbox identity port refuses to load any ACL that grants a human-decision kind (31403-31405), 31401 or a graduation (38414), and grants 31400, 31402 and kind 5 only to a key declared `agent_governance` on `forum_event` or `governance_event` alone, so no container caller can obtain a human-decision signature from it (`../project/agentbox/services/nostr-pod-bridge/src/identity_port/acl.rs:89-91`, `../project/agentbox/services/nostr-pod-bridge/src/identity_port/acl.rs:102`, `../project/agentbox/services/nostr-pod-bridge/src/identity_port/acl.rs:322-349`).
 
-**Open (identity port vs the dream governance panel):** RESOLVED at agentbox 720e0d89 — the dream engine now publishes its 31400 panel and 31402 cases through the identity port when role isolation is on: `load_key` asks the port for the `agent_governance` alias and signs with the `governance_event` operation (`../project/agentbox/services/dream-engine/src/governance.rs:922-930`, `../project/agentbox/services/dream-engine/src/relay.rs:138-142`, `../project/agentbox/services/dream-engine/src/relay.rs:150-168`), and the ACL now declares that key and grants the devuser caller `governance_event` for kinds 31400, 31402 and 5 (`../project/agentbox/config/custody/identity-port-acl.json:39-44`, `../project/agentbox/config/custody/identity-port-acl.json:54`). The owner decision of 2026-10-18 stands (`../project/agentbox/docs/adr/ADR-2122-role-service-accounts-run-secrets-and-the-identity-port.md:722-727`). What remains open is provisioning, not code: the key is optional and must be independently provisioned and admitted by the operator before use (`../project/agentbox/config/custody/identity-port-acl.json:16`). Doc drift: the ADR still says nothing is live and grants only `forum_event` (`../project/agentbox/docs/adr/ADR-2122-role-service-accounts-run-secrets-and-the-identity-port.md:729`), the dream engine's module header still names JunkieJarvis as the signer (`../project/agentbox/services/dream-engine/src/governance.rs:9-10`), and the ADR's W3b row still lists dream-engine as a consumer to cut over (`../project/agentbox/docs/adr/ADR-2122-role-service-accounts-run-secrets-and-the-identity-port.md:330-331`).
+**Open (identity port vs the dream governance panel):** resolved at agentbox 720e0d89 — the dream engine now publishes its 31400 panel and 31402 cases through the identity port when role isolation is on: `load_key` asks the port for the `agent_governance` alias and signs with the `governance_event` operation (`../project/agentbox/services/dream-engine/src/governance.rs:922-930`, `../project/agentbox/services/dream-engine/src/relay.rs:138-142`, `../project/agentbox/services/dream-engine/src/relay.rs:150-168`), and the ACL now declares that key and grants the devuser caller `governance_event` for kinds 31400, 31402 and 5 (`../project/agentbox/config/custody/identity-port-acl.json:39-44`, `../project/agentbox/config/custody/identity-port-acl.json:54`). The owner decision of 2026-10-18 stands (`../project/agentbox/docs/adr/ADR-2122-role-service-accounts-run-secrets-and-the-identity-port.md:722-727`). What remains open is provisioning, not code: the key is optional and must be independently provisioned and admitted by the operator before use (`../project/agentbox/config/custody/identity-port-acl.json:16`). Doc drift: the ADR still says nothing is live and grants only `forum_event` (`../project/agentbox/docs/adr/ADR-2122-role-service-accounts-run-secrets-and-the-identity-port.md:729`), the dream engine's module header still names JunkieJarvis as the signer (`../project/agentbox/services/dream-engine/src/governance.rs:9-10`), and the ADR's W3b row still lists dream-engine as a consumer to cut over (`../project/agentbox/docs/adr/ADR-2122-role-service-accounts-run-secrets-and-the-identity-port.md:330-331`).
 
 **Drift (resolved 2026-10-03, Q15):** the relay allowlist used to call `b4165401…` the visionclaw-server governance publisher; it now records it as the operator's NIP-07 signer for 31403 decisions, with visionclaw-server signing 31402 as the house key (`../project/agentbox/agentbox.toml:160`). Resolved in the manifest's wording only; the verifier set is unchanged.
 
 ## ES-05.16 The dream engine's two human gates after the extraction
+> **Superseded** by ES-23.9 at 3eb8575 (frozen at 59b1aca).
 
 ```mermaid
 flowchart TB

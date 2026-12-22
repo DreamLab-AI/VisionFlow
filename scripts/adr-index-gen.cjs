@@ -211,6 +211,12 @@ function main() {
     md += `| ${link} | ${esc(f.title)} | ${esc(f.date)} | ${esc(f.decision_status)} | ${esc(f.implementation_status)} | ${esc(f.activation_status)} | ${esc(listCell(f.supersedes))} | ${esc(listCell(f.superseded_by))} | ${esc(f.owner)} | ${esc(f.repo)} |\n`;
   }
 
+  // A tree with no records is not a valid ledger: it used to print
+  // "ok: 0 ADR(s) valid" and exit 0 (r5 sweep, 2026-12-21).
+  if (!rows.length) {
+    console.error(`error: no ADR records found under ${dir}; an empty ledger is refused, not read as valid`);
+    process.exit(1);
+  }
   const outPath = path.join(dir, 'README.md');
   if (check) {
     console.log(`ok: ${rows.length} ADR(s) valid (--check, README not written)`);

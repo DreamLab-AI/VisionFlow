@@ -35,12 +35,13 @@ sources:
   - ../project/src/actors/agent_demo_director.rs
   - ../project/src/handlers/api_handler/agents_demo.rs
   - ../project/src/main.rs
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-This topic maps how VisionClaw reaches the agent estate: the legacy MCP-TCP poller, the MCP relay and multi-MCP discovery sockets, the Management API monitor, the task orchestrator, the agent visualisation streams, and the `/wss/agent-events` ingest with its provenance. At ec785afa9 `inject_mock_agents` picks its edge targets from the caller's own view of the graph. Otherwise only cited line positions moved.
+This topic maps how VisionClaw reaches the agent estate: the legacy MCP-TCP poller, the MCP relay and multi-MCP discovery sockets, the Management API monitor, the task orchestrator, the agent visualisation streams, and the `/wss/agent-events` ingest with its provenance. At ec785afa9 `inject_mock_agents` picks its edge targets from the caller's own view of the graph. Otherwise only cited line positions moved. Re-read at a33927b16 (local `main`): citations re-anchored and no VisionClaw behaviour drawn here changed. Agentbox, whose services every peer on this page was, is retired and Stratum is now the agent runtime, so each panel that reaches one now carries an `EXTERNAL` note, and a debt records the defaults that still name Agentbox hosts.
 
 ## For the business
 
@@ -48,10 +49,12 @@ Agents working in the background show up in the graph as live participants, with
 
 ## VC-27.1 BotsClient — legacy `:9500` MCP-TCP poller (superseded path)
 
+> **Superseded** by ET-11.3 at 57e2960 (frozen at 3105227a63aa).
+
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Caller as AppState boot task<br/>src/app_state.rs:1149, with_graph_service() bots_client.rs:138
+    participant Caller as AppState boot task<br/>src/app_state.rs:1165, with_graph_service() bots_client.rs:138
     participant BC as BotsClient<br/>src/services/bots_client.rs:108
     participant MCP as McpTcpClient<br/>utils/mcp_tcp_client.rs:24, test_connection() :778,<br/>initialize_session() :791, query_agent_list() :293
     participant GSS as GraphServiceSupervisor<br/>actors/graph_service_supervisor.rs:421
@@ -79,10 +82,11 @@ sequenceDiagram
             end
         end
     end
-    Note over BC,MCP: RESOLVED ADR-2088 (estate) - get_status() misreported on THREE axes, not one: host<br/>"agentic-workstation", port 9090 and an unconditional connected=true. It now reports<br/>self.mcp_client.host/.port (:244-245, values resolved in BotsClient::new() :120-126) and a real<br/>AtomicBool connection state (:239,243) set from the actual test_connection() outcome (:153,166,171).<br/>Two tokio tests cover it (:312,337).
-    Note over Caller,MCP: agent_events/ingest.rs:16-20 marks this port-9500 snapshot path<br/>as untouched by design (not legacy/deprecated) - agent_action events use a separate /wss/agent-events ingest (see VC-27.13, RESOLVED ADR-2084)
-    Note over Caller,BC: TENSION: the heading says superseded, but AppState starts this poll at boot (D1, PRD-023 WP-2,<br/>app_state.rs:1138-1149, retry backoff 5/15/60/300s :1146) and ingest.rs:16-20 calls it not deprecated<br/>and the sole agent-state snapshot source. It is legacy-shaped, not retired.
+    Note over BC,MCP: Resolved ADR-2088 (estate) - get_status() misreported on THREE axes, not one: host<br/>"agentic-workstation", port 9090 and an unconditional connected=true. It now reports<br/>self.mcp_client.host/.port (:244-245, values resolved in BotsClient::new() :120-126) and a real<br/>AtomicBool connection state (:239,243) set from the actual test_connection() outcome (:153,166,171).<br/>Two tokio tests cover it (:312,337).
+    Note over Caller,MCP: agent_events/ingest.rs:16-20 marks this port-9500 snapshot path<br/>as untouched by design (not legacy/deprecated) - agent_action events use a separate /wss/agent-events ingest (see VC-27.13, Resolved ADR-2084)
+    Note over Caller,BC: TENSION: the heading says superseded, but AppState starts this poll at boot (D1, PRD-023 WP-2,<br/>app_state.rs:1154-1165, retry backoff 5/15/60/300s :1162) and ingest.rs:16-20 calls it not deprecated<br/>and the sole agent-state snapshot source. It is legacy-shaped, not retired.
     Note over MCP: DOC-DRIFT (audit-rust.md correction, gap #2): a SECOND file also named mcp_tcp_client.rs<br/>exists at src/client/mcp_tcp_client.rs, defining McpTelemetryClient (struct src/client/mcp_tcp_client.rs:10,<br/>impl :17). grep confirms it is dead - src/client/mod.rs:1,3 declares and re-exports it but nothing else in<br/>src/ constructs or calls it. The live MCP-TCP hop is exclusively utils/mcp_tcp_client.rs::McpTcpClient<br/>shown above (used by bots_client.rs, ontology_class_index.rs, multi_mcp_agent_discovery.rs,<br/>the analytics anomaly/clustering handlers and bin/test_mcp_connection.rs)
+    Note over Caller: EXTERNAL: the agent services this path reaches were Agentbox services, drawn here at their Agentbox-era defaults.<br/>Agentbox is retired, Stratum is now the agent runtime, and the default hosts named here are not part of it (not re-read)
 ```
 
 ## VC-27.2 McpRelayManager — multi-agent-container lifecycle via docker exec
@@ -121,6 +125,7 @@ sequenceDiagram
     Note over HH,CB: DEBT: every caller builds a fresh McpRelayManager (consolidated_health_handler.rs:239, :460), so the breaker<br/>never sees a second request and its thresholds (mcp_relay_manager.rs:43-51) cannot trip - the start path bypasses it<br/>anyway (mcp_relay_manager.rs:171). std::thread::sleep (mcp_relay_manager.rs:194) blocks an executor thread for 2s.
     Note over MRM,Docker: DEBT: ensure_mcp_ready() (mcp_relay_manager.rs:280-292) and start_health_monitoring() (:237-260,<br/>30s loop :241) have no caller in src/ at this revision: the 30s background health loop never runs.
     Note over MRM,CB: INVARIANT: CircuitBreakerConfig failure_rate_threshold=0.5, success_threshold=2,<br/>half_open_max_requests=3, minimum_request_threshold=5 (mcp_relay_manager.rs:43-51)
+    Note over HH: EXTERNAL: the agent services this path reaches were Agentbox services, drawn here at their Agentbox-era defaults.<br/>Agentbox is retired, Stratum is now the agent runtime, and the default hosts named here are not part of it (not re-read)
 ```
 
 ## VC-27.3 MCPRelayActor — `/ws/mcp-relay` session lifecycle (connect/retry/teardown)
@@ -172,9 +177,12 @@ sequenceDiagram
     A->>A: ctx.stop() - :424
     A->>A: stopped() logs - :255-257
     Note over A,O: DEBT: is_orchestrator_healthy is only ever set true (mcp_relay_handler.rs:73,302), so the "unhealthy" branches<br/>(:333,390) are unreachable. When the orchestrator stream closes or errors (:141-143, :167-171) the loop ends<br/>without clearing orchestrator_tx or scheduling a retry: later client sends go to a dead sink and only log the failure (:361-368).
+    Note over Client: EXTERNAL: the agent services this path reaches were Agentbox services, drawn here at their Agentbox-era defaults.<br/>Agentbox is retired, Stratum is now the agent runtime, and the default hosts named here are not part of it (not re-read)
 ```
 
 ## VC-27.4 MultiMcpAgentDiscovery — per-server agent + tool discovery, polled only while a socket is attached
+
+> **Superseded** by ET-11.3 at 57e2960 (frozen at 3105227a63aa).
 
 ```mermaid
 sequenceDiagram
@@ -185,8 +193,8 @@ sequenceDiagram
     participant RS as ruv-swarm server<br/>host=RUV_SWARM_HOST port=RUV_SWARM_PORT default 9501 (:237-241)
     participant DAA as daa server<br/>host=DAA_HOST port=DAA_PORT default 9502 (:254-258)
 
-    Note over Sync,D: DOC-DRIFT (RESOLVED 2026-10-12, project 6a1a74b8b/4f4345503) - this diagram used to show start_discovery() driven by an unnamed Caller, because nothing constructed the service.<br/>AppState::new now builds it and runs initialize_default_servers (src/app_state.rs:1134-1136), and every /multi-mcp/ws socket attaches and calls sync_running (VC-05.13)
-    Sync->>D: initialize_default_servers() once at boot - :212-270 (called at src/app_state.rs:1136)
+    Note over Sync,D: DOC-DRIFT (Resolved 2026-10-12, project 6a1a74b8b/4f4345503) - this diagram used to show start_discovery() driven by an unnamed Caller, because nothing constructed the service.<br/>AppState::new now builds it and runs initialize_default_servers (src/app_state.rs:1150-1152), and every /multi-mcp/ws socket attaches and calls sync_running (VC-05.13)
+    Sync->>D: initialize_default_servers() once at boot - :212-270 (called at src/app_state.rs:1152)
     D->>D: insert claude-flow :215-230 (enabled :225), ruv-swarm :232-247 (enabled only if env_configured :242), daa :249-264 (enabled only if env_configured :259) - env_configured :134-137
     Sync->>D: attach() :170 and detach() :175 move the subscriber count synchronously, sync_running :184-193 starts or stops the loop to match
     D->>D: start_discovery :298 - epoch bumped :307, wake notified :308, so a quick restart leaves one loop
@@ -207,13 +215,14 @@ sequenceDiagram
         D->>D: cycles += 1 :413, epoch recheck :417, then select between sleep(sleep_ms) and wake - :425-428
     end
     D->>D: stop_discovery :437-450 - running=false, epoch bumped :441, caches cleared :446-448
-    Note over D,CF: RESOLVED ADR-2083 (estate) - WIRED, not removed: the per-server values are deliberate, so the<br/>loop now sleeps the minimum interval across ENABLED servers (select_discovery_interval_ms :46, called :333), with a named<br/>MIN_DISCOVERY_INTERVAL_MS floor so a misconfigured 0 cannot spin it, and a named fallback when no server is<br/>enabled. The flat 1000ms sleep is gone (:425-428).
+    Note over D,CF: Resolved ADR-2083 (estate) - WIRED, not removed: the per-server values are deliberate, so the<br/>loop now sleeps the minimum interval across ENABLED servers (select_discovery_interval_ms :46, called :333), with a named<br/>MIN_DISCOVERY_INTERVAL_MS floor so a misconfigured 0 cannot spin it, and a named fallback when no server is<br/>enabled. The flat 1000ms sleep is gone (:425-428).
     Note over CF,DAA: supported_tools fallback differs per server when query_server_info fails:<br/>claude-flow=[agent_list,swarm_status,server_info] (multi_mcp_agent_discovery.rs:523-527),<br/>ruv-swarm (:614) and daa (:707) each have their own equivalent fallback list in their own discover_*_agents function
     rect rgb(255,235,235)
     Note over D,DAA: OPEN: ruv-swarm and daa have no confirmed endpoint in this estate and stay disabled unless RUV_SWARM_* or DAA_* are set (:242, :259).<br/>None of this was observed against a live claude-flow hub
-    Note over D,DAA: RESOLVED 2026-10-12 (project 9f98e3787): discovery now resolves the claude-flow host as BotsClient does (CLAUDE_FLOW_HOST, then MCP_HOST, then multi-agent-container), so both pollers target the same host on port 9500. The host is resolved by claude_flow_host (multi_mcp_agent_discovery.rs:144-148, used at :220) in the same order as bots_client.rs:120-122, so the old localhost fallback is gone.
+    Note over D,DAA: Resolved 2026-10-12 (project 9f98e3787): discovery now resolves the claude-flow host as BotsClient does (CLAUDE_FLOW_HOST, then MCP_HOST, then multi-agent-container), so both pollers target the same host on port 9500. The host is resolved by claude_flow_host (multi_mcp_agent_discovery.rs:144-148, used at :220) in the same order as bots_client.rs:120-122, so the old localhost fallback is gone.
     Note over D,DAA: DEBT: DiscoveryStats total_discoveries :91, total_agents_discovered :94, servers_online :97 and servers_offline :98 are declared but never written<br/>by this loop, which updates only successful_discoveries :367, failed_discoveries :383 and last_discovery_time :368<br/>The WS frame no longer reads those stored fields: build_discovery_frame derives total_discoveries as successful+failed, total_agents_discovered as agents.len() and servers_online/offline from the frame's own server list (multi_mcp_websocket_handler.rs:393-402)
     end
+    Note over Sync: EXTERNAL: the agent services this path reaches were Agentbox services, drawn here at their Agentbox-era defaults.<br/>Agentbox is retired, Stratum is now the agent runtime, and the default hosts named here are not part of it (not re-read)
 ```
 
 ## VC-27.5 MultiMcpVisualizationWs — `/multi-mcp/ws` session and opcodes
@@ -342,15 +351,17 @@ classDiagram
 
 ## VC-27.7 AgentMonitorActor — Management API poll loop and debounce
 
+> **Superseded** by ET-11.3 at 57e2960 (frozen at 3105227a63aa).
+
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Sup as AppState::new<br/>src/app_state.rs:1103
+    participant Sup as AppState::new<br/>src/app_state.rs:1119
     participant AM as AgentMonitorActor<br/>src/actors/agent_monitor_actor.rs:199-235 (struct), new() :279-346
     participant MAC as ManagementApiClient<br/>host=MANAGEMENT_API_HOST default agentic-workstation, port=MANAGEMENT_API_PORT default 9090 (agent_monitor_actor.rs:285-290)
     participant GSS as GraphServiceSupervisor
 
-    Sup->>AM: AgentMonitorActor::new(..).start() - app_state.rs:1103
+    Sup->>AM: AgentMonitorActor::new(..).start() - app_state.rs:1119
     AM->>AM: started() - is_connected=true, do_send(InitializeActor) - agent_monitor_actor.rs:494-501
     AM->>AM: handle(InitializeActor) - run_later(100ms) poll_agent_statuses + schedule_next_poll - agent_monitor_actor.rs:511-522
     loop self-rescheduling poll (schedule_next_poll, agent_monitor_actor.rs:466-472)
@@ -385,9 +396,14 @@ sequenceDiagram
     Note over AM,GSS: DIVERGENCE (roster-clobber fix): an empty Management API poll is "no information"<br/>not "all agents died" - only a confirmed 2nd consecutive empty poll clears the graph (agent_monitor_actor.rs:225-230, :143-197)
     Note over MAC: ManagementApiClient endpoints map failures onto NetworkError (transport), ApiError(body,status) (non-2xx)<br/>and DeserializationError (bad body) - e.g. list_tasks management_api_client.rs:366-393, stop_task :435-460,<br/>create_brief :493-546. health_check (:646-657) is the exception: GET /health collapses to Ok(status==200).<br/>The Timeout variant (:167) is declared but no endpoint constructs it.
     Note over AM,MAC: ADR-2094: AgentMonitorActor::new validates MANAGEMENT_API_KEY through the SAME<br/>validate_security_env_vars AppState::new calls (app_state.rs:78-170, pub(crate) so there is one policy,<br/>not a laxer copy) - fail-closed by default (panics without a valid key, agent_monitor_actor.rs:313-323),<br/>except an ALLOW_INSECURE_DEFAULTS-gated dev/debug build instead disables the client (Option::None, never<br/>an empty-string key) rather than aborting boot (:301-312) - a disabled client skips every poll (:353-359)
+    Note over Sup: EXTERNAL: the agent services this path reaches were Agentbox services, drawn here at their Agentbox-era defaults.<br/>Agentbox is retired, Stratum is now the agent runtime, and the default hosts named here are not part of it (not re-read)
 ```
 
+**Debt:** the agent-side defaults still name Agentbox hosts: `MANAGEMENT_API_HOST` falls back to `agentic-workstation` port 9090 (`src/actors/agent_monitor_actor.rs:285-290`) and the MCP-TCP client to `multi-agent-container` port 9500 (`src/client/mcp_tcp_client.rs:28`). Agentbox is retired and Stratum, the agent runtime now, provides neither host, so with these defaults the pollers find no peer. The effect at runtime (failing polls and degraded health rather than a crash) is inferred, not run. Close it by pointing the defaults at the Stratum equivalents or removing the pollers, under a record that retires the Agentbox clauses of ADR-2084 and ADR-2085.
+
 ## VC-27.8 TaskOrchestratorActor — CreateTask/Interrupt/Drain message handlers
+
+> **Superseded** by ET-11.3 at 57e2960 (frozen at 3105227a63aa).
 
 ```mermaid
 sequenceDiagram
@@ -546,6 +562,7 @@ sequenceDiagram
     Note over Ws,Hub: RESOLVED ADR-2084: ingest.rs module doc (ingest.rs:16-20) once carried stale framing about<br/>this socket relationship to the legacy port-9500 bots_client snapshot path (VC-27.1) - the doc now correctly<br/>states that path is untouched by design (state snapshots, polled every 2s) while this socket carries the<br/>disjoint agent_action payload - no replacement for the port-9500 path exists yet
     Note over AB,H: TENSION: the ?token= query carrier is accepted here in every build (ingest.rs:267-271), while /ws/mcp-relay<br/>compiles it out of release builds under ADR-2058 (mcp_relay_handler.rs:496-505, VC-27.3). The insecure-default<br/>escape is compiled out of release (ingest.rs:64-68), so this is a log-leak exposure, not an auth bypass.
     Note over Prov: SECURITY: ProvenanceStatus::Attributed means a well-formed pubkey was asserted,<br/>NOT that a signature was verified - the wire carries no sig field (provenance.rs:29-38)
+    Note over AB: EXTERNAL: the agent services this path reaches were Agentbox services, drawn here at their Agentbox-era defaults.<br/>Agentbox is retired, Stratum is now the agent runtime, and the default hosts named here are not part of it (not re-read)
 ```
 
 ## VC-27.14 AgentDemoDirector — one server-side synthetic producer (ADR-2142)

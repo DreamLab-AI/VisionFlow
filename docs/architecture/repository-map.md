@@ -1,55 +1,76 @@
 # Repository Map
 
 **Status:** Source-reviewed map; deployment acceptance is separate
-**Reviewed:** 2026-10-17 (initial map 2026-05-20; sidestr row refreshed 2026-10-01; dream-engine and dream-machine rows refreshed 2026-10-15; visiontouch-rs row added 2026-10-17; Codescape row and edges added 2026-10-19; sealmap and VisionCraft rows added and Dream Engine corpus note updated 2026-11-05)
+**Reviewed:** 2026-12-20, after the agent runtime moved from Agentbox to Stratum ([ADR-2026](../adr/ADR-2026-agentbox-to-stratum.md)). Visibility, archive state and last push were read with `gh repo view` on that date. Earlier reviews: initial map 2026-05-20; sidestr 2026-10-01; dream-engine and dream-machine 2026-10-15; visiontouch-rs 2026-10-17; Codescape 2026-10-19; sealmap and VisionCraft 2026-11-05.
 
-VisionFlow is a federated ecosystem. No single repository contains the whole runtime.
+VisionFlow is a federated ecosystem. No single repository contains the whole runtime. Version numbers are deliberately left out of this page: the [nightly health snapshot](../../website/static/data/estate-health.json) records each roster repository's latest release, and the releases themselves are the authority.
 
-| Repository | Local path | Role | Primary docs entry |
-|---|---|---|---|
-| VisionFlow | `../VisionFlow` | Ecosystem guide, public website, coordination architecture | `README.md`, `docs/ecosystem-map.md` |
-| VisionClaw | `../project` | Knowledge engineering, OWL + SHACL reasoning, W3C PROV-O provenance, GPU graph physics, XR, MCP tools, broker kernel/REST/ACSP integration and agent-event beam renderer (gluon deferred; legacy BrokerActor is not the current implementation) | `README.md`, `docs/PRD-010-did-nostr-mesh-federation.md`, `docs/PRD-014-ecosystem-productionisation.md`, `docs/PRD-015-ecosystem-code-hygiene.md` |
-| agentbox | `../project/agentbox` | Sovereign agent runtime, Nix container, skills/tools, Solid pod and Nostr bridge | `README.md`, `docs/developer/ecosystem.md`, `docs/developer/identity-mesh.md` |
-| solid-pod-rs | `../solid-pod-rs` | Solid/JSS foundation library and server: LDP, WAC, NIP-98, DID:Nostr, git pods | `README.md`, `crates/solid-pod-rs/docs/explanation/ecosystem-integration.md`, `crates/solid-pod-rs/GAP-ANALYSIS.md` |
-| nostr-rust-forum | `../nostr-rust-forum` | Forum kit, Cloudflare Workers, passkey auth, relay, governance UI | `README.md`, `docs/architecture.md`, `docs/consumer-surface-map.md` |
-| dreamlab-ai-website | `../dreamlab-ai-website` | DreamLab branded deployment and operator overlay for forum kit | `README.md`, `forum-config/` docs |
-| vowl-wasm | `../vowl-wasm` | Ontology visualisation WASM engine (clean-room Rust reimplementation of the VOWL notation, MIT, outside the AGPL boundary): OWL parsing, Barnes-Hut and SIMD force layout, render data; consumed by the corpus explorer; NGG1 and markdown-ontology paths feature-gated | `README.md` |
-| knowledgeGraph | `../knowledgeGraph` | Published public knowledge graph corpus and build pipeline (ODbL-1.0 data, AGPL-3.0 pipeline); the OWL 2 TBox VisionClaw renders and the Loom grounds on; explorer frontend consumes vowl-wasm | `README.md` |
-| sidestr-rs | `../sidestr-rs` | Rust port of Melvin Carvalho's sidestr sidechains: seven published AGPL crates for both header families, consensus, Nostr, wallets, level-2 rounds, Hitch channels and agent payments; activated assets, pools and prediction markets; an unpublished EVM rule. It is a library estate component, not a running substrate. The live `sidestr:dreamlab` instance and its interim JavaScript producer stay in agentbox `config/sidechain` (agentbox ADR-2112). | `README.md` |
-| ontomark | `../ontomark` | Shared Markdown-ontology toolchain (MIT OR Apache-2.0): `ontomark` CLI (`build`, `validate`, `migrate`), `ontomark-compile`, `ontomark-parse`/`-model`/`-reason`/`-ingest`, `whelk-el`, portable engine for the Obsidian plugin; sole producer of visionGraph's machine artefacts (ADR-OM-005) | `README.md`, `docs/HANDOFF.md`, `docs/adr/ADR-OM-005-estate-alignment-one-producer-explicit-projections.md` |
-| ontomark-obsidian | `../ontomark-obsidian` | Standalone Obsidian desktop plugin (MIT OR Apache-2.0) over the ontomark WASM engine, pinned by `engine.json`: offline OWL 2 EL reasoning, in-note SPARQL, an ontology graph and diff-reviewed frontmatter edits; optional model-assisted ingest. Released as 0.3.3 | `README.md`, `engine.json` |
-| visionGraph | `../visionGraph` | Authoring vault and publishing pipeline for narrativegoldmine.com; its `publish.yml` builds the corpus explorer against the published vowl-wasm bundle (a publishing consumer; other explorer copies remain distinct) | `README.md`, `.github/workflows/publish.yml` |
+## Where the repositories are
+
+Identify a repository by its GitHub owner and name, not by a local path.
+
+- **In a Stratum workspace** (the agent runtime since December 2026), the operator mounts selected checkouts at `/projects/<name>`. VisionClaw is mounted as `/projects/AR-AI-Knowledge-Graph`, its former repository name (GitHub redirects `DreamLab-AI/AR-AI-Knowledge-Graph` to `DreamLab-AI/VisionClaw`). Which repositories are mounted is the operator's choice per node; a repository missing from `/projects` is not mounted, which says nothing about whether it exists.
+- **The names the diagrams cite.** Diagram topics and some scripts still cite sibling paths in the older layout, where every repository sat beside VisionFlow: `../project/` for VisionClaw, `../project/agentbox/` for Agentbox, `../<name>/` for the rest (the table in `scripts/diagram-index-gen.cjs`). These are logical names, kept so that stamped citations stay readable. They are not paths on a Stratum node. To resolve them, map `project` to `AR-AI-Knowledge-Graph` and every other name to `/projects/<name>`.
+- **Older documents** use `~/workspace/<repo>` and `/home/devuser/workspace/…`. Those were Agentbox container paths and do not exist in a Stratum workspace.
+
+## Estate repositories
+
+| Repository (GitHub) | Visibility | Diagram name | Role | Primary docs entry |
+|---|---|---|---|---|
+| [DreamLab-AI/VisionFlow](https://github.com/DreamLab-AI/VisionFlow) | public | (this repository) | Ecosystem guide, public website, coordination architecture, the open-work register | `README.md`, [`docs/purpose.md`](../purpose.md), [`docs/current-focus.md`](../current-focus.md) |
+| [DreamLab-AI/VisionClaw](https://github.com/DreamLab-AI/VisionClaw) | public | `project` | Knowledge engineering, OWL + SHACL reasoning, W3C PROV-O provenance, GPU graph physics, XR, MCP tools, broker kernel/REST/ACSP integration and agent-event beam renderer (gluon deferred; legacy BrokerActor is not the current implementation). Formerly `AR-AI-Knowledge-Graph`; mounted under that name. Its `.gitmodules` still declares `agentbox` and `codescape` submodules | `README.md`; the earlier PRD-010/014/015 documents are under `docs/archive/prd/` and `archive/visionclaw-process/` |
+| [DreamLab-AI/stratum](https://github.com/DreamLab-AI/stratum) | public | `stratum` | **The agent runtime.** Operator-run nodes that give agents isolated workspaces and members their own Solid pods, with `did:nostr` identity, owner-signed grants and approved applications run as jobs. Pre-release (`0.1.0-alpha.N`); its decision register is `docs/design/ADR.md` (D01 onward) | `README.md`, `docs/status.md`, `docs/design/ADR.md`, its own diagram corpus `docs/diagrams/` |
+| [DreamLab-AI/dreamlab-stratum](https://github.com/DreamLab-AI/dreamlab-stratum) | private | — | DreamLab's own Stratum deployment: providers, sidecars, skills, clients, jobs and the node profile. The counterpart for Stratum of what dreamlab-ai-website is for the forum kit | `README.md`, `SKILL-MIGRATION.md`, `docs/runbooks/` |
+| [DreamLab-AI/solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs) | public | `solid-pod-rs` | Solid/JSS foundation library and server: LDP, WAC, NIP-98, DID:Nostr, git pods. Stratum builds `solid-pod-rs-server` from its crates.io release with default features | `README.md`, `crates/solid-pod-rs/docs/explanation/ecosystem-integration.md`, `crates/solid-pod-rs/GAP-ANALYSIS.md` |
+| [DreamLab-AI/nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) | public | `nostr-rust-forum` | Forum kit, Cloudflare Workers, passkey auth, relay, governance UI. Its client core depends on Stratum's published `stratum-node-core` and `stratum-animation` crates | `README.md`, `docs/architecture.md`, `docs/consumer-surface-map.md` |
+| [DreamLab-AI/dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website) | public | `dreamlab-ai-website` | DreamLab branded deployment and operator overlay for the forum kit | `README.md`, `forum-config/` docs |
+| [DreamLab-AI/ontomark](https://github.com/DreamLab-AI/ontomark) | public | `ontomark` | Shared Markdown-ontology toolchain (MIT OR Apache-2.0): `ontomark` CLI, compiler, parser, model, reasoner, ingest, `whelk-el`, the portable engine for the Obsidian plugin, and the estate temporal contract (`conformance/temporal/`); sole producer of visionGraph's machine artefacts (ADR-OM-005) | `README.md`, `docs/HANDOFF.md`, `docs/adr/` |
+| [DreamLab-AI/ontomark-obsidian](https://github.com/DreamLab-AI/ontomark-obsidian) | public | `ontomark-obsidian` | Standalone Obsidian desktop plugin over the ontomark WASM engine, pinned by `engine.json`: offline OWL 2 EL reasoning, in-note SPARQL, an ontology graph and diff-reviewed frontmatter edits | `README.md`, `engine.json` |
+| [jjohare/visionGraph](https://github.com/jjohare/visionGraph) | private | `visionGraph` | Authoring vault and publishing pipeline for narrativegoldmine.com; its `publish.yml` builds the corpus explorer against the published vowl-wasm bundle | `README.md`, `.github/workflows/publish.yml` |
+| [DreamLab-AI/knowledgeGraph](https://github.com/DreamLab-AI/knowledgeGraph) | public | `knowledgeGraph` | Published public knowledge-graph corpus and Pages host for narrativegoldmine.com (ODbL-1.0 data, AGPL-3.0 pipeline); content is pushed by visionGraph | `README.md` |
+| [DreamLab-AI/vowl-wasm](https://github.com/DreamLab-AI/vowl-wasm) | public | `vowl-wasm` | Ontology visualisation WASM engine (clean-room Rust reimplementation of the VOWL notation, MIT): OWL parsing, Barnes-Hut and SIMD force layout, render data; consumed by the corpus explorer | `README.md` |
+| [DreamLab-AI/loom](https://github.com/DreamLab-AI/loom) | public | `loom` | Rust grounding facade: retrieval and context assembly behind a model-swappable serving interface; generation-identity consumer contract | `README.md` |
+| [DreamLab-AI/sidestr-rs](https://github.com/DreamLab-AI/sidestr-rs) | public | `sidestr-rs` | Rust port of Melvin Carvalho's sidestr sidechains (AGPL-3.0-only): header families, consensus, Nostr, wallets, level-2 rounds, Hitch channels and agent payments. A library, not a running service | `README.md` |
+| [DreamLab-AI/sidestr-estate](https://github.com/DreamLab-AI/sidestr-estate) | private | — | Operations for the estate's two sidestr chains and the forum's poker bots: chain documents, pinned upstream code, producer, mirror and faucet scripts. Block production still uses the pinned upstream JavaScript producer. Took over this role from Agentbox's `config/sidechain`; its decision records were imported from Agentbox on 19 December 2026 | `README.md` |
+| [DreamLab-AI/sidestr-dreamlab](https://github.com/DreamLab-AI/sidestr-dreamlab) and [sidestr-dreamlab-txbt4](https://github.com/DreamLab-AI/sidestr-dreamlab-txbt4) | public | — | Public mirrors of the block files of `sidestr:dreamlab` and `sidestr:dreamlab-txbt4`, pushed by sidestr-estate | `README.md` |
+| [DreamLab-AI/agentbox](https://github.com/DreamLab-AI/agentbox) | **private** | `project/agentbox` | **Retired as the agent runtime.** The Nix-built agent container the estate used until December 2026; made private on 19 December 2026 and kept for jobs not yet moved. Its 47 diagram topics in `docs/diagrams/agentbox/` are a historical record. Mounted on this node only as a clone inside the VisionClaw checkout | not readable without access; see [ADR-2026](../adr/ADR-2026-agentbox-to-stratum.md) |
 
 ## Supporting and historical scope
 
-The [health roster](../../scripts/estate-health/roster.json) is the authoritative list for nightly health collection, not a declaration that every repository is deployed together. The [dated audit](../estate-review/2026-09-07-estate-audit.md) and [Git/ADR census](../estate-review/evidence/2026-09-07/estate-inventory.md) cover supporting source and historical obligations without adopting unrelated workspace projects.
+The [health roster](../../scripts/estate-health/roster.json) is the authoritative list for nightly health collection, not a declaration that every repository is deployed together. Agentbox is not on it. The [dated audit](../estate-review/2026-09-07-estate-audit.md) and [Git/ADR census](../estate-review/evidence/2026-09-07/estate-inventory.md) cover supporting source and historical obligations without adopting unrelated workspace projects.
 
-| Repository | Local path | Scope |
+| Repository (GitHub) | Visibility | Scope |
 |---|---|---|
-| Stratum | `../stratum` | Operator-run nodes for agent workspaces and member-owned Solid pods. [Architecture diagrams](../diagrams/stratum/) and default-branch CI in the nightly roster |
-| Loom | `../loom` | Roster component: Rust grounding facade; declared sibling RuVector dependency and generation-identity consumer contract |
-| Dream Engine | `../dream-engine` | Roster component: the extracted Rust judgement and loop crates (`pairwise-gate`, `failure-fingerprint`, `dream-gate`, `dream-core`, `dream-cli`), MIT OR Apache-2.0, whose diagram corpus moved into the estate master record (`docs/diagrams/dream-engine/`, DE-07 to DE-14) on 2026-11-05. Public (`main` 5578a24 on 2026-10-16) with all five crates published on crates.io at 0.1.0; Agentbox's AGPL-3.0-only `services/dream-engine` adapter consumes `dream-core` and `dream-gate` at `=0.1.0` from the registry (agentbox ADR-2141), merged on agentbox main (PR 28, aa9b094c3); the image rebuild is pending. The roster row still describes the former fork until it is corrected |
-| dream-machine | `../dream-machine` | Archived: the former TypeScript fork of ruvnet/dream-machine, renamed from DreamLab-AI/dream-engine; toolkit and Darwin evaluator history only, not the running engine |
-| WasmVOWL | `../WasmVOWL` | Roster component: retained standalone demo, not an alias for the published vowl-wasm engine or embedded explorers |
-| vitrine-object-sidecar | `../vitrine-object-sidecar` | Object-level 3D reconstruction sidecar for the UOS Vitrine preservation pipeline; diagram area `vitrine-object-sidecar` (VO) |
-| THG-world-record-attempt | `../THG-world-record-attempt` | February 2026 campaign scripts and March 2026 VFX tracking package; diagram area `thg-world-record-attempt` (TH) |
-| prose-sanitiser | `../prose-sanitiser` | Roster tool package; invocation and publication integration must be traced separately |
-| diagram-ir | `../diagram-ir` | Roster diagram tool package; availability does not prove the topic-tree gate calls it |
-| RuVector | `../ruvector` | Consumed dependency source; local core, registry crates and Agentbox Postgres image are distinct identities |
-| RuView | `../RuView` | Optional sensing product/dependency review; simulation and firmware source do not establish hardware acceptance |
-| Codescape | `../codescape` | Public code-graph repository, born as a VisionClaw section and extracted under [ADR-2143](https://github.com/DreamLab-AI/VisionClaw/blob/main/docs/adr/ADR-2143-codescape-section-separate-workspace-and-port.md) (mounted back into VisionClaw as the `codescape/` submodule). Five crates: `codescape-model` and `codescape-collab` are MIT OR Apache-2.0 and published on crates.io at 0.1.0; ingest, layout, server and the desktop client are AGPL-3.0-only. The CPU layout runs standalone; the CUDA engine drives VisionClaw's `visionclaw_unified` PTX, and the deploy contract is VisionClaw-shaped. The agent-activity hook (agentbox ADR-2144) is on branch `feat/codescape-activity-sink`, not agentbox `main`. Source and CI do not establish headset or GPU acceptance |
-| sealmap | `../sealmap` | Roster component: public Rust code maps and review evidence for diagrams-as-code corpora (`sealmap` 0.4.0 and its crates on crates.io), used by the estate's diagram review (agentbox ADR-2131) and VisionCraft's CI. Its own diagram corpus moved into the estate master record (`docs/diagrams/sealmap/`, SM-01 to SM-21) on 2026-11-05 |
-| VisionCraft | `../visioncraft` | Roster component: public expectation-driven development method, contracts and skill (`visioncraft` 0.2.0 on crates.io), pinned and baked by agentbox; browser-targeted logic defaults to Rust compiled to WebAssembly. Diagrams: `docs/diagrams/visioncraft/` (VK-NN); its own `docs/diagrams/generated/` is `sealmap generate` output |
-| visiontouch-rs | `../visiontouch-rs` | Private supporting study (proof of principle, no economic use): clean-room Rust host stack for a lawfully owned haptic arm; source and offline tests do not establish hardware acceptance or delivered force; node-grab input into VisionClaw is a future integration ([ADR-2017](../adr/ADR-2017-haptic-input-device-is-a-supporting-study.md)) |
-| Logseq history | `../project4` (`../logseq` alias) | Archived publisher lineage; current authoring/publishing owner is visionGraph |
+| [DreamLab-AI/dream-engine](https://github.com/DreamLab-AI/dream-engine) | public | Roster component: the Rust judgement and loop crates (`pairwise-gate`, `failure-fingerprint`, `dream-gate`, `dream-core`, `dream-cli`), MIT OR Apache-2.0, published on crates.io. Not a fork (`isFork: false`); the roster's "fork of ruvnet/dream-machine" wording is wrong. Its consumer was Agentbox's `services/dream-engine` adapter, which went with Agentbox. A Stratum job package for the nightly roster exists in dreamlab-stratum (`jobs/dream-roster`); the migration record of 19 December 2026 says no live schedule was changed, so no nightly dream cycle is documented as running under Stratum. Diagram corpus: `docs/diagrams/dream-engine/` |
+| [DreamLab-AI/dream-machine](https://github.com/DreamLab-AI/dream-machine) | public, **archived** | The former TypeScript fork of ruvnet/dream-machine, renamed from DreamLab-AI/dream-engine; history only |
+| [DreamLab-AI/dream-artefacts](https://github.com/DreamLab-AI/dream-artefacts) | private | Archive of dream-cycle night artefacts: reports, candidate patches, gate decisions and evaluator receipts |
+| [DreamLab-AI/codescape](https://github.com/DreamLab-AI/codescape) | public | Code-graph repository extracted from VisionClaw under [ADR-2143](https://github.com/DreamLab-AI/VisionClaw/blob/main/docs/adr/ADR-2143-codescape-section-separate-workspace-and-port.md) and mounted back into VisionClaw as the `codescape/` submodule. `codescape-model` and `codescape-collab` are MIT OR Apache-2.0 and published on crates.io; ingest, layout, server and the desktop client are AGPL-3.0-only. The agent-activity hook was an Agentbox branch (agentbox ADR-2144) and has no Stratum counterpart. Source and CI do not establish headset or GPU acceptance |
+| [DreamLab-AI/sealmap](https://github.com/DreamLab-AI/sealmap) | public | Roster component: Rust code maps and review evidence for diagrams-as-code corpora, published on crates.io. Stratum's skill catalogue carries a `sealmap-review` skill; the scheduled diagram review that Agentbox ran has not been set up under Stratum. Diagram corpus: `docs/diagrams/sealmap/` |
+| [DreamLab-AI/visioncraft](https://github.com/DreamLab-AI/visioncraft) | public | Roster component: expectation-driven development method, contracts and skill, published on crates.io; carried as a skill in Stratum's catalogue. Diagrams: `docs/diagrams/visioncraft/` |
+| [DreamLab-AI/vellum-markdown-editor](https://github.com/DreamLab-AI/vellum-markdown-editor) | public | VS Code Markdown editor with Pele-rendered diagrams (GPL-3.0, a modified fork of thinh-vu/vscode-markdown-editor) |
+| [DreamLab-AI/systemscape](https://github.com/DreamLab-AI/systemscape) | public | Local, read-only 3D terminal landscapes for system telemetry and agent work history; Stratum's `stratum-telemetry` crate can emit opt-in counts for it |
+| [DreamLab-AI/jev-research](https://github.com/DreamLab-AI/jev-research) | private | Jev / System One research notes |
+| [DreamLab-AI/prose-sanitiser](https://github.com/DreamLab-AI/prose-sanitiser) | public | Roster tool: published crate; invocation and publication integration must be traced separately |
+| [DreamLab-AI/diagram-ir](https://github.com/DreamLab-AI/diagram-ir) | public | Roster diagram tool: published crate; availability does not prove the topic-tree gate calls it |
+| [DreamLab-AI/WasmVOWL](https://github.com/DreamLab-AI/WasmVOWL) | public | Roster component: retained standalone demo, not an alias for the published vowl-wasm engine or embedded explorers |
+| [DreamLab-AI/visiontouch-rs](https://github.com/DreamLab-AI/visiontouch-rs) | private | Supporting study (proof of principle, no economic use): clean-room Rust host stack for a lawfully owned haptic arm; node-grab input into VisionClaw is a future integration ([ADR-2017](../adr/ADR-2017-haptic-input-device-is-a-supporting-study.md)) |
+| [DreamLab-AI/vitrine-object-sidecar](https://github.com/DreamLab-AI/vitrine-object-sidecar) | public | Object-level 3D reconstruction sidecar for the UOS Vitrine preservation pipeline; diagram area `vitrine-object-sidecar` (VO) |
+| [DreamLab-AI/THG-world-record-attempt](https://github.com/DreamLab-AI/THG-world-record-attempt) | public | February 2026 campaign scripts and March 2026 VFX tracking package; diagram area `thg-world-record-attempt` (TH) |
+| [ruvnet/RuVector](https://github.com/ruvnet/ruvector) | public, upstream | Consumed dependency. On a Stratum node a RuVector Postgres instance holds the node's shared memory pool; the registry crates and that service are distinct identities |
+| [ruvnet/RuView](https://github.com/ruvnet/RuView) | public, upstream | Optional sensing product and dependency review; simulation and firmware source do not establish hardware acceptance |
+| [JavaScriptSolidServer/podkey](https://github.com/JavaScriptSolidServer/podkey) | public, upstream | An upstream dependency, mounted on DreamLab's node; not an estate repository |
+| [DreamLab-AI/factrail](https://github.com/DreamLab-AI/factrail), [DreamLab-AI/selvedge](https://github.com/DreamLab-AI/selvedge) | public | Rust tools (context compaction; model-file verification). Whether they belong to the estate has not been decided |
+| Logseq history (`project4`, `logseq`) | — | Archived publisher lineage; no repository under either name was found under DreamLab-AI on 2026-12-20. The current authoring and publishing owner is visionGraph |
 
-## Dependency Direction
+## Dependency direction
 
 ```mermaid
 flowchart TB
     VF["VisionFlow\ncoordination docs"]
     VC["VisionClaw\nknowledge engineering"]
-    AB["agentbox\nagent runtime"]
+    ST["Stratum\nagent runtime and member pods"]
+    DS["dreamlab-stratum\nDreamLab's deployment (private)"]
+    AB["agentbox\nretired runtime (private, history)"]
     SPR["solid-pod-rs\nSolid foundation"]
     NRF["nostr-rust-forum\nforum kit"]
     DLW["dreamlab-ai-website\nbranded deployment"]
@@ -59,23 +80,25 @@ flowchart TB
     VT["visiontouch-rs\nhaptic input (proof of principle)"]
     CS["Codescape\ncode-graph 3D view"]
     GR["Graphicle\ncode-graph extraction (external)"]
+    SE["sidestr-estate\nchain operations (private)"]
+    SRS["sidestr-rs\nchain libraries"]
 
+    SPR -->|"pod server, crates.io release"| ST
     SPR --> VC
-    SPR --> AB
     SPR --> NRF
+    ST -->|"published node crates"| NRF
+    ST --> DS
     NRF --> DLW
+    SRS --> SE
     VW --> VG
     VW --> KG
     VG -->|"publish corpus artefacts"| KG
     VG -->|"ontology release producer"| VC
-
-    AB -->|"agent-event ingestion"| VC
-    VC -->|"broker REST and ACSP integration"| AB
     NRF -.->|"governance event contract, application acceptance partial"| VC
-    AB -.->|"relay and pod seams, federation join points deferred"| NRF
+    AB -.->|"replaced by"| ST
 
     VF -.-> VC
-    VF -.-> AB
+    VF -.-> ST
     VF -.-> SPR
     VF -.-> NRF
     VF -.-> DLW
@@ -85,11 +108,12 @@ flowchart TB
     VF -.-> VT
     VC -->|"hosts compose service, V3/V5 wire, runtime PTX"| CS
     GR -->|"extraction library, pinned rev"| CS
-    AB -.->|"ADR-2144 activity hook, branch only"| CS
     VF -.-> CS
 ```
 
-## Ownership Rule
+The Agentbox edges this diagram used to draw (agent-event ingestion into VisionClaw, broker REST and ACSP integration, relay and pod seams with the forum, the Codescape activity hook) described Agentbox. Whether Stratum takes each of them over is not recorded; they are left out rather than redrawn onto Stratum.
+
+## Ownership rule
 
 Protocol primitives should have one source of truth:
 
@@ -98,6 +122,6 @@ Protocol primitives should have one source of truth:
 | Solid LDP, WAC, WebID, pod storage | solid-pod-rs |
 | DID:Nostr document/resolution primitives | solid-pod-rs or a shared crate extracted from it |
 | NIP-98 verification and replay contract | shared crate, using the most complete implementation as reference |
-| Agent Control Surface kinds `31400-31405` | nostr-rust-forum, with schema consumed by agentbox and VisionClaw |
+| Agent Control Surface kinds `31400-31405` | nostr-rust-forum, with schema consumed by VisionClaw (Agentbox consumed it until December 2026) |
 | Judgment Broker domain | VisionClaw kernel and current adapters; legacy actor name is not runtime proof |
-| Operator deployment config | dreamlab-ai-website for DreamLab production; per-operator overlays elsewhere |
+| Operator deployment config | dreamlab-ai-website for DreamLab's forum deployment, dreamlab-stratum for DreamLab's Stratum nodes; per-operator overlays elsewhere |

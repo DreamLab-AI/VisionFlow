@@ -157,12 +157,12 @@
     {
       "repo": "VisionFlow",
       "path": "docs/review/2026-10-31-glm.json",
-      "sha256": "8fc342d4d518d4b1c17eb0b464fadcb3e7f549b80352a16d51a8d7e466e0bcda"
+      "sha256": "bf6e4ffec7c445c23520b7049398a0bd187de8ccb2a1ca3fb63998c99ee661a7"
     },
     {
       "repo": "VisionFlow",
       "path": "docs/review/2026-10-31-glm.md",
-      "sha256": "4ea83e5a198d85ba477b30b7185cfd188d24a21b39bf794b680e886c3dc1d71a"
+      "sha256": "354adff2221dd4e25fd1f8e17b3e2be45b191385f0a78c099861a346b9f1857e"
     },
     {
       "repo": "VisionFlow",
@@ -191,7 +191,7 @@
     },
     {
       "repo": "visionGraph",
-      "path": "working/journals/2026-10-31.md",
+      "path": "working/journals/<private page>.md",
       "sha256": "fa92de4729ebcade49c2f94b91558f40f29bb9981619e24d6b306ac4053f21e0"
     }
   ],

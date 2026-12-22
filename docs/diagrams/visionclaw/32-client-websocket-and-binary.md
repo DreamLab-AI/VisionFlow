@@ -57,7 +57,7 @@ sources:
   - ../project/src/handlers/socket_flow_handler/types.rs
   - ../project/src/handlers/socket_flow_handler/message_routing.rs
   - ../project/src/handlers/socket_flow_handler/position_updates.rs
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
 ## For developers
@@ -126,7 +126,7 @@ sequenceDiagram
     C->>C: notifyConnectionStatusHandlers(true) index.ts:194
     C->>C: startHeartbeat(get) index.ts:195
     C->>C: processMessageQueue(get,set) index.ts:196
-    Note over S: DRIFT: PROTOCOL-registry.md:358-360 says the Authorization header is now the only accepted carrier in a release build.<br/>http_handler.rs:151-169 also accepts the signed Sec-WebSocket-Protocol NIP-98 subprotocol, and that is the carrier this client<br/>uses in every non-dev build (index.ts:166-170). ADR-2058 removed only the ?token= query fallback, which is compiled out of release<br/>(http_handler.rs:186-214). BASELINE-architecture.md:406 still lists the query token as an open divergence, written before ADR-2058 landed.
+    Note over S: DRIFT: PROTOCOL-registry.md:359-361 says the Authorization header is now the only accepted carrier in a release build.<br/>http_handler.rs:151-169 also accepts the signed Sec-WebSocket-Protocol NIP-98 subprotocol, and that is the carrier this client<br/>uses in every non-dev build (index.ts:166-170). ADR-2058 removed only the ?token= query fallback, which is compiled out of release<br/>(http_handler.rs:186-214). BASELINE-architecture.md:414 still lists the query token as an open divergence, written before ADR-2058 landed.
     Note over S: RESOLVED 0d636fd0e (S-7f, accounted for in VC-03.2): a validated Authorization-header session is now carried into signed_user<br/>(http_handler.rs:258-262), so pubkey and is_power_user are set for a header-token client exactly as for the signed-subprotocol client<br/>(http_handler.rs:412-415). Before it the session was checked then dropped and that client stayed anonymous
     Note over AH: DEBT: the NIP-98 authenticate event branch of sendAuthOnConnect (connectionManager.ts:338-348) is unreachable from its only caller.<br/>index.ts:186 calls it only when signedUpgrade is false, which is exactly when isDevMode() is true, so the dev branch (connectionManager.ts:330)<br/>always wins. The server still handles authenticate (message_routing.rs:36-38), the client just no longer sends the event form
     Note over S: INVARIANT: the credential subprotocol is never echoed back, only PUBLIC_WS_PROTOCOLS (http_handler.rs:10, http_handler.rs:447-450)
@@ -258,7 +258,7 @@ classDiagram
     note for FramedMessageHeader "DEBT: no client code sends a framed message. The six encode* methods have no caller in client/src<br/>outside tests, and flushPositionUpdates drains pendingPositionUpdates, which only<br/>encodePositionUpdates fills (BinaryWebSocketProtocol.ts:136, :213-216), so the flush sent on<br/>interaction end is always null (graphDataManager.ts:610-613). The envelope is dead outbound as well."
     note for MessageType "RESOLVED ADR-2078. The framed header's version byte is written from<br/>PROTOCOL_VERSION (BinaryWebSocketProtocol.ts:86), which is PROTOCOL_V3=3 (frameTypes.ts:30), and the<br/>comment above it now says so (BinaryWebSocketProtocol.ts:81-84). The old header-local PROTOCOL_V4=4 is<br/>deleted from frameTypes.ts (frameTypes.ts:33-37) so PROTOCOL_V4 now names only the delta node<br/>encoding of VC-32.5, and SUPPORTED_HEADER_VERSIONS is V3 and V5 (frameTypes.ts:39). ADR-2078 also<br/>deleted five enum members with no reference anywhere in client/src: VELOCITY_UPDATE 0x12,<br/>AGENT_STATE_DELTA 0x21, AGENT_HEALTH 0x22, HANDSHAKE 0x32 and HEARTBEAT 0x33 (frameTypes.ts:59-63)."
     note for MessageType "The enum is frameTypes.ts:65-101. The server's own MessageType has only five tags. The code comment says this client decodes<br/>AGENT_ACTION and BROADCAST_ACK from the wire (frameTypes.ts:45-57). Only AGENT_ACTION is decoded:<br/>decodeBroadcastAck (backpressure.ts:47) has no caller but its own wrapper (BinaryWebSocketProtocol.ts:260),<br/>since 0x34 travels client to server. Every other member is client-outbound only. Live position frames are unframed and<br/>lead with a bare 0x03 or 0x05 byte, so they never carry a MessageType at all."
-    note for FramedMessageHeader "DOC-DRIFT. The docs/PROTOCOL-registry.md frame tag registry lists 0x03, the retired 0x04, 0x05,<br/>0x34 (client to server, no generic header), 0x23, 0x43 and 0x44 (PROTOCOL-registry.md:66-75). This<br/>client-only framed envelope and the rest of its MessageType space (0x01, 0x02, 0x10-0x54) do not<br/>appear in that registry at all."
+    note for FramedMessageHeader "DOC-DRIFT. The docs/PROTOCOL-registry.md frame tag registry lists 0x03, the retired 0x04, 0x05,<br/>0x34 (client to server, no generic header), 0x23, 0x43 and 0x44 (PROTOCOL-registry.md:67-76). This<br/>client-only framed envelope and the rest of its MessageType space (0x01, 0x02, 0x10-0x54) do not<br/>appear in that registry at all."
     note for MessageType "BROADCAST_ACK 0x34 payload (encodeBroadcastAckPayload/decodeBroadcastAck<br/>backpressure.ts:18-69): BROADCAST_ACK_PAYLOAD_SIZE=20 bytes - sequenceId split<br/>low/high uint32 offset0/4, nodesReceived uint32 offset8, timestamp split<br/>low/high uint32 offset12/16, all littleEndian to avoid BigInt64<br/>(backpressure.ts:26-29,36-39). Every applied V5 chunk is acknowledged, there is no batch<br/>cadence (VC-32.8)."
     note for MessageType "SSSP_DATA 0x31 and VOICE_CHUNK 0x40 payloads (ssspVoice.ts:8-91).<br/>SSSPDataRecord: uint32 nodeId, float32 distance, uint32 parentId, uint16 flags<br/>= 14 bytes (SSSP_DATA_SIZE_V2 frameTypes.ts:230, layout ssspVoice.ts:8-21). VoiceChunkHeader: uint16<br/>agentId, uint16 chunkId, uint8 format, uint16 dataLength = 7 bytes<br/>(VOICE_HEADER_SIZE frameTypes.ts:237) then raw audioData (ssspVoice.ts:49-65). Voice agentId is<br/>uint16 (max 65535) - a wire format separate from the uint32 flag-bit node/agent<br/>id of VC-32.6, no alignment issue (ssspVoice.ts:54-56,82-84)."
 ```
@@ -307,7 +307,7 @@ classDiagram
     note for V3NodeRecord "CROSS-CHECK OK. client/src/types/binaryProtocol.ts:84-94 offsets match<br/>xr-client/rust/src/binary_protocol.rs:8-11,977-999 exactly: id, pos, vel,<br/>sssp_distance, sssp_parent, cluster_id, anomaly, community_id, centrality. Godot<br/>NODE_RECORD_BYTES=52 (:32) equals client BINARY_NODE_SIZE_V3=52<br/>(types/binaryProtocol.ts:79). No DIVERGENCE."
     note for V2NodeRecord "Declined, not live. The server answers a 0x02 lead byte with Err (src/utils/binary_protocol.rs:610),<br/>its 36-byte stride constant is deleted, and the client declares no 36-byte stride at all (ADR-2057,<br/>types/binaryProtocol.ts:76-79). The shape is kept here only to show what the 52-byte V3 record replaced."
     note for V5Envelope "types/binaryProtocol.ts:328-349 parseV5Nodes reads seqLow at offset1 and seqHigh<br/>at offset5, reconstructs a V3 buffer at offset9. Matches Godot PROTOCOL_V5=0x05<br/>and V5_SEQ_BYTES=8, docs/PROTOCOL-registry.md 0x05 row<br/>(xr-client/rust/src/binary_protocol.rs:29-30)."
-    note for V4DeltaFrame_RETIRED "RETIRED (ADR-2139, ADR-2141). No encoder exists on the server and every decoder refuses the tag: the web parser logs a<br/>decline and applies nothing (client/src/types/binaryProtocol.ts:190-198), the registry keeps 0x04 reserved, never to be reused<br/>(docs/PROTOCOL-registry.md:69). Every position frame is an absolute chunk, so there is nothing to add offsets to.<br/>PROTOCOL_V4 now means only the retired delta tag (client/src/services/binaryProtocol/frameTypes.ts:37)."
+    note for V4DeltaFrame_RETIRED "RETIRED (ADR-2139, ADR-2141). No encoder exists on the server and every decoder refuses the tag: the web parser logs a<br/>decline and applies nothing (client/src/types/binaryProtocol.ts:190-198), the registry keeps 0x04 reserved, never to be reused<br/>(docs/PROTOCOL-registry.md:70). Every position frame is an absolute chunk, so there is nothing to add offsets to.<br/>PROTOCOL_V4 now means only the retired delta tag (client/src/services/binaryProtocol/frameTypes.ts:37)."
 ```
 ## VC-32.6 Wire node-id: type flag bits over the 26-bit id
 ```mermaid
@@ -445,6 +445,9 @@ sequenceDiagram
     Note over FS: DRIFT: the filterSync header comment still calls it a 200-node connect-time payload (filterSync.ts:25)
 ```
 ## VC-32.10 Drag send path: a drag is a server-side hold over JSON control frames (ADR-2169)
+
+> **Superseded** by ET-11.2 at 57e2960 (frozen at a33927b16f6c).
+
 ```mermaid
 sequenceDiagram
     autonumber

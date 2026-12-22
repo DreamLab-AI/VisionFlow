@@ -12,12 +12,14 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/push.rs
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/js/push.js
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/sw.js
-verified_commit: {nostr-rust-forum: 4a0653973aa08d771ace41a76871ecc433aeaee7}
+  - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/utils/push.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-client-core/js/push.js
+verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
 ---
 
 ## For developers
 
-NF-18.1, NF-18.3 and NF-18.4 are frozen as the c39f41f audit record and superseded by NF-18.7, NF-18.8 and NF-18.9, which describe the current registration, bookkeeping and drain behaviour at 4a06539. The scoped source-repair record is [NF-29](29-external-review-repairs.md#nf-293-notification-claims-and-bounded-sweeps-retain-concurrent-work). Remaining device and runtime boundaries are unchanged.
+NF-18.1, NF-18.3 and NF-18.4 are frozen as the c39f41f audit record and superseded by NF-18.7, NF-18.8 and NF-18.9, which describe the current registration, bookkeeping and drain behaviour (written at 4a06539, re-verified at 9b551c1 after ADR-2036 moved the push client into `nostr-bbs-client-core`). The scoped source-repair record is [NF-29](29-external-review-repairs.md#nf-293-notification-claims-and-bounded-sweeps-retain-concurrent-work). Remaining device and runtime boundaries are unchanged.
 
 The [ADR-2023 section audit](../../estate-review/2026-11-01-forum-web-push.md) records 85 selected native/worker checks, revision differences and untested device boundaries. The unfrozen panels describe current code and demonstrated interleavings, and the frozen ones record what the audit found, not a deployed push receipt.
 
@@ -146,7 +148,7 @@ Worker fixtures reproduce visible-login suppression, rejected display after drai
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/lib.rs:1657
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/lib.rs:1874
     A["Five-minute cron invokes trailing flush"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:783
     B["Select at most 100 due devices<br/>old undrained counts and sequence gap"]
@@ -170,20 +172,20 @@ The actual due-query test still selects a queued DM after preferences disable it
 flowchart TB
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:1064
     A["Public config reports enablement and public key"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/push.rs:295
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/utils/push.rs:295
     B["Permission and browser subscription<br/>NIP-98 registration rotates drain token"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/push.rs:307
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/utils/push.rs:307
     C["Store drain credentials in IndexedDB<br/>for the service worker"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/push.rs:314
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/utils/push.rs:314
     D["Also write the localStorage push_cfg copy,<br/>then set the active flag"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/push.rs:373
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/utils/push.rs:373
     E["Logout reads localStorage push_cfg<br/>and beacons the token-based unsubscribe"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/push.rs:381
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/utils/push.rs:381
     F["Browser unsubscribe and IndexedDB cleanup<br/>run in the background"]
     A --> B --> C --> D --> E --> F
 ```
 
-**What it shows.** At 4a06539 register persists the drain credentials twice: IndexedDB through `js_store_cfg` (`../nostr-rust-forum/crates/nostr-bbs-forum-client/js/push.js:144`) and `LocalStorage` under `nostrbbs:push_cfg` (`../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/push.rs:63`). Logout reads the second copy to build the unsubscribe request, so server teardown no longer depends on browser unsubscribe succeeding. This is source tracing, not a device run.
+**What it shows.** Register (in `nostr-bbs-client-core` since ADR-2036) persists the drain credentials twice: IndexedDB through `js_store_cfg` (`../nostr-rust-forum/crates/nostr-bbs-client-core/js/push.js:144`) and `LocalStorage` under `nostrbbs:push_cfg` (`../nostr-rust-forum/crates/nostr-bbs-client-core/src/utils/push.rs:63`). Logout reads the second copy to build the unsubscribe request, so server teardown no longer depends on browser unsubscribe succeeding. This is source tracing, not a device run.
 
 **Why it is this way.** The relay authenticates teardown by drain credentials (`../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:1186`), so the page must hold them where a synchronous logout can read them. NF-18.1 recorded the missing localStorage write at c39f41f.
 

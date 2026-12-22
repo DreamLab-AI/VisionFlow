@@ -7,12 +7,8 @@ implementation_status: complete
 activation_status: live
 supersedes: []
 superseded_by: []
-verified_commit: 4b8cb48
-verified_paths:
-  - scripts/generate-release-manifest.sh
-  - docs/releases/ecosystem-release.schema.json
-  - docs/estate-review/evidence/adr-inventory.json
-  - tests/gates/release-manifest.test.sh
+verified_commit: 4b8cb48c430815e8e70f7d462b8d2df5bc1f5619
+verified_paths: [scripts/generate-release-manifest.sh, docs/releases/ecosystem-release.schema.json, docs/estate-review/evidence/adr-inventory.json, tests/gates/release-manifest.test.sh]
 owner: jjohare
 review_trigger: any move to host substrate implementation in this repo, or to publish a maturity claim above its evidence tier
 repo: visionflow
@@ -204,3 +200,12 @@ Current governed paths: `scripts/generate-release-manifest.sh`,
 `docs/estate-review/evidence/adr-inventory.json`,
 `tests/gates/release-manifest.test.sh`, `docs/releases/README.md` and
 `docs/BASELINE-visionflow.md`.
+
+## Frontmatter note — 2026-12-21
+
+The estate's canonical checker (`scripts/adr-index-gen.js`) reads only inline lists, so the block-style `verified_paths` above was not read as a list and the record's staleness gate never ran. The same four paths are now written inline, and `verified_commit` is written in full (`4b8cb48` is `4b8cb48c430815e8e70f7d462b8d2df5bc1f5619`, the only match in this repository). None of the four paths has changed since that commit (`git log 4b8cb48..37c338a -- <paths>` is empty), so the verification it records still stands. No status changed and the text above is unchanged.
+
+## Correction note — 2026-12-21
+
+- This repository does now hold some Rust: the documentation tools `scripts/open-work` and `scripts/estate-review-ledger`. The decision stands: no substrate implementation lives here.
+- `scripts/generate-release-manifest.sh` still lists Agentbox as current and omits Stratum. What the manifest should cover is an owner decision (register `VF-RELEASE-MANIFEST-ROSTER`).

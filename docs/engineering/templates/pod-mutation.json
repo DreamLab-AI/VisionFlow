@@ -57,7 +57,7 @@
       "source": "solid-pod-rs:crates/solid-pod-rs-git/src/mark.rs",
       "source_status": "present",
       "applies_to": ["solid-pod-rs"],
-      "description": "Git-marks invariant: every pod mutation produces a git commit. Commit history is append-only; force-push is rejected. Export via git-fast-export preserves marks. Git logic lives in the separate solid-pod-rs-git crate."
+      "description": "Git-marks invariant: every pod mutation produces a git commit. Commit history is append-only; force-push is rejected. Export via git-fast-export preserves marks. Git logic lives in the separate solid-pod-rs-git crate, and only in server builds with the git feature, which is off by default."
     },
     {
       "id": "block-trail-rules",
@@ -65,7 +65,7 @@
       "source": "solid-pod-rs:crates/solid-pod-rs/src/auth/taproot.rs",
       "source_status": "planned",
       "applies_to": ["solid-pod-rs"],
-      "description": "BIP-341 Taproot block-trail rules: high-value mutations optionally produce a Taproot commitment for external auditability. PLANNED — no taproot implementation exists in solid-pod-rs today (documentation only)."
+      "description": "BIP-341 Taproot block-trail rules: high-value mutations optionally produce a Taproot commitment for external auditability. PLANNED — solid-pod-rs builds Taproot outputs (crates/solid-pod-rs/src/bitcoin_tx.rs); no harness sensor or pairing exists yet."
     }
   ],
   "sensors": [

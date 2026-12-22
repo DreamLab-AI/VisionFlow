@@ -10,6 +10,7 @@ sources:
   - ../dream-engine/crates/dream-core/src/streak.rs
   - ../dream-engine/docs/adr/ADR-DE-004-pairwise-selection-and-fingerprints.md
 verified_commit: b40d50724bb6344dc00d57270f7166b138714406
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/dream-engine`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 17 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 ## For developers
 

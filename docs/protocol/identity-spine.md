@@ -100,7 +100,7 @@ Docs across the sibling projects describe a Tier-3 style DID document that shoul
 | Risk | Source in docs |
 |---|---|
 | Multiple DID/Nostr resolver implementations | VisionClaw PRD-015 cross-substrate overlap analysis |
-| Relay endpoint not always advertised or externally reachable | VisionClaw PRD-010 forum and agentbox surface notes |
+| Relay endpoint not always advertised or externally reachable | VisionClaw PRD-010 forum and agentbox surface notes (Agentbox retired December 2026) |
 | NIP-98 replay protection differs by substrate | VisionClaw PRD-014 and PRD-015 |
 | NIP-26 delegation is not uniformly wired | VisionClaw PRD-010/014 deferred work |
 | Cloudflare Workers and native pod tiers verify independently | nostr-rust-forum ADR-093 |

@@ -241,9 +241,18 @@ const FB_NAMES = ['flag off', 'flag on, no endpoint', 'transport error', 'timeou
   if (dgSrc) {
     const oldDG = path.join(tmp, 'olddg', 'scripts', 'diagram-index-gen.cjs'); fs.mkdirSync(path.dirname(oldDG), { recursive: true }); fs.writeFileSync(oldDG, dgSrc);
     const refT = mkTree('dg-ref'); const ref = sh(oldDG, [refT.root, '--check', '--cite-check']); const refFiles = tree(refT.root);
+    // VERIFICATION.md's format changed after the base commit (21 December,
+    // 37c338a: a dated summary and per-topic citation digests), so it alone is
+    // compared with today's generator run with the option off; stdout, exit and
+    // every other file are still compared with the pre-change script.
+    const offT = mkTree('dg-off'); sh(DG, [offT.root, '--check', '--cite-check'], { AGENTBOX_SYSTEM_ONE_BACKEND_LOCAL: '1' }); const offRecord = tree(offT.root)['VERIFICATION.md'];
+    const withoutRecord = (files) => { const o = { ...files }; delete o['VERIFICATION.md']; return o; };
     FALLBACKS.forEach((env, i) => ok(`diagram gen == pre-change (stdout, exit, files): ${FB_NAMES[i]}`, () => {
       const t = mkTree(`dg-${i}`); const now = sh(DG, [t.root, '--check', '--cite-check', '--jev', ...(env.VISIONFLOW_JEV ? [] : [])].filter((a) => a !== '--jev' || env.VISIONFLOW_JEV), { ...env, AGENTBOX_SYSTEM_ONE_BACKEND_LOCAL: '1' });
-      assert.deepEqual(now, { ...ref, stdout: now.stdout.split(t.root).join(refT.root), stderr: now.stderr.split(t.root).join(refT.root) }); assert.deepEqual(tree(t.root), refFiles); }));
+      assert.deepEqual(now, { ...ref, stdout: now.stdout.split(t.root).join(refT.root), stderr: now.stderr.split(t.root).join(refT.root) });
+      const files = tree(t.root);
+      assert.deepEqual(withoutRecord(files), withoutRecord(refFiles));
+      assert.equal(files['VERIFICATION.md'], offRecord, 'the verification record is the one the option-off run writes'); }));
   }
   await ok('flag off + endpoint set: no request is made by any of the three scripts', () => {
     const t = mkTree('nolog').root; const lf = path.join(tmp, 'nolog.log'); fs.rmSync(lf, { force: true });

@@ -28,6 +28,7 @@ sources:
   - ../sidestr-rs/.github/workflows/ci.yml
   - ../project/agentbox/lib/lockfiles/sidestr-rs-60259e84.Cargo.lock
 verified_commit: {sidestr-rs: 17da8b8e5b2c2decf94551ecb4ea47c732669214, visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/sidestr-rs`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 21 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## For developers

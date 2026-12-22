@@ -16,6 +16,7 @@ sources:
   - ../prose-sanitiser/CHANGELOG.md
   - ../prose-sanitiser/crates/server/README.md
 verified_commit: 0e2641a7030de880371d4bfb904af323688f8fbb
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/prose-sanitiser`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 ## For developers
 

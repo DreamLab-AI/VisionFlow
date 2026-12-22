@@ -30,6 +30,7 @@ sources:
   - ../project/agentbox/docs/adr/ADR-2165-visioncraft-owns-the-portable-quality-method.md
   - ../project/agentbox/skills/SKILL-DIRECTORY.md
 verified_commit: {visioncraft: 952c9d2e443d114a39186e67d6afeaf3fd887d86, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/visioncraft`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## VK-05.1 How agentbox adopted VisionCraft

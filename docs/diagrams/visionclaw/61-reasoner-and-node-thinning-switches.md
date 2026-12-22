@@ -20,8 +20,9 @@ sources:
   - ../project/src/actors/client_coordinator_actor.rs
   - ../project/src/handlers/api_handler/graph/mod.rs
   - ../project/docs/adr/ADR-2192-the-reasoner-the-sync-pipeline-and-node-thinning-are-stored-operator-switches.md
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
@@ -61,12 +62,12 @@ flowchart TB
     SW --> R["ontologyReasoning<br/>github_sync_service.rs:200"]
     SW --> D["materialiseDomainRoots<br/>github_sync_service.rs:201"]
     SW --> I["materialiseInferredEdges<br/>github_sync_service.rs:202"]
-    R -->|"off"| NOWH["start-up Whelk load skipped<br/>github_sync_service.rs:1416-1420"]
-    R -->|"off"| ASSERT["post-sync: inference forgotten, inferred edges purged,<br/>asserted axioms only as constraints<br/>github_sync_service.rs:1448-1452"]
-    R -->|"on"| INF["constraints: asserted axioms plus inferred ones that do not attract,<br/>the subClassOf and partOf closure is dropped since ADR-2204 D5<br/>ontology_constraint_mapper.rs:166, github_sync_service.rs:1691"]
-    D --> ROOTS["materialise_domain_roots with the switch<br/>github_sync_service.rs:676, github_sync_service.rs:963"]
+    R -->|"off"| NOWH["start-up Whelk load skipped<br/>github_sync_service.rs:1420-1424"]
+    R -->|"off"| ASSERT["post-sync: inference forgotten, inferred edges purged,<br/>asserted axioms only as constraints<br/>github_sync_service.rs:1452-1456"]
+    R -->|"on"| INF["constraints: asserted axioms plus inferred ones that do not attract,<br/>the subClassOf and partOf closure is dropped since ADR-2204 D5<br/>ontology_constraint_mapper.rs:166, github_sync_service.rs:1695"]
+    D --> ROOTS["materialise_domain_roots with the switch<br/>github_sync_service.rs:680, github_sync_service.rs:967"]
     I --> WIE["writes_inferred_edges needs reasoning and the edge switch<br/>github_sync_service.rs:208"]
-    WIE -->|"false"| PURGE["purge_inferred_edges<br/>github_sync_service.rs:1519-1524, github_sync_service.rs:1618"]
+    WIE -->|"false"| PURGE["purge_inferred_edges<br/>github_sync_service.rs:1523-1528, github_sync_service.rs:1622"]
 ```
 
 **What it shows:** reasoning, domain roots and inferred edges are each a stored quality gate defaulting to on, read at every sync and at start-up. **Why it is this way:** ADR-2192 decision 2; on the dev stack the operator could not switch off reasoning whose output buried the graph.

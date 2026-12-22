@@ -96,7 +96,7 @@ sources:
   - ../project/src/actors/client_coordinator_actor.rs
   - ../project/client/src/features/graph/explore/nodeFilter.ts
   - ../project/xr-client/scripts/backend_caps.gd
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
 ## For developers
@@ -218,7 +218,7 @@ flowchart TB
     D1["project.godot:3-6 names Godot 4.8-beta2 Compatibility as the one runtime.<br/>The 4.3 / Forward Mobile feature array remains editor-managed metadata.<br/>DRIFT: docs/XR-client.md:994-1002 still describes 4.6.1 as the working build.<br/>The dated 4.6.1 and 4.8-beta2 evidence is separated in VC-51"]
     AUD["[audio] driver/enable_input = true<br/>project.godot:22 - the engine may open an input device;<br/>capture itself is opt-in per session, docs/XR-client.md:1270"]
     RM -. "unexercised" .-> D2
-    D2["DIVERGENCE: the .mobile override targets the Quest 3 APK,<br/>which is UNBUILT - no Android NDK is provisioned.<br/>90fps was measured only on VIVE Pro + dual RTX 6000.<br/>docs/BASELINE-architecture.md:279-280"]
+    D2["DIVERGENCE: the .mobile override targets the Quest 3 APK,<br/>which is UNBUILT - no Android NDK is provisioned.<br/>90fps was measured only on VIVE Pro + dual RTX 6000.<br/>docs/BASELINE-architecture.md:287-288"]
     RM -. "TENSION" .-> D3
     D3["TENSION: project.godot:2 header still calls the Quest 3 APK the ship<br/>target, while xr-client/scripts/graph_scene.gd:42-43 reworded Quest 3<br/>standalone as a PLANNED target and names the Vive/SteamVR rig as the<br/>currently deployed one. project.godot:2, graph_scene.gd:42-43"]
 ```
@@ -239,7 +239,7 @@ sequenceDiagram
     Note over GS,BC: _ready builds TWO connections, visionclaw with XR_NOSTR_SECRET and codescape with<br/>no secret, each with its own BinaryProtocolClient<br/>graph_scene.gd:1378-1388 (ADR-2159).<br/>GRAPH_STREAM_PATH="/wss" graph_scene.gd:84, PRESENCE_PATH="/ws/presence" graph_scene.gd:85
     GS->>GS: _vc_base() = XR_BACKEND_WS (default ws://localhost:4000), trailing "/" stripped graph_scene.gd:2969-2970
     GS->>CT: connect_to_server(base+"/wss", base+"/ws/presence", XR_ROOM_URN, XR_DISPLAY_NAME, XR_NOSTR_SECRET)
-    Note over GS,CT: graph_scene.gd:2953-2960. The graph URL argument is only logged now: each<br/>connection owns its own URL (graph_scene.gd:2996-2998, backend_connection.gd:122-123).<br/>RESOLVED ADR-2076: no token argument - NIP-98 is the only graph-socket credential.<br/>RESOLVED ADR-2058 (see VC-32.1): the server's ?token= fallback is compiled out of release.<br/>DRIFT BASELINE-architecture.md still lists it as open (docs/BASELINE-architecture.md:406)
+    Note over GS,CT: graph_scene.gd:2953-2960. The graph URL argument is only logged now: each<br/>connection owns its own URL (graph_scene.gd:2996-2998, backend_connection.gd:122-123).<br/>RESOLVED ADR-2076: no token argument - NIP-98 is the only graph-socket credential.<br/>RESOLVED ADR-2058 (see VC-32.1): the server's ?token= fallback is compiled out of release.<br/>DRIFT BASELINE-architecture.md still lists it as open (docs/BASELINE-architecture.md:414)
     CT->>BC: _connect_graph releases held nodes on the old socket, clears the mirror,<br/>then opens every connection graph_scene.gd:3020-3028
     BC->>BC: open() resets this connection's backoff, then _dial backend_connection.gd:131-135
     BC->>BP: close() then connect_to_url(graph_ws_url, secret), generation += 1<br/>backend_connection.gd:399-407
@@ -388,7 +388,7 @@ classDiagram
     FrameHeader <|-- V5Envelope
 ```
 
-**Debt (loose end):** VisionClaw now writes only the defaults `(INFINITY, -1)` into slot 28 (`docs/BASELINE-architecture.md:252-255`). The headset decodes that slot (`xr-client/rust/src/binary_protocol.rs:992`), sanitises +Inf to 0.0 (`xr-client/rust/src/binary_protocol.rs:961-962`), and no other module reads it, so on the VisionClaw volume the eight SSSP bytes per record carry nothing.
+**Debt (loose end):** VisionClaw now writes only the defaults `(INFINITY, -1)` into slot 28 (`docs/BASELINE-architecture.md:256-259`). The headset decodes that slot (`xr-client/rust/src/binary_protocol.rs:992`), sanitises +Inf to 0.0 (`xr-client/rust/src/binary_protocol.rs:961-962`), and no other module reads it, so on the VisionClaw volume the eight SSSP bytes per record carry nothing.
 
 ## VC-36.6 Frame ingest — drain, version dispatch, decode and sanitise, then freshness admission
 
@@ -858,6 +858,8 @@ flowchart LR
 
 ## VC-36.15 VISIONCLAW_DEV_MODE LAN bypass from the headset's perspective (ADR-2039, ADR-2108)
 
+> **Superseded** by ET-11.1 at 57e2960 (frozen at a33927b16f6c).
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -870,7 +872,7 @@ sequenceDiagram
     participant SV as VisionClaw handlers
 
     rect rgb(240, 232, 210)
-        Note over CO: VISIONCLAW_DEV_MODE: "${VISIONCLAW_DEV_MODE:-0}"<br/>docker-compose.unified.yml:126 - DEV SERVICE ONLY.<br/>CHANGED: ADR-2108 armed it by default on 2026-09-08 (that record is now superseded),<br/>and the 2026-11-15 estate review reversed it: OFF by default, dev ports bound to loopback,<br/>so the LAN-headset loop needs VISIONCLAW_BIND=0.0.0.0 and VISIONCLAW_DEV_MODE=1 in .env<br/>docker-compose.unified.yml:111-116, docker-compose.unified.yml:246-248.<br/>Still not in the *common-environment anchor and not in the production service,<br/>so the default never reaches a release deploy. docker-compose.unified.yml:119-122
+        Note over CO: VISIONCLAW_DEV_MODE: "${VISIONCLAW_DEV_MODE:-0}"<br/>docker-compose.unified.yml:126 - DEV SERVICE ONLY.<br/>CHANGED: ADR-2108 armed it by default on 2026-09-08 (that record is now superseded),<br/>and the 2026-11-15 estate review reversed it: OFF by default, dev ports bound to loopback,<br/>so the LAN-headset loop needs VISIONCLAW_BIND=0.0.0.0 and VISIONCLAW_DEV_MODE=1 in .env<br/>docker-compose.unified.yml:111-116, docker-compose.unified.yml:236-238.<br/>Still not in the *common-environment anchor and not in the production service,<br/>so the default never reaches a release deploy. docker-compose.unified.yml:119-122
     end
     CO->>RH: process env, release build
     alt the var is merely PRESENT

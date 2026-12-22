@@ -53,8 +53,11 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-pod-worker/src/payments.rs
   - ../nostr-rust-forum/crates/nostr-bbs-pod-worker/src/pay_ledger.rs
 verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, visionflow: 3ae784ed0b547b562e1f94d017996f8ad197f5cb, solid-pod-rs: a28a74832dd0a6e47a531e34e4adc46a3946dfd3, nostr-rust-forum: 4a73a7a94bfb4d92fea03f04926cccd38c14e9af}
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026 and is retired; Stratum has no URN grammar, kind map or settlement code, and settlement decisions moved to sidestr-estate. This topic records the Agentbox and VisionClaw grammars and the proposed settlement at the stamped commits and is no longer maintained or re-stamped. Current equivalent: ES-15 (estate/15-federation-contract-visionclaw-forum-stratum.md)."
 ---
 ## ES-03.1 Shared wire envelope: AgentActionNotification (agentbox emit -> VisionClaw ingest)
+
+> **Superseded** by ES-14.2 at a33927b (frozen at 59b1aca).
 ```mermaid
 classDiagram
     class AgentActionNotification {
@@ -108,6 +111,8 @@ classDiagram
     note for AgentActionEvent "to_binary_event src/agent_events/schema.rs:173 is the identity-blind 0x23 projection:<br/>source_urn/target_urn/pubkey are dropped on purpose, already resolved server-side (ADR-059) :169-172"
 ```
 ## ES-03.2 VisionClaw urn:visionclaw grammar - 7 kinds, no agent kind
+
+> **Superseded** by ES-15.1 at a33927b (frozen at 4900ec6).
 ```mermaid
 flowchart TD
     NS["NS = urn:visionclaw<br/>src/uri/mod.rs:41"]
@@ -144,6 +149,8 @@ flowchart TD
     DUAL -.-> NOTE3
 ```
 ## ES-03.3 agentbox urn:agentbox grammar - 21 kinds (uris.js KINDS)
+
+> **Superseded** by ES-15.4 at a33927b (frozen at 59b1aca).
 ```mermaid
 flowchart TD
     RE["URN_RE = urn:agentbox colon kind colon scope-or-local<br/>agentbox/management-api/lib/uris.js:138"]
@@ -188,6 +195,8 @@ flowchart TD
     CA -.-> NOTE_R1
 ```
 ## ES-03.4 cross_from_agentbox: shared kind policy and typed inbound targets
+
+> **Superseded** by ES-15.2 at a33927b (frozen at 4900ec6).
 ```mermaid
 flowchart TD
     IN["cross_from_agentbox<br/>src/uri/mod.rs:812"] --> DID{"Valid did:nostr hex identity?<br/>src/uri/mod.rs:814-822"}
@@ -209,6 +218,8 @@ flowchart TD
     NOTE["INVARIANT: policy comes from the shared artefact; constructors enforce target grammar.<br/>Memory elevation requires explicit domain and slug outside this hot path.<br/>Refusal and translation are narrower than resolved cross-service data."] --> ROW
 ```
 ## ES-03.5 bc20-provenance-bridge.js: forward policy and reversible identity recovery
+
+> **Superseded** by ES-15.2 at a33927b (frozen at 59b1aca).
 ```mermaid
 flowchart TD
     FWD["toVisionclaw agentboxUrn, opts<br/>bc20-provenance-bridge.js:158"]
@@ -235,7 +246,7 @@ flowchart TD
     VCBEAD --> RESULT
     VCKG --> RESULT
     VCCONCEPT --> RESULT
-    NOTE_DIFF["RESOLVED ADR-2061 (2026-09-05): both translators now derive this map from one versioned artefact<br/>schema/federation-kinds.json, now v1.1.0 (the bump added an event_kinds section; the 21 kind rows are unchanged),<br/>is read at load, bc20-provenance-bridge.js:112-115, and embedded in Rust with include_str!<br/>A paired fixture asserts per-kind agreement on crossed versus refused and on the target grammar<br/>Recorded, not re-run here: flipping memory failed 3 of 50 jest and 4 of 82 cargo uri cases,<br/>ADR-2061-federation-kind-map-parity.md:196-203"]
+    NOTE_DIFF["resolved ADR-2061 (2026-09-05): both translators now derive this map from one versioned artefact<br/>schema/federation-kinds.json, now v1.1.0 (the bump added an event_kinds section; the 21 kind rows are unchanged),<br/>is read at load, bc20-provenance-bridge.js:112-115, and embedded in Rust with include_str!<br/>A paired fixture asserts per-kind agreement on crossed versus refused and on the target grammar<br/>Recorded, not re-run here: flipping memory failed 3 of 50 jest and 4 of 82 cargo uri cases,<br/>ADR-2061-federation-kind-map-parity.md:196-203"]
     VCBEAD -.-> NOTE_DIFF
     subgraph REV["toAgentbox: source recovery, bc20-provenance-bridge.js:239"]
         REVDID{"Parsed did:nostr?<br/>bc20-provenance-bridge.js:243-244"}
@@ -253,6 +264,8 @@ flowchart TD
 
 **Tension:** ADR-2061 is recorded `live`, but only its JS half is CI-gated; the Rust half (`cargo test --lib uri`) is not, because the crate owning `src/uri` is outside the CPU crate list (`../project/agentbox/docs/adr/ADR-2061-federation-kind-map-parity.md:232-237`). That still holds at the VisionClaw stamp: the CPU job's own comment (`../project/.github/workflows/ci.yml:98`) leaves `visionclaw-server` to a GPU job, but that job was removed and the crate is compiled and run only on the developer's CUDA host (`../project/.github/workflows/ci.yml:281-282`). A one-sided artefact edit that breaks only Rust is caught locally, not in CI.
 ## ES-03.6 Content address byte-identity: sha256-12, first 6 bytes, lowercase hex (ADR-2023)
+
+> **Superseded** by ES-15.3 at a33927b (frozen at 4900ec6).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -280,6 +293,8 @@ sequenceDiagram
     Note over JSC,RSC: DIVERGENCE - JS sha12 hashes the raw string via crypto.createHash on the URN or payload<br/>string, Rust src/uri/mod.rs content_address hashes caller-supplied bytes directly -<br/>equivalence depends on callers feeding byte-identical canonical input on both sides, not<br/>enforced by the type system
 ```
 ## ES-03.7 uris.js mint(): alt for every MalformedUri throw
+
+> **Superseded** by ES-15.4 at a33927b (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -350,6 +365,8 @@ sequenceDiagram
     Note over M: INVARIANT - fail-closed minting, a malformed input yields an error rather than a<br/>structurally-invalid identifier
 ```
 ## ES-03.8 URI resolver: redirect routing does not attest target availability
+
+> **Superseded** by ES-15.4 at a33927b (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     participant C as Client
@@ -388,6 +405,8 @@ sequenceDiagram
 
 **Open:** every `did:nostr:<hex>` redirects to the one pod-level `/.well-known/did.json`; the pubkey in the request is not used to pick a document (`../project/agentbox/management-api/routes/uri-resolver.js:65-75`). Whether that document is the requested identity's is decided by the pod, not this resolver. Source does not show which.
 ## ES-03.9 Adapter dispatch: observability -> privacy filter -> JSON-LD encoder, in that order
+
+> **Superseded** by ES-15.4 at a33927b (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -399,7 +418,7 @@ sequenceDiagram
     participant AA as assertPrivacyFilterApplied<br/>privacy-filter.js:595
     participant Ad as Adapter impl call
     rect rgb(240,240,255)
-    Note over Rt,Ad: DOC-DRIFT RESOLVED BY CORRECTION (ADR-2036) - the governing doc's own<br/>THREE-LAYER dispatch claim was the error, retracted at BASELINE-container.md:352.<br/>Observability and privacy wrap the dispatch (metrics.js:125, privacy-filter.js:649),<br/>JSON-LD encoding is a SEPARATE caller action, deliberately, not a third wrapper layer.
+    Note over Rt,Ad: DOC-DRIFT resolved BY CORRECTION (ADR-2036) - the governing doc's own<br/>THREE-LAYER dispatch claim was the error, retracted at BASELINE-container.md:352.<br/>Observability and privacy wrap the dispatch (metrics.js:125, privacy-filter.js:649),<br/>JSON-LD encoding is a SEPARATE caller action, deliberately, not a third wrapper layer.
     Rt->>WD: instrumentedDispatch(...args)
     WD->>WD: executionId = uris.mint kind event,pubkey,payload
     WD->>PF: privacyWrapped(...args)
@@ -446,6 +465,8 @@ sequenceDiagram
 
 **Drift:** the governing doc's own resolution paragraph still cites `adapters/lifecycle.js:256`, `:274` and the range 292 to 299 (`../project/agentbox/docs/BASELINE-container.md:352`); at the agentbox stamp the first two hold a readiness record and the `reason` assignment, the range holds the late-settle callback's close and the quarantine call (`../project/agentbox/management-api/adapters/lifecycle.js:296`), and the replacement-failed branch is at `../project/agentbox/management-api/adapters/lifecycle.js:318-326`. It also says failure and timeout "no longer have different outcomes", which is true of quarantine but not of startup: `orchestrator` aborts (`../project/agentbox/management-api/adapters/lifecycle.js:75`).
 ## ES-03.10 Partial convergence: typed operational crossings and remaining RDF identity seams
+
+> **Superseded** by ES-15.4 at a33927b (frozen at 4900ec6).
 ```mermaid
 flowchart TD
     subgraph VC["VisionClaw grammars in live code"]
@@ -475,6 +496,8 @@ flowchart TD
 
 
 ## ES-03.11 PROPOSED sovereign settlement — one decision, six repositories, nothing live beyond an interim testnet
+
+> **Superseded** by ES-15.5 at a33927b (frozen at 59b1aca).
 ```mermaid
 flowchart TB
     PRD["PROPOSED — PRD-024 Sovereign Settlement, the source record<br/>our own sidestr sidechains are the sole value instrument<br/>agentbox/docs/proposals/sovereign-settlement.md:42"]
@@ -509,6 +532,8 @@ flowchart TB
 ```
 
 ## ES-03.12 Three unsynced ledgers, and the derived views they are proposed to become
+
+> **Superseded** by ES-15.5 at a33927b (frozen at 59b1aca).
 ```mermaid
 flowchart LR
     FACT["DIVERGENCE — the estate runs THREE independent did:nostr-keyed<br/>sats ledgers and NONE of them is synced with the others. The host<br/>deposit path is a 501 stub and the crate version pins skew.<br/>agentbox/docs/proposals/sovereign-settlement.md:61"]

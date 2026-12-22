@@ -2,6 +2,7 @@
 
 **Owner:** DreamLab AI
 **Status:** Active
+**Runtime note (December 2026):** M1 and the other orchestrator work described here shipped in Agentbox, which is retired. Stratum has no counterpart, so no current runtime meets M1.
 **Date:** 2026-06-23
 **Version:** 1.0
 **Provenance:** Gap analysis of Martin Fowler's *Harness Engineering for Coding Agent Users* (2025) cross-referenced against VisionFlow ecosystem audit (4-agent mesh, 2026-06-23).

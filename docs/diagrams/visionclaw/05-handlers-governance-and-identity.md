@@ -60,12 +60,12 @@ sources:
   - ../project/crates/visionclaw-jev/src/config.rs
   - ../project/src/handlers/ontology_agent_handler.rs
   - ../project/src/middleware/auth.rs
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
 ---
 
 ## For developers
 
-The handler families that decide who someone is and what they may change: RBAC administration (ADR-2010), Nostr sessions and per-user API keys, the XR presence socket, decision records, the shared enrichment-decide path, the broker inbox, briefings, the MCP relay, the Solid pod proxy and the speech socket. Each panel cites the route registration, the auth gate and the store it writes. At ec785afa9 the API-key read path is fixed: `GET /auth/nostr/api-keys` reads the same `NostrService` record that `POST` writes and is sent `no-store` (VC-05.3). At 4900ec60 the scope gains the ADR-2205 session-key bind and revoke routes, the power-user and feature reads answer for a verified principal when a token is sent, the API-key read returns presence only (VC-05.3), a production decide is refused without a forum client (VC-05.7), and the Solid proxy refuses session-key tokens (VC-05.15).
+The handler families that decide who someone is and what they may change: RBAC administration (ADR-2010), Nostr sessions and per-user API keys, the XR presence socket, decision records, the shared enrichment-decide path, the broker inbox, briefings, the MCP relay, the Solid pod proxy and the speech socket. Each panel cites the route registration, the auth gate and the store it writes. At ec785afa9 the API-key read path is fixed: `GET /auth/nostr/api-keys` reads the same `NostrService` record that `POST` writes and is sent `no-store` (VC-05.3). At 4900ec60 the scope gains the ADR-2205 session-key bind and revoke routes, the power-user and feature reads answer for a verified principal when a token is sent, the API-key read returns presence only (VC-05.3), a production decide is refused without a forum client (VC-05.7), and the Solid proxy refuses session-key tokens (VC-05.15). At a33927b16 the cited handlers are unchanged and citations into the shifted spine, elevation, app-state, Compose and baseline sources were re-anchored; VC-05.7 now records that all three decide callers take the decider from the request body, and VC-05.9 that the Management API default still names the retired Agentbox host.
 
 ## For the business
 
@@ -326,7 +326,7 @@ sequenceDiagram
     participant RA as RequireAuth::authenticated<br/>wraps nested scope /record only :326
     participant H as decision_handler<br/>src/handlers/decision_handler.rs:145 record_decision, :231 trace_decision
     participant DS as DecisionService::record_decision<br/>src/services/decision_service.rs:546
-    participant SP as proposal_spine::governed_commit<br/>src/services/proposal_spine.rs:574 (Stage3 commit_quads :519)
+    participant SP as proposal_spine::governed_commit<br/>src/services/proposal_spine.rs:577 (Stage3 commit_quads :522)
 
     C->>SC: POST /decisions/record {summary,rationale,caused,precedent_for,...}
     SC->>RA: nested scope wrap (PRD-022 W-B / ADR-048)
@@ -335,9 +335,9 @@ sequenceDiagram
     else Ok(AuthenticatedUser)
         Note over H: INVARIANT ADR-048 Attribution — deciding principal is auth.pubkey,<br/>NEVER a body field, a caller cannot self-assert another agent's decision
         H->>DS: record_decision(&auth.pubkey, DecisionInput, idempotency_key, signature)
-        DS->>DS: conflict gate and Whelk consistency gate run here, before the spine (proposal_spine.rs:539-543)
-        DS->>SP: governed_commit — idempotency, write-ahead intent, provenance append, single tx (call decision_service.rs:677)
-        critical commit_quads — ONE oxigraph store.transaction, proposal_spine.rs:525-535
+        DS->>DS: conflict gate and Whelk consistency gate run here, before the spine (proposal_spine.rs:542-546)
+        DS->>SP: governed_commit — idempotency, write-ahead intent, provenance append, single tx (call decision_service.rs:676)
+        critical commit_quads — ONE oxigraph store.transaction, proposal_spine.rs:528-538
             SP->>SP: for q in provenance_quads: tx.insert(q) — INSERT-ONLY, no DELETE/DROP/CLEAR
             SP->>SP: for q in asserted_quads: tx.insert(q)
         end
@@ -371,6 +371,9 @@ sequenceDiagram
 The anonymous `/ontology-agent/*` reads now scrub through a per-caller deny-list (`src/handlers/ontology_agent_handler.rs:135`, routes `:468-481`), but SECURITY-profiles 0.1.6 lists what it does not filter faithfully: inferences computed over the whole store on routes outside per-view reasoning and ontology nodes stored under a slug-derived IRI the deny-list cannot match (`../project/docs/SECURITY-profiles.md:111`); the 0.1.8 per-view reasoning has since closed the stored-run reads (`../project/docs/SECURITY-profiles.md:112`). The deny-list and its residuals are drawn in VC-19.7.
 
 ## VC-05.7 shared enrichment-decide core (ADR-2006 / ADR-130 Decision 2) — three callers, one path
+
+> **Superseded** by ET-10.2 at 57e2960 (frozen at a33927b16f6c).
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -383,6 +386,7 @@ sequenceDiagram
     participant OK as DecisionOrchestrator<br/>src/domain/broker/broker_decision.rs (ADR-130 Decision 2 kernel)
     participant OX as OntologyRepository::append_derived_summary
     participant FR as AcspClient::publish<br/>src/services/acsp/mod.rs kind 31403
+    Note over AB,GB: EXTERNAL: Agentbox side frozen at 59b1aca1c. Agentbox is retired, Stratum is now the agent runtime
 
     AB->>D: POST /api/enrichment-proposals/{id}/decide (X-Agent-Key)
     D->>D: require_agent_key :141 — header must equal VISIONCLAW_AGENT_KEY (env read :147, ADR-2093)
@@ -460,7 +464,9 @@ sequenceDiagram
     AD-->>WB: 200 DecideResponse
 ```
 
-**Tension (X-Agent-Key callers behind the RbacGate):** both service routes in this panel sit inside the `/api` scope (`src/main.rs:1144`, `:1155`, decide mounted `:1247`, write-back `:1258`), so the RbacGate runs before either handler. A POST there needs `WriteGraph` (`src/middleware/rbac_gate.rs:179-189`), resolved through `verify_access`, which knows only the dev bypasses, NIP-98 and the legacy `X-Nostr-Pubkey`/`X-Nostr-Token` pair (`src/utils/auth.rs:280-287`, `:328-334`, `:418-442`). The agentbox bridge sends `X-Agent-Key` and no `Authorization` header (`../project/agentbox/management-api/routes/broker-bridge.js:105-115`, decide call `:576-579`), and the git-bridge write-back sends no credential at all (`src/handlers/ingest_writeback_handler.rs:19-23`). In a release build with the gate enforcing, both are refused with 401 before `require_agent_key` or `apply_decision` runs. The production Compose service requires `VISIONCLAW_AGENT_KEY` (`docker-compose.unified.yml:310`) for exactly these callers, while the dev service now defaults `VISIONCLAW_DEV_MODE` to 0 (`docker-compose.unified.yml:126`, reversed by the 2026-11-15 estate review), so the gap shows in development too unless an operator sets it to 1, whose full bypass grants every request (`src/utils/auth.rs:280-287`) and hides it. Source tracing only; not exercised against a release build. Close it by allowlisting the two service routes in the gate and keeping their handler checks, or by giving the bridge a NIP-98 signer.
+**Tension (X-Agent-Key callers behind the RbacGate):** both service routes in this panel sit inside the `/api` scope (`src/main.rs:1144`, `:1155`, decide mounted `:1247`, write-back `:1258`), so the RbacGate runs before either handler. A POST there needs `WriteGraph` (`src/middleware/rbac_gate.rs:179-189`), resolved through `verify_access`, which knows only the dev bypasses, NIP-98 and the legacy `X-Nostr-Pubkey`/`X-Nostr-Token` pair (`src/utils/auth.rs:280-287`, `:328-334`, `:418-442`). The agentbox bridge sends `X-Agent-Key` and no `Authorization` header (`../project/agentbox/management-api/routes/broker-bridge.js:105-115`, decide call `:576-579`), and the git-bridge write-back sends no credential at all (`src/handlers/ingest_writeback_handler.rs:19-23`). In a release build with the gate enforcing, both are refused with 401 before `require_agent_key` or `apply_decision` runs. The production Compose service requires `VISIONCLAW_AGENT_KEY` (`docker-compose.unified.yml:300`) for exactly these callers, while the dev service now defaults `VISIONCLAW_DEV_MODE` to 0 (`docker-compose.unified.yml:126`, reversed by the 2026-11-15 estate review), so the gap shows in development too unless an operator sets it to 1, whose full bypass grants every request (`src/utils/auth.rs:280-287`) and hides it. Source tracing only; not exercised against a release build. Close it by allowlisting the two service routes in the gate and keeping their handler checks, or by giving the bridge a NIP-98 signer.
+
+**Open:** how a decision is attributed on these routes is being changed; [ET-10.2](../estate-today/10-visionclaw-decisions.md) draws the rule on the review branch.
 
 ## VC-05.8 `broker_inbox_handler` — dedicated privileged read scope (WS-12)
 ```mermaid
@@ -470,6 +476,7 @@ sequenceDiagram
     participant SC as scope /broker<br/>src/handlers/broker_inbox_handler.rs:261 wrap RequireAuth::power_user() :262
     participant H as broker_inbox_handler<br/>inbox :228, case_by_id :241
     participant ST as enrichment_proposals_handler::store<br/>same durable store as WS-9, no second store
+    Note over C: EXTERNAL: Agentbox side frozen at 59b1aca1c. Agentbox is retired, Stratum is now the agent runtime
 
     Note over SC: doc comment :254-258 — "Mounted as a dedicated web::scope(broker) so the<br/>privileged RequireAuth::power_user() middleware wraps exactly these read routes<br/>and nothing else, mirroring the isolated privileged scope at ontology_handler.rs lines 913-918"
     Note over SC: DOC-DRIFT — that cross-reference is itself stale: WS-0 removed ontology_handler.rs<br/>own web::scope entirely (ontology_handler.rs:1367-1377), re-using its handlers from the single<br/>canonical scope in api_handler::ontology::config instead, see VC-20. No isolated privileged<br/>scope exists there any more — /broker is the odd one out now, not a mirror of it.
@@ -502,11 +509,14 @@ sequenceDiagram
     Note over SC: RequireAuth::power_user() delegates to verify_access (src/middleware/auth.rs:158-160), which has no X-Agent-Key path<br/>(src/utils/auth.rs:328-334, :418-442), so a bridge request carrying only X-Agent-Key is refused here even when public reads are on
 ```
 
-**Tension (an explicit endpoint skips the local-only gate):** `resolve` returns an explicit `VISIONCLAW_JEV_ENDPOINT` at step 1 (`crates/visionclaw-jev/src/config.rs:321-339`), before the local-only check at `:340-342`, so a local-only item such as ProposalTriage (`config.rs:155-160`) uses that endpoint whether or not it is local and whether or not `ALLOW_CLOUD` or a local declaration is set. The Compose header advertises exactly this per-service `<PREFIX>_JEV_ENDPOINT` override in `.env` (`docker-compose.unified.yml:6`), which both services load (`docker-compose.unified.yml:90-91`, `:286-287`). Private proposal content can therefore reach a cloud backend with no local declaration, against the 2026-11-16 ruling that local-only items stay off cloud by default (`docker-compose.unified.yml:19-23`). Source tracing only. Close it by applying the `declared_local` test to the explicit endpoint too, or by documenting the explicit endpoint as an operator acceptance alongside `ALLOW_CLOUD`.
+**Tension (an explicit endpoint skips the local-only gate):** `resolve` returns an explicit `VISIONCLAW_JEV_ENDPOINT` at step 1 (`crates/visionclaw-jev/src/config.rs:321-339`), before the local-only check at `:340-342`, so a local-only item such as ProposalTriage (`config.rs:155-160`) uses that endpoint whether or not it is local and whether or not `ALLOW_CLOUD` or a local declaration is set. The Compose header advertises exactly this per-service `<PREFIX>_JEV_ENDPOINT` override in `.env` (`docker-compose.unified.yml:6`), which both services load (`docker-compose.unified.yml:90-91`, `:276-277`). Private proposal content can therefore reach a cloud backend with no local declaration, against the 2026-11-16 ruling that local-only items stay off cloud by default (`docker-compose.unified.yml:19-23`). Source tracing only. Close it by applying the `declared_local` test to the explicit endpoint too, or by documenting the explicit endpoint as an operator acceptance alongside `ALLOW_CLOUD`.
 
 **Drift:** the module doc and the scope comment in `broker_inbox_handler.rs` say the bridge "authenticates through the same middleware via its `X-Agent-Key` service credential" (`src/handlers/broker_inbox_handler.rs:27-33`, `:257-258`). `RequireAuth` delegates to `verify_access` (`src/middleware/auth.rs:158-160`), which has no `X-Agent-Key` path (`src/utils/auth.rs:260-264`, `:328-334`, `:418-442`), and the bridge sends only that header (`../project/agentbox/management-api/routes/broker-bridge.js:105-115`, inbox call `:345`). Outside the dev bypass, the bridge's inbox and case reads are refused with 401. Source tracing only. Close it by accepting the service credential in `RequireAuth` for this scope, or by correcting the comments and giving the bridge a NIP-98 identity.
 
 ## VC-05.9 `briefing_handler` — brief submit / debrief, Management API bridge
+
+> **Superseded** by ET-11.3 at 57e2960 (frozen at a33927b16f6c).
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -515,6 +525,7 @@ sequenceDiagram
     participant BS as BriefingService<br/>src/services/briefing_service.rs:11 submit_brief :24, request_debrief :80
     participant MA as ManagementApiClient<br/>src/services/management_api_client.rs
     participant NB as NostrBeadPublisher<br/>src/services/nostr_bead_publisher.rs (optional)
+    Note over MA: EXTERNAL: Agentbox side frozen at 59b1aca1c. Agentbox is retired, Stratum is now the agent runtime
 
     rect rgb(225,225,245)
     Note over H,MA: process boundary — Management API runs in the agentbox agent container
@@ -551,6 +562,8 @@ sequenceDiagram
 ```
 
 **Tension:** neither briefing handler takes an authenticated identity: `submit_brief` and `request_debrief` read `user_context` from the request body (`src/handlers/briefing_handler.rs:22-27`, `:54-61`), and the debrief's bead event is published with `user_context.pubkey` as the user (`src/handlers/briefing_handler.rs:86-95`). The `/api` RbacGate does require a `WriteGraph` caller for these POSTs (`src/middleware/rbac_gate.rs:179-189`), but nothing ties the body's pubkey to that caller, so any authenticated writer can file a brief or publish a bead completion in another user's name. Source tracing only. Close it by taking the pubkey from the request's authenticated user, as `nostr_handler::caller_pubkey` does (`src/handlers/nostr_handler.rs:362-370`).
+
+**Debt:** the Management API client still defaults to the retired Agentbox host. With `MANAGEMENT_API_HOST` unset, both clients are built for `agentic-workstation:9090` (`src/main.rs:726-733` for the briefing service, `src/app_state.rs:1188-1197` for the task orchestrator), a service that no longer exists now that Agentbox is retired, so `create_brief` errors and the briefing routes answer 502. Source tracing only. Close it by pointing the default at the Stratum equivalent, or by refusing to start the briefing routes without an explicit host.
 
 ## VC-05.10 `insight_loop_handler` — REC-10 Mesh Velocity trace reads
 ```mermaid
@@ -652,6 +665,9 @@ sequenceDiagram
 **Tension:** orchestrator frames and the actor's own control signals share one message type. The reader loop forwards every orchestrator text frame as `OrchestratorText(text)` (`src/handlers/mcp_relay_handler.rs:133-136`), and the handler treats the exact strings `connected` and `retry` as control: `retry` re-runs `connect_to_orchestrator` (`src/handlers/mcp_relay_handler.rs:265-277`). An orchestrator text frame whose whole body is `retry` therefore opens a second orchestrator connection instead of reaching the client. Source tracing only. Close it with a separate control message type.
 
 ## VC-05.13 `multi_mcp_websocket_handler` — `/multi-mcp/ws` only, `/status` + `/refresh` deleted (ADR-2091), discovery wired (ADR-2091 addendum 2026-10-12)
+
+> **Superseded** by ET-11.3 at 57e2960 (frozen at a33927b16f6c).
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -660,8 +676,9 @@ sequenceDiagram
     participant U as multi_mcp_visualization_ws<br/>multi_mcp_websocket_handler.rs:776 upgrade guard
     participant WS as MultiMcpVisualizationWs<br/>multi_mcp_websocket_handler.rs:50 new :119, Actor::started :410
     participant DS as MultiMcpAgentDiscovery<br/>src/services/multi_mcp_agent_discovery.rs:101
+    Note over DS: EXTERNAL: Agentbox side frozen at 59b1aca1c. Agentbox is retired, Stratum is now the agent runtime
 
-    Note over H: RESOLVED - the /status and /refresh dead stubs this diagram used to<br/>document<br/>were DELETED in ac3e12dd1 under ADR-2091 (removal comment :870-875).<br/>The scope now<br/>registers exactly one route, /ws :876 - get_mcp_server_status and<br/>refresh_mcp_discovery<br/>no longer exist anywhere in src/
+    Note over H: Resolved - the /status and /refresh dead stubs this diagram used to<br/>document<br/>were DELETED in ac3e12dd1 under ADR-2091 (removal comment :870-875).<br/>The scope now<br/>registers exactly one route, /ws :876 - get_mcp_server_status and<br/>refresh_mcp_discovery<br/>no longer exist anywhere in src/
     C->>U: GET /api/multi-mcp/ws (Authorization: Bearer)
     Note over U: the /api RbacGate runs first: a GET passes anonymously only with RBAC_PUBLIC_READS=1, and verify_access does not accept a Bearer<br/>session token (src/utils/auth.rs:328-334, :418-442), so with public reads off this upgrade is refused before the guard below
     U->>U: header_token = Authorization Bearer :812-817 (ADR-2058/ADR-2090 comment :806-811)
@@ -676,7 +693,7 @@ sequenceDiagram
     else Ok
         Note over U: ADR-2090 (:783-790) - this upgrade previously accepted ANY non-empty<br/>string. It now resolves the token through NostrService::get_session,<br/>which per<br/>ADR-2044 enforces AUTH_TOKEN_EXPIRY. Same fix as /ws/mcp-relay, see<br/>VC-05.12
         U->>WS: ws::start(MultiMcpVisualizationWs::new(app_state.multi_mcp_discovery.clone())) :861
-        Note over U,DS: DOC-DRIFT (RESOLVED 2026-10-12, project 6a1a74b8b/4f4345503) - new()<br/>used to take (app_state, None) and never touch<br/>the discovery service. It now takes the shared<br/>Arc<MultiMcpAgentDiscovery> built at boot<br/>(src/handlers/multi_mcp_websocket_handler.rs:119, AppState field<br/>src/app_state.rs:342-343, construction src/app_state.rs:1134-1136)
+        Note over U,DS: DOC-DRIFT (Resolved 2026-10-12, project 6a1a74b8b/4f4345503) - new()<br/>used to take (app_state, None) and never touch<br/>the discovery service. It now takes the shared<br/>Arc<MultiMcpAgentDiscovery> built at boot<br/>(src/handlers/multi_mcp_websocket_handler.rs:119, AppState field<br/>src/app_state.rs:342-343, construction src/app_state.rs:1150-1152)
         WS->>WS: started :410 - start_heartbeat :413 (5s ping :159-169)
         WS->>DS: discovery.attach() :419 - subscriber count +1 SYNCHRONOUSLY (multi_mcp_agent_discovery.rs:170)
         WS->>DS: actix::spawn sync_running() :421 - idempotent, serialised by a mutex (multi_mcp_agent_discovery.rs:184-193)
@@ -689,7 +706,7 @@ sequenceDiagram
         Note over WS: Nothing is sent at connect (comment :428-430). The first frame arrives<br/>only after a discovery cycle has completed
         loop every discovery cycle (min enabled interval, floor 250 ms)
             DS->>DS: discover enabled servers concurrently :326-403, cycles += 1 :413, epoch recheck :417
-            Note over DS: DOC-DRIFT (RESOLVED 2026-10-12, project 6a1a74b8b/4f4345503) -<br/>initialize_default_servers :212 enables claude-flow only (:225).<br/>ruv-swarm is enabled only when RUV_SWARM_HOST or RUV_SWARM_PORT is<br/>non-empty (:242) and daa only for DAA_HOST or DAA_PORT (:259),<br/>via env_configured :134. CLAUDE_FLOW_HOST/MCP_TCP_PORT :220-224,<br/>RUV_SWARM_HOST/PORT :237-241, DAA_HOST/PORT :254-258 are now read by a<br/>CONSTRUCTED service (the earlier DIVERGENCE said the server list was<br/>dead configuration on the live path)
+            Note over DS: DOC-DRIFT (Resolved 2026-10-12, project 6a1a74b8b/4f4345503) -<br/>initialize_default_servers :212 enables claude-flow only (:225).<br/>ruv-swarm is enabled only when RUV_SWARM_HOST or RUV_SWARM_PORT is<br/>non-empty (:242) and daa only for DAA_HOST or DAA_PORT (:259),<br/>via env_configured :134. CLAUDE_FLOW_HOST/MCP_TCP_PORT :220-224,<br/>RUV_SWARM_HOST/PORT :237-241, DAA_HOST/PORT :254-258 are now read by a<br/>CONSTRUCTED service (the earlier DIVERGENCE said the server list was<br/>dead configuration on the live path)
             DS->>DS: a failed first cycle now inserts a disconnected McpServerInfo<br/>(or_insert_with :390-402, is_connected=false :403)
         end
     end
@@ -710,8 +727,8 @@ sequenceDiagram
             WS->>WS: DiscoverySuccess :307 -> record_success :713-722
         end
     end
-    Note over WS: DOC-DRIFT (RESOLVED 2026-10-12, project 6a1a74b8b/4f4345503) - the<br/>earlier DIVERGENCE said this path never reached the discovery service:<br/>a fastrand 20 per-cent synthetic ConnectionRefused and a 100 ms sleep<br/>inside retry_with_backoff over CircuitBreaker::execute, then Ok,<br/>and a Handler for RequestDiscoveryData that only logged. All of that<br/>is gone. Handler for RequestDiscoveryData now calls<br/>send_discovery_data (:674-680)
-    Note over WS: DOC-DRIFT (RESOLVED 2026-10-12, project 6a1a74b8b/4f4345503) -<br/>MONITORED_SERVICES (claude-flow, ruv-swarm, flow-nexus) and the<br/>localhost port 8080+i<br/>HealthCheckManager registration are gone. The ADR-2094 monitor (30 s<br/>interval :26, sleep :187) now reads discovery.get_server_statuses()<br/>:202,<br/>maps each server_id and is_connected :203-206, folds with<br/>fold_service_health :208 (pure, an empty result set is usable :38-40)<br/>and stores :215
+    Note over WS: DOC-DRIFT (Resolved 2026-10-12, project 6a1a74b8b/4f4345503) - the<br/>earlier DIVERGENCE said this path never reached the discovery service:<br/>a fastrand 20 per-cent synthetic ConnectionRefused and a 100 ms sleep<br/>inside retry_with_backoff over CircuitBreaker::execute, then Ok,<br/>and a Handler for RequestDiscoveryData that only logged. All of that<br/>is gone. Handler for RequestDiscoveryData now calls<br/>send_discovery_data (:674-680)
+    Note over WS: DOC-DRIFT (Resolved 2026-10-12, project 6a1a74b8b/4f4345503) -<br/>MONITORED_SERVICES (claude-flow, ruv-swarm, flow-nexus) and the<br/>localhost port 8080+i<br/>HealthCheckManager registration are gone. The ADR-2094 monitor (30 s<br/>interval :26, sleep :187) now reads discovery.get_server_statuses()<br/>:202,<br/>maps each server_id and is_connected :203-206, folds with<br/>fold_service_health :208 (pure, an empty result set is usable :38-40)<br/>and stores :215
     Note over WS: The cached verdict starts true (:138) and the monitor sleeps 30 s<br/>before its first verdict (:187), so on a new connection it is the<br/>fresh re-judge below (:273-281) that produces the error frame, not the<br/>cached gate
     C->>WS: text {action:"request_agents"} :507 - wrapped in catch_unwind :508
     WS->>WS: reads CircuitBreaker stats then do_send(RequestAgentUpdate) in both the Open and the other arm :515-528
@@ -720,11 +737,11 @@ sequenceDiagram
     WS->>DS: stopped :466 - detach() :468, then sync_running() :470 - the decrement<br/>saturates at zero (multi_mcp_agent_discovery.rs:175-178)
     DS->>DS: stop_discovery when count is zero :437-450 - running=false, epoch bumped :441, caches cleared :446-448
     rect rgb(255,235,235)
-    Note over WS,DS: RESOLVED (corrected in this restamp): cycles is never reset by stop_discovery<br/>(multi_mcp_agent_discovery.rs:437-450, counter :413), and new() starts<br/>last_frame_cycle at 0 (multi_mcp_websocket_handler.rs:137), but started()<br/>overwrites it with the current cycle_count() before the 1 s tick is<br/>armed (multi_mcp_websocket_handler.rs:424-426), so a reconnect after an<br/>idle gap does not push a frame from cleared caches
+    Note over WS,DS: Resolved (corrected in this restamp): cycles is never reset by stop_discovery<br/>(multi_mcp_agent_discovery.rs:437-450, counter :413), and new() starts<br/>last_frame_cycle at 0 (multi_mcp_websocket_handler.rs:137), but started()<br/>overwrites it with the current cycle_count() before the 1 s tick is<br/>armed (multi_mcp_websocket_handler.rs:424-426), so a reconnect after an<br/>idle gap does not push a frame from cleared caches
     Note over WS,DS: OPEN: a stale in-flight cycle can still bump cycles once after<br/>stop_discovery (multi_mcp_agent_discovery.rs:413, epoch check :417, comment :443-445),<br/>so a socket that attaches in that window may see one frame built<br/>from the stale cycle's writes
     Note over WS,DS: OPEN: no client in client/src or xr-client consumes the discovery_data<br/>frame (ADR-2091 addendum) - its shape is defined only by<br/>build_discovery_frame :357-403 and is provisional
     Note over WS,DS: OPEN: not observed against a live claude-flow hub. The ruv-swarm and<br/>daa servers have no confirmed endpoint in this estate<br/>(agentbox lists ruflo-daa as purpose unknown), so they stay disabled<br/>unless configured
-    Note over WS,DS: RESOLVED 2026-10-12 (project 9f98e3787): discovery now resolves the<br/>claude-flow host as BotsClient does (CLAUDE_FLOW_HOST, then MCP_HOST,<br/>then multi-agent-container), so both pollers target the same host on<br/>port 9500. The helper is claude_flow_host<br/>(multi_mcp_agent_discovery.rs:143, call :220), mirroring<br/>bots_client.rs:120-122.
+    Note over WS,DS: Resolved 2026-10-12 (project 9f98e3787): discovery now resolves the<br/>claude-flow host as BotsClient does (CLAUDE_FLOW_HOST, then MCP_HOST,<br/>then multi-agent-container), so both pollers target the same host on<br/>port 9500. The helper is claude_flow_host<br/>(multi_mcp_agent_discovery.rs:143, call :220), mirroring<br/>bots_client.rs:120-122.
     Note over WS,DS: DEBT: DiscoveryStats fields total_discoveries,<br/>total_agents_discovered, servers_online and servers_offline are<br/>declared (multi_mcp_agent_discovery.rs:91, :94, :97, :98)<br/>but never written by the poll loop (only successful_discoveries :367,<br/>failed_discoveries :383 and last_discovery_time :368 are), so<br/>build_discovery_frame now derives the four values from the frame<br/>itself, total_discoveries as successful plus failed and the rest from<br/>the filtered servers and agents<br/>(multi_mcp_websocket_handler.rs:393-402), and the stored fields stay<br/>dead
     end
 ```
@@ -822,10 +839,13 @@ sequenceDiagram
 ```
 
 ## VC-05.17 ADR-2006 human-approval journey — handler side, two disconnected producers, one store
+
+> **Superseded** by ET-10.2 at 57e2960 (frozen at a33927b16f6c).
+
 ```mermaid
 sequenceDiagram
     autonumber
-    participant V as voice/RunCycle trigger<br/>src/actors/elevation_actor.rs:1206 Handler~RunCycle~ (VC-02 internals)
+    participant V as voice/RunCycle trigger<br/>src/actors/elevation_actor.rs:1207 Handler~RunCycle~ (VC-02 internals)
     participant EA as ElevationActor/DecisionElevationActor<br/>src/actors/elevation_actor.rs:116, decision_elevation_actor.rs:128 (VC-02)
     participant FR as forum kind-31403<br/>src/services/acsp/client.rs:25 CaseDecision{event_id,created_at}
     participant DB as SqliteEnrichmentRepository::record_decision<br/>StoredDecision table — SHARED sink
@@ -837,17 +857,17 @@ sequenceDiagram
     EA->>FR: publish ActionRequest kind-31402, poll PollPrs for the signed kind-31403 reply
     Note over FR: ADR-2013 — AcspClient signs with its OWN Keys (field acsp/client.rs:70,<br/>let keys = Keys::new(secret_key) :81, publish :119, sign_with_keys :129 — mirrors nostr_bridge.rs:65)<br/>— the panel event carries the PANEL's authority, never the admin's key
     FR-->>EA: CaseDecision{case_id,action,responder_pubkey,event_id,created_at}
-    EA->>EA: decision_record(&CaseDecision) :1694 — correlation on event_id when present
-    EA->>DB: repo.record_decision(StoredDecision{decision_event_id:Some(event_id), decision_created_at_s:Some(...)}) :1443, :1516, :1523
-    Note over EA,DB: this producer DOES retain signed-event correlation — decision_event_id is<br/>set from the signed event id (elevation_actor.rs:1749), rationale :1710-1719
+    EA->>EA: decision_record(&CaseDecision) :1695 — correlation on event_id when present
+    EA->>DB: repo.record_decision(StoredDecision{decision_event_id:Some(event_id), decision_created_at_s:Some(...)}) :1444, :1517, :1524
+    Note over EA,DB: this producer DOES retain signed-event correlation — decision_event_id is<br/>set from the signed event id (elevation_actor.rs:1750), rationale :1711-1720
     D->>DB: repo.record_decision(StoredDecision{decision_event_id:None,...}) :621-638 built, :639 written — REST path, no forum event to correlate
     Note over D,DB: DIVERGENCE — the agentbox/operator/git-bridge REST path (VC-05.7) writes<br/>decision_event_id:None every time, since it never carries a signed 31403 event
     BI->>DB: store::all() / store::get(id) — reads the SAME table both producers wrote to
     BI-->>BI: projects EITHER kind of row into the SAME BrokerCase shape, indistinguishable to the bridge
-    Note over V,BI: DIVERGENCE (ADR-2006 closeout, docs/BASELINE-architecture.md:471) —<br/>"the retained domain kernel's presence does not prove integration into the elevation<br/>actor or inbox DTO. Current source review does not certify a complete human-approval journey."<br/>Verified precisely: the two producers only converge at the SQLite table, no handler route<br/>calls into either actor, and case authority/failure/restart receipts are not modelled here
+    Note over V,BI: DIVERGENCE (ADR-2006 closeout, docs/BASELINE-architecture.md:483) —<br/>"the retained domain kernel's presence does not prove integration into the elevation<br/>actor or inbox DTO. Current source review does not certify a complete human-approval journey."<br/>Verified precisely: the two producers only converge at the SQLite table, no handler route<br/>calls into either actor, and case authority/failure/restart receipts are not modelled here
 ```
 
-## VC-05.18 `src/domain/broker/` verification — BrokerActor never merged (BASELINE-architecture.md:411)
+## VC-05.18 `src/domain/broker/` verification — BrokerActor never merged (BASELINE-architecture.md:421)
 ```mermaid
 flowchart TB
     KERNEL["src/domain/broker/ — storage-agnostic kernel (ADR-130 Decision 2)<br/>broker/mod.rs:1-43, broker_case.rs 490L, broker_decision.rs 437L, precedent_registry.rs 101L"]
@@ -861,9 +881,9 @@ flowchart TB
     ABSENT["src/actors/broker_actor.rs — VERIFIED ABSENT<br/>grep -r finds no file, no Neo4j adapter under src/adapters/ (listed: sqlite_*, oxigraph_*, actix_*)"]
     KERNEL -.->|"used by derive_kernel_decision (VC-05.7)"| CALLER["enrichment_proposals_handler::apply_decision"]
     KERNEL -.->|"used by decision_record (VC-05.17)"| CALLER2["elevation_actor.rs"]
-    N1["DIVERGENCE (docs/BASELINE-architecture.md:413) — BrokerActor never merged, main uses<br/>a stateless ACSP producer + this cherry-picked storage-agnostic domain broker kernel.<br/>Confirmed against source: broker/mod.rs:11-18 states the crashbug BrokerActor + its Neo4j<br/>transport were deliberately left behind"]
+    N1["DIVERGENCE (docs/BASELINE-architecture.md:421) — BrokerActor never merged, main uses<br/>a stateless ACSP producer + this cherry-picked storage-agnostic domain broker kernel.<br/>Confirmed against source: broker/mod.rs:11-18 states the crashbug BrokerActor + its Neo4j<br/>transport were deliberately left behind"]
     ABSENT --- N1
     ACSP --- N1
-    N2["DOC-DRIFT — BASELINE-architecture.md:414 sizes the kernel at ~936 LOC, but the four files<br/>measure 1,071 lines today (490 + 437 + 101 + 43). ADR-2006 Verification (accepted) otherwise<br/>matches: src/services/acsp/mod.rs documents the producer, src/domain/broker/ holds the four<br/>listed files, broker_actor.rs and the neo4j adapters are absent"]
+    N2["DOC-DRIFT — BASELINE-architecture.md:422 sizes the kernel at ~936 LOC, but the four files<br/>measure 1,071 lines today (490 + 437 + 101 + 43). ADR-2006 Verification (accepted) otherwise<br/>matches: src/services/acsp/mod.rs documents the producer, src/domain/broker/ holds the four<br/>listed files, broker_actor.rs and the neo4j adapters are absent"]
     KERNEL --- N2
 ```

@@ -44,12 +44,15 @@ sources:
   - ../project/client/src/services/WebSocketEventBus.ts
   - ../project/src/actors/elevation_actor.rs
   - ../project/client/src/components/VoiceButton.tsx
-verified_commit: {visionclaw: c6cc081d5ae2c4501d847fded65b5b91576dd721, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, unmute: e348e567c7020d40020412024f7aa03c38a3bc3e}
+  - ../project/scripts/launch.sh
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, unmute: e348e567c7020d40020412024f7aa03c38a3bc3e}
+frozen_repositories: [agentbox]
+frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
 
 ## For developers
 
-Voice from the push-to-talk key to the spoken reply: microphone capture, the `/ws/speech` socket, speech-to-text, the governed voice-intent path that signs a kind-31402 event (ADR-2148), streamed text-to-speech with barge-in, the voice actors, LiveKit spatial voice, and the external voice estate in agentbox (ADR-2151). Re-read at ec785afa9: the VisionClaw side moved only in generated type lines and the BASELINE activation notes; no voice mechanism changed. The agentbox and unmute stamps are unchanged.
+Voice from the push-to-talk key to the spoken reply: microphone capture, the `/ws/speech` socket, speech-to-text, the governed voice-intent path that signs a kind-31402 event (ADR-2148), streamed text-to-speech with barge-in, the voice actors, LiveKit spatial voice, and the speech engines and web stack around it. Re-read at a33927b16 (VisionClaw local main): the voice loop itself is unchanged, but the speech engines are no longer Agentbox's: the VisionClaw launcher starts Stratum's speech providers when `STRATUM_SPEECH` asks it to (VC-35.15, successor to the frozen VC-35.12). Agentbox is retired and Stratum is now the runtime; the Agentbox side of this topic (ADR-2151, the web stack, `/v1/voice-intent`) is frozen at agentbox 59b1aca and was not re-read. The unmute stamp is unchanged.
 
 ## For the business
 
@@ -350,7 +353,7 @@ sequenceDiagram
             PGV->>PGV: reply_abandons_pending(jev, pending, transcript) -- on a repair turn Jev may judge the reply abandons the pending request, which is then evaluated fresh instead of merged<br/>src/services/jev_voice.rs:75, speech_socket_handler.rs:393-399
         end
         PGV->>GATE: pending some ? merge(pending,transcript,confidence) : evaluate(transcript,confidence)<br/>speech_socket_handler.rs:397, :399, :402
-        PGV->>PGV: tighten(jev, outcome) -- after the gate Jev may only HOLD a dispatch it judges unclear and can never release a held utterance<br/>OPEN: the outcome-changing threshold is unset in Compose (docker-compose.unified.yml:31),<br/>which accepts nothing automatically, so neither Jev call alters a turn yet,<br/>and activation is live (VisionClaw ADR-2148 accepted / complete / live, docs/adr/ADR-2148-enable-local-typed-decisions.md:5-7, matching docs/BASELINE-architecture.md:57-58)<br/>docs/reference/configuration.md:483<br/>src/services/jev_voice.rs:113, speech_socket_handler.rs:404
+        PGV->>PGV: tighten(jev, outcome) -- after the gate Jev may only HOLD a dispatch it judges unclear and can never release a held utterance<br/>OPEN: the outcome-changing threshold is unset in Compose (docker-compose.unified.yml:31),<br/>which accepts nothing automatically, so neither Jev call alters a turn yet,<br/>and activation is live (VisionClaw ADR-2148 accepted / complete / live, docs/adr/ADR-2148-enable-local-typed-decisions.md:5-7, matching docs/BASELINE-architecture.md:57-58)<br/>docs/reference/configuration.md:489<br/>src/services/jev_voice.rs:113, speech_socket_handler.rs:404
         alt GateOutcome::Clarify {prompt, pending}
             PGV->>PGV: set_pending_clarification(session_key, pending)<br/>speech_socket_handler.rs:411-414
             PGV->>KO: speak the clarification prompt over the PocketTts path<br/>speech_socket_handler.rs:416-420 - NOT dispatched
@@ -388,6 +391,8 @@ sequenceDiagram
     end
     Note over VC,AB: EXTERNAL: endpoint resolution (AGENTBOX_VOICE_INTENT_URL else<br/>AGENTBOX_MANAGEMENT_URL+VOICE_INTENT_PATH), the panel signing key resolved<br/>by acsp key_file load_panel_secret (voice_intent_client.rs:154-163, was<br/>the ACSP_PANEL_NOSTR_PRIVKEY env var), and 31402 signing identical to the<br/>broker path all live in VoiceIntentClient - encapsulated behind<br/>client.dispatch() instead of being inlined here.
 ```
+
+**Debt:** the receiver of the governed path is Agentbox's `/v1/voice-intent`, and the Jev option goes through Agentbox's System One proxy (`docker-compose.unified.yml:9`). Agentbox is retired and Stratum is now the runtime; the Agentbox side is frozen at agentbox 59b1aca. VisionClaw still resolves the receiver only from `AGENTBOX_VOICE_INTENT_URL` or `AGENTBOX_MANAGEMENT_URL` (`voice_intent_client.rs:145-152`), which the compose file does not set, so without one a bound command fails as unconfigured (`speech_socket_handler.rs:316`).
 
 ## VC-35.9 TTS over PocketTts, streamed PCM and the barge-in cancel path
 
@@ -428,6 +433,8 @@ sequenceDiagram
 
 ## VC-35.10 VoiceInterfaceActor and the elevation voice ledger
 
+> **Superseded** by ET-10.1 at 57e2960 (frozen at a33927b16f6c).
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -458,19 +465,19 @@ sequenceDiagram
     Note over VI: Handler<VoiceLine> voice_interface_actor.rs:151
     par elevation guidance
         SP-->>EA: VoiceTranscript, subscribed when speech is present
-        Note over EA: src/actors/elevation_actor.rs:1122-1125, logs "voice guidance active (local Whisper STT to<br/>demand ledger. PocketTts TTS confirmations)" :1133
+        Note over EA: src/actors/elevation_actor.rs:1123-1126, logs "voice guidance active (local Whisper STT to<br/>demand ledger. PocketTts TTS confirmations)" :1134
         EA->>PE: parse_elevation_intent(text) FIRST - an explicit command jumps the queue
-        Note over EA: Handler<VoiceTranscript> src/actors/elevation_actor.rs:1138, :1145
+        Note over EA: Handler<VoiceTranscript> src/actors/elevation_actor.rs:1139, :1146
         alt elevation intent recognised
             PE-->>EA: Some(phrase)
-            EA->>CI: lookup(phrase), else keep the phrase elevation_actor.rs:1146-1150
+            EA->>CI: lookup(phrase), else keep the phrase elevation_actor.rs:1147-1151
             Note over CI: elevation_voice.rs:77
             alt already seen or pending
-                EA->>KO: speak "{label} is already in elevation review." elevation_actor.rs:1151-1153
+                EA->>KO: speak "{label} is already in elevation review." elevation_actor.rs:1152-1154
             else new
-                EA->>LD: note(label, line, "", now) elevation_actor.rs:1155
-                EA->>EA: publish an ACSP action request and persist the pending case<br/>elevation_actor.rs:1166-1180 - returns silently when ACSP is absent :1156-1158
-                EA->>KO: speak "Opened an elevation case for {label}..." elevation_actor.rs:1189-1191
+                EA->>LD: note(label, line, "", now) elevation_actor.rs:1156
+                EA->>EA: publish an ACSP action request and persist the pending case<br/>elevation_actor.rs:1167-1181 - returns silently when ACSP is absent :1157-1159
+                EA->>KO: speak "Opened an elevation case for {label}..." elevation_actor.rs:1190-1192
                 Note over EA,KO: fn speak - fire-and-forget, never blocks case<br/>handling. src/actors/elevation_actor.rs:229
             end
         else ambient speech
@@ -478,11 +485,11 @@ sequenceDiagram
             HM-->>EA: Vec<label>
             loop each mention
                 EA->>LD: note(label, line, "", now)
-                Note over LD: elevation_actor.rs:1200-1201, note at elevation_voice.rs:135
+                Note over LD: elevation_actor.rs:1201-1202, note at elevation_voice.rs:135
             end
         end
     end
-    Note over EA,LD: The ledger is read on the elevation CYCLE, not per transcript: RunCycle prunes stale<br/>demands (elevation_actor.rs:1214, prune at elevation_voice.rs:176) and ranks candidates by the<br/>time-decayed score (elevation_actor.rs:1235-1237, score at elevation_voice.rs:164). The<br/>ConceptIndex starts empty (elevation_actor.rs:219) and is rebuilt from the cycle's labels<br/>(elevation_actor.rs:1316-1318, build at elevation_voice.rs:53, len :68)
+    Note over EA,LD: The ledger is read on the elevation CYCLE, not per transcript: RunCycle prunes stale<br/>demands (elevation_actor.rs:1215, prune at elevation_voice.rs:176) and ranks candidates by the<br/>time-decayed score (elevation_actor.rs:1236-1238, score at elevation_voice.rs:164). The<br/>ConceptIndex starts empty (elevation_actor.rs:219) and is rebuilt from the cycle's labels<br/>(elevation_actor.rs:1317-1319, build at elevation_voice.rs:53, len :68)
     Note over SP,EA: TENSION both actors consume the GLOBAL transcript broadcast, so speech from any<br/>connected speech socket - including one not yet authenticated (VC-35.4) - can open a<br/>settings-assistant task or an elevation case. Neither path carries a speaker identity
 ```
 
@@ -528,6 +535,8 @@ sequenceDiagram
 The [1 November audit](../../estate-review/2026-11-01-room-admission-and-voice.md) qualifies this historical map: state tests do not prove spatial audio, ADR-2160 explicitly defers voice, and its proposed revocation argument has an unresolved dependency-refresh path. See [VC-50](50-deferred-space-voice.md).
 
 ## VC-35.12 The external voice estate (Track A) after the 2026-09-13 re-ownership
+
+> **Superseded** by VC-35.15 at a33927b16 (frozen at c6cc081d5).
 
 ```mermaid
 flowchart TB
@@ -623,3 +632,41 @@ sequenceDiagram
         Note over VW: disconnect() closes with code 1000 (:509), so the onclose<br/>abnormal-closure check (:109) does not reconnect. It then sets<br/>reconnectAttempts = maxReconnectAttempts (:513), which stops further attempts, though a reconnect<br/>already scheduled by setTimeout still fires (:464-467). VoiceWebSocketService.ts:505-513
     end
 ```
+
+## VC-35.15 Speech engines after the move to Stratum — launcher selection, owner check, consumers
+
+```mermaid
+flowchart TB
+    START["start_environment starts the speech engines first,<br/>and a failure stops the start<br/>scripts/launch.sh:859"]
+    subgraph sel["STRATUM_SPEECH selects what the launcher starts"]
+        DEF["external, the default: no engine startup and no availability check<br/>launch.sh:800-801, voice-stack/README.md:3"]
+        PICK["tts starts pocket-tts on the CPU, asr starts speech-to-text<br/>whose container is nemotron-asr on one NVIDIA GPU, both starts the two<br/>launch.sh:802-804, :811, voice-stack/README.md:5-10"]
+        BAD["any other value is an error<br/>launch.sh:805"]
+    end
+    subgraph own["Owner check, then start"]
+        OWN["an existing container of that name must belong to compose project stratum-speech,<br/>otherwise the launcher refuses and points at STRATUM_SPEECH=external<br/>launch.sh:812-816"]
+        UP["docker compose -p stratum-speech with the provider's compose.yaml and visionclaw.yaml,<br/>up -d --wait --no-recreate, so a running engine is never recreated<br/>launch.sh:820-821, voice-stack/README.md:14"]
+    end
+    START --> DEF
+    START --> PICK
+    START --> BAD
+    PICK --> OWN --> UP
+    subgraph use["Consumers on the trusted external network"]
+        CS["Codescape: ASR at ws nemotron-asr, TTS at http pocket-tts, both on port 8000<br/>docker-compose.unified.yml:514-515, voice-stack/README.md:16"]
+        VCS["VisionClaw uses the HTTP synthesis endpoint, the optional web backend<br/>uses speech-to-text and pocket-tts on port 8000<br/>voice-stack/README.md:16"]
+    end
+    UP --> CS
+    UP --> VCS
+    DEF -->|"engines run elsewhere"| CS
+    NET["the network must already exist: visionclaw_network by default,<br/>EXTERNAL_NETWORK selects another<br/>voice-stack/README.md:12"]
+    UP -.-> NET
+    EXT["EXTERNAL: the engine compose files sit in stratum/providers/speech,<br/>a separate checkout VisionClaw does not track, so they are not read here<br/>launch.sh:798"]
+    UP -.-> EXT
+    WEB["The independent web console stays outside this transfer.<br/>Its Agentbox web stack (VC-35.12) is frozen at agentbox 59b1aca:<br/>Agentbox is retired and Stratum is now the runtime<br/>voice-stack/README.md:16"]
+    VCS -.-> WEB
+    HIST["Historical benchmarks under docs/gap-close-evidence/voice-latency-2026-09-10/<br/>describe retired harnesses<br/>voice-stack/README.md:18"]
+    WEB -.-> HIST
+```
+
+**What it shows.** Successor to the frozen VC-35.12, re-read at a33927b16. Speech synthesis is no longer owned by Agentbox: the VisionClaw launcher starts Stratum's pocket-tts and Nemotron ASR engines only when `STRATUM_SPEECH` names them, refuses a container another project owns, and never recreates a running engine; the default leaves engines to someone else.
+<!-- 2026-12-20 restamp a33927b16: new. 9efb36df1 separates the speech engine lifecycle and moves the engines to Stratum providers; VC-35.12 frozen -->

@@ -20,6 +20,7 @@ sources:
   - ../project/agentbox/comfyui-sidecar/nodes/agentbox_video/staging.py
   - ../project/agentbox/comfyui-sidecar/verify-spede.sh
 verified_commit: {agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (elsewhere): `dreamlab-stratum` `providers/model-broker/sessions` (ComfyUI video: continuation windows, retakes, tensor handoff) and `clients/video`."
 ---
 
 ## For developers

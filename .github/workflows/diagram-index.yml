@@ -8,9 +8,16 @@ on:
       - 'scripts/diagram-index-gen.cjs'
       - 'scripts/lib/pele-static.cjs'
       - 'scripts/lib/diagram-convention.cjs'
+      - 'scripts/lib/diagram-drift.cjs'
+      - 'scripts/lib/diagram-repo-roots.cjs'
+      - 'scripts/lib/jev.cjs'
+      - 'scripts/lib/jev-questions.cjs'
       - 'scripts/vendor/pele/**'
       - 'tests/gates/diagram-index.test.cjs'
       - 'tests/gates/diagram-convention.test.cjs'
+      - 'tests/gates/diagram-fetch-stamped.test.cjs'
+      - 'scripts/diagram-fetch-stamped.cjs'
+      - 'scripts/diagram-repositories.json'
       - '.github/workflows/diagram-index.yml'
   pull_request:
     paths:
@@ -18,9 +25,16 @@ on:
       - 'scripts/diagram-index-gen.cjs'
       - 'scripts/lib/pele-static.cjs'
       - 'scripts/lib/diagram-convention.cjs'
+      - 'scripts/lib/diagram-drift.cjs'
+      - 'scripts/lib/diagram-repo-roots.cjs'
+      - 'scripts/lib/jev.cjs'
+      - 'scripts/lib/jev-questions.cjs'
       - 'scripts/vendor/pele/**'
       - 'tests/gates/diagram-index.test.cjs'
       - 'tests/gates/diagram-convention.test.cjs'
+      - 'tests/gates/diagram-fetch-stamped.test.cjs'
+      - 'scripts/diagram-fetch-stamped.cjs'
+      - 'scripts/diagram-repositories.json'
       - '.github/workflows/diagram-index.yml'
 
 jobs:
@@ -35,26 +49,23 @@ jobs:
         with:
           node-version: '22'
 
-      # WHY THIS RUNNER DOES NOT RUN --strict-citations (decided 2026-09-21).
+      # WHAT THIS WORKFLOW DOES NOT DO: it resolves no citation.
       #
-      # `sources:` reach sixteen repositories at forty-one declared revisions, so
-      # verifying a citation here would mean checking each of them out at the exact
-      # sha its topic names. That was measured rather than assumed, and two of them
-      # cannot be fetched at all: jjohare/visionGraph is private, and the RuView sha
-      # the corpus declares exists only in a local clone. `--strict-citations`
-      # refuses `--no-source-paths` and has no per-repository waiver, so those two
-      # absences alone would raise ~48 `source path does not exist` errors and the
-      # gate would be red from its first run. Making it green would mean giving the
-      # runner a second, weaker definition of "verified" than the local one — and a
-      # corpus whose whole claim is that a citation was read at a declared revision
-      # cannot afford two definitions of that.
+      # `sources:` reach 25 repositories besides VisionFlow at their stamped
+      # commits; some are private and some stamps were never pushed, so this
+      # runner has none of them. Resolution is a local run
+      # (`--check --strict-citations`), which writes docs/diagrams/VERIFICATION.md:
+      # "N citations recorded as verified on <date> against <k> repositories; CI
+      # checks that the record matches the citations and does not re-resolve them".
       #
-      # So verification stays LOCAL (`--check --strict-citations`, which writes
-      # docs/diagrams/VERIFICATION.md), and this runner gates its FRESHNESS: the
-      # third step below recomputes the declared revisions from the topics —
-      # frontmatter only, no source access — and refuses a VERIFICATION.md written
-      # against a different set. A topic re-stamped without its citations being
-      # re-resolved therefore cannot reach main. See docs/diagrams/README.md
+      # What this runner checks is the RECORD: the `--check-verification` step
+      # recomputes from the topics alone the declared revisions and every topic's
+      # citation-set digest, and refuses VERIFICATION.md when either differs, or
+      # when the record is partial. A re-stamp, or a citation added, removed or
+      # renumbered, without a new local run cannot reach main. Whether the cited
+      # lines say what the diagrams claim is not checked here. The full resolution
+      # runs weekly in diagram-citations-scheduled.yml, which reports every
+      # repository it cannot fetch as NOT VERIFIED. See docs/diagrams/README.md
       # § Where the citation gate runs.
       - name: Structural check (sibling paths tolerated)
         run: node scripts/diagram-index-gen.cjs docs/diagrams --check --no-source-paths
@@ -72,11 +83,18 @@ jobs:
       - name: Render gate (Pele, no browser)
         run: node scripts/diagram-index-gen.cjs docs/diagrams --check --no-source-paths --render
 
-      # Asserts the local --strict-citations run was actually done against the
-      # revisions the tree declares now, and that citation-allowlist.json is well
-      # formed and names real topics. Needs no sibling checkouts.
-      - name: Verification report is fresh, allowlist is well formed
+      # The record matches the citations: declared revisions and per-topic
+      # citation-set digests recomputed from the topics, no other repository
+      # needed. Prints what the record says was verified, and that it is not
+      # re-resolved here. Also checks citation-allowlist.json is well formed.
+      - name: Verification record matches the citations (no re-resolution)
         run: node scripts/diagram-index-gen.cjs docs/diagrams --check --no-source-paths --check-verification
+
+      # The scheduled job's own regression: a repository it cannot fetch, or a
+      # stamp missing from a remote, must read NOT VERIFIED and fail (fixture
+      # repositories over file://, no network).
+      - name: Scheduled citation job regression
+        run: node tests/gates/diagram-fetch-stamped.test.cjs
 
       - name: Index in sync
         run: |

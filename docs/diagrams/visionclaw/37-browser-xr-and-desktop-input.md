@@ -36,7 +36,7 @@ sources:
   - ../project/client/src/features/graph/hooks/dragHeartbeat.ts
   - ../project/client/src/features/graph/hooks/__tests__/dragHeartbeat.test.ts
   - ../project/src/handlers/socket_flow_handler/types.rs
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
 ## For developers
@@ -405,7 +405,7 @@ flowchart TB
     G5 --- SHARED
     B2 --> DIV
     G2 --> DIV
-    DIV["RESOLVED ADR-2081: docs/BASELINE-architecture.md:283-284 describes the<br/>React client as 'consuming the binary WebSocket position stream and the<br/>/api REST surface' - which is what the code is. The XR-mode<br/>shell and the unimported @react-three/xr dependency are deleted, so no<br/>reader can mistake the browser client for an immersive one. The immersive<br/>client is the Godot app alone. Babylon.js was already removed<br/>(client/vite.config.ts:47)."]
+    DIV["RESOLVED ADR-2081: docs/BASELINE-architecture.md:291-292 describes the<br/>React client as 'consuming the binary WebSocket position stream and the<br/>/api REST surface' - which is what the code is. The XR-mode<br/>shell and the unimported @react-three/xr dependency are deleted, so no<br/>reader can mistake the browser client for an immersive one. The immersive<br/>client is the Godot app alone. Babylon.js was already removed<br/>(client/vite.config.ts:47)."]
 ```
 
 **What it shows.** The two clients side by side: the browser one draws and accepts desktop spatial input, the Godot one is the only immersive client. **Why it is this way.** ADR-2032 put immersive XR in Godot; ADR-2081 removed the browser's unreachable XR shell.

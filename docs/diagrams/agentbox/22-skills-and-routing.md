@@ -62,6 +62,7 @@ sources:
   - ../project/agentbox/docs/adr/ADR-2092-govern-the-agent-and-command-registries.md
   - ../project/agentbox/docs/adr/ADR-2150-video-production-skill.md
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): the skill store and its discovery server (`crates/stratum-skills`, `skills_search` and `skills_load`); Stratum diagram `docs/diagrams/workspace/04-the-skill-store.md` (WS-04). The live router and colloquy bridges have no counterpart."
 ---
 
 ## AB-22.1 Skill discovery and JIT load at a turn

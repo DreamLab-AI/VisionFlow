@@ -17,6 +17,7 @@ sources:
   - ../vitrine-object-sidecar/docs/DESIGN.md
   - ../vitrine-object-sidecar/docs/decisions/adr-003-carve-emplace-texture.md
 verified_commit: {vitrine-object-sidecar: 8011b32a57d183dd40af38fcf7bfcf952167603d}
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/vitrine-object-sidecar`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 28 August 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## VO-06.1 7-DoF silhouette emplacement and scene-up

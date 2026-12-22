@@ -9,6 +9,7 @@ sources:
   - ../project/agentbox/management-api/lib/authority-consumer.js
   - ../project/agentbox/tests/sovereign/relay-signature-failure.test.cjs
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): inbound federation wraps are verified, and trust checked, before an inbox item is committed (`crates/stratum-controller/src/federation.rs`); Stratum diagram `docs/diagrams/federation/02-federation-in-the-node.md` (FD-02). Forum-governance dispatch has no counterpart."
 ---
 
 ## For developers

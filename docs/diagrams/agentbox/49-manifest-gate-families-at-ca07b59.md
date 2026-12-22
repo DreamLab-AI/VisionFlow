@@ -32,6 +32,7 @@ sources:
   - ../project/agentbox/docs/adr/ADR-2154-pele-renders-mermaid-in-the-image.md
   - ../project/agentbox/config/artifact-probes.json
 verified_commit: ca07b59603137ca76159634cf664a622c34ab9ec
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (none): these gate families (System One, voicelink, forge, Blender sidecar-first and others) are not Stratum configuration; System One moved to `dreamlab-stratum` `providers/system-one`."
 ---
 
 ## AB-49.1 The gate families added since 2026-09-06 — the System One local_only comment now matches the manifest

@@ -17,6 +17,7 @@ sources:
   - ../prose-sanitiser/docs/UPSTREAM-DELTA.md
   - ../prose-sanitiser/docs/prose-sanitiser-external-review-2026-09-03.md
 verified_commit: 266063408b57f52672b5b061491120373d72ffef
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/prose-sanitiser`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 ## For developers
 

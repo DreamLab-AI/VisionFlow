@@ -38,18 +38,18 @@
     {
       "id": "claude-md-hierarchy",
       "type": "instruction",
-      "source": "agentbox:~/.claude/CLAUDE.md + ~/workspace/CLAUDE.md + ~/workspace/project/CLAUDE.md",
-      "source_status": "present",
+      "source": "agentbox:retired host-level three-tier CLAUDE.md hierarchy (no path in a Stratum workspace)",
+      "source_status": "retired",
       "applies_to": ["agentbox"],
-      "description": "Three-tier instruction hierarchy: global behavioural rules, workspace config, project overrides. Each layer overrides the previous. Sourced from host-level agent config."
+      "description": "Three-tier instruction hierarchy: global behavioural rules, workspace config, project overrides. Each layer overrides the previous. Sourced from host-level agent config of the retired Agentbox runtime: those files (~/workspace/CLAUDE.md, ~/workspace/project/CLAUDE.md) do not exist in a Stratum workspace, so the source is recorded as a descriptor, not a path."
     },
     {
       "id": "skill-routing",
       "type": "instruction",
-      "source": "agentbox:~/.claude/helpers/router.js",
-      "source_status": "present",
+      "source": "agentbox:retired host-level task router (no path in a Stratum workspace)",
+      "source_status": "retired",
       "applies_to": ["agentbox"],
-      "description": "Task-to-agent classification across 9 agent types with skill decision tree for tool selection. Sourced from host-level agent config."
+      "description": "Task-to-agent classification across 9 agent types with skill decision tree for tool selection. Sourced from ~/.claude/helpers/router.js of the retired Agentbox runtime, which does not exist in a Stratum workspace, so the source is recorded as a descriptor, not a path."
     },
     {
       "id": "mcp-tool-constraints",
@@ -90,11 +90,11 @@
     {
       "id": "task-router-confidence",
       "type": "computational",
-      "source": "agentbox:~/.claude/helpers/router.js#confidence",
-      "source_status": "present",
+      "source": "agentbox:retired host-level router confidence score (no path in a Stratum workspace)",
+      "source_status": "retired",
       "applies_to": ["agentbox"],
       "frequency": "per_change",
-      "description": "Router classification confidence score. Low confidence triggers fallback to general agent or human escalation. Sourced from host-level agent config."
+      "description": "Router classification confidence score. Low confidence triggers fallback to general agent or human escalation. Sourced from the confidence output of ~/.claude/helpers/router.js in the retired Agentbox runtime, which does not exist in a Stratum workspace, so the source is recorded as a descriptor, not a path."
     },
     {
       "id": "bc20-drop-counter",

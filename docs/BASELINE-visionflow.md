@@ -43,7 +43,8 @@ Single source of truth for what the VisionFlow repository **is** and **runs** at
 this commit. VisionFlow is not an application: it is the **ecosystem canon** — the
 coordination and governance layer over the DreamLab repositories (VisionClaw,
 agentbox, solid-pod-rs, nostr-rust-forum, loom, knowledgeGraph,
-dreamlab-ai-website and sidestr-rs) — plus one shipped
+dreamlab-ai-website and sidestr-rs; since December 2026 Stratum has replaced agentbox
+as the agent runtime, see ADR-2026) — plus one shipped
 artefact of its own, the `visionflow.info` **marketing website**. This document
 fixes the two things that actually exist here in present tense, with `file:line`
 citations, so that the legacy ADR-001..007 prose (now archived) is read as
@@ -79,8 +80,11 @@ release or raise a maturity claim.
 
 Everything else in the tree (`pitch/`, `presentation/`, `website/`,
 `the-bubble-is-the-architecture*.md`) is content that these two surfaces publish.
-There is **no server runtime, no database, and no Rust code in this repository**
-(`find` for `Cargo.toml`/`*.rs`/`*.wasm` returns nothing at `c205575`).
+There is **no server runtime and no database in this repository**. It holds no
+Rust code that ships: the only Rust is two maintenance tools, `scripts/open-work`
+and `scripts/estate-review-ledger` (each a Cargo crate, linted by
+`.github/workflows/rust-lint.yml`). At `c205575` a `find` for
+`Cargo.toml`/`*.rs`/`*.wasm` returned nothing; that is no longer true.
 
 ### The website is pure static HTML/CSS/JS — no WASM
 
@@ -103,15 +107,15 @@ header states it outright: *"No compile step, no bundler, no WASM"*
 ### The website deploys to GitHub Pages via the artifact actions
 
 `.github/workflows/deploy.yml` runs `website/build.sh`, uploads
-`website/dist` with `actions/upload-pages-artifact@v3`, and publishes with
-`actions/deploy-pages@v4` (`deploy.yml:24-49`). There is **no push to a
+`website/dist` and publishes it with the Pages artifact and deploy actions, each
+pinned by commit SHA. There is **no push to a
 `gh-pages` branch**. The custom domain is `www.visionflow.info`, written into the
 artefact by `build.sh` (`website/build.sh:20`).
 
 ### Browser verification runs through the external sidecar, not a local Chrome
 
-`package.json` drives verification: `build` → `check:sidecar` → `test:site`
-(`package.json:6-11`). Playwright connects over CDP to the shared
+`npm run verify` runs the build, asset check, gate tests, sidecar check and browser
+tests; no workflow runs the browser tests. Playwright connects over CDP to the shared
 `browsercontainer` Chrome DevTools sidecar; the contract is
 `http://browsercontainer:9223` in-network / `http://localhost:9222` from the host
 (`docs/site-verification.md`). No local Chromium is installed in CI.
@@ -122,9 +126,10 @@ The governance role is documented, not merely asserted, and is backed by three
 running CI gates:
 
 - **Drift counter** — `scripts/drift-counter/drift-counter.mjs`, gated by
-  `.github/workflows/drift-counter.yml` on changes under `scripts/drift-counter/**`
-  (`drift-counter.yml:32,64`), anchored to `scripts/drift-counter/allowlist.json`.
-  It fails CI when a prose count in the canon disagrees with its queried source.
+  `.github/workflows/drift-counter.yml` on pull requests and as a blocking step in
+  `deploy.yml`, anchored to `scripts/drift-counter/allowlist.json`. It fails when a
+  prose count disagrees with its source; figures once read from Agentbox are checked
+  against a frozen record in that file.
 - **Diagram-render gate (RES-b)** — `.github/workflows/diagram-render.yml` renders
   `presentation/report/diagrams/*.mmd` with **Pele**, sha256-pinned in
   `scripts/vendor/pele` and run in-process with no browser
@@ -149,22 +154,23 @@ sockets, restorable EVM histories and Hitch channel state machines.
 
 Deployment remains separate. EVM is an unpublished overlay inside a sidestr chain,
 not an external EVM rail. Hitch is a Lightning-shaped kernel that does not speak to Lightning
-peers and still needs a host. Agentbox continues to produce `sidestr:dreamlab` with upstream
-JavaScript, and the estate chain has activated none of pools, markets, EVM or Hitch. The Dell
+peers and still needs a host. Since 2026-12-19 the private sidestr-estate repository, not Agentbox, operates
+`sidestr:dreamlab` with the pinned upstream JavaScript producer, and the estate chain has activated none of pools, markets, EVM or Hitch. The Dell
 BLAKE2b pair is parent-node staging only. [ADR-2012](adr/ADR-2012-sidestr-settlement-is-ecosystem-canon.md)
 therefore remains `proposed / partial / inactive`.
 
 ### The estate snapshot is collected nightly by CI and read offline by the dream cycle
 
 `scripts/estate-health.mjs` is a zero-dependency Node collector. In `collect` mode it
-queries the fourteen repositories listed in `scripts/estate-health/roster.json` — each
+queries the repositories listed in `scripts/estate-health/roster.json` — each
 one's default-branch CI state, open PRs, latest release, head commit and Pages status —
 together with the six public surfaces and the crates.io and npm entries, and writes one
 snapshot, `website/static/data/estate-health.json`, against schema id
 `visionflow.estate-health/1`.
 
-- **Collection belongs to CI, at 02:30 UTC.** `.github/workflows/estate-health.yml` runs
-  `collect` on a `30 2 * * *` cron (plus `workflow_dispatch`), commits the snapshot as
+- **Collection belongs to CI, on a 02:30 UTC schedule.** `.github/workflows/estate-health.yml` runs
+  `collect` on a `30 2 * * *` cron (GitHub starts it late: the runs of 16 to 20 December
+  2026 started between 08:13 and 13:37 UTC) (plus `workflow_dispatch`), commits the snapshot as
   `estate-health[bot]` when it changed, and then **explicitly dispatches** `deploy.yml`:
   a push made with `GITHUB_TOKEN` fires no `on: push` trigger, so the deploy does not
   start itself. The snapshot reaches the site through the ordinary publication gates of
@@ -179,7 +185,9 @@ snapshot, `website/static/data/estate-health.json`, against schema id
   mode is offline: it reads the committed snapshot and prints one verdict line,
   `ESTATE-HEALTH-OK`, `ESTATE-HEALTH-STALE` when `generated_at` is older than 36 hours,
   or `ESTATE-HEALTH-RED`, exiting 0 on the first and 1 on the others. The HP annexe the
-  cycle runs on holds no credentials, and the matching `extraDisciplines` entry
+  cycle ran on under Agentbox held no credentials (the last VisionFlow dream night in
+  `dream-cycle/LEDGER.md` is 2026-11-15, and no host for the cycle is documented under
+  Stratum), and the matching `extraDisciplines` entry
   (`estate-health-is-read-not-collected`) binds a dream night to reading that snapshot —
   never re-collecting one, adding a token, or editing it by hand.
 - **One roster entry is unreadable.** `visionGraph` is owned by `jjohare`, so the
@@ -204,15 +212,15 @@ snapshot, `website/static/data/estate-health.json`, against schema id
 
 Decision of record:
 [ADR-2008](adr/ADR-2008-estate-health-collected-by-ci-read-by-the-dream-cycle.md)
-(accepted / complete / live). Its `verified_commit` is `pending` until the change lands;
-the facts in this subsection are verified at that landing commit, not at the `c205575`
+(accepted / complete / live). Its `verified_commit` is `d42eec5`; the facts
+in this subsection are verified there, not at the `c205575`
 recorded in this document's frontmatter.
 
 ### Human judgement is graded by the six augmentation conditions (2026-09-14)
 
 - **The canon carries a rubric for the Judgment Broker loop, not only a protocol
   record.** `docs/architecture/compatibility-matrix.md` §"Augmentation conditions" grades
-  nostr-rust-forum, agentbox and VisionClaw against C1–C6 of arXiv 2609.12482, one
+  nostr-rust-forum, Agentbox (history since December 2026; Stratum is not yet graded) and VisionClaw against C1–C6 of arXiv 2609.12482, one
   `file:line` per non-`absent` cell, checked by `scripts/check-augmentation-citations.cjs`
   (exit 1 on a missing path, an elided path, or a `measured` cell citing a document).
 - **CP-05 and CP-07 name the conditions they discharge** (`docs/estate-review/closeout/README.md`
@@ -228,9 +236,9 @@ recorded in this document's frontmatter.
 
 Decisions of record:
 [ADR-2010](adr/ADR-2010-augmentation-conditions-are-the-canon-audit-lens.md)
-(accepted / partial / staged) and
+(accepted / complete / staged) and
 [ADR-2011](adr/ADR-2011-task-properties-set-the-boundary-not-agent-self-tiering.md)
-(accepted / none / inactive — implementation lives in the substrates). Their
+(accepted / complete / staged; the implementation lives in the substrates). Their
 `verified_commit` for ADR-2010 and ADR-2011 is `03db671` (the re-grade at merged mains).
 
 ## Known divergences & open items
@@ -239,9 +247,7 @@ Decisions of record:
   ADR-001 D1/D3 decided "static HTML/CSS/JS with Rust WASM modules built via
   wasm-pack" and a Cargo workspace of `mesh-hero` + `particle-field` crates. **No
   such code exists** at `c205575`. Stale claims that must be corrected:
-  `README.md:192` ("The site is a Rust/WASM build"), `README.md:196` ("wasm-pack
-  builds both WASM crates"), `docs/site-verification.md:10,17` ("builds both WASM
-  crates" / "wasm-pack release builds"), and `docs/PRD-website.md:75-101,153,167,197`
+  `docs/PRD-website.md:75-101,153,167,197`
   (WASM module budgets, `mesh-hero`/`particle-field`). The truthful statement is
   the one in `website/build.sh:6-7`.
 - **Tailwind Play CDN was never shipped.** Legacy ADR-001 D2 (Tailwind Play CDN)
@@ -251,14 +257,6 @@ Decisions of record:
 - **gh-pages branch push is superseded.** Legacy ADR-001 D4 (push a built `dist/`
   to the `gh-pages` branch) does not match `deploy.yml`, which uses the Pages
   artifact/deploy actions. ADR-001 self-amends; recorded here as settled.
-- **Ontology-bridge tool count still shows two figures in the README.** ADR-005
-  Decision 2 folded the MCP ontology-bridge count into the drift gate to close the
-  "7 vs 12" conflict. Today `README.md:148` renders a diagram node "7 Ontology MCP
-  Tools" **and** `README.md:155` "12 MCP Ontology Tools", while
-  `compatibility-matrix.md:15` and `ecosystem-map.md:30` both read 12. The two
-  numbers denote different things (VisionClaw-side vs bridge tools) but the
-  adjacency in one README diagram is exactly the re-drift the gate exists to catch;
-  the allowlist should disambiguate or annotate them.
 - **The diagram-render gate is built under a different design than ADR-005 D3
   specified.** ADR-005 D3 called for `scripts/render-diagrams.sh` wrapping a pinned
   `mmdc`/puppeteer/chromium. ADR-2004 replaced that with a vendored `mermaid.min.js`
@@ -277,6 +275,9 @@ Decisions of record:
   canaries that are **specified, not shipped**. Legacy ADR-006's findings (bridge
   create-path bug; degraded discover) are open with named owners upstream. These are
   cross-repo (agentbox/VisionClaw) concerns tracked here, not code in this repo.
+  Agentbox has since been retired, so the bridge items are moot and Stratum has no
+  counterpart; the loop as it is now being built is
+  [the golden thread](diagrams/estate-today/01-the-golden-thread.md).
 - **Engineering ADR-005 (mandate-at-grant) is speculative.** It self-labels
   "implementation is not committed" (kind 31406 absent from `agentbox.toml`); noted
   so a reader does not treat it as active.
@@ -291,7 +292,7 @@ Decisions of record:
   survived against the vault's own rule, and this repo's README, website and pitch deck
   described "a Logseq corpus". [ADR-2013](adr/ADR-2013-sovereign-corpus-is-ecosystem-canon.md)
   and [PRD-sovereign-corpus](PRD-sovereign-corpus.md) close this: one vault, one parser
-  and reasoner (`VisionClaw/crates/vault`), one build, one human gate. The canon prose is
+  and reasoner (then `VisionClaw/crates/vault`; since ADR-2014 the shared parser is ontomark), one build, one human gate. The canon prose is
   corrected in the same change as that record; the implementing workstreams land in
   sibling repos and are **not** complete at this commit, so the decision is accepted while
   its implementation stays `partial` and its activation `staged`. The finding is closed
@@ -325,12 +326,13 @@ Decisions of record:
    collects one, acquires a token, or edits the snapshot by hand. The annexe staying
    credential-free is what this protects (ADR-2008).
 8. **One corpus, one build, one gate.** The canonical vault is
-   `/home/devuser/workspace/visionGraph` (`knowledge/` + `working/`) and no second copy
+   the visionGraph repository (`jjohare/visionGraph`, `knowledge/` + `working/`; mounted
+   at `/projects/visionGraph` in a Stratum workspace) and no second copy
    of the corpus exists in the estate. Ontology lives in **frontmatter only** — no
    `json-ld` fences, no `key:: value` lines, no `{{embed}}` — governed by a versioned
    `ontology/vocabulary.yaml`, with the JSON-LD context and the inferred closure as build
    outputs rather than stored state. Exactly one implementation parses and reasons over
-   it: `VisionClaw/crates/vault` (`vault-core` shared with VisionClaw's ingest, Whelk-rs
+   it, by ADR-2013 `VisionClaw/crates/vault` and since ADR-2014 ontomark (`vault-core` shared with VisionClaw's ingest, Whelk-rs
    for the closure). Loom and VisionClaw read one build, so their class counts and
    `vault build --stats` must be equal; a divergence is a defect, not a rounding
    difference. Content, Schema and Demotion changes require a human-signed forum `31403`
@@ -365,9 +367,9 @@ Rust/native/WASM capabilities, a revised typed ontology model and a complete
 local Obsidian application. Markdown and machine-readable headers remain the
 authored authority. The proposal includes estate consumer consolidation and
 reversible migration, with OCR and non-Markdown ingestion out of scope.
-These records are proposed, unimplemented and inactive; they do not supersede
-the accepted corpus baseline. See the
-[investigation and delivery gates](../../visionGraph/planning/ontology-workspace/README.md).
+These records are accepted and partly implemented: ADR-2014 and ADR-2016 are
+staged, ADR-2015 is inactive. See the
+investigation and delivery gates in visionGraph (private) at `planning/ontology-workspace/README.md`.
 
 ## Supporting haptic input study (2026-10-17)
 
@@ -386,9 +388,10 @@ sourced from the solid-pod-rs checklist script. The current figure is 99.2% stri
 264 rows against JSS `8d68ceb` (package `0.0.221`) and, for the forge only, the JSS
 `plugins` repository at `63a16cb`. Forge features reach consumers only through a
 solid-pod-rs release. [ADR-2019](adr/ADR-2019-forge-and-mirror-on-in-shipped-pods.md)
-supersedes ADR-2018's default-off clause: shipped agentbox pods run the forge and the
-mirror, inert until configured, while open edit, mainnet and any external follow list
-stay opt-in. Both records are accepted, partial and inactive.
+supersedes ADR-2018's default-off clause: Agentbox pods shipped with the forge and the
+mirror on, inert until configured, while open edit, mainnet and any external follow list
+stay opt-in. Both records are accepted, partial and inactive. Pods now ship from
+Stratum, which builds the pod server without the forge (ADR-2019, note of 2026-12-20).
 
 ## Rejected: closed-loop operations and 18-month roadmap (2026-10-30, ruled 2026-11-16)
 
@@ -432,7 +435,8 @@ The corpus header moves to vocabulary v2 with a generated, closed JSON-LD contex
 (`context/v2.jsonld`, also served at `ns/v2.jsonld`). `context/v1` keeps its exact
 bytes, and no page needed a retrofit. VisionClaw's frontmatter writer no longer
 drops `verified`, `sources` or `generated.process`. Going live needs an ontomark
-release, a bump to the publisher pin and an agentbox image rebuild.
+release and a bump to the publisher pin (the agentbox image rebuild this once also
+needed no longer applies: see ADR-2026).
 
 ## Temporal knowledge contract (2026-11-03)
 
@@ -459,6 +463,17 @@ implemented, makes the corpus sync honour a page's authored clock (`corrected` a
 `withdrawn` close recorded time; merges and renames record no close). v2 goes live
 only after the operator's offline refit of the deployed store passes its verify
 step.
+
+## Agent runtime: Stratum replaces Agentbox (proposed 2026-12-20)
+
+[ADR-2026](adr/ADR-2026-agentbox-to-stratum.md) records a change the owner has already
+made: agents run in [Stratum](https://github.com/DreamLab-AI/stratum) workspaces, and
+Agentbox is retired as the runtime, private since 2026-12-19 and kept only for jobs not
+yet moved. The record awaits the owner's ratification (proposed, partial, live). Where
+this baseline describes Agentbox as a governed repository, a producer or a host, read
+it as history. The record lists what Stratum does not carry, what it has not yet
+answered, and what a Stratum workspace does not yet provide (among them the nightly
+dream cycle and the scheduled diagram review).
 
 ## Proposed estate closeout extension (2026-09-04)
 

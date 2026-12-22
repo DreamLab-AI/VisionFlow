@@ -26,6 +26,7 @@ sources:
   - ../vowl-wasm/README.md
   - ../vowl-wasm/docs/adr/ADR-001-shared-ontology-rendering-contract.md
 verified_commit: 0779174612a3942b15331356422f58bf8379912b
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/vowl-wasm`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 23 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## VW-01.1 Top-level module tree

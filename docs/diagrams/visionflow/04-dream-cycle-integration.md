@@ -29,7 +29,7 @@ sources:
   - ./README.md
   - package.json
   - ../project/agentbox/management-api/lib/dream-ledger.js
-verified_commit: {visionflow: 3ae784ed0b547b562e1f94d017996f8ad197f5cb, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+verified_commit: {visionflow: e2ba627abfae72facd0bfb343a8ff80c567e9e81, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
 ---
 
 ## VF-04.1 dream.config.json — the whole contract this repo offers the engine
@@ -49,7 +49,7 @@ flowchart LR
     C --> OUT["ledgerPath docs/dream-cycle/LEDGER.md,<br/>branchPrefix dream/, labels dream-cycle and marketing-site,<br/>autoMerge FALSE<br/>dream.config.json:76 and dream.config.json:82"]:::cfg
     C --> MISC["competitors empty, adrConvention 4-digit<br/>dream.config.json:66 and dream.config.json:67"]:::cfg
 
-    ENG["EXTERNAL: the dream ENGINE is not in this repo. DreamLab's<br/>dream-engine, now a separate Rust repository extracted from the earlier fork<br/>(the fork is archived as dream-machine), runs the night and consumes this file —<br/>see AB-23 and DE-01 for the engine, its gates and its acceptance path. ./README.md:114 and ./README.md:139"]
+    ENG["EXTERNAL: the dream ENGINE is not in this repo. DreamLab's<br/>dream-engine, now a separate Rust repository extracted from the earlier fork<br/>(the fork is archived as dream-machine), runs the night and consumes this file —<br/>see DE-01 for the engine. Its host adapter was agentbox's (AB-23, frozen with Agentbox);<br/>this revision names no successor host. ./README.md:115 and ./README.md:140"]
     C -.->|"read by"| ENG
 ```
 
@@ -121,6 +121,9 @@ flowchart TB
 ```
 
 ## VF-04.4 Each evaluator's pass and fail contract — the sentinel is the verdict
+
+> **Superseded** by ET-16.1 at 37c338a (frozen at e2ba627abfae).
+
 ```mermaid
 flowchart LR
     classDef pass fill:#e6f0dc,stroke:#4a7a2a,color:#111
@@ -129,11 +132,11 @@ flowchart LR
 
     E1["dream-build-check.sh<br/>cd website/dist and test -f index.html<br/>dream-build-check.sh:8"]
     E1 --> E1P["prints page count and byte total, then BUILD-OK<br/>dream-build-check.sh:9 and dream-build-check.sh:10"]:::pass
-    E1 --> E1F["otherwise BUILD-FAIL and exit 1 — dream-build-check.sh:12 and dream-build-check.sh:13<br/>RESOLVED 2026-10-12 (4159e08): the exit status used to be 0 either way"]:::fail
+    E1 --> E1F["otherwise BUILD-FAIL and exit 1 — dream-build-check.sh:12 and dream-build-check.sh:13<br/>Resolved 2026-10-12 (4159e08): the exit status used to be 0 either way"]:::fail
 
     E2["dream-link-check.sh<br/>five ref families: href/src attrs, meta content media URLs,<br/>in-page anchors (since the 10-05 ACCEPT), same-origin URLs inside JSON-LD blocks<br/>(since the 10-08 ACCEPT) and — since operator decision 2026-10-09 — CNAME to page-host agreement:<br/>canonical, og:url and JSON-LD url must carry the CNAME host, social-card images must be same-site<br/>dream-link-check.sh:9, dream-link-check.sh:11, dream-link-check.sh:17, dream-link-check.sh:23 and dream-link-check.sh:31"]
     E2 --> E2P["internal-refs-checked N, missing 0, anchors-checked N,<br/>dangling 0, then LINK-INTEGRITY-OK<br/>dream-link-check.sh:149 and dream-link-check.sh:153"]:::pass
-    E2 --> E2F["any missing ref prints MISSING, or a dangling anchor prints<br/>DANGLING-ANCHOR, then LINK-INTEGRITY-FAIL and exit 1 (RESOLVED 2026-10-12, 4159e08)<br/>dream-link-check.sh:71, dream-link-check.sh:91 and dream-link-check.sh:155-156"]:::fail
+    E2 --> E2F["any missing ref prints MISSING, or a dangling anchor prints<br/>DANGLING-ANCHOR, then LINK-INTEGRITY-FAIL and exit 1 (Resolved 2026-10-12, 4159e08)<br/>dream-link-check.sh:71, dream-link-check.sh:91 and dream-link-check.sh:155-156"]:::fail
     E2 --> E2X["no dist/ prints NO-DIST and still exits 0 with NO sentinel<br/>dream-link-check.sh:43"]:::odd
 
     E3["dream-meta-tags-scan.sh<br/>counts title, description, canonical, viewport and, since the<br/>10-14 ACCEPT, og:image and twitter:card as REQUIRED —<br/>dream-meta-tags-scan.sh:24-29; og, twitter and robots tag<br/>counts stay optional — dream-meta-tags-scan.sh:30-32"]
@@ -161,7 +164,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     autonumber
-    participant ENG as "EXTERNAL dream engine on the HP annexe — see AB-23"
+    participant ENG as "EXTERNAL dream engine — was the agentbox adapter on the HP annexe, AB-23"
     participant CFG as "dream.config.json"
     participant REPO as "the VisionFlow checkout"
     participant EV as "scripts/dream-*.sh and estate-health.mjs check"
@@ -169,10 +172,11 @@ sequenceDiagram
     participant BR as "a dream/ branch"
     participant H as Human
 
+    Note over ENG,LED: "Agentbox is retired and frozen at its stamp, and Stratum is now the runtime.<br/>Nothing at this revision names the host that runs this sequence now,<br/>and the ledger's last row is the 2026-11-15 night — LEDGER.md:52"
     ENG->>CFG: read slots, evaluators, disciplines, ledger path
     ENG->>REPO: "controlPlaneProbes — node --version, list static and dist<br/>dream.config.json:39"
     ENG->>REPO: "buildStep — cd website and run build.sh, tail 8<br/>dream.config.json:43"
-    Note over REPO: "the build emits BUILD-COMPLETE bytes N as its own<br/>terminal sentinel — build.sh:40"
+    Note over REPO: "the build emits BUILD-COMPLETE bytes N as its own<br/>terminal sentinel — build.sh:42"
     ENG->>ENG: "form ONE falsifiable hypothesis against tonight's deep"
     ENG->>EV: run the always-on evaluators plus any scoped to this deep
     EV-->>ENG: "stdout receipts — the last sentinel line is the verdict"
@@ -180,7 +184,7 @@ sequenceDiagram
     alt a change is proposed
         ENG->>BR: "branch named with prefix dream/ — dream.config.json:77"
         ENG->>H: "open a DRAFT pull request, labels dream-cycle and marketing-site<br/>dream.config.json:78-80"
-        Note over ENG,H: "INVARIANT: autoMerge is false — dream.config.json:82<br/>evaluation is not promotion — an accepted experiment is not a deployment<br/>./README.md:114"
+        Note over ENG,H: "INVARIANT: autoMerge is false — dream.config.json:82<br/>evaluation is not promotion — an accepted experiment is not a deployment<br/>./README.md:115"
         H-->>BR: "merge, or refuse"
     else no change earned
         ENG->>LED: "the row stands alone, no branch, no PR"
@@ -280,7 +284,7 @@ stateDiagram-v2
     LedgerOnly --> [*]
     note right of Draft
       The judgment-broker boundary wired into development:
-      evaluation is not promotion. ./README.md:114
+      evaluation is not promotion. ./README.md:115
       DIVERGENCE: nothing in this repo enforces the draft-PR
       shape — the branch prefix, the labels and autoMerge
       false are declarations the external engine honours —
@@ -291,6 +295,9 @@ stateDiagram-v2
 ```
 
 ## VF-04.10 Where the dream evaluators and the publication gates meet
+
+> **Superseded** by ET-16.1 at 37c338a (frozen at e2ba627abfae).
+
 ```mermaid
 flowchart LR
     classDef sh fill:#e6f0dc,stroke:#4a7a2a,color:#111
@@ -310,22 +317,24 @@ flowchart LR
     end
 
     subgraph CIONLY["Publication only"]
-        C1["website-assets.mjs verify — ASSET-INVENTORY-OK<br/>deploy.yml:83, reused indirectly by the asset-refs scan<br/>dream-asset-refs-scan.sh:30 — since the 10-01 ACCEPT its<br/>required list carries robots.txt, a dream finding promoted<br/>into a publication gate — assets.manifest.json:9"]:::gap
+        C1["website-assets.mjs verify — ASSET-INVENTORY-OK<br/>deploy.yml:83, reused indirectly by the asset-refs scan<br/>dream-asset-refs-scan.sh:30 — since the 10-01 ACCEPT its<br/>required list carries robots.txt, a dream finding promoted<br/>into a publication gate — assets.manifest.json:16"]:::gap
         C2["check-diagram-text.js — committed diagram baseline<br/>deploy.yml:129"]:::gap
         C3["drift-counter.mjs — reported or enforced — deploy.yml:138"]:::gap
     end
 
-    SENT["The shared contract that makes the reuse safe: each script<br/>states its verdict as the last stdout sentinel, which CI greps<br/>and the dream engine reads. RESOLVED 2026-10-12 (4159e08): the build<br/>and link scripts now also exit 1 after printing FAIL, where all four<br/>used to exit 0 on failure. deploy.yml keeps the grep and discards the<br/>code with an or-true — deploy.yml:92 and deploy.yml:102<br/>meta and structured-data scans keep the exit-0 contract — dream-meta-tags-scan.sh:9"]
+    SENT["The shared contract that makes the reuse safe: each script<br/>states its verdict as the last stdout sentinel, which CI greps<br/>and the dream engine reads. Resolved 2026-10-12 (4159e08): the build<br/>and link scripts now also exit 1 after printing FAIL, where all four<br/>used to exit 0 on failure. deploy.yml keeps the grep and discards the<br/>code with an or-true — deploy.yml:92 and deploy.yml:102<br/>meta and structured-data scans keep the exit-0 contract — dream-meta-tags-scan.sh:9"]
     SHARED -.-> SENT
 
     NOBROWSER["COVERAGE GAP, by decision: no browser evaluator on either<br/>path. The mesh module is read by nothing — verified by grep<br/>at ADR-2009-webgl-mesh-deep-is-sidecar-only.md:84 — and the<br/>a11y and perf specs run only by hand — mesh-webgl.js:10"]:::gap
     DREAMONLY -.-> NOBROWSER
 ```
 
-**Drift (ledger schema note vs agentbox):** the note calls the FR6.6 writer `unmerged, not deployed` (`docs/dream-cycle/LEDGER.md:1`). In agentbox at the pinned `59b1aca1`, `19463a588` is an ancestor, and the writer declares the `reviewer` and `reviewMinutes` columns (`../project/agentbox/management-api/lib/dream-ledger.js:56-57`). The merge half of the note is stale. Whether the deployed engine writes the columns is runtime evidence this source trace does not establish, and the newest rows still carry no value in either column (`docs/dream-cycle/LEDGER.md:48-52`).
+**Drift (ledger schema note vs agentbox):** the note calls the FR6.6 writer `unmerged, not deployed` (`docs/dream-cycle/LEDGER.md:1`). In agentbox at the pinned `59b1aca1`, `19463a588` is an ancestor, and the writer declares the `reviewer` and `reviewMinutes` columns (`../project/agentbox/management-api/lib/dream-ledger.js:56-57`). The merge half of the note is stale. Whether the deployed engine writes the columns is runtime evidence this source trace does not establish, and the newest rows still carry no value in either column (`docs/dream-cycle/LEDGER.md:48-52`). The agentbox side of this topic is frozen at its stamp `59b1aca`: Agentbox is now private and retired, and Stratum is the runtime.
 
 **Debt (ledger rows reach main by hand):** the engine writes each night's row to the working tree and never commits it; the 09-27 to 09-30 rows reached main only in a human commit (`f3d54a0`) and the 10-01 and 10-02 rows likewise in `e52dba7` (`docs/dream-cycle/LEDGER.md:29-34`); the 10-03 to 10-06 rows landed with their own ACCEPT PR merges, but only because each PR carried its row (`docs/dream-cycle/LEDGER.md:35-38`). The ledger the next night reads is therefore whatever an operator last committed, and the 09-14 to 09-26 silence cannot be told apart from rows that were written and lost.
 
 **Drift (2026-10-15, dream-engine extraction):** the tracking fork of ruvnet/dream-machine that earlier versions of this topic named as the engine is superseded. The Rust engine is split into the permissive repository DreamLab-AI/dream-engine (public, five crates at 0.1.0 on crates.io, checked 2026-10-16) and the agentbox adapter (AB-23, PR 28 merged as aa9b094c3, image rebuild pending). The TypeScript fork is renamed DreamLab-AI/dream-machine and archived. VF-04.1 now names the extracted engine. This topic draws only this repository's side of the contract, and its citations are true at the current stamp. The engine map is DE-01.
 
-**Debt:** the ledger has no row for 10-12, 10-16, 10-17, 10-19 or 10-22, the four rows from 10-20 to 10-24 are all REJECT after an unbroken run of four ACCEPTs from 10-13 to 10-18 (`docs/dream-cycle/LEDGER.md:44-51`), and the next row after 10-24 is 11-15, three weeks later (`docs/dream-cycle/LEDGER.md:52`); no mechanism in the ledger records why a night is absent.
+**Debt:** the ledger has no row for 10-12, 10-16, 10-17, 10-19 or 10-22, the four rows from 10-20 to 10-24 are all REJECT after an unbroken run of four ACCEPTs from 10-13 to 10-18 (`docs/dream-cycle/LEDGER.md:44-51`), and the next row after 10-24 is 11-15, three weeks later and still the last row at this revision (`docs/dream-cycle/LEDGER.md:52`); no mechanism in the ledger records why a night is absent.
+
+**Drift (2026-12-20, dream host):** the records still place the night on the HP annexe (`docs/BASELINE-visionflow.md:181-182`, `docs/adr/ADR-2008-estate-health-collected-by-ci-read-by-the-dream-cycle.md:27`, `dream.config.json:70`), but the adapter that ran it lived in Agentbox, which is retired, and no file at this revision names the host that runs a night now; the ledger has no row after 2026-11-15 (`docs/dream-cycle/LEDGER.md:52`).

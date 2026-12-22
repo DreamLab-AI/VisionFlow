@@ -31,6 +31,7 @@ sources:
   - ../project/agentbox/docs/adr/ADR-2101-federation-topology-and-key-separation.md
   - ../project/agentbox/docs/adr/ADR-2122-role-service-accounts-run-secrets-and-the-identity-port.md
 verified_commit: 1ea5494a1a9eca5e8da62a3f7db7354970b1c0f2
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (elsewhere): the private `sidestr-estate` repository runs the producer, mirror and faucet (`config/sidechain/run-producer.sh`, `mirror-sync.sh`, `run-faucet.sh`)."
 ---
 
 ## For developers

@@ -2,7 +2,7 @@
 id: VC-56
 title: Client explore layer, node table, crossfilter widgets, highlight mask and column encoding
 area: visionclaw
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 governing:
   - ../project/docs/BASELINE-architecture.md
 adrs: [ADR-2183, ADR-2184, ADR-2185, ADR-2189]
@@ -42,6 +42,7 @@ sources:
   - ../project/client/src/features/control-center/ControlCenter.tsx
   - ../project/client/src/features/control-center/drawer/RightDrawer.tsx
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 ## For developers
 
 The explore layer (ADR-2183, ADR-2184, ADR-2185, landed in the 16d3bb49e suite) is everything between the delivered graph and the two render-indexed buffers that VC-31.13 draws from: a typed-array node table built in a worker, a crossfilter over it, one highlight-mask filter source per widget (`filter:explore:<widget>`) written through `filterRegistry.ts`, and a column encoder that swaps `nodeEncoding`'s encoder for colour-by and size-by. Filters grey nodes out and never remove them; only population scope and hierarchy collapse remove (ADR-2183 D4), and the `hideFiltered` opt-in turns grey back into removal. The render side of the mask and encoding (texel `w`, sprites, gems, labels) is VC-31.13; the drawer and section that host the panel are VC-57. This topic does not cover the provenance `TimelineScrubber` (VC-30) or the server copy of the node-filter predicates (`client_filter.rs`).

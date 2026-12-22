@@ -47,12 +47,12 @@ sources:
   - ../project/src/uri/mod.rs
   - ../project/src/config/security_profile.rs
   - ../project/docs/adr/ADR-2012-dev-bypass-triple-gated.md
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
 ## For developers
 
-This topic follows a request from nginx to a handler: the actix middleware order, the WebSocket upgrade routes, the two identity carriers (NIP-98 and the ADR-2009 session bearer), the `RbacGate` decision and the Owner > Admin > Editor > Viewer lattice, the dev bypass gates and the rate limiter. VC-03.9 covers the position stream's per-session entitlement only. The one visibility policy that REST, `initialGraphLoad` and analytics share (`visible_subgraph`, `caller_view`, `caller_gate`) is drawn in VC-19, and settings auth is in VC-06.
+This topic follows a request from nginx to a handler: the actix middleware order, the WebSocket upgrade routes, the two identity carriers (NIP-98 and the ADR-2009 session bearer), the `RbacGate` decision and the Owner > Admin > Editor > Viewer lattice, the dev bypass gates and the rate limiter. VC-03.9 covers the position stream's per-session entitlement only. The one visibility policy that REST, `initialGraphLoad` and analytics share (`visible_subgraph`, `caller_view`, `caller_gate`) is drawn in VC-19, and settings auth is in VC-06. Re-read at a33927b16 (local `main`): only `src/uri/mod.rs` changed (federation kinds now read from a frozen copy in the repository, no longer from Agentbox), so the `did:nostr` citations in VC-03.15 are re-anchored and nothing drawn here changed.
 
 Since the last stamp the server node filter removes nodes for a predicate only when the client opts in with `serverRemove` (ADR-2183). An unscored node is neutral on the client, the server and the headset, and one fixture pins all three. ADR-2012 records the dev-token loopback-behind-proxy weakness as an operator-accepted residual risk, now citing the right file. At 809a859aa the unused `FastWebSocketServer` upgrade path is deleted, and a `filter_update` reply is gated per caller like the initial load (VC-03.18). At 4900ec60 a NIP-98 token may be signed by a bound browser session key (ADR-2205): the server resolves it to the principal or answers `session_key_expired`, and refuses a session key for key binding, API-key management and RBAC administration (VC-03.4, VC-03.17). The dev-token gate now also checks the forwarded client address, which narrows the ADR-2012 residual risk (VC-03.11).
 
@@ -61,6 +61,9 @@ Since the last stamp the server node filter removes nodes for a predicate only w
 Every request is identified before it reaches data: a signed Nostr request or a session token, then a role. A visitor who is not signed in sees only public pages, live positions included. Developer shortcuts exist only in development builds. One of them trusts anything that appears to come from the same machine. The operator accepted that for development, so a development host must not sit behind a reverse proxy on the same machine.
 
 ## VC-03.1 REST request end-to-end — nginx to handler, real middleware order
+
+> **Superseded** by ET-11.5 at 57e2960 (frozen at a33927b16f6c).
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -108,6 +111,9 @@ sequenceDiagram
 ```
 
 ## VC-03.2 WebSocket upgrade lifecycle — every upgrade route, how each carrier is attributed
+
+> **Superseded** by ET-11.1 at 57e2960 (frozen at a33927b16f6c).
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -166,12 +172,12 @@ sequenceDiagram
     end
     WS->>WS: ws_server = SocketFlowServer::new(...) (http_handler.rs:384)
     WS->>WS: if signed_user, set ws_server.pubkey and ws_server.is_power_user (http_handler.rs:412-415)
-    Note over WS: RESOLVED 0d636fd0e (S-7f) — the validated Authorization-header session used to be<br/>checked and then dropped, so a RELEASE build set ws_server.pubkey and .is_power_user only on the<br/>signed-subprotocol path and a header-session client stayed anonymous after authenticating.<br/>signed_user = session (http_handler.rs:262) now feeds the same assignment as the signed path<br/>(http_handler.rs:412-415), so both carriers are attributed at upgrade and the pubkey visibility<br/>filter in VC-03.9 sees the header-session client's identity.
+    Note over WS: Resolved 0d636fd0e (S-7f) — the validated Authorization-header session used to be<br/>checked and then dropped, so a RELEASE build set ws_server.pubkey and .is_power_user only on the<br/>signed-subprotocol path and a header-session client stayed anonymous after authenticating.<br/>signed_user = session (http_handler.rs:262) now feeds the same assignment as the signed path<br/>(http_handler.rs:412-415), so both carriers are attributed at upgrade and the pubkey visibility<br/>filter in VC-03.9 sees the header-session client's identity.
     opt debug/dev-auth build only
         WS->>NS: second ?token= extraction, get_session again (http_handler.rs:371-379, http_handler.rs:430-440)
         Note over WS: DEBT — redundant since 0d636fd0e: the first extraction (http_handler.rs:187-202) already<br/>routes a query token through get_session into signed_user, so this pass re-sets pubkey for<br/>the same token (http_handler.rs:433-434). Absent from release (http_handler.rs:381-382).
     end
-    Note over NS: RESOLVED ADR-2044 — get_session (nostr_service.rs:748) now enforces the SAME<br/>AUTH_TOKEN_EXPIRY window as validate_session (nostr_service.rs:647) through one shared rule<br/>session_is_fresh(last_seen, now, token_expiry) (nostr_service.rs:771). It previously had NO expiry check,<br/>so a WS token outlived its REST equivalent indefinitely. Empty tokens are rejected before<br/>lookup and a future last_seen (clock stepped back) is stale, not an unbounded lease.
+    Note over NS: Resolved ADR-2044 — get_session (nostr_service.rs:748) now enforces the SAME<br/>AUTH_TOKEN_EXPIRY window as validate_session (nostr_service.rs:647) through one shared rule<br/>session_is_fresh(last_seen, now, token_expiry) (nostr_service.rs:771). It previously had NO expiry check,<br/>so a WS token outlived its REST equivalent indefinitely. Empty tokens are rejected before<br/>lookup and a future last_seen (clock stepped back) is stale, not an unbounded lease.
     WS-->>C: 101 Switching Protocols (http_handler.rs:447-450)
     C->>WS: WS frames (binary positions / control JSON)
 ```
@@ -411,6 +417,9 @@ sequenceDiagram
 ```
 
 ## VC-03.7 Role lattice — Owner > Admin > Editor > Viewer, default-role resolution
+
+> **Superseded** by ET-11.2 at 57e2960 (frozen at a33927b16f6c).
+
 ```mermaid
 flowchart TB
     OWN["Owner (4)<br/>src/models/rbac.rs:55 — full control"]
@@ -585,15 +594,15 @@ sequenceDiagram
 sequenceDiagram
     autonumber
     participant K as secp256k1 keypair (client-held)
-    participant U as uri::did_nostr<br/>src/uri/mod.rs:220
+    participant U as uri::did_nostr<br/>src/uri/mod.rs:200
     participant NS as NostrService::verify_nip98_auth<br/>src/services/nostr_service.rs:789
     participant SP as init_pod_nip98<br/>src/handlers/solid_proxy_handler.rs:1339
     participant RS as RoleStore::effective_role<br/>src/services/role_store.rs:359
     participant AL as AccessLevel<br/>src/utils/auth.rs:16
 
     K->>U: pubkey (64-char lowercase hex, Schnorr)
-    U->>U: did_nostr(pubkey) -> "did:nostr:{pubkey}" (DID_NOSTR_PREFIX, uri/mod.rs:47)
-    Note over U: parse() round-trips did:nostr:* to ParsedUri::DidNostr (uri/mod.rs:523-531)<br/>cross_from_agentbox treats an already-converged did:nostr:* as identity, structural passthrough (:814-821)
+    U->>U: did_nostr(pubkey) -> "did:nostr:{pubkey}" (DID_NOSTR_PREFIX, uri/mod.rs:46)
+    Note over U: parse() round-trips did:nostr:* to ParsedUri::DidNostr (uri/mod.rs:502-510)<br/>cross_from_agentbox treats an already-converged did:nostr:* as identity, structural passthrough (:784-791)
     K->>NS: sign kind-27235 NIP-98 event (see VC-03.4)
     NS-->>K: NostrUser{pubkey, is_power_user}, the principal when a bound session key signed (ADR-2205, see VC-03.4)
     opt Solid pod provisioning

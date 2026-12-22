@@ -24,6 +24,7 @@ sources:
   - ../stratum/docs/expectations/step-3b.md
   - ../stratum/docs/design/ADR.md
 verified_commit: 9e4b109fb0384245f2f5a77fb7d2a2c9c341bd62
+frozen: "2026-12-20. Stratum now maintains its own, newer diagram corpus in its repository (`DreamLab-AI/stratum`, `docs/diagrams/`); this topic records Stratum at its stamped commit and is no longer maintained or re-stamped here. Current equivalent there: `docs/diagrams/operations/05-images-and-the-node-project.md` (OP-05) and `docs/diagrams/operations/06-host-scripts-instances-and-the-gpu-host.md` (OP-06)."
 ---
 
 ## For developers

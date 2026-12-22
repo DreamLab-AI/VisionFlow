@@ -15,6 +15,7 @@ sources:
   - ../project/src/adapters/oxigraph_graph_repository.rs
   - ../project/crates/visionclaw-adapters/src/oxigraph_ontology_repository.rs
   - ../project/crates/visionclaw-adapters/src/whelk_inference_engine.rs
+  - ../project/crates/visionclaw-adapters/src/provenance_writer.rs
   - ../project/src/services/inferred_edge_materialiser.rs
   - ../project/src/services/ontology_class_index.rs
   - ../project/src/handlers/ontology_handler.rs
@@ -55,12 +56,13 @@ sources:
   - ../project/src/services/ontology_visibility.rs
   - ../project/src/handlers/graph_access.rs
   - ../project/docs/SECURITY-profiles.md
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, ontomark: f5cca7d16e56fca95c38fab5e46a3ef0fac065a2}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55}
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-Corpus pages become OWL classes in Oxigraph's named graphs. Whelk runs EL++ reasoning after each sync, and inferred edges are materialised back into the graph. HTTP routes, the `OntologyActor` and the `vault certify` and `vault propose` CLI expose and govern the result. At ec785afa9 the `state-at` read gained a subjects view fed by the new corpus history (VC-20.7, VC-22.13), and the class-IRI mint for saved nodes is now one helper. At 809a859aa every ontology read surface also answers a class hidden from the caller as one never stored (VC-20.16, SECURITY-profiles 0.1.6).
+Corpus pages become OWL classes in Oxigraph's named graphs. Whelk runs EL++ reasoning after each sync, and inferred edges are materialised back into the graph. HTTP routes, the `OntologyActor` and the `vault certify` and `vault propose` CLI expose and govern the result. At ec785afa9 the `state-at` read gained a subjects view fed by the new corpus history (VC-20.7, VC-22.13), and the class-IRI mint for saved nodes is now one helper. At 809a859aa every ontology read surface also answers a class hidden from the caller as one never stored (VC-20.16, SECURITY-profiles 0.1.6). At a33927b16 the `load_ontology` §V4 gate reads the page under the rules of its path and the corpus vocabulary version (VC-20.1), and the `state-at` SPARQL builders moved into `visionclaw-adapters`, where they read temporal v3 closure records instead of `dl:validTo` (VC-20.7); other citations were re-anchored with no behaviour change.
 
 ## For the business
 
@@ -83,18 +85,18 @@ sequenceDiagram
     loop each page
         Bin->>Bin: source.fetch_page(page) (line 85)
         Bin->>Parser: parse_page(content, path, base_paths) (line 93, defn 73)
-        Bin->>Bin: visionclaw_domain::vault::parse(content).is_kg_included() gate (line 96, see VC-21)
+        Bin->>Bin: vault::parse(content, Rules::for_path(path, vocabulary.version)).is_kg_included() gate (lines 96-101, see VC-21)
     end
-    Bin->>Parser: project_ontology(ontology_pages, vocabulary) (line 108, defn 170)
+    Bin->>Parser: project_ontology(ontology_pages, vocabulary) (line 114, defn 172)
     Parser-->>Bin: OntologyProjection classes axioms
-    Bin->>Repo: persist -> save_ontology(classes, [], axioms) (line 115, persist defn 192, save_ontology defn oxigraph_ontology_repository.rs:1906)
+    Bin->>Repo: persist -> save_ontology(classes, [], axioms) (line 121, persist defn 198, save_ontology defn oxigraph_ontology_repository.rs:1906)
     Repo->>Repo: single atomic INSERT DATA into GRAPH_ONTOLOGY, no per-item ASK dedup (oxigraph_ontology_repository.rs:1917, :1928)
-    Bin->>Extr: OwlExtractorService::new(repo).extract_all_owl() (lines 130-131)
-    Bin->>Repo: get_classes() (line 135, defn oxigraph_ontology_repository.rs:2602)
+    Bin->>Extr: OwlExtractorService::new(repo).extract_all_owl() (lines 136-137)
+    Bin->>Repo: get_classes() (line 141, defn oxigraph_ontology_repository.rs:2602)
     Repo-->>Bin: Vec of OwlClass
-    Bin->>Bin: exit(1) when ontology_files_parsed==0 or classes_persisted==0 (line 186)
+    Bin->>Bin: exit(1) when ontology_files_parsed==0 or classes_persisted==0 (line 192)
     Note over Bin,Src: RESOLVED ADR-2114 - the bin now reads through the same CorpusSource port as live sync<br/>(LocalDirectorySource over VAULT_ROOT, ADR-2064), instead of a bespoke root-resolution scheme.<br/>The five hardcoded sample OwlClass literals and the per-class add_owl_class loop are gone.
-    Note over Src: shared-corpus-layout is a DEFAULT feature (Cargo.toml:276, :278): list_pages validates the roots<br/>through ontomark_compile::profile::resolve_roots first (local.rs:230-232, checked_roots :120-124),<br/>the walk skips child symlinks (local.rs:175-182) and fetch_page refuses a canonical path<br/>outside the roots (local.rs:264-279). Built without the feature, the legacy walk follows links.
+    Note over Src: shared-corpus-layout is a DEFAULT feature (Cargo.toml:275, :277): list_pages validates the roots<br/>through ontomark_compile::profile::resolve_roots first (local.rs:230-232, checked_roots :120-124),<br/>the walk skips child symlinks (local.rs:175-182) and fetch_page refuses a canonical path<br/>outside the roots (local.rs:264-279). Built without the feature, the legacy walk follows links.
 ```
 
 ## VC-20.2 Oxigraph named-graph layout — ontology and knowledge graphs
@@ -156,22 +158,22 @@ erDiagram
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Sync as GitHubSyncService::run_post_sync_reasoning<br/>src/services/github_sync_service.rs:1441
+    participant Sync as GitHubSyncService::run_post_sync_reasoning<br/>src/services/github_sync_service.rs:1445
     participant Repo as OxigraphOntologyRepository<br/>crates/visionclaw-adapters/src/oxigraph_ontology_repository.rs:2602
     participant Engine as WhelkInferenceEngine<br/>crates/visionclaw-adapters/src/whelk_inference_engine.rs:380
     participant Whelk as whelk-rs reasoner::assert<br/>crates/visionclaw-adapters/src/whelk_inference_engine.rs:460
 
-    Sync->>Repo: get_classes() inside reason_into_shared (github_sync_service.rs:1360, defn oxigraph_ontology_repository.rs:2602)
-    Sync->>Repo: get_axioms() (github_sync_service.rs:1364)
-    Sync->>Sync: axioms.extend(ngm_property_hierarchy_axioms()) (github_sync_service.rs:1367)
-    Sync->>Engine: load_ontology(classes, axioms) into a fresh engine built per run (github_sync_service.rs:1386, :1388, defn whelk_inference_engine.rs:382)
+    Sync->>Repo: get_classes() inside reason_into_shared (github_sync_service.rs:1364, defn oxigraph_ontology_repository.rs:2602)
+    Sync->>Repo: get_axioms() (github_sync_service.rs:1368)
+    Sync->>Sync: axioms.extend(ngm_property_hierarchy_axioms()) (github_sync_service.rs:1371)
+    Sync->>Engine: load_ontology(classes, axioms) into a fresh engine built per run (github_sync_service.rs:1390, :1392, defn whelk_inference_engine.rs:382)
     Engine->>Engine: compute_ontology_checksum(ontology) (whelk_inference_engine.rs:402)
     alt checksum unchanged since last load
         Engine-->>Sync: reuse cached_subsumptions (whelk_inference_engine.rs:414-416)
     else checksum changed
         Engine-->>Sync: cached_subsumptions cleared, fresh reasoning required (whelk_inference_engine.rs:409-413)
     end
-    Sync->>Engine: infer() (github_sync_service.rs:1392, defn whelk_inference_engine.rs:432), after which the fresh engine is swapped into the shared one the ontology-agent routes read (github_sync_service.rs:1402)
+    Sync->>Engine: infer() (github_sync_service.rs:1396, defn whelk_inference_engine.rs:432), after which the fresh engine is swapped into the shared one the ontology-agent routes read (github_sync_service.rs:1406)
     alt cached_subsumptions present (line 441)
         Engine-->>Sync: cached InferenceResults, whelk-rs not invoked (line 442-453)
     else no cache
@@ -181,42 +183,42 @@ sequenceDiagram
         Engine-->>Sync: InferenceResults inferred_axioms inference_time_ms (line 481-486)
     end
     Note over Engine: DOC-DRIFT - module doc claims complete EL reasoning (whelk_inference_engine.rs:5) but infer() lines 432-488 has no tokio timeout or axiom-count cap
-    Sync->>Repo: store_inference_results(results) (github_sync_service.rs:1473, defn oxigraph_ontology_repository.rs:2749)
+    Sync->>Repo: store_inference_results(results) (github_sync_service.rs:1477, defn oxigraph_ontology_repository.rs:2749)
     Repo->>Repo: DELETE-WHERE GRAPH_ONTOLOGY_INFERRED then atomic INSERT DATA, one SPARQL Update (ADR-2004 D9, ADR-099 D3, oxigraph_ontology_repository.rs:2845-2849)
-    Note over Sync: RESOLVED a6de5a421 - the former DIVERGENCE (OntologyReasoningService::infer_axioms ran CustomReasoner, not Whelk)<br/>is gone: that service, its test helper and both of its test files were deleted, the type having been constructed only by<br/>its own test helper. Production reasoning in this cycle is WhelkInferenceEngine only - the engine GitHubSyncService<br/>receives at github_sync_service.rs:262 and owns at :246, reasoning in a fresh one built at :1386, driven at :1388 and :1392 and swapped into the shared engine at :1402
+    Note over Sync: RESOLVED a6de5a421 - the former DIVERGENCE (OntologyReasoningService::infer_axioms ran CustomReasoner, not Whelk)<br/>is gone: that service, its test helper and both of its test files were deleted, the type having been constructed only by<br/>its own test helper. Production reasoning in this cycle is WhelkInferenceEngine only - the engine GitHubSyncService<br/>receives at github_sync_service.rs:262 and owns at :246, reasoning in a fresh one built at :1390, driven at :1392 and :1396 and swapped into the shared engine at :1406
 ```
 
-**Drift (resolved a6de5a421):** this diagram recorded a second reasoner, `OntologyReasoningService`, that ran `CustomReasoner` beside Whelk and was never constructed outside its own tests; `a6de5a421` deleted the service, its test helper, `tests/ontology_reasoning_integration_test.rs` and `tests/unit/ontology_reasoning_test.rs`, so the only reasoner driven from the sync cycle is the `WhelkInferenceEngine` that `GitHubSyncService` owns (`src/services/github_sync_service.rs:246`, `src/services/github_sync_service.rs:262`, `src/services/github_sync_service.rs:1386`, `src/services/github_sync_service.rs:1388`, `src/services/github_sync_service.rs:1392`, `src/services/github_sync_service.rs:1402`).
+**Drift (resolved a6de5a421):** this diagram recorded a second reasoner, `OntologyReasoningService`, that ran `CustomReasoner` beside Whelk and was never constructed outside its own tests; `a6de5a421` deleted the service, its test helper, `tests/ontology_reasoning_integration_test.rs` and `tests/unit/ontology_reasoning_test.rs`, so the only reasoner driven from the sync cycle is the `WhelkInferenceEngine` that `GitHubSyncService` owns (`src/services/github_sync_service.rs:246`, `src/services/github_sync_service.rs:262`, `src/services/github_sync_service.rs:1390`, `src/services/github_sync_service.rs:1392`, `src/services/github_sync_service.rs:1396`, `src/services/github_sync_service.rs:1406`).
 
-**Debt:** RESOLVED at visionclaw 010e1109 — the second `CustomReasoner` home, `OntologyPipelineService::trigger_reasoning`, and its never-called entry point `on_ontology_modified` were deleted with the service and its orphan test by ADR-2192 (`../project/docs/adr/ADR-2192-the-reasoner-the-sync-pipeline-and-node-thinning-are-stored-operator-switches.md:54`); the sync cycle drawn here is the only reasoning path, and `run_post_sync_reasoning` now takes the stored `SyncSwitches` (`src/services/github_sync_service.rs:1441-1454`).
+**Debt:** RESOLVED at visionclaw 010e1109 — the second `CustomReasoner` home, `OntologyPipelineService::trigger_reasoning`, and its never-called entry point `on_ontology_modified` were deleted with the service and its orphan test by ADR-2192 (`../project/docs/adr/ADR-2192-the-reasoner-the-sync-pipeline-and-node-thinning-are-stored-operator-switches.md:54`); the sync cycle drawn here is the only reasoning path, and `run_post_sync_reasoning` now takes the stored `SyncSwitches` (`src/services/github_sync_service.rs:1445-1458`).
 
 ## VC-20.4 inferred-edge materialisation and class-summary index
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Sync as GitHubSyncService::run_post_sync_reasoning<br/>src/services/github_sync_service.rs:1441
-    participant Sel as GitHubSyncService::select_inferred_edges_for_sync<br/>src/services/github_sync_service.rs:1270
+    participant Sync as GitHubSyncService::run_post_sync_reasoning<br/>src/services/github_sync_service.rs:1445
+    participant Sel as GitHubSyncService::select_inferred_edges_for_sync<br/>src/services/github_sync_service.rs:1274
     participant Mat as inferred_edge_materialiser<br/>src/services/inferred_edge_materialiser.rs:132
-    participant KG as KnowledgeGraphRepository::batch_add_edges<br/>src/services/github_sync_service.rs:1533
+    participant KG as KnowledgeGraphRepository::batch_add_edges<br/>src/services/github_sync_service.rs:1537
     participant Idx as ontology_class_index::maybe_refresh_after_sync<br/>src/services/ontology_class_index.rs:468
 
     rect rgb(235,235,255)
-    Note over Sync,KG: PATH A - pure selection function, called after Whelk infer<br/>(skipped when qualityGates.ontologyReasoning is off, github_sync_service.rs:1448-1454)
-    Sync->>Sync: load_graph then mat::asserted_pairs(g.edges) both<br/>directions (github_sync_service.rs:1505, asserted_pairs defn inferred_edge_materialiser.rs:84)
-    Sync->>Sel: select_inferred_edges_for_sync(inferred_axioms,<br/>resolver.resolve, asserted) (github_sync_service.rs:1512, defn :1270)
-    Sel->>Mat: is_materialisable_subclass_pair drops self, owl#Nothing<br/>child, owl#Thing parent (github_sync_service.rs:1280, defn inferred_edge_materialiser.rs:174)
-    Sel->>Mat: immediate_parents_from_subclass_pairs reduces transitive<br/>ancestors to immediate parents (github_sync_service.rs:1289, defn inferred_edge_materialiser.rs:186)
+    Note over Sync,KG: PATH A - pure selection function, called after Whelk infer<br/>(skipped when qualityGates.ontologyReasoning is off, github_sync_service.rs:1452-1458)
+    Sync->>Sync: load_graph then mat::asserted_pairs(g.edges) both<br/>directions (github_sync_service.rs:1509, asserted_pairs defn inferred_edge_materialiser.rs:84)
+    Sync->>Sel: select_inferred_edges_for_sync(inferred_axioms,<br/>resolver.resolve, asserted) (github_sync_service.rs:1516, defn :1274)
+    Sel->>Mat: is_materialisable_subclass_pair drops self, owl#Nothing<br/>child, owl#Thing parent (github_sync_service.rs:1284, defn inferred_edge_materialiser.rs:174)
+    Sel->>Mat: immediate_parents_from_subclass_pairs reduces transitive<br/>ancestors to immediate parents (github_sync_service.rs:1293, defn inferred_edge_materialiser.rs:186)
     loop each immediate (child_iri, parent_iri) pair
-        Sel->>Sel: resolve(child_iri) resolve(parent_iri),<br/>unresolved_endpoints += 1 per miss (github_sync_service.rs:1299-1300, :1302, :1305)
+        Sel->>Sel: resolve(child_iri) resolve(parent_iri),<br/>unresolved_endpoints += 1 per miss (github_sync_service.rs:1303-1304, :1306, :1309)
     end
-    Sel->>Mat: select_inferred_edges drops self-loops, asserted pairs,<br/>caps per child at 8 (github_sync_service.rs:1318, defn inferred_edge_materialiser.rs:132)
-    Sel->>Mat: build_inferred_edge tags edge_type hierarchical,<br/>owl-property rdfs:subClassOf, provenance Inferred, metadata inferred=true<br/>(github_sync_service.rs:1326, defn inferred_edge_materialiser.rs:71, :76)
+    Sel->>Mat: select_inferred_edges drops self-loops, asserted pairs,<br/>caps per child at 8 (github_sync_service.rs:1322, defn inferred_edge_materialiser.rs:132)
+    Sel->>Mat: build_inferred_edge tags edge_type hierarchical,<br/>owl-property rdfs:subClassOf, provenance Inferred, metadata inferred=true<br/>(github_sync_service.rs:1330, defn inferred_edge_materialiser.rs:71, :76)
     Sel-->>Sync: InferredEdgeSelection edges considered_axioms<br/>immediate_pairs unresolved_endpoints
-    Sync->>KG: batch_add_edges(inferred_edges) (github_sync_service.rs:1533)
-    Note over Sync,Sel: ADR-2071 - select_inferred_edges_for_sync delegates every rule to<br/>inferred_edge_materialiser (docstring github_sync_service.rs:1256-1269). Every edge carries<br/>provenance Inferred and metadata inferred=true, edge_is_inferred reads either<br/>(inferred_edge_materialiser.rs:60), so sync-produced edges go onto the inferred channel.
+    Sync->>KG: batch_add_edges(inferred_edges) (github_sync_service.rs:1537)
+    Note over Sync,Sel: ADR-2071 - select_inferred_edges_for_sync delegates every rule to<br/>inferred_edge_materialiser (docstring github_sync_service.rs:1260-1273). Every edge carries<br/>provenance Inferred and metadata inferred=true, edge_is_inferred reads either<br/>(inferred_edge_materialiser.rs:60), so sync-produced edges go onto the inferred channel.
     end
-    Note over Sync,KG: PATH B REMOVED - RESOLVED at visionclaw 010e1109: OntologyPipelineService and its SemanticPhysicsConfig were deleted by ADR-2192<br/>(ADR-2192-the-reasoner-the-sync-pipeline-and-node-thinning-are-stored-operator-switches.md:54), so select_inferred_edges_for_sync is the only caller<br/>(github_sync_service.rs:1264-1265). Writing is gated by SyncSwitches::writes_inferred_edges (github_sync_service.rs:208-210, :1519-1525)
-    Sync->>Idx: maybe_refresh_after_sync(classes)<br/>(github_sync_service.rs:742, sync_graphs_with, defn line<br/>468)
+    Note over Sync,KG: PATH B REMOVED - RESOLVED at visionclaw 010e1109: OntologyPipelineService and its SemanticPhysicsConfig were deleted by ADR-2192<br/>(ADR-2192-the-reasoner-the-sync-pipeline-and-node-thinning-are-stored-operator-switches.md:54), so select_inferred_edges_for_sync is the only caller<br/>(github_sync_service.rs:1268-1269). Writing is gated by SyncSwitches::writes_inferred_edges (github_sync_service.rs:208-210, :1523-1529)
+    Sync->>Idx: maybe_refresh_after_sync(classes)<br/>(github_sync_service.rs:746, sync_graphs_with, defn line<br/>468)
     alt ONTOLOGY_CLASS_INDEX_ENABLED unset (default, ontology_class_index.rs:75)
         Idx-->>Sync: skip refresh (line 474)
     else enabled
@@ -226,14 +228,14 @@ sequenceDiagram
 
 **Debt:** RESOLVED at visionclaw 010e1109 — `POST /api/ontology-physics/enable|disable` no longer pass through the always-true `check_ontology_feature` (only `GET /constraints` does, `src/handlers/api_handler/ontology_physics/mod.rs:149`): they are thin writers of the stored physics keys through `apply_physics_patch` (`src/handlers/api_handler/ontology_physics/mod.rs:58-95`), and the `Settings.ontology_physics` bool is gone (ADR-2192).
 
-**Drift:** RESOLVED at visionclaw 010e1109 — PATH B, which built its own ancestor map and skipped the vacuous-axiom filter, was removed with `OntologyPipelineService` (`../project/docs/adr/ADR-2192-the-reasoner-the-sync-pipeline-and-node-thinning-are-stored-operator-switches.md:54`), so the docstring claim that the paths cannot drift now holds trivially (`src/services/github_sync_service.rs:1256-1269`).
+**Drift:** RESOLVED at visionclaw 010e1109 — PATH B, which built its own ancestor map and skipped the vacuous-axiom filter, was removed with `OntologyPipelineService` (`../project/docs/adr/ADR-2192-the-reasoner-the-sync-pipeline-and-node-thinning-are-stored-operator-switches.md:54`), so the docstring claim that the paths cannot drift now holds trivially (`src/services/github_sync_service.rs:1260-1273`).
 
 ## VC-20.6 SPARQL read path - /ontology/query
 ```mermaid
 sequenceDiagram
     autonumber
     participant Client
-    participant Route as POST /api/ontology/query<br/>src/handlers/api_handler/ontology/mod.rs:1833
+    participant Route as POST /api/ontology/query<br/>src/handlers/api_handler/ontology/mod.rs:1756
     participant Handler as query_ontology<br/>src/handlers/ontology_handler.rs:1021
     participant Validator as validate_read_only_sparql<br/>src/handlers/ontology_handler.rs:887
     participant Clamp as clamp_sparql_limit<br/>src/handlers/ontology_handler.rs:968
@@ -241,7 +243,7 @@ sequenceDiagram
     participant Cap as cap_result_rows<br/>src/handlers/ontology_handler.rs:998
 
     Client->>Route: POST /ontology/query query
-    Note over Route: gated RequireAuth::power_user().mutations_only() (api_handler/ontology/mod.rs:1822)
+    Note over Route: gated RequireAuth::power_user().mutations_only() (api_handler/ontology/mod.rs:1745)
     Route->>Handler: query_ontology(auth, state, request) (ontology_handler.rs:1021)
     Handler->>Handler: caller_hidden_classes, 503 when the graph cannot be read, then answer_query_ontology (ontology_handler.rs:1027, :1037, see VC-20.16)
     Handler->>Validator: validate_read_only_sparql(query) (ontology_handler.rs:1043, defn :887)
@@ -265,12 +267,15 @@ sequenceDiagram
 ```
 
 ## VC-20.7 ontology HTTP route families
+
+> **Superseded** by ET-10.4 at 57e2960 (frozen at 3105227a63aa).
+
 ```mermaid
 sequenceDiagram
     autonumber
     participant Client
     participant Rbac as RbacGate on /api scope<br/>project/src/main.rs:1155
-    participant OntScope as /api/ontology scope<br/>src/handlers/api_handler/ontology/mod.rs:1819
+    participant OntScope as /api/ontology scope<br/>src/handlers/api_handler/ontology/mod.rs:1742
     participant DerivedScope as /api/ontology/derived scope<br/>src/handlers/ontology_derived_handler.rs:228
     participant CountScope as /api/ontology/class-count scope<br/>src/handlers/ontology_class_count_handler.rs:76
     participant AgentScope as /api/ontology-agent scope<br/>src/handlers/ontology_agent_handler.rs:468
@@ -278,11 +283,11 @@ sequenceDiagram
     Client->>Rbac: any /api/* request
     Note over Rbac: required_level (rbac_gate.rs:147-189): safe GETs are public only when RBAC_PUBLIC_READS=1<br/>(fail-closed default, rbac_gate.rs:135-141), every other POST PUT DELETE needs WriteGraph (rbac_gate.rs:188)<br/>BEFORE any scope below is reached. Only /api/auth, client-logs and health probes are exempt (rbac_gate.rs:55-61)
     rect rgb(230,255,230)
-    Note over OntScope: registration order matters - derived and class-count scopes register before this broader /ontology scope<br/>(project/src/main.rs:1165-1180), the single-scope collapse is recorded at ontology/mod.rs:1787-1803
-    OntScope->>OntScope: POST graph classes properties axioms inference query sparql load load-axioms validate mapping apply, PUT classes iri and properties iri, DELETE cache axioms iri classes iri (ontology/mod.rs:1824-1844)
-    OntScope->>OntScope: GET graph inferred classes properties axioms inference validate metrics inferences hierarchy state-at provenance reports id report health ws (ontology/mod.rs:1846-1871)
-    Note over OntScope: power_user().mutations_only() gate ontology/mod.rs:1822 - POST PUT DELETE gated at power_user, GETs pass this scope<br/>(still subject to the RbacGate read rule, state-at and provenance also take the AuthenticatedUser extractor, ontology/mod.rs:1861-1867)
-    Note over OntScope: GET state-at takes view=subjects since 9fd0e85cc and ab1e636ff (ontology/mod.rs:1446, :1652) - subject IRIs plus the<br/>earliest validFrom (build_state_at_subjects_sparql :1490, map_state_at_subjects :1541). Corpus history now feeds it, see VC-22.13
+    Note over OntScope: registration order matters - derived and class-count scopes register before this broader /ontology scope<br/>(project/src/main.rs:1165-1180), the single-scope collapse is recorded at ontology/mod.rs:1710-1726
+    OntScope->>OntScope: POST graph classes properties axioms inference query sparql load load-axioms validate mapping apply, PUT classes iri and properties iri, DELETE cache axioms iri classes iri (ontology/mod.rs:1747-1767)
+    OntScope->>OntScope: GET graph inferred classes properties axioms inference validate metrics inferences hierarchy state-at provenance reports id report health ws (ontology/mod.rs:1769-1794)
+    Note over OntScope: power_user().mutations_only() gate ontology/mod.rs:1745 - POST PUT DELETE gated at power_user, GETs pass this scope<br/>(still subject to the RbacGate read rule, state-at and provenance also take the AuthenticatedUser extractor, ontology/mod.rs:1784-1790)
+    Note over OntScope: GET state-at takes view=subjects since 9fd0e85cc and ab1e636ff (ontology/mod.rs:1452, :1575) - subject IRIs plus the<br/>earliest validFrom (map_state_at_subjects :1464). The SPARQL builders now live in visionclaw-adapters and are re-exported<br/>(ontology/mod.rs:30-33, build_state_at_subjects_sparql crates/visionclaw-adapters/src/provenance_writer.rs:877), reading temporal v3<br/>closure records with two MINUS groups (provenance_writer.rs:949, :954). Corpus history feeds it, see VC-22.13
     end
     rect rgb(255,230,230)
     DerivedScope->>DerivedScope: POST derived, POST derived/regenerate, GET derived which (ontology_derived_handler.rs:231-233)<br/>regenerate now replays every committed approved write-back after clearing (ontology_derived_handler.rs:127, :146-160)
@@ -299,7 +304,7 @@ sequenceDiagram
     Note over Rbac,AgentScope: CORRECTED - not anonymous: the scope is mounted inside the RbacGate-wrapped /api scope<br/>(project/src/main.rs:1155, :1219), so every POST here, /propose included, needs WriteGraph (Editor+) before the<br/>handler runs (rbac_gate.rs:188), and GET /status is public only while RBAC_PUBLIC_READS=1
     end
     rect rgb(245,245,245)
-    Note over OntScope: RESOLVED ADR-2066 - the /api/inference scope is gone. Its seven handlers extracted a web::Data InferenceService<br/>that was never constructed or registered, so every route 500'd at the extractor. inference_handler.rs,<br/>application/inference_service.rs, events/inference_triggers.rs and the main.rs registration were all removed<br/>(project/src/main.rs:1196-1200). The live reasoning path is GitHubSyncService::run_post_sync_reasoning - see VC-20.3
+    Note over OntScope: Resolved ADR-2066 - the /api/inference scope is gone. Its seven handlers extracted a web::Data InferenceService<br/>that was never constructed or registered, so every route 500'd at the extractor. inference_handler.rs,<br/>application/inference_service.rs, events/inference_triggers.rs and the main.rs registration were all removed<br/>(project/src/main.rs:1196-1200). The live reasoning path is GitHubSyncService::run_post_sync_reasoning - see VC-20.3
     end
 ```
 
@@ -375,7 +380,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     autonumber
-    participant CLI as vault certify<br/>crates/vault/src/main.rs:562
+    participant CLI as vault certify<br/>crates/vault/src/main.rs:563
     participant G as build_graph_attributed<br/>crates/vault/src/build/turtle.rs:216
     participant AD as certificate::certify (adapter)<br/>crates/vault/src/certificate.rs:45
     participant CR as rdfs-certificate crate (crates.io 0.1.0)<br/>../ontomark/crates/rdfs-certificate/src/lib.rs:432
@@ -385,7 +390,7 @@ sequenceDiagram
     CLI->>G: the graph vault build publishes (knowledge vault, projected, attributed, public only)
     CLI->>AD: certify(&graph)
     AD->>AD: spell() — every Subject/Term as an N-Triples string crates/vault/src/certificate.rs:21
-    AD->>CR: certify(triples) — the same engine ontomark build --certificate-out runs<br/>../ontomark/crates/ontomark-compile/src/certificate.rs:51, build/mod.rs:790
+    AD->>CR: certify(triples) — the same engine ontomark build --certificate-out runs<br/>../ontomark/crates/ontomark-compile/src/certificate.rs:51, build/mod.rs:831 (called on the reasoner input, which under vocabulary version 3 omits deprecated classes, ADR-VG-010 section 7)
     loop until the worklist is empty
         CR->>CR: insert() indexes and queues a new fact, a derived one is ONE step lib.rs:249<br/>consequences_of() — rdfs2/3/5/7/9/11 in both premise positions lib.rs:287, run_to_fixpoint lib.rs:411
         Note over CR: rule TAB conclusion TAB premise1 TAB premise2 — premises are asserted or EARLIER lines<br/>pinned at lib.rs:884 (ordering) and lib.rs:915 (premise order per rule)
@@ -394,7 +399,7 @@ sequenceDiagram
     CLI->>CR: write(out, generation) — asserted.tsv, derivations.tsv, asserted.sha256, scope.tsv lib.rs:585<br/>push_line refuses any field carrying a separator lib.rs:795
     CLI->>W: reason(&graph).inferred - Err before reasoning when RELEVANT_TRANSITIVE_CAP is exceeded, crates/vault/src/whelk.rs:514
     CLI->>CR: named_subclass_closure() lib.rs:515
-    Note over CLI,W: INVARIANT whelk_parity: certified named closure == Whelk's, exit 1 otherwise<br/>crates/vault/src/main.rs:595, :631-635. Structural today: the emitter puts restrictions only on the<br/>superclass side, so every named entailment is rdfs11. Pinned at crates/vault/src/certificate.rs:92,<br/>ontomark enforces the same parity as a build refusal, ../ontomark/crates/ontomark-compile/src/build/mod.rs:101, :792-797
+    Note over CLI,W: INVARIANT whelk_parity: certified named closure == Whelk's, exit 1 otherwise<br/>crates/vault/src/main.rs:596, :632-636. Structural today: the emitter puts restrictions only on the<br/>superclass side, so every named entailment is rdfs11. Pinned at crates/vault/src/certificate.rs:92,<br/>ontomark enforces the same parity as a build refusal, ../ontomark/crates/ontomark-compile/src/build/mod.rs:101, :833-838
     CLI->>OO: oo-cert asserted.tsv derivations.tsv (reviewer / CI, OO_CERT_BIN)
     OO-->>CLI: {"ok":true,"theorem":"OOCert.certificate_sound"} or exit 1 naming the first bad line and rule
     Note over OO: Measured 2026-10-20 on visionGraph 1ec5774ad: 351,421 asserted, 731,141 derivations,<br/>certify 1.2 s, oo-cert 9.5 s accept, a forged line refused. tests/certificate_oo_cert.rs:72, :91
@@ -407,7 +412,7 @@ Current construction and consumer limits are assessed in [VC-41](41-proposal-con
 ```mermaid
 sequenceDiagram
     autonumber
-    participant P as vault propose<br/>crates/vault/src/main.rs:438
+    participant P as vault propose<br/>crates/vault/src/main.rs:439
     participant B as build_with_certificates<br/>crates/vault/src/propose.rs:524
     participant A as Assessment::of (base, then patched)<br/>crates/vault/src/propose.rs:118
     participant D as consequence_delta<br/>../ontomark/crates/rdfs-certificate/src/lib.rs:635
@@ -437,7 +442,7 @@ sequenceDiagram
 flowchart TB
     subgraph ROUTES["Read surfaces that take the caller's HiddenClasses"]
         OR["/api/ontology GETs: graph, classes, class, axioms, properties, inference, validate, metrics, inferred<br/>src/handlers/ontology_handler.rs:90, :170, :218, :531, :824, :1157, :1318"]
-        OM["/api/ontology report, inferences, hierarchy, reports id, state-at, provenance<br/>src/handlers/api_handler/ontology/mod.rs:624, :881, :1088, :1277, :1673, :1741"]
+        OM["/api/ontology report, inferences, hierarchy, reports id, state-at, provenance<br/>src/handlers/api_handler/ontology/mod.rs:629, :886, :1093, :1282, :1596, :1664"]
         SQ["POST /query and /sparql, both power-user<br/>src/handlers/ontology_handler.rs:1027, :1108"]
         AG["/api/ontology-agent discover, read, query, traverse, validate, check<br/>src/handlers/ontology_agent_handler.rs:135, :170, :200, :240, :329, :387"]
     end

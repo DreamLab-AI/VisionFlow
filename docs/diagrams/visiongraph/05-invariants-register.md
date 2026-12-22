@@ -12,11 +12,13 @@ sources:
   - ../visionGraph/docs/adr/ADR-VG-002-generation-and-consumer-identity.md
   - ../visionGraph/.github/workflows/publish.yml
   - ../ontomark/crates/ontomark-compile/src/input/page.rs
+  - ../ontomark/crates/ontomark-compile/src/check/v3/state.rs
   - ../ontomark/crates/ontomark-compile/src/build/mod.rs
   - ../ontomark/crates/ontomark-compile/src/build/generation.rs
   - ../ontomark/crates/ontomark-compile/src/build/publish.rs
-verified_commit: {visiongraph: dbc50f2f1075cab9fe108d4dcf917c4917d6f454, visionclaw: d2780e26f870ce21fa92bccb29fa47f001015b16, ontomark: 8222170c5243f58f1f9a93ac800660dfe0197ac4}
+verified_commit: {visiongraph: 29d6a86dcda466977aeeb3d4faefaeba5f387c0a, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55}
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
@@ -28,24 +30,28 @@ A public website, a local graph and a pod can intentionally contain different vi
 
 ## VG-05.1 Current publication and graph-inclusion policies are distinct
 
+> **Superseded** by ET-14.1 at f91dcad (frozen at 29d6a86dcda4).
+
 ```mermaid
 flowchart TB
-    PAGE["Ontomark Page.is_public<br/>only YAML boolean true grants publication"]
-    SITE["Site publication staging<br/>public pages from knowledge and working<br/>held paths excluded, selected pages scanned"]
+    PAGE["Ontomark Page.is_public: only YAML boolean true grants publication<br/>except a working page under vocabulary 3, which publishes on visibility public"]
+    SITE["Site publication staging<br/>public pages from knowledge and working, decided by vocabulary<br/>held paths excluded, selected pages scanned"]
     PROJECT["Compiler projects before structural closure<br/>private-link policy comes from options/profile"]
-    LOCAL["VisionClaw PageMeta.is_kg_included<br/>public OR a valid owl_class value"]
+    LOCAL["VisionClaw PageMeta.is_kg_included<br/>public (read under the vault rules) OR a valid owl_class value"]
     WHY["Different consumer predicates<br/>local inclusion does not grant site publication"]
     PAGE --> SITE --> PROJECT --> WHY
     LOCAL --> WHY
     %% Source: crates/ontomark-compile/src/input/page.rs:272
-    %% Source: crates/ontomark-compile/src/build/publish.rs:200
-    %% Source: crates/ontomark-compile/src/build/mod.rs:709
-    %% Source: crates/ontomark-compile/src/build/mod.rs:752
-    %% Source: crates/ontomark-compile/src/build/mod.rs:772
-    %% Source: crates/visionclaw-domain/src/vault/mod.rs:168
+    %% Source: crates/ontomark-compile/src/check/v3/state.rs:90
+    %% Source: crates/ontomark-compile/src/build/publish.rs:213
+    %% Source: crates/ontomark-compile/src/build/publish.rs:238
+    %% Source: crates/ontomark-compile/src/build/mod.rs:727
+    %% Source: crates/ontomark-compile/src/build/mod.rs:734
+    %% Source: crates/ontomark-compile/src/build/mod.rs:778
+    %% Source: crates/visionclaw-domain/src/vault/mod.rs:200
 ```
 
-**What it shows:** exact predicate differences and the compiler's projection order; these source functions replace the older blanket invariant list (`input/page.rs:272`, `vault/mod.rs:168`, `build/mod.rs:772`).
+**What it shows:** exact predicate differences and the compiler's projection order; these source functions replace the older blanket invariant list (`input/page.rs:272`, `state.rs:90`, `vault/mod.rs:200`, `build/mod.rs:778`). Both consumers now read publicity per vault and vocabulary: ontomark in `state.rs:90-95`, VisionClaw by parsing under a `Rules` value (`vault/mod.rs:14-20`).
 **Why it is this way:** local structural graph inclusion and public release are different policies; ADR-VG-001 requires those differences and their diagnostics to be intentional and tested (`ADR-VG-001-publication-policy-boundaries.md:32`).
 
 ## VG-05.2 Proposed acceptance requirements remain open
@@ -71,6 +77,8 @@ flowchart TB
 
 ## VG-05.3 A compiler generation marker is not the final-site release manifest
 
+> **Superseded** by ET-14.4 at f91dcad (frozen at 29d6a86dcda4).
+
 ```mermaid
 flowchart TB
     INPUT["Digest source page hashes and vocabulary<br/>track source commit and dirty state"]
@@ -79,19 +87,19 @@ flowchart TB
     SITE["Workflow then overlays static files<br/>compresses selected outputs and adds UI/notices"]
     GAP["OPEN: final bytes and loaded consumers<br/>need their own generation binding"]
     INPUT --> MARKER --> TWO --> SITE --> GAP
-    %% Source: crates/ontomark-compile/src/build/mod.rs:1102
-    %% Source: crates/ontomark-compile/src/build/mod.rs:1111
+    %% Source: crates/ontomark-compile/src/build/mod.rs:1175
+    %% Source: crates/ontomark-compile/src/build/mod.rs:1184
     %% Source: crates/ontomark-compile/src/build/generation.rs:92
     %% Source: crates/ontomark-compile/src/build/generation.rs:95
-    %% Source: crates/ontomark-compile/src/build/mod.rs:1144
-    %% Source: .github/workflows/publish.yml:261
-    %% Source: .github/workflows/publish.yml:370
-    %% Source: .github/workflows/publish.yml:460
+    %% Source: crates/ontomark-compile/src/build/mod.rs:1217
+    %% Source: .github/workflows/publish.yml:391
+    %% Source: .github/workflows/publish.yml:505
+    %% Source: .github/workflows/publish.yml:585
     %% Source: docs/adr/ADR-VG-002-generation-and-consumer-identity.md:49
 ```
 
 **What it shows:** a real compiler manifest now exists; it lacks the complete final-site and loaded-consumer identity contract proposed by the ADR (`generation.rs:92`, `ADR-VG-002-generation-and-consumer-identity.md:49`).
-**Why it is this way:** compiler emission precedes publication transformations; the earlier public-receipt audit found one static-context hash mismatch at that boundary without establishing malicious alteration (`build/mod.rs:1151`, `publish.yml:261`).
+**Why it is this way:** compiler emission precedes publication transformations; the earlier public-receipt audit found one static-context hash mismatch at that boundary without establishing malicious alteration (`build/mod.rs:1224`, `publish.yml:391`).
 
 ## VG-05.4 Historical failures, repairs and successor boundaries
 
@@ -107,9 +115,9 @@ flowchart TB
     %% Source: docs/adr/ADR-VG-002-generation-and-consumer-identity.md:71
     %% Source: docs/PUBLICATION-contract.md:3
     %% Source: docs/PUBLICATION-contract.md:8
-    %% Source: .github/workflows/publish.yml:48
+    %% Source: .github/workflows/publish.yml:61
     %% Source: docs/adr/ADR-VG-001-publication-policy-boundaries.md:36
 ```
 
-**What it shows:** dated succession instead of presenting retired-parser counterexamples as current behaviour; the historical banner's reference to vault also lags the workflow's ontomark pin (`PUBLICATION-contract.md:3`, `publish.yml:48`).
+**What it shows:** dated succession instead of presenting retired-parser counterexamples as current behaviour; the historical banner's reference to vault also lags the workflow's ontomark pin (`PUBLICATION-contract.md:3`, `publish.yml:61`).
 **Why it is this way:** generation identity cannot certify privacy, and implementation changes do not automatically close the proposed acceptance contract (`ADR-VG-002-generation-and-consumer-identity.md:65`, `ADR-VG-001-publication-policy-boundaries.md:36`).

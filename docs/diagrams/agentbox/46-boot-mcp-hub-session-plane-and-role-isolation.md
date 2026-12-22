@@ -55,6 +55,7 @@ aliases:
   AB-02.22: AB-46.6
   AB-02.23: AB-46.7
   AB-02.24: AB-46.8
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): the MCP hub (`crates/stratum-hub`), the session plane (`crates/stratum-sessions`) and per-member workspaces; Stratum diagrams `docs/diagrams/workspace/05-the-mcp-hub.md` (WS-05), `docs/diagrams/workspace/03-the-session-plane.md` (WS-03) and `docs/diagrams/workspace/01-workspace-anatomy-and-profile.md` (WS-01)."
 ---
 Split from AB-02 on 2026-11-23: PID1 and the bootstrap seal, and the later boot-time additions (formerly AB-02.8 and AB-02.17 to AB-02.24). Old panel IDs resolve through the `aliases:` map above; the stamp is AB-02's, and the panels were not re-read.
 

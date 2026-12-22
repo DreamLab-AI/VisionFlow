@@ -5,6 +5,7 @@ area: estate
 governing:
   - ../project/docs/SECURITY-profiles.md
   - ../project/agentbox/docs/SECURITY-profiles.md
+  - ../stratum/docs/design/agentbox-retirement.md
   - ../project/agentbox/docs/INGRESS-identity.md
   - ../project/docs/IDENTITY-authority-chain.md
 adrs: [agentbox:ADR-2139, agentbox:ADR-2098, agentbox:ADR-2101, agentbox:ADR-2122, agentbox:ADR-2153, visionclaw:ADR-2003, visionclaw:ADR-2010, visionclaw:ADR-2012, agentbox:ADR-2012, agentbox:ADR-2013, visionclaw:ADR-2026, visionclaw:ADR-2027, agentbox:ADR-2027, visionclaw:ADR-2037, visionclaw:ADR-2038, visionclaw:ADR-2039, agentbox:ADR-2062, visionclaw:ADR-2086, visionclaw:ADR-2087, visionclaw:ADR-2119]
@@ -17,6 +18,7 @@ sources:
   - ../project/crates/visionclaw-domain/src/utils/visibility_filter.rs
   - ../project/src/handlers/socket_flow_handler/position_updates.rs
   - ../project/src/services/role_store.rs
+  - ../project/src/models/rbac.rs
   - ../project/docker-compose.unified.yml
   - ../project/docker-compose.cloudflared.yml
   - ../project/docs/adr/ADR-2027-three-deployment-profiles.md
@@ -56,16 +58,28 @@ sources:
   - ../project/agentbox/docs/adr/ADR-2122-role-service-accounts-run-secrets-and-the-identity-port.md
   - ../project/agentbox/docs/adr/ADR-2153-session-plane-replaces-aoe.md
   - ../project/agentbox/config/custody/session-plane-acl.json
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+  - ../stratum/deploy/compose.yml
+  - ../stratum/crates/stratum-controller/src/main.rs
+  - ../stratum/crates/stratum-signer/src/lib.rs
+  - ../stratum/crates/stratum-hub/src/config.rs
+  - ../stratum/docs/crates/stratum-hub.md
+  - ../stratum/docs/design/agentbox-retirement.md
+  - docs/diagrams/agentbox-to-stratum.md
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+frozen_repositories: [agentbox]
+frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
 ## ES-10.1 Three named profiles — exact flag set per profile vs the fail-closed code default
+
+> **Superseded** by ET-11.2 at 57e2960 (frozen at 3eb8575c485e).
+
 ```mermaid
 flowchart TB
-    subgraph code["Code defaults — fail-closed (ADR-2026)"]
+    subgraph code["Code defaults (ADR-2026) — fail-closed except the role default"]
         CD1["RBAC_PUBLIC_READS<br/>unwrap_or(false) = OFF<br/>rbac_gate.rs:135-141"]
         CD2["RBAC_ALLOW_OWNERLESS<br/>absent = refuse boot<br/>project/src/main.rs:796-806"]
         CD3["PUBKEY_VISIBILITY_FILTER<br/>parse_visibility_flag = ON<br/>visibility_filter.rs:34-51"]
-        CD4["RBAC_DEFAULT_ROLE<br/>RBAC_DEFAULT_ROLE_ENV role_store.rs:41<br/>parse_default_role :195 = Editor<br/>fails closed to viewer on an unknown value :204"]
+        CD4["RBAC_DEFAULT_ROLE, NOT fail-closed: unset or empty = Editor<br/>RBAC_DEFAULT_ROLE_ENV role_store.rs:41<br/>parse_default_role :195-198 returns the compatibility default Editor, rbac.rs:68-70<br/>only an unknown value falls to viewer :202-207"]
         CD5["RBAC_GATE_MODE<br/>enforce<br/>rbac_gate.rs:90-111"]
     end
     subgraph demo["demo-open — public read-only kiosk"]
@@ -102,6 +116,8 @@ flowchart TB
     ALL --> INV
     INV --> DRIFT
 ```
+
+**Tension:** the unassigned-signer default is Editor, not a fail-closed value: `parse_default_role` returns `UserRole::default_authenticated()`, which is Editor, for an unset or empty variable (`../project/src/services/role_store.rs:195-198`, `../project/src/models/rbac.rs:68-70`), so any valid signer can write until an Admin assigns Viewer. The dev service sets it explicitly to `editor` (`../project/docker-compose.unified.yml:158`); the production service sets none of the RBAC flags, so the same code default applies there. Only `multi-user-locked` sets `viewer`.
 
 ## ES-10.2 Boot gate order — every check before the listener binds
 ```mermaid
@@ -161,7 +177,7 @@ flowchart LR
         B3["PUBKEY_VISIBILITY_FILTER: ${PUBKEY_VISIBILITY_FILTER:-1}<br/>docker-compose.unified.yml:164"]
         B4["RBAC_DEFAULT_ROLE: ${RBAC_DEFAULT_ROLE:-editor}<br/>docker-compose.unified.yml:158"]
         B5["VISIONCLAW_DEV_MODE: ${VISIONCLAW_DEV_MODE:-0}<br/>docker-compose.unified.yml:126"]
-        B6["dev ports 3001 and 4000 on ${VISIONCLAW_BIND:-127.0.0.1}<br/>docker-compose.unified.yml:246-248"]
+        B6["dev ports 3001 and 4000 on ${VISIONCLAW_BIND:-127.0.0.1}<br/>docker-compose.unified.yml:236-238"]
     end
     NET["Net shipped posture (visionclaw dev service) = demo-open flags,<br/>anonymous /api reads ON, owner-less boot permitted, but on loopback only by default.<br/>CHANGED 2026-11-17 (ADR-2039 owner ruling): VISIONCLAW_DEV_MODE defaults to 0 again,<br/>reversing ADR-2108, and the dev ports bind 127.0.0.1 unless VISIONCLAW_BIND is set,<br/>docker-compose.unified.yml:111-115. Scoped to THIS service only, never visionclaw-production; see ES-10.6"]
     DRIFT1["Compose defaults describe demo-open flags, but release now<br/>requires explicit VISIONCLAW_SECURITY_PROFILE intent.<br/>Missing intent or unnamed flags refuse listener bind (ADR-2038).<br/>Corpus-ingest source (CORPUS_SOURCE, VAULT_ROOT) is a separate axis<br/>added to this same file — see VC-21"]
@@ -334,6 +350,7 @@ stateDiagram-v2
 ```
 
 ## ES-10.8 agentbox exposure policy — loopback-by-default with a sanctioned list (ADR-2013)
+> **Superseded** by ES-10.13 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 flowchart TB
     subgraph ci["CI gate — agentbox/.github/workflows/invariants.yml"]
@@ -350,11 +367,11 @@ flowchart TB
     end
     FAIL["Anything else FAILS CI"]
     INV["INVARIANT — ADR-2153 is LIVE: the port 9095 AoE listener and its aoe-serve program are gone. Session control has no TCP listener, only a 0660 unix socket in group ab-sessions<br/>authorised by SO_PEERCRED (agentbox/docs/INGRESS-identity.md:244). port 9096 stays the one identity-gated door, proxy_port at agentbox/flake.nix:522,<br/>published 9096 port 9096 at agentbox/docker-compose.yml:48 (the exception is explained at flake.nix:3776-3778).<br/>That door fails closed, ADR-2210: while its boot config file is absent or unreadable it refuses every identity, and a validly signed key off a non-empty allowlist is refused, proxy.mjs:183-185.<br/>DEBT the previous boot's allow-list is served until the config is re-projected, and indefinitely if projection fails, nip98-config.sh:26-27. Under role_isolation the proxy runs as ab-ingress and the file is 1000:1000 mode 0600, so the door stays pending, nip98-config.sh:33."]
-    D1["RESOLVED ADR-2013, amended 2026-11-17 — the estate has THREE sanctioned LAN publishes,<br/>not one front door and not two. the main compose publishes only  port 9096<br/>(agentbox/docker-compose.yml:48) and the voice overlay adds the other two, each with a<br/>cited rationale on the SANCTIONED list (check-ports-loopback.mjs:100-104)<br/>and CI-enforced. The seven sidecar ports that were once sanctioned left the list: they carry no authentication.<br/>DEBT: the gate proves the loopback default, not the deployed address (AGENTBOX_SIDECAR_BIND=0.0.0.0 still passes)."]
-    D2["RESOLVED ADR-2013 closeout 2026-09-05 — the scanner is now a<br/>strict YAML PARSER, not an awk line-walker<br/>(check-ports-loopback.mjs:8-24). It rejects the flow-mapping<br/>and JSON-flow bypasses that previously passed, plus IPv6<br/>binds and non-sequence ports values (:39-41)."]
-    D3["RESOLVED ADR-2040 — code-server still binds 0.0.0.0:8080 inside the<br/>container while compose publishes 127.0.0.1:8080:8080<br/>(agentbox/docker-compose.yml:55), and a loopback PUBLISH constrains the<br/>HOST only: agentbox also joins visionclaw_network, so a PEER CONTAINER<br/>still reaches it. The hole was closed by AUTHENTICATION, not by<br/>rebinding — the flag is now --auth password, not --auth none<br/>(agentbox/flake.nix:3100), with the password minted 0600 at boot by<br/>entrypoint-unified.sh and never baked into the generated supervisor<br/>text (agentbox/flake.nix:3093-3099)."]
+    D1["resolved ADR-2013, amended 2026-11-17 — the estate has THREE sanctioned LAN publishes,<br/>not one front door and not two. the main compose publishes only  port 9096<br/>(agentbox/docker-compose.yml:48) and the voice overlay adds the other two, each with a<br/>cited rationale on the SANCTIONED list (check-ports-loopback.mjs:100-104)<br/>and CI-enforced. The seven sidecar ports that were once sanctioned left the list: they carry no authentication.<br/>DEBT: the gate proves the loopback default, not the deployed address (AGENTBOX_SIDECAR_BIND=0.0.0.0 still passes)."]
+    D2["resolved ADR-2013 closeout 2026-09-05 — the scanner is now a<br/>strict YAML PARSER, not an awk line-walker<br/>(check-ports-loopback.mjs:8-24). It rejects the flow-mapping<br/>and JSON-flow bypasses that previously passed, plus IPv6<br/>binds and non-sequence ports values (:39-41)."]
+    D3["resolved ADR-2040 — code-server still binds 0.0.0.0:8080 inside the<br/>container while compose publishes 127.0.0.1:8080:8080<br/>(agentbox/docker-compose.yml:55), and a loopback PUBLISH constrains the<br/>HOST only: agentbox also joins visionclaw_network, so a PEER CONTAINER<br/>still reaches it. The hole was closed by AUTHENTICATION, not by<br/>rebinding — the flag is now --auth password, not --auth none<br/>(agentbox/flake.nix:3100), with the password minted 0600 at boot by<br/>entrypoint-unified.sh and never baked into the generated supervisor<br/>text (agentbox/flake.nix:3093-3099)."]
     D5["IMPLEMENTED ADR-2062: a separate declared-listener rule reads<br/>supervisor bind flags alongside the compose publish rule.<br/>Implicit or file-configured binds retain limits.<br/>ADR-2062-container-internal-bind-surface.md:61-74,<br/>check-ports-loopback.mjs:744-754"]
-    D4["RESOLVED — the stale --auth none COMMENT that used to survive at<br/>agentbox/docker-compose.yml near the port list is GONE from the<br/>generated artefact at HEAD; only the AUTO-GENERATED, do not edit by<br/>hand header remains (agentbox/docker-compose.yml:1). The generator<br/>(agentbox/flake.nix:3100 emits --auth password) and the committed<br/>artefact now agree, confirming the self-heal-on-regenerate DECISION."]
+    D4["resolved — the stale --auth none COMMENT that used to survive at<br/>agentbox/docker-compose.yml near the port list is GONE from the<br/>generated artefact at HEAD; only the AUTO-GENERATED, do not edit by<br/>hand header remains (agentbox/docker-compose.yml:1). The generator<br/>(agentbox/flake.nix:3100 emits --auth password) and the committed<br/>artefact now agree, confirming the self-heal-on-regenerate DECISION."]
 
     D6["LISTENER, not a publish — the System One proxy binds 0.0.0.0 inside the container when network is true (agentbox.toml:915-916),<br/>never published, so any container on visionclaw_network can reach it and, when a cloud backend is selected, spend the vendor key, an accepted consequence<br/>(ADR-2139-system-one-judge-as-a-vendor-slot.md:362). CHANGED 2026-11-15: the shipped backend is the keyless local laya, agentbox.toml:913-914. It is on the listener list, check-ports-loopback.mjs:749-754, and refuses an Origin<br/>header or a non-JSON content type with 403 (server.rs:151-169). CONFIGURED: effective when the new agentbox image is activated"]
 
@@ -374,6 +391,7 @@ flowchart TB
 **Resolved:** ADR-2153 remains accepted and live with partial implementation. The port-9095 listener is retired, and port 9096 retains named operator routes. The old profile files were archived and checksum-verified before the mount was removed from compose and the flake. Removing the host volume is a separate operator step after a rebuild (`docs/adr/ADR-2153-session-plane-replaces-aoe.md:93-97`).
 
 ## ES-10.10 agentbox credential custody register — roles and open acceptance evidence
+> **Superseded** by ES-10.14 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 flowchart TB
     subgraph reg["Provisional custody register — agentbox/docs/SECURITY-profiles.md 2026-09-04"]
@@ -390,8 +408,8 @@ flowchart TB
     ST["STATUS — proposed governing surface. Every custodian,<br/>deployed location, rotation cadence and incident response<br/>time is UNCONFIRMED. No cadence is invented."]
     D1["PARTIAL — break-glass checks optional expiry and method/path scope.<br/>Unset bounds allow unbounded use. Acceptance/refusal logs include<br/>a fingerprint and counters, but durable per-use audit is unproven."]
     D2["TWO SOURCE PATHS — VisionClaw backup-secrets.sh still writes<br/>ordinary ZIP with an integrity check, without explicit encryption<br/>or permission hardening. Agentbox Rust backup refuses missing<br/>encryption authority and hardens output to 0600. Its existence<br/>does not replace the legacy script or prove deployed adoption."]
-    D3["RESOLVED Q15 2026-10-03 — agentbox/agentbox.toml:160 now names b4165401 (beema) the operator's<br/>NIP-07 signer for 31403 decisions, not visionclaw-server, which signs 31402<br/>as the house key; the older, lost beema key left the allowlist on 2026-11-21. The house key's own split is STAGED: K_browser and K_broker<br/>have null pubkeys and no use is withdrawn yet,<br/>agentbox/config/custody/g5-key-split.json:13-32"]
-    D4["RESOLVED ADR-2153 — the AoE daemon token and the proxy last-good cache<br/>retired with port 9095, so there is no daemon token to rotate. The ACL<br/>names uids, not secrets, session-plane-acl.json:8-11. The legacy register row<br/>still lists it, agentbox/docs/SECURITY-profiles.md:25."]
+    D3["resolved Q15 2026-10-03 — agentbox/agentbox.toml:160 now names b4165401 (beema) the operator's<br/>NIP-07 signer for 31403 decisions, not visionclaw-server, which signs 31402<br/>as the house key; the older, lost beema key left the allowlist on 2026-11-21. The house key's own split is STAGED: K_browser and K_broker<br/>have null pubkeys and no use is withdrawn yet,<br/>agentbox/config/custody/g5-key-split.json:13-32"]
+    D4["resolved ADR-2153 — the AoE daemon token and the proxy last-good cache<br/>retired with port 9095, so there is no daemon token to rotate. The ACL<br/>names uids, not secrets, session-plane-acl.json:8-11. The legacy register row<br/>still lists it, agentbox/docs/SECURITY-profiles.md:25."]
     D5["DIVERGENCE SOPS never executed (legacy ADR-109, accepted<br/>2026-05-09) — VisionClaw .env is PLAINTEXT today, no SOPS<br/>artifacts in tree."]
     D6["SCOPED OUT — ADR-2116 permission posture governs WHO can run<br/>tools inside a Claude Code session, not custody of a secret<br/>value. Deny rules (agentbox.toml:735) are pattern matches a<br/>sh -c wrapper evades, so it is access control, not a vault entry."]
 
@@ -406,6 +424,7 @@ flowchart TB
 ```
 
 ## ES-10.12 agentbox custody step 1 — who can reach a credential, flag off versus role_isolation
+> **Superseded** by ES-10.14 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 flowchart TB
     subgraph OFF["role_isolation = false, the shipped default"]
@@ -454,6 +473,7 @@ Actual default release artefact probes rejected forbidden variables even when se
 to zero; the receipt identifies that artefact and does not certify every image.
 
 ## ES-10.11 The sanctioned door list at this revision, and the one PROPOSED addition
+> **Superseded** by ES-10.13 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 flowchart TB
     GATE["The ADR-2013 gate is a PARSER, not a line walker<br/>agentbox/scripts/ci/check-ports-loopback.mjs:8-20"]
@@ -478,6 +498,73 @@ flowchart TB
     NARROW["PROPOSED scope change to Invariant 6 — the relay allowlist governs<br/>IDENTITY ingress; chain ingress would be authenticated by consensus<br/>instead. Recorded as a proposed note, with the live compliance<br/>surface unchanged.<br/>agentbox/docs/INGRESS-identity.md:255"]
     PROP --> NARROW
 
-    TENSION["RESOLVED at this revision — two of the three doors, ports 8443 and 8444, are<br/>permanently sanctioned, and the manifest now records the voice plane ON<br/>(agentbox/agentbox.toml:2319), so the two no longer contradict. That key is<br/>descriptive sidecar state, flipped by voice up and down, not a boot gate,<br/>so neither answers whether voice is running. see ES-01.5"]
+    TENSION["resolved at this revision — two of the three doors, ports 8443 and 8444, are<br/>permanently sanctioned, and the manifest now records the voice plane ON<br/>(agentbox/agentbox.toml:2319), so the two no longer contradict. That key is<br/>descriptive sidecar state, flipped by voice up and down, not a boot gate,<br/>so neither answers whether voice is running. see ES-01.5"]
     D1 --> TENSION
 ```
+
+## ES-10.13 Stratum exposure policy — loopback publish, and the controller refuses a non-loopback listen
+```mermaid
+flowchart TB
+    RULE["compose rule: ports published on the host's loopback address only,<br/>the 127.0.0.1 prefixes must not change, the pod server publishes nothing<br/>deploy/compose.yml:7-9"]
+    NODEP["node: 127.0.0.1 port 7460<br/>deploy/compose.yml:99"]
+    GATEP["gate: 127.0.0.1 port 7461<br/>deploy/compose.yml:194"]
+    FLAG["both pass --bind-private-network and listen on one network alias<br/>deploy/compose.yml:85, deploy/compose.yml:188"]
+    subgraph CTRL["controller listen resolution, crates/stratum-controller/src/main.rs"]
+        ARG["--listen must be loopback unless --bind-private-network is given<br/>stratum-controller/src/main.rs:75-79"]
+        SCOPE["serve picks PrivateNetwork when the flag is set, otherwise LoopbackOnly<br/>stratum-controller/src/main.rs:431-436"]
+        REFUSE["a non-loopback address under LoopbackOnly is an error<br/>stratum-controller/src/main.rs:363-368"]
+        WARN["an unspecified address 0.0.0.0 or :: binds every network and is warned about<br/>stratum-controller/src/main.rs:90-94, requests must still name a loopback Host :94"]
+        ARG --> SCOPE --> REFUSE
+        SCOPE --> WARN
+    end
+    RULE --> NODEP
+    RULE --> GATEP
+    NODEP --> FLAG
+    GATEP --> FLAG
+    FLAG --> ARG
+    CLAIM["the flag states that the namespace is private and the port is published only on loopback<br/>stratum-controller/src/main.rs:82-89, the controller cannot check the second half"]
+    FLAG -.-> CLAIM
+    GAP["GAP: no CI step checks the compose ports, see ES-21.4. Agentbox's sanctioned<br/>LAN doors, 9096 and the voice ports, have no counterpart: Stratum sanctions none in this file"]
+    CLAIM -.-> GAP
+    MAP["mapping: compose overlays and the loopback invariant move to deploy/<br/>docs/diagrams/agentbox-to-stratum.md:16"]
+    RULE -.-> MAP
+```
+
+**Tension:** the refusal protects the controller's listen address, but whether the published port really is loopback-only rests on the compose prefix, which the controller states it cannot verify (`../stratum/crates/stratum-controller/src/main.rs:82-89`, `../stratum/deploy/compose.yml:99`). The Agentbox CI gate that parsed every compose file for this (frozen at ES-10.8) has no Stratum successor.
+
+## ES-10.14 Stratum credential custody — the signer, the hub's interim file credentials, and the second-member rule
+```mermaid
+flowchart TB
+    subgraph SIG["signer: node and application keys"]
+        S1["no network, two Unix sockets: signer-admin for the controller,<br/>signer-app for the pod proxy<br/>crates/stratum-signer/src/lib.rs:7-16"]
+        S2["keys are plaintext at rest, mode 0600, protection is the volume and the mode,<br/>the export is age to post-quantum recipients<br/>lib.rs:30, lib.rs:38-39"]
+        S3["compose: network_mode none, keys and secrets volumes mounted by the signer alone<br/>deploy/compose.yml:143, deploy/compose.yml:157-164"]
+        S1 --> S2 --> S3
+    end
+    subgraph HUB["stratum-hub resident servers: interim file credentials (D22)"]
+        H1["each server may name an env_file<br/>crates/stratum-hub/src/config.rs:208"]
+        H2["read_env_file refuses a group or other readable file<br/>config.rs:665-672 and one owned by neither root nor the hub user :673-679"]
+        H3["the hub runs as root, node-shared, so every member reaches every server<br/>docs/crates/stratum-hub.md:115"]
+        H1 --> H2
+        H2 --> H3
+    end
+    subgraph RETIRE["docs/design/agentbox-retirement.md"]
+        R1["file credentials are root-readable, absent from the audit log, not scoped to a member<br/>agentbox-retirement.md:45"]
+        R2["every member shares the hub's tools, acceptable only with one member<br/>agentbox-retirement.md:46"]
+        R3["RULE: a node may not admit a second member while any hub server holds a file credential<br/>agentbox-retirement.md:49"]
+        R1 --> R2 --> R3
+    end
+    CTRL["the controller admits members<br/>crates/stratum-controller/src/main.rs"]
+    NOREF["GAP: no code path joins the two. The controller crate source never mentions the hub,<br/>and stratum-host.sh has no hub check"]
+    H3 --> R1
+    R3 -.->|"stated, not enforced"| CTRL
+    CTRL --> NOREF
+    TARGET["target, not built: per-installation applications with a secret set through stratum app secret,<br/>encrypted to the node signer<br/>agentbox-retirement.md:45, :49"]
+    R3 --> TARGET
+    MAP["Agentbox secrets custody maps to the signer, job secrets and egress<br/>docs/diagrams/agentbox-to-stratum.md:26"]
+    SIG -.-> MAP
+```
+
+**Open:** the second-member rule is not enforced. `git grep -i hub -- crates/stratum-controller/src` at 1cef320 has no hits and `deploy/host/stratum-host.sh` names no hub check, while the hub accepts `env_file` credentials (`../stratum/crates/stratum-hub/src/config.rs:208`, `../stratum/crates/stratum-hub/src/config.rs:657-679`) and the rule itself is recorded as outstanding work (`../stratum/docs/design/agentbox-retirement.md:49`). A node can therefore admit a second member with file credentials still in the hub; a host-script refusal, or relabelling the rule as procedure, is owed (verified).
+
+**Tension:** the hub's credentials sit outside the signer's custody: the signer protects keys by a socket pair and a private volume (`../stratum/crates/stratum-signer/src/lib.rs:7-16`), but a hub `env_file` is held by root on the host with only a mode check (`../stratum/crates/stratum-hub/src/config.rs:665-679`), and the interim design accepts that (`../stratum/docs/design/agentbox-retirement.md:45`).

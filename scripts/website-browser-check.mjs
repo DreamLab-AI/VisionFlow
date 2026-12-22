@@ -27,7 +27,7 @@
  *
  * Usage:
  *   node scripts/website-browser-check.mjs \
- *     --url http://agentbox:8099/ \
+ *     --url http://<host>:<port>/ \
  *     --out docs/estate-closeout/2026-09-05 \
  *     [--cdp browsercontainer:9223]
  */
@@ -44,7 +44,13 @@ const REPO_ROOT = resolve(HERE, '..');
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
 
-const URL_ = opt('url', 'http://agentbox:8099/');
+// No default: the Agentbox-era default (http://agentbox:8099/, a static server in
+// the agentbox container) no longer exists, and guessing a host would only time out.
+const URL_ = opt('url', null);
+if (!URL_) {
+  console.error('usage: node scripts/website-browser-check.mjs --url http://<host>:<port>/ [--out DIR] [--cdp HOST:PORT]  (serve website/dist where the browser can reach it; there is no default host)');
+  process.exit(2);
+}
 const OUT_DIR = resolve(REPO_ROOT, opt('out', 'docs/estate-closeout/2026-09-05'));
 const SHOT_DIR = join(OUT_DIR, 'screenshots');
 // Chrome's DevTools endpoint rejects any Host header that is not localhost or
@@ -385,7 +391,7 @@ const receipt = {
   purpose: 'ADR-2002/ADR-2003 publication-candidate browser verification: page load, console '
     + 'hygiene, WebGL2 mesh render vs canvas fallback, prefers-reduced-motion behaviour, meta/OG tags.',
   url: URL_,
-  served_from: 'website/dist (local static server in the agentbox container)',
+  served_from: `website/dist (served at ${URL_})`,
   browser: {
     endpoint: `cdp://${CDP}`,
     version: (cdpHttp('/json/version') || {}).Browser || null,

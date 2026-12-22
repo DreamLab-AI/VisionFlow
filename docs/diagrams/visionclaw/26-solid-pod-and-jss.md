@@ -35,12 +35,13 @@ sources:
   - ../project/client/src/features/solid/components/PodSettings.tsx
   - ../project/client/src/features/solid/components/ResourceEditor.tsx
   - ../project/src/handlers/image_gen_handler.rs
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-VisionClaw embeds a Solid pod and proxies it with NIP-98-signed requests and WAC access control. The client has its own LDP, type-index, WAC and notification stack. The ontology release is pulled from GitHub into the pod at boot. At ec785afa9 the boot pull treats a release as current only when both its build SHA and its source SHA match what the pod already holds (VC-26.13).
+VisionClaw embeds a Solid pod and proxies it with NIP-98-signed requests and WAC access control. The client has its own LDP, type-index, WAC and notification stack. The ontology release is pulled from GitHub into the pod at boot. At ec785afa9 the boot pull treats a release as current only when both its build SHA and its source SHA match what the pod already holds (VC-26.13). Re-read at a33927b16 (local `main`): the four solid-pod-rs crates now require 0.5.0-alpha.26 (alpha.22 before, the lockfile resolves alpha.26), which VC-26.1 now says; nothing else drawn here changed.
 
 ## For the business
 
@@ -50,8 +51,8 @@ Each user's data is kept in a Solid pod that the server embeds, with access cont
 ```mermaid
 flowchart TB
     subgraph cargo["Cargo.toml"]
-        DEFAULT["default = [gpu, ontology, persistence-oxigraph, solid-pod-embed,<br/>shared-corpus-layout]<br/>Cargo.toml:276"]
-        FEAT["solid-pod-embed feature<br/>Cargo.toml:307-313<br/>deps: solid-pod-rs, -nostr, -idp, -server"]
+        DEFAULT["default = [gpu, ontology, persistence-oxigraph, solid-pod-embed,<br/>shared-corpus-layout]<br/>Cargo.toml:275"]
+        FEAT["solid-pod-embed feature<br/>Cargo.toml:306-312<br/>deps: solid-pod-rs, -nostr, -idp, -server"]
     end
     DEFAULT --> FEAT
     FEAT -->|"cfg(feature = solid-pod-embed)"| ON["ON: embedded solid-pod-rs"]
@@ -87,7 +88,7 @@ flowchart TB
     Note3["RESOLVED ADR-2098 (2026-09-05): SOLID_POD_URL's default in ontology-publish.yml and env.example<br/>was http://jss:3030 / http://visionclaw-jss:3030 - both DNS-dead JSS-sidecar names, a leftover<br/>from before ADR-032 M3 embedded solid-pod-rs. Both now default to http://localhost:4000/solid,<br/>the SYSTEM_NETWORK_PORT (default 4000, main.rs:857) this diagram's own INIT/APPDATA/CFG path<br/>actually serves. The /.notifications POST the workflow still sends is a documented no-op there -<br/>the embedded pod's /.notifications is a GET WebSocket upgrade (see VC-26.9), not a POST trigger."]
     ON -.-> Note3
 
-    Note4["PROPOSED, not live (ADR-2111, decision_status proposed, implementation_status none,<br/>still at HEAD): this repo already depends on the PUBLISHED solid-pod-rs crate -<br/>now resolved from the caret range 0.5.0-alpha.22 (no longer an exact = pin - ER-35 owner decision 2026-10-18,<br/>Cargo.toml:142-144) for all four solid-pod-rs crates, Cargo.toml:243-246, which adds the mrc20 feature whose blocktrails walker<br/>src/web_contract verifies trails with. ADR-2111's own review trigger - the<br/>solid-pod-rs post-port version landing - has now FIRED; what remains proposed is<br/>deleting the extraction/solid-pod-rs mirror and the payment-store rework. The<br/>embedded-pod path shown above is unchanged.<br/>docs/adr/ADR-2111-re-sequence-rgb-for-bridged-assets-and-delete-the-host-payment-store.md:5-7"]
+    Note4["PROPOSED, not live (ADR-2111, decision_status proposed, implementation_status none,<br/>still at HEAD): this repo already depends on the PUBLISHED solid-pod-rs crate -<br/>now resolved from the caret range 0.5.0-alpha.26 (no longer an exact = pin - ER-35 owner decision 2026-10-18,<br/>Cargo.toml:142-144) for all four solid-pod-rs crates, Cargo.toml:242-245, which adds the mrc20 feature whose blocktrails walker<br/>src/web_contract verifies trails with. ADR-2111's own review trigger - the<br/>solid-pod-rs post-port version landing - has now FIRED; what remains proposed is<br/>deleting the extraction/solid-pod-rs mirror and the payment-store rework. The<br/>embedded-pod path shown above is unchanged.<br/>docs/adr/ADR-2111-re-sequence-rgb-for-bridged-assets-and-delete-the-host-payment-store.md:5-7"]
     FEAT -.-> Note4
 ```
 

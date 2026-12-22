@@ -44,6 +44,7 @@ sources:
   - ../project/agentbox/crates/system-one/system-one-proxy/src/server.rs
   - ../project/agentbox/services/agentbox-manifest/src/system_one.rs
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): the node's compose project and overlays in `deploy/` (host ports published on 127.0.0.1 only); Stratum diagrams `docs/diagrams/operations/05-images-and-the-node-project.md` (OP-05) and `docs/diagrams/estate/04-deployment-topologies.md` (ES-04)."
 ---
 
 ## AB-06.1 Compose overlay topology on visionclaw_network

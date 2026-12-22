@@ -24,7 +24,7 @@ sources:
   - tests/gates/run-all.sh
   - ./README.md
   - docs/jev-option.md
-verified_commit: 2e5c96d51ef0484d94c49492d0cff996365d7e3b
+verified_commit: e2ba627abfae72facd0bfb343a8ff80c567e9e81
 ---
 
 ## VF-03.1 The roster — the only place the estate is enumerated
@@ -101,6 +101,7 @@ sequenceDiagram
         JOB-->>JOB: "nothing to commit, deploy not dispatched — estate-health.yml:137"
     end
     DREAM->>SNAP: "reads the committed file offline, 30 minutes later"
+    Note over DREAM: "the reader ADR-2008 designs for — see VF-04.5: its host was<br/>agentbox's, now retired, and no night is recorded after 2026-11-15"
 ```
 
 **Debt (concurrency is per pool, not estate-wide):** `CONCURRENCY = 4` is commented "≤ 4 in flight, estate-wide" (`scripts/estate-health.mjs:164`). But `mapPool` bounds only its own items (`scripts/estate-health.mjs:235-244`), the repo, surface and registry pools run together (`scripts/estate-health.mjs:1007-1010`), and each repo worker fires five calls at once (`scripts/estate-health.mjs:564`). The source therefore allows about 28 requests in flight, 20 of them to the GitHub API. This is a source reading only; no rate-limit failure has been observed.
@@ -192,7 +193,7 @@ flowchart TB
     R2 --> HOLE
     TRAP["TRAP recorded in the workflow itself: a maintainer's full-scope<br/>local PAT reads visionGraph WITHOUT the fallback, so a readable<br/>row in a locally produced snapshot is NOT evidence that the CI<br/>path works — estate-health.yml:92"]:::bad
     HOLE --> TRAP
-    LIVE["Confirmed at this commit: summary.unreadable is 2 (visionGraph and visiontouch-rs, each HTTP 404 with both tokens tried)<br/>and summary.repos is 21 — estate-health.json:16, estate-health.json:10, estate-health.json:651 and estate-health.json:826"]:::bad
+    LIVE["Confirmed at this commit: summary.unreadable is 2 (visionGraph and visiontouch-rs, each HTTP 404 with both tokens tried)<br/>and summary.repos is 21 — estate-health.json:16, estate-health.json:10, estate-health.json:586 and estate-health.json:768"]:::bad
     HOLE --> LIVE
 ```
 
@@ -273,20 +274,20 @@ sequenceDiagram
     participant F as "data/estate-health.json in the artefact"
 
     V->>P: "open www.visionflow.info and scroll to the estate section"
-    Note over P: "section id estate — index.html:1154<br/>the lead copy states the file is a committed snapshot,<br/>not a live query — index.html:1158"
-    P->>M: "DOMContentLoaded calls initEstateHealth — main.js:919"
-    M->>F: "fetch('data/estate-health.json', cache no-cache) — main.js:838"
+    Note over P: "section id estate — index.html:1210<br/>the lead copy states the file is a committed snapshot,<br/>not a live query — index.html:1214"
+    P->>M: "DOMContentLoaded calls initEstateHealth — main.js:880"
+    M->>F: "fetch('data/estate-health.json', cache no-cache) — main.js:799"
     alt fetch ok
         F-->>M: the snapshot
-        M->>P: "estateMarkup writes into #estate-body — main.js:841"
-        Note over M,P: "RULE 1: the section's .container.reveal wrapper is already<br/>observed by initScrollReveal — replacing it would leave the<br/>section permanently at opacity 0, so everything writes into<br/>the plain child #estate-body — main.js:587"
-        Note over M,P: "RULE 2: every string comes from the GitHub API by way of the<br/>collector, so nothing reaches innerHTML without esc()<br/>hrefs additionally pass a http/https allowlist — main.js:620"
+        M->>P: "estateMarkup writes into #estate-body — main.js:802"
+        Note over M,P: "RULE 1: the section's .container.reveal wrapper is already<br/>observed by initScrollReveal — replacing it would leave the<br/>section permanently at opacity 0, so everything writes into<br/>the plain child #estate-body — main.js:548"
+        Note over M,P: "RULE 2: every string comes from the GitHub API by way of the<br/>collector, so nothing reaches innerHTML without esc()<br/>hrefs additionally pass a http/https allowlist — main.js:552 and main.js:581"
     else fetch failed
-        M->>P: "a note pointing at the committed file — failing loudly<br/>beats a blank section — main.js:844"
+        M->>P: "a note pointing at the committed file — failing loudly<br/>beats a blank section — main.js:805"
     end
-    Note over M,P: "pill words since judgement calls 7 and 10: none reads 'no run on head'<br/>and exempt reads 'no CI by design' — main.js:598 and main.js:599"
-    Note over P,F: "Relative times are computed in the browser, so a stale deploy<br/>reads as stale rather than quietly claiming freshness — main.js:628"
-    Note over P,F: "The file is a REQUIRED entry in website/assets.manifest.json,<br/>so a missing snapshot fails the asset gate — assets.manifest.json:19"
+    Note over M,P: "pill words since judgement calls 7 and 10: none reads 'no run on head'<br/>and exempt reads 'no CI by design' — main.js:559 and main.js:560"
+    Note over P,F: "Relative times are computed in the browser, so a stale deploy<br/>reads as stale rather than quietly claiming freshness — main.js:587"
+    Note over P,F: "The file is a REQUIRED entry in website/assets.manifest.json,<br/>so a missing snapshot fails the asset gate — assets.manifest.json:56"
 ```
 
 ## VF-03.11 Dated snapshot, 22 November 2026 — 16 of 21 green, 1 red, 1 none, 1 exempt by design, 2 unreadable
@@ -319,6 +320,7 @@ flowchart TB
 **Snapshot boundary:** VF-03.11 is the committed 22 November 09:58 UTC sample at this topic's declared revision; it replaces the 15 November sample this panel showed at its previous stamp, which read 17 green and 0 red. Later collector runs can change the website without changing this dated panel. The collector records conclusions rather than their causes, so the panel names the failing workflow but not why it failed; trends require comparing committed snapshots. The verdict is RED, and the two unreadable rows and VisionClaw's `none` remain unresolved beside it (estate-health.json:14-16).
 
 ## VF-03.12 Dated snapshot, 23 November 2026 — 16 of 21 green, 1 red, 1 none, 1 exempt, 2 unreadable, and the exemption leaving the roster
+> **Superseded** by VF-03.13 at e2ba627 (frozen at 2e5c96d).
 ```mermaid
 flowchart TB
     classDef red fill:#f7dede,stroke:#a33333,color:#111
@@ -348,11 +350,44 @@ flowchart TB
 
 **Snapshot boundary:** successor to the frozen VF-03.11, the committed 23 November 10:57 UTC sample at VisionFlow 2e5c96d. It was collected before VisionFlow PR #44 removed WasmVOWL's exemption, so it still reads WasmVOWL exempt; the red moved from nostr-rust-forum to solid-pod-rs, and the collector names the failing workflow, not its cause.
 
-**Debt (registry roster vs canon) — resolved 2026-10-03, re-opened and resolved again 2026-10-18:** the 10-03 dream ACCEPT (PR #13, merged as `c1e1498`) brought the roster to the seven sidestr crates canon then named; `webledgers-teller` was published later and went unprobed until `26df6c9` added it, with canon updated to eight in the same commit (`scripts/estate-health/roster.json:76-83`, estate register ER-3); the rewritten README no longer states a crate count (`./README.md:31`). The repository map still describes sidestr-rs as "seven published AGPL crates" (`docs/architecture/repository-map.md:18`), one behind the roster's eight (**Drift**).
+## VF-03.13 Dated snapshot, 20 December 2026 — 14 of 21 green, 4 red, 1 none, 2 unreadable, Stratum in the roster and agentbox out
+```mermaid
+flowchart TB
+    classDef red fill:#f7dede,stroke:#a33333,color:#111
+    classDef green fill:#e6f0dc,stroke:#4a7a2a,color:#111
+    classDef amb fill:#f9f0d5,stroke:#8a7020,color:#111
+
+    SNAP["schema visionflow.estate-health/1, generated 2026-12-20T08:29Z<br/>collected by the collector run at revision 849ca2c<br/>estate-health.json:2, estate-health.json:3 and estate-health.json:5"]
+
+    SNAP --> SUM["summary — 21 repos: 14 green, 4 red, 0 amber,<br/>1 none, 0 exempt, 2 unreadable, 16 open PRs,<br/>6 of 6 surfaces reachable<br/>estate-health.json:10 through estate-health.json:19"]
+
+    ROS["roster change since VF-03.12: the agentbox row is gone and<br/>stratum is the last repo row, so the count stays 21 — roster.json:25<br/>stratum reads GREEN at b6c3af7 — estate-health.json:885 and estate-health.json:902"]:::green
+    SNAP --> ROS
+
+    SUM --> R1["RED — nostr-rust-forum: workflow CI failed, ADR ledger and Security Audit passed<br/>estate-health.json:203, estate-health.json:220 and estate-health.json:230-231"]:::red
+    SUM --> R2["RED — ontomark: its one workflow, ci, failed<br/>estate-health.json:454, estate-health.json:471 and estate-health.json:474-475"]:::red
+    SUM --> R3["RED — vowl-wasm: workflow CI failed<br/>estate-health.json:590, estate-health.json:607 and estate-health.json:610-611"]:::red
+    SUM --> R4["RED — prose-sanitiser: workflow CI failed<br/>estate-health.json:636, estate-health.json:653 and estate-health.json:656-657"]:::red
+    SUM --> N1["NONE — VisionClaw: no qualifying run on HEAD 3105227; its latest runs are<br/>on older commits and XR Godot CI among them failed, so the verdict is none<br/>estate-health.json:109, estate-health.json:116 and estate-health.json:140-141 — estate-health.mjs:474"]:::amb
+    SUM --> W1["WasmVOWL, exempt on 23 November, now reads GREEN on its own CI run:<br/>the roster row declares no ci_by_design — estate-health.json:532 and estate-health.json:549"]:::green
+    SUM --> KG["knowledgeGraph still declares ci_by_design and reads GREEN — roster.json:11,<br/>estate-health.json:374 and estate-health.json:391"]:::green
+    SUM --> U1["UNREADABLE — jjohare/visionGraph and visiontouch-rs, the known holes,<br/>see VF-03.5 — estate-health.json:567, estate-health.json:586, estate-health.json:749 and estate-health.json:768"]:::amb
+    SUM --> G1["GREEN — VisionFlow itself, solid-pod-rs, dreamlab-ai-website, loom,<br/>knowledgeGraph, sidestr-rs, ontomark-obsidian, WasmVOWL, diagram-ir,<br/>dream-engine, codescape, sealmap, visioncraft and stratum"]:::green
+
+    VERD["The offline check returns ESTATE-HEALTH-RED on this snapshot, fresh or not:<br/>four red repositories set the verdict, and RED beats STALE.<br/>Unreadable rows print AMBER but do not change the verdict, nor does none.<br/>estate-health.mjs:1072-1086, estate-health.mjs:1112-1115"]:::red
+    SUM --> VERD
+
+    INV["INVARIANT: the collector reports GitHub's own conclusion for the<br/>latest run per workflow and asserts nothing about whether that<br/>conclusion is correct or why it failed<br/>ADR-2008-estate-health-collected-by-ci-read-by-the-dream-cycle.md:104"]
+    VERD -.-> INV
+```
+
+**Snapshot boundary:** successor to the frozen VF-03.12, the committed 20 December 08:29 UTC sample at VisionFlow e2ba627, collected at 849ca2c. It is the first sample after the roster replaced agentbox with stratum. The collector names each failing workflow but not its cause, so the panel does not say why the four reds failed.
+
+**Debt (registry roster vs canon) — resolved 2026-10-03, re-opened and resolved again 2026-10-18:** the 10-03 dream ACCEPT (PR #13, merged as `c1e1498`) brought the roster to the seven sidestr crates canon then named; `webledgers-teller` was published later and went unprobed until `26df6c9` added it, with canon updated to eight in the same commit (`scripts/estate-health/roster.json:76-83`, estate register ER-3); the rewritten README no longer states a crate count (`./README.md:32`). The repository map still describes sidestr-rs as "seven published AGPL crates" (`docs/architecture/repository-map.md:18`), one behind the roster's eight (**Drift**).
 
 **Drift (2026-10-15, dream-engine extraction):** the roster row for `dream-engine` (`provenance: imported`, a fork of ruvnet/dream-machine) is stamped before the extraction. The slug now names the new Rust repository and the fork is renamed dream-machine and archived (checked 2026-10-16). The row has not been changed, because the release manifest and its gate assert two imported rows, see DE-01.
 
-**Since the earlier stamps:** `check` now builds its output in a buffer and prints it directly before the sentinel line, so a Jev advisory block, never able to change the verdict or exit code, can add `JEV priority` and `JEV triage` lines for the failed observations (`scripts/estate-health.mjs:1069`, `scripts/estate-health.mjs:1110`, `scripts/estate-health.mjs:1147`, `docs/jev-option.md:13-14`). The library default is off but agentbox projects `VISIONFLOW_JEV=all` into its shells, where these two items are public data and, since the 2026-10-30 System One unification, take the shared proxy's selected backend (TypeSafe by default) once the new agentbox image is activated, while hosted CI and the dream annexe do not inherit it (`docs/jev-option.md:3`, `docs/jev-option.md:13-14` and `docs/jev-option.md:16`). `collect` never calls it.
+**Since the earlier stamps:** `check` now builds its output in a buffer and prints it directly before the sentinel line, so a Jev advisory block, never able to change the verdict or exit code, can add `JEV priority` and `JEV triage` lines for the failed observations (`scripts/estate-health.mjs:1069`, `scripts/estate-health.mjs:1110`, `scripts/estate-health.mjs:1147`, `docs/jev-option.md:13-14`). The library default is off but agentbox projects `VISIONFLOW_JEV=all` into its shells, where these two items are public data and, since the 2026-10-30 System One unification, take the shared proxy's selected backend (TypeSafe by default) once the new agentbox image is activated, while hosted CI and the dream annexe do not inherit it (`docs/jev-option.md:3`, `docs/jev-option.md:13-14` and `docs/jev-option.md:16`). `collect` never calls it. **Drift (2026-12-20):** Agentbox is retired, and a grep of Stratum's default branch finds no `VISIONFLOW_JEV`, so the Agentbox default that `docs/jev-option.md:16` describes now applies nowhere.
 
 
 **Debt (snapshot shape and clock bounds, reproduced 2026-10-31):** A schema tag and current timestamp without any repository/surface arrays returns `ESTATE-HEALTH-OK`; a 2099 timestamp also returns OK. A non-array `repos` object throws instead of returning a classified verdict. These follow from the optional empty-array scans and one-sided age test at `scripts/estate-health.mjs:1072`, `scripts/estate-health.mjs:1089` and `scripts/estate-health.mjs:1117`. The scans and the age test are unchanged at this topic's declared revision; only the STALE branch gained a cause line. See the [estate-health adversarial review](../../estate-review/2026-10-31-diagram-drift-and-health.md). The literal verdict is not proof that the full roster was measured.

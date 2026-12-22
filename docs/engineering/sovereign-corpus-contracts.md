@@ -164,6 +164,10 @@ artefacts and cannot be recomputed from them. A
 consumer that needs to prove what it serves hashes the listed artefacts itself — Loom's served `identity.content_digest`
 is that artefact-set digest (`name:sha256` pairs, sorted, joined by newlines, SHA-256). Artefact `name`s are relative paths
 inside the bundle and may include a subdirectory (`graph/full.bin`); `..`, absolute paths and symlinks are refused.
+(Amended 2026-12-21, for ontomark's unreleased review branch; v0.16.0 still behaves as above: the published `content_digest` covers only what the
+build publishes, that is the staged pages, their index and the vocabulary, so a change to a private page moves it only if it moves a
+published byte. The digest of everything read is `source_digest`, printed in the build log and never published. See
+[ET-14.4](../diagrams/estate-today/14-ontomark-build.md).)
 (Clarified 2026-09-23: the two sides had read the undefined field differently, and the reload script refused every real
 vault-build bundle.)
 
@@ -191,7 +195,8 @@ pre-`kind` digest; a `create` digest appends `kind:create`. Apply side on Promot
 - Panel 31400 `ontology-governance`; operator-declared `tp-verifiability`, `tp-reversibility`, `tp-stakes`; Schema ⇒ stakes Critical (tier High floor).
 - 31402 ActionRequest: tags `["context_url", <iri>]`, `["d", <digest>]`, `["level", content|schema|demotion]`; content = PatchProposal JSON.
 - 31403 ActionResponse (human only): outcome `Promote{iri}` | `Demote{iri}` | `Reject`; rationale ≥ 20 chars.
-- Apply path: relay → agentbox `handleGovernanceDecision` → `vault edit <page> --set status=stable --set 'verified+={by:human:<npub>,at:<ts>}' --expect docs=1,blocks=1` (Promote) / `--set status=deprecated` (Demote) → Loom `AttestationLedger.attest({case_id, digest, outcome})`.
+- Apply path (December 2026, review branch, not merged): `vault apply` in VisionClaw's `crates/vault` checks the signed 31403, asks the forum whether it still stands, writes the page with a stamp citing both events, and posts the forum's `applied` receipt. Nothing posts to the Loom's ledger today, and no service runs `vault apply` by itself. See [the golden thread](../diagrams/estate-today/01-the-golden-thread.md).
+- Apply path (history, retired with Agentbox; Stratum has no equivalent): relay → agentbox `handleGovernanceDecision` → `vault edit <page> --set status=stable --set 'verified+={by:human:<npub>,at:<ts>}' --expect docs=1,blocks=1` (Promote) / `--set status=deprecated` (Demote) → Loom `AttestationLedger.attest({case_id, digest, outcome})`.
 - Expiry: proposal `stale_after` passed ⇒ case `expired` receipt, PatchProposal discarded, page untouched, re-surfaced by escalated-on-age cron.
 
 ## C6. Baselines captured 2026-09-22 (acceptance §5 measures against these)

@@ -29,6 +29,7 @@ sources:
   - tests/gates/website-assets.test.sh
   - tests/gates/dream-evaluator-exit.test.sh
   - tests/gates/diagram-index.test.cjs
+  - tests/gates/diagram-convention.test.cjs
   - tests/gates/augmentation-citations.test.cjs
   - scripts/check-augmentation-citations.cjs
   - docs/jev-option.md
@@ -43,10 +44,13 @@ sources:
   - scripts/adr-ratchet.sh
   - tests/gates/estate-health-ci.test.mjs
   - tests/gates/open-work.test.sh
-verified_commit: 3ae784ed0b547b562e1f94d017996f8ad197f5cb
+verified_commit: e2ba627abfae72facd0bfb343a8ff80c567e9e81
 ---
 
 ## VF-05.1 Gate route table — trigger, script, verdict, blocking
+
+> **Superseded** by ET-16.4 at 37c338a (frozen at e2ba627abfae).
+
 ```mermaid
 flowchart TB
     classDef block fill:#ffe0e0,stroke:#aa3333,color:#222
@@ -76,7 +80,7 @@ flowchart TB
     WHARN --> J2["job fixture-parity<br/>inline jq template schema check<br/>harness-fitness-gates.yml:108"]:::tool
     WHARN --> J3["job release-manifest<br/>release-manifest.test.sh, then dream-evaluator-exit.test.sh<br/>harness-fitness-gates.yml:166 and harness-fitness-gates.yml:171"]:::tool
     WHARN --> J4["job gate-suites<br/>bash tests/gates/run-all.sh, agentbox checked out at the drift pin<br/>harness-fitness-gates.yml:178 and harness-fitness-gates.yml:215<br/>after cargo fetch for the offline open-work build, harness-fitness-gates.yml:209-210"]:::tool
-    J4 --> VH4["exit 1 when any suite fails<br/>run-all.sh:48-51"]:::block
+    J4 --> VH4["exit 1 when any suite fails<br/>run-all.sh:49-52"]:::block
     J1 --> VH["exit 1 when pairing ratio &lt; target<br/>harness-audit.sh:430"]:::block
     J2 --> VH2["exit 1 on bad JSON, missing field,<br/>duplicate id or dangling pairing ref<br/>harness-fitness-gates.yml:144"]:::block
     J3 --> VH3["exit 1 when a candidate manifest<br/>can be cut with no fixture comparison"]:::block
@@ -98,6 +102,9 @@ flowchart TB
 ```
 
 ## VF-05.2 drift-counter — axis truth query and the sibling source pin
+
+> **Superseded** by ET-16.2 at 37c338a (frozen at e2ba627abfae).
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -135,7 +142,12 @@ sequenceDiagram
     DC-->>CI: RESULT line then process.exit(hardFail ? 1 : 0)<br/>drift-counter.mjs:298
 ```
 
+**Drift (2026-12-20, Agentbox private):** every count source this counter queries lives in Agentbox, which `./README.md:26` now calls a private repository, and the three workflows still check out `DreamLab-AI/agentbox` at the pin with no credential (`.github/workflows/drift-counter.yml:57-62`, `.github/workflows/harness-fitness-gates.yml:188-193`, `.github/workflows/deploy.yml:62-69`). Only the deploy step continues on error and drops the counter to REPORTED (`.github/workflows/deploy.yml:64`, `.github/workflows/deploy.yml:138-142`), so on a public runner the self-description gate no longer enforces, and the other two workflows' checkouts have no fallback. Whether those runs have failed was not checked here.
+
 ## VF-05.3 What an allowlist entry actually does — policing, not suppressing
+
+> **Superseded** by ET-16.2 at 37c338a (frozen at e2ba627abfae).
+
 ```mermaid
 flowchart TB
     classDef policed fill:#e0f2e4,stroke:#2f7a45,color:#222
@@ -176,6 +188,9 @@ flowchart TB
 ```
 
 ## VF-05.4 drift-counter verdict — per-axis states and the fail-open rule
+
+> **Superseded** by ET-16.2 at 37c338a (frozen at e2ba627abfae).
+
 ```mermaid
 stateDiagram-v2
     [*] --> PinCheck
@@ -278,6 +293,9 @@ sequenceDiagram
 ```
 
 ## VF-05.6 check-fixture-drift.sh — checksum comparison and its stale default
+
+> **Superseded** by ET-16.5 at 37c338a (frozen at e2ba627abfae).
+
 ```mermaid
 flowchart TB
     classDef bad fill:#ffe0e0,stroke:#aa3333,color:#222
@@ -316,6 +334,9 @@ flowchart TB
 ```
 
 ## VF-05.7 harness-fitness-gates.yml — four independent jobs, four verdicts
+
+> **Superseded** by ET-16.4 at 37c338a (frozen at e2ba627abfae).
+
 ```mermaid
 flowchart LR
     classDef job fill:#e4ecf8,stroke:#33559a,color:#222
@@ -345,17 +366,20 @@ flowchart LR
     C --> C2["then tests/gates/dream-evaluator-exit.test.sh (4159e08):<br/>dream-build-check.sh and dream-link-check.sh must print<br/>the FAIL marker AND exit 1 on a broken tree<br/>harness-fitness-gates.yml:171"]:::block
 
     NOTE1["TARGET SCOPE: the script default is 80 (harness-audit.sh:57).<br/>Historical Harness Coverage totals at compatibility-matrix.md:97<br/>record July's PASS at target 80%, while this workflow passes --target 50"]
-    NOTE4["the same suite also runs from run-all.sh, which now lists thirteen suites, so job D runs it a second time<br/>run-all.sh:18-32"]
+    NOTE4["the same suite also runs from run-all.sh, which now lists fourteen suites, so job D runs it a second time<br/>run-all.sh:18-33"]
     NOTE2["INVARIANT: the missing template directory is a skip, not a failure —<br/>job B exits 0 when docs/engineering/templates does not exist"]
 ```
 
 **Drift (resolved 2026-10-12, `4159e08`):** the release-manifest job gained a second step, `tests/gates/dream-evaluator-exit.test.sh` (`.github/workflows/harness-fitness-gates.yml:170-171`), which copies `scripts/dream-build-check.sh` and `scripts/dream-link-check.sh` into a scratch tree and asserts each prints its marker and exits with it (`tests/gates/dream-evaluator-exit.test.sh:36-65`); the evaluators it pins are described in VF-02.7 and VF-04.4.
 
-**Debt:** the workflow's path filter names `tests/gates/**` but neither dream script (`.github/workflows/harness-fitness-gates.yml:5-12`), so an edit to `scripts/dream-build-check.sh` alone does not run the suite that pins its exit code. `tests/gates/run-all.sh` lists it (`tests/gates/run-all.sh:27`), and job `gate-suites` runs that list in CI (`.github/workflows/harness-fitness-gates.yml:215`), but under the same path filter, so only a local run covers a dream-script-only edit.
+**Debt:** the workflow's path filter names `tests/gates/**` but neither dream script (`.github/workflows/harness-fitness-gates.yml:5-12`), so an edit to `scripts/dream-build-check.sh` alone does not run the suite that pins its exit code. `tests/gates/run-all.sh` lists it (`tests/gates/run-all.sh:28`), and job `gate-suites` runs that list in CI (`.github/workflows/harness-fitness-gates.yml:215`), but under the same path filter, so only a local run covers a dream-script-only edit.
 
 **Drift (corrected 2026-11-02):** this panel said three jobs. Since `5a3107d` (2026-10-14) the workflow has a fourth job, `gate-suites`, which runs `tests/gates/run-all.sh` (`.github/workflows/harness-fitness-gates.yml:178`, `.github/workflows/harness-fitness-gates.yml:215`). The topic's previous stamp post-dated that change, so the panel was already stale when it was stamped.
 
 ## VF-05.8 harness-audit.sh — the three defects the counting rules close
+
+> **Superseded** by ET-16.4 at 37c338a (frozen at e2ba627abfae).
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -426,7 +450,7 @@ flowchart TB
 
     LICN["LICENSES/README.md: repo documents an MPL-2.0 / AGPL-3.0 mix;<br/>until a root licence file is added, repo-local docs and website<br/>assets need explicit maintainer confirmation before reuse outside<br/>the ecosystem — a prose obligation, this gate the only automated one<br/>LICENSES/README.md:3,5"]:::ok
     MNTN["MAINTAINERS.md triage rule: security/protocol issues go to the<br/>OWNING substrate first; cross-repository architecture issues<br/>belong in VisionFlow docs<br/>MAINTAINERS.md:10"]
-    DIVL["RESOLVED: README.md carries no AGPL-3.0 badge and README.md:164<br/>states that this checkout has no root licence grant — matching<br/>LICENSES/README.md:5, whose reuse-confirmation condition (a root licence file) is still unmet"]:::block
+    DIVL["RESOLVED: README.md carries no AGPL-3.0 badge and README.md:165<br/>states that this checkout has no root licence grant — matching<br/>LICENSES/README.md:5, whose reuse-confirmation condition (a root licence file) is still unmet"]:::block
     T -.-> LICN
     LICN -.-> DIVL
 ```
@@ -434,34 +458,39 @@ flowchart TB
 **Drift (corrected 2026-11-02):** the trigger node said this was the only gate with no path filter. `deploy.yml` has no path filter either, but it runs only on a push to `main` or a manual dispatch (`.github/workflows/deploy.yml:34-37`), so the distinguishing property is no path filter and no branch filter together.
 
 ## VF-05.11 tests/gates — proving each gate can still fail
+
+> **Superseded** by ET-16.4 at 37c338a (frozen at e2ba627abfae).
+
 ```mermaid
 flowchart TB
     classDef suite fill:#e4ecf8,stroke:#33559a,color:#222
 
     WHY["A gate nobody tests is a gate nobody knows is broken:<br/>the harness audit scored duplicate pairings 200% PASS,<br/>the drift counter policed two archived files forever, and<br/>a release candidate could assert fixture parity nothing compared<br/>run-all.sh:5"]
 
-    WHY --> RUN["bash tests/gates/run-all.sh — thirteen suites, one verdict<br/>run-all.sh:18-32"]
-    RUN --> PRINT["GATE-TESTS-OK or GATE-TESTS-FAIL<br/>run-all.sh:45"]
+    WHY --> RUN["bash tests/gates/run-all.sh — fourteen suites, one verdict<br/>run-all.sh:18-33"]
+    RUN --> PRINT["GATE-TESTS-OK or GATE-TESTS-FAIL<br/>run-all.sh:46 and run-all.sh:51"]
 
     RUN --> S1["drift-counter.test.sh"]:::suite
     RUN --> S2["harness-audit.test.sh"]:::suite
     RUN --> S3["release-manifest.test.sh"]:::suite
     RUN --> S4["website-assets.test.sh"]:::suite
-    RUN --> S5["diagram-index.test.cjs — the .cjs and .mjs suites are run<br/>with node rather than bash, chosen per suite by extension<br/>run-all.sh:38"]:::suite
-    RUN --> S6["augmentation-citations.test.cjs — see VF-05.13<br/>run-all.sh:24"]:::suite
-    RUN --> S7["estate-health-ci.test.mjs — imports the collector's pure<br/>CI-state functions and drives the 2026-09-23 knowledgeGraph<br/>false red through them — run-all.sh:25<br/>estate-health-ci.test.mjs:1 — see VF-03.4"]:::suite
-    RUN --> S8["jev-option.test.cjs — the opt-in Jev option must fall back to the pre-change output of each script<br/>run-all.sh:26"]:::suite
-    RUN --> S9["dream-evaluator-exit.test.sh — the dream build and link evaluators print their marker and exit with it<br/>run-all.sh:27"]:::suite
-    RUN --> S10["adr-evidence-field.test.sh, adr-ratchet-evidence.test.sh and pele-pin.test.sh —<br/>the three suites added since, see VF-05.14 for the ratchet one<br/>run-all.sh:28-30"]:::suite
-    RUN --> S11["open-work.test.sh — builds scripts/open-work offline, then drives four defects<br/>through the open-work register gate: reused id, undefined seam, undated state, stale view<br/>run-all.sh:31, open-work.test.sh:20 and open-work.test.sh:43-58"]:::suite
+    RUN --> S5["diagram-index.test.cjs — the .cjs and .mjs suites are run<br/>with node rather than bash, chosen per suite by extension<br/>run-all.sh:39"]:::suite
+    RUN --> S6["augmentation-citations.test.cjs — see VF-05.13<br/>run-all.sh:25"]:::suite
+    RUN --> S7["estate-health-ci.test.mjs — imports the collector's pure<br/>CI-state functions and drives the 2026-09-23 knowledgeGraph<br/>false red through them — run-all.sh:26<br/>estate-health-ci.test.mjs:1 — see VF-03.4"]:::suite
+    RUN --> S8["jev-option.test.cjs — the opt-in Jev option must fall back to the pre-change output of each script<br/>run-all.sh:27"]:::suite
+    RUN --> S9["dream-evaluator-exit.test.sh — the dream build and link evaluators print their marker and exit with it<br/>run-all.sh:28"]:::suite
+    RUN --> S10["adr-evidence-field.test.sh, adr-ratchet-evidence.test.sh and pele-pin.test.sh —<br/>the three suites added since, see VF-05.14 for the ratchet one<br/>run-all.sh:29-31"]:::suite
+    RUN --> S11["open-work.test.sh — builds scripts/open-work offline, then drives four defects<br/>through the open-work register gate: reused id, undefined seam, undated state, stale view<br/>run-all.sh:32, open-work.test.sh:20 and open-work.test.sh:43-58"]:::suite
+    RUN --> S12["diagram-convention.test.cjs — the diagram repair convention, the resolved-panel ratchet,<br/>panel aliases and the size cap, each driven through the real CLI on a throwaway corpus<br/>run-all.sh:24 and diagram-convention.test.cjs:2-6"]:::suite
     S7 --> E1["a verdict on an older commit reads none, not red<br/>estate-health-ci.test.mjs:24"]
     E1 --> E2["a red run on HEAD stays red<br/>estate-health-ci.test.mjs:28"]
     E2 --> E3["only documentation carries a verdict to HEAD<br/>estate-health-ci.test.mjs:44"]
     E3 --> E4["importing the collector runs no CLI; run bare it exits 2<br/>estate-health-ci.test.mjs:68-70"]
     E4 --> E5["case 9: staleCause names why a snapshot is stale — behind upstream,<br/>or level with it and the collector idle; no upstream, no line<br/>estate-health-ci.test.mjs:74 and estate-health-ci.test.mjs:88<br/>DEBT: it runs after the OK sentinel at estate-health-ci.test.mjs:72;<br/>a failure still exits non-zero, but the log shows OK first"]
 
-    S5 --> DI1["allowlist waives topic+diagram+path+line EXACTLY —<br/>wrong line, wrong diagram or wrong topic still fails,<br/>and an entry matching no citation fails as stale<br/>diagram-index.test.cjs:96,107,141"]
-    DI1 --> DI2["VERIFICATION.md freshness — a topic re-stamped without<br/>its citations re-resolved invalidates it<br/>diagram-index.test.cjs:166"]
+    S5 --> DI0["a frozen panel is read at its frozen revision after the source is deleted,<br/>while an active panel citing the deleted file still fails<br/>diagram-index.test.cjs:54-65"]
+    S5 --> DI1["allowlist waives topic+diagram+path+line EXACTLY —<br/>wrong line, wrong diagram or wrong topic still fails,<br/>and an entry matching no citation fails as stale<br/>diagram-index.test.cjs:109,120,154"]
+    DI1 --> DI2["VERIFICATION.md freshness — a topic re-stamped without<br/>its citations re-resolved invalidates it<br/>diagram-index.test.cjs:179"]
 
     S1 --> D1["seeded mismatch at a policed site goes red<br/>drift-counter.test.sh:83"]
     D1 --> D2["a policed file that has MOVED fails, never passes<br/>drift-counter.test.sh:102"]
@@ -562,7 +591,7 @@ flowchart TB
     SUITE --> FIX["the suite materialises a FIXTURE estate of 5000-line stand-ins<br/>so the real table can be checked with no siblings present<br/>augmentation-citations.test.cjs:29"]:::ok
     SUITE --> SKIP["the run against the REAL sibling checkouts is SKIPPED<br/>when they are absent — augmentation-citations.test.cjs:77"]:::local
 
-    WIRE["wired through tests/gates/run-all.sh:24 and the<br/>npm script check:augmentation at package.json:10;<br/>no workflow of its own — CI reaches it only through<br/>job gate-suites, harness-fitness-gates.yml:215"]:::local
+    WIRE["wired through tests/gates/run-all.sh:25 and the<br/>npm script check:augmentation at package.json:10;<br/>no workflow of its own — CI reaches it only through<br/>job gate-suites, harness-fitness-gates.yml:215"]:::local
     CLI --- WIRE
 
     INV["INVARIANT: a status may be RAISED only by a citation to code or a<br/>runtime receipt, never by a document — the extension allowlist is<br/>what makes that rule mechanical rather than editorial<br/>ADR-2010-augmentation-conditions-are-the-canon-audit-lens.md:28"]
@@ -572,7 +601,7 @@ flowchart TB
     SKIP -.-> DIV
 ```
 
-**Debt:** the augmentation-citations gate has no workflow of its own. CI reaches it only through job `gate-suites` (`.github/workflows/harness-fitness-gates.yml:215`), which runs `tests/gates/run-all.sh:24` on a runner with no sibling checkouts, so there the suite proves the gate against fixtures, not the real matrix. The eighteen cited cells of the graded matrix are verified against real code only by a local run.
+**Debt:** the augmentation-citations gate has no workflow of its own. CI reaches it only through job `gate-suites` (`.github/workflows/harness-fitness-gates.yml:215`), which runs `tests/gates/run-all.sh:25` on a runner with no sibling checkouts, so there the suite proves the gate against fixtures, not the real matrix. The eighteen cited cells of the graded matrix are verified against real code only by a local run.
 
 **Drift (corrected 2026-11-02):** this panel and VF-05.11 said `run-all.sh` was wired to no workflow. Job `gate-suites` has run it since `5a3107d` (2026-10-14).
 
@@ -580,9 +609,12 @@ flowchart TB
 
 **Drift (citation binding, corrected 2026-11-02):** the suite node listed its defect lines as bare `:35`, `:39` … `:72`. The generator binds a bare reference to the last path cited earlier in the diagram, which was the checker, so the gate had been checking those numbers against `scripts/check-augmentation-citations.cjs`. The numbers were right for the suite (`tests/gates/augmentation-citations.test.cjs:35`, `tests/gates/augmentation-citations.test.cjs:72`), and the first reference now names the suite so that the rest bind to it.
 
-**Debt (ratchet half-tested):** `scripts/adr-ratchet.sh` is a blocking step of `adr-index.yml` (`.github/workflows/adr-index.yml:49`). Its second rule, the ADR-2007 evidence gate on a closing transition, now has a suite, `tests/gates/adr-ratchet-evidence.test.sh` (`tests/gates/run-all.sh:29`). No suite drives an added-undecided record through the first rule, the backlog ratchet. That rule's end date is a script default, 2026-10-20 (`scripts/adr-ratchet.sh:44`). The workflow sets no `ADR_RATCHET_UNTIL` (`.github/workflows/adr-index.yml:46-49`), so after that date the backlog rule only reports (`scripts/adr-ratchet.sh:118-121`).
+**Debt (ratchet half-tested):** `scripts/adr-ratchet.sh` is a blocking step of `adr-index.yml` (`.github/workflows/adr-index.yml:49`). Its second rule, the ADR-2007 evidence gate on a closing transition, now has a suite, `tests/gates/adr-ratchet-evidence.test.sh` (`tests/gates/run-all.sh:30`). No suite drives an added-undecided record through the first rule, the backlog ratchet. That rule's end date is a script default, 2026-10-20 (`scripts/adr-ratchet.sh:44`). The workflow sets no `ADR_RATCHET_UNTIL` (`.github/workflows/adr-index.yml:46-49`), so after that date the backlog rule only reports (`scripts/adr-ratchet.sh:118-121`).
 
 ## VF-05.14 Gate route table, continued — the diagram index gate and the ADR ledger gate
+
+> **Superseded** by ET-16.3 at 37c338a (frozen at e2ba627abfae).
+
 ```mermaid
 flowchart TB
     classDef block fill:#ffe0e0,stroke:#aa3333,color:#222
@@ -590,18 +622,20 @@ flowchart TB
 
     PR["pull_request<br/>path-filtered"]
     PUSHMAIN["push to main"]
-    PR --> WDIAG["diagram-index.yml<br/>paths docs/diagrams/**, diagram-index-gen.cjs,<br/>diagram-index.test.cjs, diagram-index.yml<br/>diagram-index.yml:6"]
+    PR --> WDIAG["diagram-index.yml<br/>paths docs/diagrams/**, diagram-index-gen.cjs,<br/>diagram-convention.cjs, both gate suites, diagram-index.yml<br/>diagram-index.yml:6-14"]
     PUSHMAIN --> WDIAG
-    WDIAG --> SDIAG1["structural check --no-source-paths<br/>diagram-index.yml:56"]:::tool
-    WDIAG --> SDIAG2["tests/gates/diagram-index.test.cjs<br/>citations, allowlist, ADR regression<br/>diagram-index.yml:59"]:::tool
-    WDIAG --> SDIAG3["--check-verification — VERIFICATION.md<br/>freshness against declared revisions<br/>diagram-index.yml:71"]:::tool
-    WDIAG --> SDIAG5["--render — every block must parse under the vendored Pele and stay within 4500 px, no browser needed<br/>diagram-index.yml:61-65"]:::tool
-    WDIAG --> SDIAG4["COVERAGE.md regenerate-and-diff<br/>diagram-index.yml:73"]:::tool
+    WDIAG --> SDIAG1["structural check --no-source-paths<br/>diagram-index.yml:60"]:::tool
+    WDIAG --> SDIAG2["tests/gates/diagram-index.test.cjs<br/>citations, allowlist, ADR regression<br/>diagram-index.yml:63"]:::tool
+    WDIAG --> SDIAG6["tests/gates/diagram-convention.test.cjs<br/>repair convention and alias regression<br/>diagram-index.yml:67"]:::tool
+    WDIAG --> SDIAG3["--check-verification — VERIFICATION.md<br/>freshness against declared revisions<br/>diagram-index.yml:79"]:::tool
+    WDIAG --> SDIAG5["--render — every block must parse under the vendored Pele and stay within 4500 px, no browser needed<br/>diagram-index.yml:69-73"]:::tool
+    WDIAG --> SDIAG4["COVERAGE.md regenerate-and-diff<br/>diagram-index.yml:81-84"]:::tool
     SDIAG1 --> VDIAG1["exit 1 on structure, id or prose errors"]:::block
+    SDIAG6 --> VDIAG6["exit 1 when a convention rule stops failing"]:::block
     SDIAG2 --> VDIAG2["exit 1 on an unallowlisted unverifiable citation,<br/>a stale allowlist entry, or an ADR regression"]:::block
-    SDIAG3 --> VDIAG3["exit 1 when a re-stamp was not re-resolved<br/>diagram-index.yml:71"]:::block
+    SDIAG3 --> VDIAG3["exit 1 when a re-stamp was not re-resolved<br/>diagram-index.yml:79"]:::block
     SDIAG5 --> VDIAG5["exit 1 on a Pele parse error or a render wider than 4500 px"]:::block
-    SDIAG4 --> VDIAG4["exit 1 on a stale generated index<br/>diagram-index.yml:77"]:::block
+    SDIAG4 --> VDIAG4["exit 1 on a stale generated index<br/>diagram-index.yml:85"]:::block
 
     WDIAG ~~~ WADR["adr-index.yml — triggered by push to main and by pull_request,<br/>paths docs/adr/**,<br/>adr-index-gen.cjs, adr-ratchet.sh, the workflow<br/>adr-index.yml:10 and adr-index.yml:17<br/>three steps: --check at adr-index.yml:44,<br/>adr-ratchet.sh at adr-index.yml:49,<br/>regenerate-and-diff at adr-index.yml:55"]:::tool
     WADR --> VADR["exit 1 on invalid frontmatter, on a stale index, or on a record<br/>closed to complete or live without evidence_class and acceptance_boundary<br/>adr-ratchet.sh:108-111. The undecided-backlog rule ended 2026-10-20<br/>and now only reports — adr-ratchet.sh:44 and adr-ratchet.sh:118-121<br/>see VF-01.8"]:::block
@@ -613,4 +647,4 @@ flowchart TB
 
 **Drift (ratchet verdict, corrected 2026-11-02):** the ledger node said the ratchet fails when more records were added undecided than left proposed, until 2026-10-20. The script now has a second, unexpiring rule, which fails a record closed to `complete` or `live` without `evidence_class` and `acceptance_boundary` (`scripts/adr-ratchet.sh:80-111`). The backlog rule passed its default end date, so it only reports, because `adr-index.yml` sets no `ADR_RATCHET_UNTIL` (`scripts/adr-ratchet.sh:44`, `scripts/adr-ratchet.sh:118-121`). This is source tracing. Whether a hosted run has gone red on the evidence rule was not checked.
 
-**Since the last stamp:** `scripts/check-augmentation-citations.cjs` gained an opt-in advisory pass (`--jev` or `VISIONFLOW_JEV=claim`) that runs after the deterministic gate has printed its summary and can only append `JEV claim` lines for cells a typed-decision model finds unsupported; it never changes a FAIL, the summary line or the exit code, and, since the 2026-10-30 System One unification, it is no longer local-only by default: it sends excerpts of sibling checkouts to the shared proxy's selected backend (TypeSafe) unless `VISIONFLOW_JEV_CLAIMS_LOCAL_ONLY=1` pins it local (`scripts/check-augmentation-citations.cjs:13-16`, `scripts/check-augmentation-citations.cjs:27`, `scripts/check-augmentation-citations.cjs:96-106`, `docs/jev-option.md:12`). LIVE NOW in the script; agentbox projects `VISIONFLOW_JEV=all` into service and shell environments at boot (configured, taking effect when the new agentbox image is activated, ADR-2155), while hosted CI and the dream annexe inherit nothing and still make no call (`docs/jev-option.md:16`).
+**Since the last stamp:** `scripts/check-augmentation-citations.cjs` gained an opt-in advisory pass (`--jev` or `VISIONFLOW_JEV=claim`) that runs after the deterministic gate has printed its summary and can only append `JEV claim` lines for cells a typed-decision model finds unsupported; it never changes a FAIL, the summary line or the exit code, and, since the 2026-10-30 System One unification, it is no longer local-only by default: it sends excerpts of sibling checkouts to the shared proxy's selected backend (TypeSafe) unless `VISIONFLOW_JEV_CLAIMS_LOCAL_ONLY=1` pins it local (`scripts/check-augmentation-citations.cjs:13-16`, `scripts/check-augmentation-citations.cjs:27`, `scripts/check-augmentation-citations.cjs:96-106`, `docs/jev-option.md:12`). LIVE NOW in the script; agentbox projects `VISIONFLOW_JEV=all` into service and shell environments at boot (configured, taking effect when the new agentbox image is activated, ADR-2155), while hosted CI and the dream annexe inherit nothing and still make no call (`docs/jev-option.md:16`). Agentbox is now retired, so that projection no longer runs anywhere; see the Drift under VF-03.13.

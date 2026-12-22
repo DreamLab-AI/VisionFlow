@@ -12,7 +12,7 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/lib.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/wrangler.toml
-verified_commit: {nostr-rust-forum: de31aaa6e6c6b672cc310a2659cf33fd4887602c}
+verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
 ---
 
 ## For developers
@@ -29,7 +29,7 @@ Members need stable rights and intelligible reasons for changes. Operators need 
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/wrangler.toml:125
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/wrangler.toml:163
     A["Configured five-minute cron"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/trust_sweep.rs:544
     B["Start from the stored cursor, none on the first tick<br/>page eligible TL1/TL2 rows"]

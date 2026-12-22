@@ -69,6 +69,7 @@ sources:
   - ../project/agentbox/services/LICENSING-NOTICE.md
   - ../project/agentbox/crates/headroom-napi/Cargo.toml
 verified_commit: {agentbox: 1ea5494a1a9eca5e8da62a3f7db7354970b1c0f2, visionflow: 3ae784ed0b547b562e1f94d017996f8ad197f5cb}
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): projection moved to the profile projector (`crates/stratum-skills`) and the MCP hub to `crates/stratum-hub`; Stratum diagrams `docs/diagrams/workspace/02-the-projector.md` (WS-02) and `docs/diagrams/workspace/05-the-mcp-hub.md` (WS-05)."
 ---
 
 ## AB-28.1 agentbox-manifest — the boot-time projection surface

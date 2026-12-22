@@ -75,12 +75,13 @@ sources:
   - ../project/src/services/ontology_pull.rs
   - ../project/Cargo.toml
   - ../project/src/adapters/mod.rs
-verified_commit: {visionclaw: bc6ac309e0c9e6c415b24d98a9ba1b7fdfd050f8}
+  - ../project/scripts/launch.sh
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
 ## For developers
 
-`main()` boots in a fixed order: release-env refusal, settings, stores, `AppState::new` and its actors (VC-01.5), the pre-server services, and the ADR-2038 profile assertion, all before a socket is bound (VC-01.1, VC-01.2). It then builds four actix workers with one middleware stack (VC-01.3) and registers the route table in an order that matters to actix's prefix matching (VC-01.10 to VC-01.14). The restamp at 809a859aa records the 2026-11-06 consolidation: `AppState::new` opens the durable share store (`data/shares.sqlite3`) and `main()` builds one share handler for every worker; `ProtectedSettingsActor` and the `node_sssp` map are gone; semantic communities and shortest paths are computed over the caller's view (VC-19); and the ontology pull compares the source SHA as well as the build SHA (VC-01.15). The restamp at 4900ec60 adds the periodic Oxigraph checkpoint task (VC-01.8), the `GraphReadiness` boot gate handed to the supervisor (VC-01.5), the local `file://` ontology source (VC-01.15), the `communities/labels` and dev-only layout-experiment routes, the deleted `settings_handler` module (VC-01.11), and `VISIONCLAW_JEV_ALLOW_CLOUD` now defaulting to 0 (VC-01.2).
+`main()` boots in a fixed order: release-env refusal, settings, stores, `AppState::new` and its actors (VC-01.5), the pre-server services, and the ADR-2038 profile assertion, all before a socket is bound (VC-01.1, VC-01.2). It then builds four actix workers with one middleware stack (VC-01.3) and registers the route table in an order that matters to actix's prefix matching (VC-01.10 to VC-01.14). The restamp at 809a859aa records the 2026-11-06 consolidation: `AppState::new` opens the durable share store (`data/shares.sqlite3`) and `main()` builds one share handler for every worker; `ProtectedSettingsActor` and the `node_sssp` map are gone; semantic communities and shortest paths are computed over the caller's view (VC-19); and the ontology pull compares the source SHA as well as the build SHA (VC-01.15). The restamp at 4900ec60 adds the periodic Oxigraph checkpoint task (VC-01.8), the `GraphReadiness` boot gate handed to the supervisor (VC-01.5), the local `file://` ontology source (VC-01.15), the `communities/labels` and dev-only layout-experiment routes, the deleted `settings_handler` module (VC-01.11), and `VISIONCLAW_JEV_ALLOW_CLOUD` now defaulting to 0 (VC-01.2). The restamp at a33927b16 (local `main`) adds the ADR-2219 boot guard that keeps corpus history off while the provenance graph is in an earlier temporal form (VC-01.5), and records that the System One default still names the retired agentbox proxy while the launcher's Stratum route is opt-in (VC-01.16).
 
 **Open (risk):** boot awaits a full re-hash of every cached splat variant before the server binds (`src/main.rs:891-898`), so a large splat cache delays readiness, and a panic in that blocking task aborts boot through its `expect` (`src/main.rs:897`).
 
@@ -187,6 +188,9 @@ sequenceDiagram
 **Tension (VisionClaw ADR-2148 vs BASELINE):** resolved, re-read at ec785afa9 — the ADR frontmatter records activation live (ADR-2148-enable-local-typed-decisions.md:7) after the 2026-10-30 host dev deployment, and docs/BASELINE-architecture.md:56-58 now says the same: live since the 2026-10-30 host recreate, dev profile, cloud path enabled. The baseline was the stale side; its own exit condition (the recreate) had been met.
 
 ## VC-01.3 HttpServer worker factory and middleware stack order
+
+> **Superseded** by ET-11.5 at 57e2960 (frozen at a33927b16f6c).
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -277,55 +281,56 @@ flowchart TB
 sequenceDiagram
     autonumber
     participant AS as AppState::new<br/>src/app_state.rs:363
-    participant CC as ClientCoordinatorActor<br/>src/app_state.rs:657
-    participant AB as AgentBeamActor<br/>src/app_state.rs:672
-    participant MD as MetadataActor<br/>src/app_state.rs:792
-    participant GS as GraphServiceSupervisor<br/>src/app_state.rs:798
-    participant AD as AgentDemoDirector<br/>src/app_state.rs:834
-    participant GPU as GPU actor group<br/>src/app_state.rs:927-947
-    participant SE as settings_actor<br/>src/app_state.rs:1080
+    participant CC as ClientCoordinatorActor<br/>src/app_state.rs:673
+    participant AB as AgentBeamActor<br/>src/app_state.rs:688
+    participant MD as MetadataActor<br/>src/app_state.rs:808
+    participant GS as GraphServiceSupervisor<br/>src/app_state.rs:814
+    participant AD as AgentDemoDirector<br/>src/app_state.rs:850
+    participant GPU as GPU actor group<br/>src/app_state.rs:943-963
+    participant SE as settings_actor<br/>src/app_state.rs:1096
     participant PEERS as peer actors
 
     Note over AS: pub struct AppState src/app_state.rs:237
+    AS->>AS: corpus_history::legacy_forms(&oxigraph_store) (src/app_state.rs:415-424), the ADR-2219 read-only boot guard: a provenance graph still in a v1 or v2<br/>temporal form is logged as an error, nothing is written, and corpus history stays off until the temporal-refit tool has rewritten the store (see VC-22)
     AS->>CC: ClientCoordinatorActor.start() → client_manager_addr
-    AS->>AB: let agent_beam_addr = AgentBeamActor::new(client_manager_addr.clone()).start() (src/app_state.rs:672) — the Addr is now kept
-    AS->>AS: SqliteShareRepository::open(data_dir/shares.sqlite3), one share store for every worker (src/app_state.rs:476-482, field :280)
+    AS->>AB: let agent_beam_addr = AgentBeamActor::new(client_manager_addr.clone()).start() (src/app_state.rs:688) — the Addr is now kept
+    AS->>AS: SqliteShareRepository::open(data_dir/shares.sqlite3), one share store for every worker (src/app_state.rs:492-498, field :280)
     AS->>MD: MetadataActor::new(MetadataStore::new()).start() → metadata_addr
-    AS->>GS: GraphServiceSupervisor::new(graph_adapter.clone()).with_readiness(graph_readiness).start() → graph_service_addr<br/>the GraphReadiness boot gate is built at src/app_state.rs:797, handed over :800, kept as AppState.graph_readiness (field :303)
-    AS->>GS: SetClientCoordinatorAddr { ... } (src/app_state.rs:810)
-    AS->>GS: SetAgentBeamAddr { addr: agent_beam_addr } (src/app_state.rs:814) — ADR-2142 amendment 2026-11-01: swarm rosters,<br/>/bots/data and the S5 payment projection now go to AgentBeamActor, not GraphStateActor (see VC-02.3, VC-02.20)
-    AS->>AD: AgentDemoDirector::new(graph_actor_addr, client_manager_addr).start() → agent_demo_addr (src/app_state.rs:834-838, ADR-2142) — one server-side producer of 0x23 demo action frames, writes to the client coordinator only
-    Note over CC,GS: INVARIANT (BASELINE Invariants) — the live ClientCoordinatorActor must be the one<br/>clients register with (registry not empty). The re-bind at src/app_state.rs:810 is what enforces it.
+    AS->>GS: GraphServiceSupervisor::new(graph_adapter.clone()).with_readiness(graph_readiness).start() → graph_service_addr<br/>the GraphReadiness boot gate is built at src/app_state.rs:813, handed over :816, kept as AppState.graph_readiness (field :303)
+    AS->>GS: SetClientCoordinatorAddr { ... } (src/app_state.rs:826)
+    AS->>GS: SetAgentBeamAddr { addr: agent_beam_addr } (src/app_state.rs:830) — ADR-2142 amendment 2026-11-01: swarm rosters,<br/>/bots/data and the S5 payment projection now go to AgentBeamActor, not GraphStateActor (see VC-02.3, VC-02.20)
+    AS->>AD: AgentDemoDirector::new(graph_actor_addr, client_manager_addr).start() → agent_demo_addr (src/app_state.rs:850-854, ADR-2142) — one server-side producer of 0x23 demo action frames, writes to the client coordinator only
+    Note over CC,GS: INVARIANT (BASELINE Invariants) — the live ClientCoordinatorActor must be the one<br/>clients register with (registry not empty). The re-bind at src/app_state.rs:826 is what enforces it.
     rect rgb(236,236,244)
     Note over GPU: GPU actor group — GPUManagerActor only. RESOLVED ADR-2053: the standalone<br/>ShortestPathActor and ConnectedComponentsActor spawns were removed. They were never sent<br/>a SharedGPUContext (ResourceSupervisor distributes it only to the subsystem supervisors),<br/>so every /api/analytics pathfinding route addressed a GPU-blind pair.
     AS->>GPU: GPUManagerActor::new().start()
-    AS->>GPU: gpu_manager.do_send(SetNodeAnalytics { node_analytics }) (src/app_state.rs:933-935), ADR-014 DL4, to ClusteringActor and AnomalyDetectionActor<br/>the SetNodeSSSP send and its node_sssp map are deleted (7a0674e79), slot 28 is encoded elsewhere, see VC-14
+    AS->>GPU: gpu_manager.do_send(SetNodeAnalytics { node_analytics }) (src/app_state.rs:949-951), ADR-014 DL4, to ClusteringActor and AnomalyDetectionActor<br/>the SetNodeSSSP send and its node_sssp map are deleted (7a0674e79), slot 28 is encoded elsewhere, see VC-14
     Note over GPU: DOC-DRIFT — this block carries NO #[cfg(feature = "gpu")] gate. app_state.rs itself<br/>carries no solid-pod-embed cfg gates either — the only cfg(feature) sites for that flag are in<br/>main.rs:903 (init_solid_state), main.rs:910 (ADR-2106 ontology_pull::spawn_boot_pull), main.rs:916 (pay state),<br/>main.rs:1112 (solid_state app_data), main.rs:1118 (pay app_data). It works<br/>because gpu is in the DEFAULT feature set (Cargo.toml:275 default = gpu, ontology,<br/>persistence-oxigraph, solid-pod-embed, shared-corpus-layout) while the adapter layer IS gated (src/adapters/mod.rs:19,<br/>:37) — so the actor start and its adapters are gated inconsistently. GPU internals see VC-10.
     end
     AS->>SE: settings_actor.start() → settings_addr
     par peer actors
-        AS->>PEERS: AgentMonitorActor::new(claude_flow_client, graph_service_addr).start() (:1103)
+        AS->>PEERS: AgentMonitorActor::new(claude_flow_client, graph_service_addr).start() (:1119)
     and
-        AS->>PEERS: WorkspaceActor::new().start() → workspace_addr (:1115)
+        AS->>PEERS: WorkspaceActor::new().start() → workspace_addr (:1131)
     and
-        AS->>PEERS: OntologyActor.start() (:1128)
+        AS->>PEERS: OntologyActor.start() (:1144)
     and
-        AS->>PEERS: BotsClient::with_graph_service (:1132), then MultiMcpAgentDiscovery::new() (:1134) and initialize_default_servers().await (:1136) - stored as AppState.multi_mcp_discovery (field :342, struct literal :1357)
+        AS->>PEERS: BotsClient::with_graph_service (:1148), then MultiMcpAgentDiscovery::new() (:1150) and initialize_default_servers().await (:1152) - stored as AppState.multi_mcp_discovery (field :342, struct literal :1373)
     and
-        AS->>PEERS: TaskOrchestratorActor::new(mgmt_client).start() (:1182)
+        AS->>PEERS: TaskOrchestratorActor::new(mgmt_client).start() (:1198)
     end
-    alt ElevationActor::new(...) returns Some (src/app_state.rs:1190-1208)
+    alt ElevationActor::new(...) returns Some (src/app_state.rs:1206-1224)
         AS->>PEERS: let _ = actor.start() — ACSP knowledge-elevation panel live
         Note over PEERS: GOV-7 ADR-130 — Some(ontology_repository) is passed so the EL++ consistency<br/>gate is armed. A None here would fail the gate CLOSED, blocking approvals.
     else None
         AS->>AS: log disabled — needs ELEVATION_ACTOR_ENABLED plus FORUM_RELAY_URL plus ACSP_PANEL_NOSTR_PRIVKEY
     end
-    alt VoiceInterfaceActor::new(task_orchestrator_addr, speech_service) returns Some (:1213-1224)
+    alt VoiceInterfaceActor::new(task_orchestrator_addr, speech_service) returns Some (:1229-1240)
         AS->>PEERS: let _ = actor.start() — ADR-110 voice to settings-assistant bridge
     else None
         AS->>AS: log disabled (no speech service)
     end
-    Note over AS,PEERS: Added with project 6a1a74b8b/4f4345503 (2026-10-12) - AppState now holds the multi-MCP discovery handle: built and given its default servers at boot<br/>(src/app_state.rs:1134-1136) and handed to every /multi-mcp/ws socket (VC-05.13, which records the drift this closed). Boot does NOT start its poll loop: the first connected socket attaches and starts it (src/handlers/multi_mcp_websocket_handler.rs:419)
+    Note over AS,PEERS: Added with project 6a1a74b8b/4f4345503 (2026-10-12) - AppState now holds the multi-MCP discovery handle: built and given its default servers at boot<br/>(src/app_state.rs:1150-1152) and handed to every /multi-mcp/ws socket (VC-05.13, which records the drift this closed). Boot does NOT start its poll loop: the first connected socket attaches and starts it (src/handlers/multi_mcp_websocket_handler.rs:419)
     Note over AS,PEERS: full supervision tree and per-actor message surfaces see VC-02
 ```
 
@@ -426,7 +431,7 @@ flowchart LR
     C["api_handler::config<br/>src/handlers/api_handler/mod.rs:112"]
     C --> A1["GET /api/health → health_check (:113)"]
     C --> A2["GET /api/config → get_app_config (:114) — CQRS LoadAllSettings via hexser"]
-    C --> F["files::config<br/>scope /files — src/handlers/api_handler/files/mod.rs:364<br/>POST /process, GET /get_content/{filename}<br/>POST /refresh_graph, POST /update_graph"]
+    C --> F["files::config<br/>scope /files — src/handlers/api_handler/files/mod.rs:366<br/>POST /process, GET /get_content/{filename}<br/>POST /refresh_graph, POST /update_graph"]
     C --> G["graph::config — see VC-01.14"]
     C -.-> GX["RESOLVED Drift — graph_state_handler::config, a second web::scope /graph with nine routes,<br/>was removed in project commit 061d8cbf8 — graph::config is registered first (src/handlers/api_handler/mod.rs:116)<br/>and actix answered 404 for every route of the later same-prefix scope — see VC-04.3"]
     C --> B["bots::config<br/>scope /bots — src/handlers/api_handler/bots/mod.rs:11<br/>GET|POST /data, POST /update, POST /initialize-swarm, GET /status<br/>GET /agents, POST /spawn-agent-hybrid, POST /submit-task, POST /interrupt<br/>GET /task-status/{id}, DELETE /remove-task/{id}"]
@@ -434,7 +439,7 @@ flowchart LR
     C --> NO["nostr_handler::config<br/>scope /auth/nostr — src/handlers/nostr_handler.rs:54 — see VC-05"]
     C --> RF["ragflow_handler::config<br/>scope /ragflow — src/handlers/ragflow_handler.rs:623<br/>POST /session, /message, /chat, /session/enhanced<br/>GET /history/{session_id}, /history/enhanced/{session_id}"]
     C --> CO["constraints_handler::config<br/>scope /constraints — src/handlers/constraints_handler.rs:13<br/>POST /define, /apply, /remove, /validate — GET /list"]
-    C --> ON["ontology::config<br/>scope /ontology — src/handlers/api_handler/ontology/mod.rs:1819 — see VC-20"]
+    C --> ON["ontology::config<br/>scope /ontology — src/handlers/api_handler/ontology/mod.rs:1742 — see VC-20"]
     C --> OP["ontology_physics::configure_routes<br/>scope /ontology-physics — src/handlers/api_handler/ontology_physics/mod.rs:327<br/>POST /enable, /disable — GET /constraints, /trust-status — PUT /weights"]
     C --> DL["dev_layout_experiment::config — dev and dev-auth builds only, ADR-2204 D5<br/>GET|POST /dev/layout-experiment — src/handlers/api_handler/mod.rs:134-136,<br/>src/handlers/api_handler/dev_layout_experiment.rs:92-96"]
     C --> SF["semantic_forces::config<br/>scope /semantic-forces — src/handlers/api_handler/semantic_forces.rs:438<br/>GET /hierarchy-levels, /config (:439-440) — POST /hierarchy/recalculate<br/>GET|POST /relationship-types, POST /relationship-types/reload, GET|PUT /relationship-types/{uri} (:441-466)<br/>hierarchy-levels answers the caller's view, see VC-04.7"]
@@ -461,6 +466,9 @@ flowchart LR
 ```
 
 ## VC-01.13 Route table 5 — content, governance and observability groups
+
+> **Superseded** by ET-11.5 at 57e2960 (frozen at a33927b16f6c).
+
 ```mermaid
 flowchart LR
     S["/api scope — src/main.rs:1144-1282"]
@@ -571,8 +579,11 @@ sequenceDiagram
 
     M->>NLQ: with_jev(jev_client), the shared typed-decision client, opt-in, library default off (src/main.rs:518-523)
     Note over DC: every item routes through the agentbox proxy by default (docker-compose.unified.yml:7-11),<br/>VISIONCLAW_JEV defaults to 1 for dev and production (:24), VISIONCLAW_JEV_ALLOW_CLOUD to 0 (:25)
+    Note over DC: EXTERNAL: the agentbox proxy this default names belongs to Agentbox, which is retired, and Stratum is now the agent runtime.<br/>The launcher overlays the Stratum decision provider only when STRATUM_DECISIONS is local or openjev (scripts/launch.sh:414-423),<br/>external, which keeps this default, is the launcher's default (scripts/launch.sh:108)
     NLQ->>CFG: NLQ_PLAN is not a local-only item, so ALLOW_CLOUD does not gate it (crates/visionclaw-jev/src/config.rs:155-160)
     Note over M,CFG: LIVE: VisionClaw ADR-2148 is accepted / complete / live (docs/adr/ADR-2148-enable-local-typed-decisions.md:5-7).<br/>docs/BASELINE-architecture.md:57-63 now agrees on both points: live since the 2026-10-30 host recreate,<br/>and VISIONCLAW_JEV_ALLOW_CLOUD defaulting to 0 since the 2026-11-16 owner ruling
 ```
 
 **What it shows.** Successor to the frozen VC-01.2 for the part that changed, re-read at visionclaw bc6ac309e: the baseline no longer says activation came "with the cloud path enabled by `VISIONCLAW_JEV_ALLOW_CLOUD=1`" (corrected in its 0.4.7). The rest of phase 2 (GitHub client, CorpusSource, RBAC owner bootstrap, service construction, profile assertion) is unchanged at bc6ac309e: of the lines VC-01.2 cites, only the baseline passage moved between 4900ec60b and bc6ac309e, so VC-01.2 still describes the rest at its frozen revision.
+
+**Debt:** the Compose default still sends every System One item to `http://agentbox:8094/v1/systemone` (`docker-compose.unified.yml:9`), and the launcher keeps that default unless `STRATUM_DECISIONS` is `local` or `openjev` (`scripts/launch.sh:414-423`). Agentbox is retired, so on a default launch no proxy answers at that address. VisionClaw ADR-2148 still records the route as live through the agentbox proxy (`docs/adr/ADR-2148-enable-local-typed-decisions.md:5-7`), and the baseline still names it as the selected backend (`docs/BASELINE-architecture.md:52`). Model errors keep the previous behaviour (`docs/BASELINE-architecture.md:55`), so the expected effect is that every item takes its non-judge fallback; that is inferred, not run. Close it by making the Stratum route the default or by recording the external route as inactive.

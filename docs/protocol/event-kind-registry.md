@@ -4,8 +4,12 @@
 |-------|-------|
 | Status | Canonical index (Accepted, 2026-07-03) |
 | Owner | **VisionFlow `docs/protocol/`** — this file is the single cross-mesh index of record |
-| Scope | Every Nostr `kind` emitted, accepted, or federated by a DreamLab mesh substrate (VisionClaw, agentbox, nostr-rust-forum, solid-pod-rs), and the externally owned kinds they consume (sidestr, solidpayorg teller; §2.5) |
+| Scope | Every Nostr `kind` emitted, accepted, or federated by a DreamLab mesh substrate (VisionClaw, nostr-rust-forum, solid-pod-rs, Stratum; Agentbox rows are history), and the externally owned kinds they consume (sidestr, solidpayorg teller; §2.5) |
 | Source-of-record | The originating ADR/PRD owns each range's *semantics*; this registry owns the *allocation table* and flags collisions/gaps. It does not redefine any range. |
+
+> **History note (December 2026).** Stratum replaced Agentbox as the estate's agent runtime, and the Agentbox repository is private ([ADR-2026](../adr/ADR-2026-agentbox-to-stratum.md), proposed, not ratified). Every statement here about Agentbox describes the retired runtime. It does not describe Stratum, and no Stratum equivalent is implied.
+>
+> Stratum emits and accepts kind 27235 (HTTP auth) and kind 1059 (federation gift wrap). It has no producer or consumer for kinds 31400 to 31405 or the 38000 to 38499 band. Rows that name only Agentbox are reserved allocations with no running emitter.
 
 ## 1. Why this exists
 
@@ -36,7 +40,9 @@ allow-list (`nostr-rust-forum/.../wrangler.toml` `MESH_FEDERATED_KINDS`)?
 | 23501 | sidestr faucet request (ephemeral); content an address; testnet only | **external (sidestr)** | sidestr/spec 0.0.5 §11, App. A | no |
 | 23503 | sidestr parent transaction to broadcast (ephemeral); content the hex; the producer's parent node judges it | **external (sidestr)** | sidestr/spec 0.0.4+ §11, App. A | no |
 | 23510-23514 | sidestr level-2 signing round (ephemeral): block proposal, partial signature, peg-out PSBT, co-signed PSBT, sealed block | **external (sidestr)** | sidestr/spec 0.0.5 §9.1, App. A | no |
-| 27235 | HTTP Auth token | agentbox, all auth paths | NIP-98 | no (auth, not federated) |
+| 27235 | HTTP Auth token | forum, VisionClaw, solid-pod-rs, Stratum | NIP-98 | no (auth, not federated) |
+
+The forum's code also defines kinds 1014, 20779, 20780, 21453, 27236, 27237, 27238, 30301 and 30302 (zone encryption, poker, and the kanban board). They are not in these tables yet.
 
 ### 2.2 Addressable / parameterized-replaceable (30000-39999, NIP-33)
 
@@ -52,12 +58,12 @@ allow-list (`nostr-rust-forum/.../wrangler.toml` `MESH_FEDERATED_KINDS`)?
 | 30910 | Moderation: ban | nostr-rust-forum | PRD-009 moderation | **yes** |
 | 30911 | Moderation: mute | nostr-rust-forum | PRD-009 moderation | no |
 | 30912-30916 | Moderation: mute-variant / unban (30915) / unmute (30916) | nostr-rust-forum | PRD-009 moderation | no |
-| 31400 | ACSP PanelDefinition | VisionClaw `acsp`, forum, agentbox | ADR-110 | **yes** |
-| 31401 | ACSP PanelState | VisionClaw, forum, agentbox | ADR-110 | **yes** |
-| 31402 | ACSP ActionRequest | VisionClaw, forum, agentbox | ADR-110 | **yes** |
-| 31403 | ACSP ActionResponse (human decision) | VisionClaw, forum, agentbox | ADR-110 | **yes** |
-| 31404 | ACSP PanelUpdate | VisionClaw, forum, agentbox | ADR-110 | **yes** |
-| 31405 | ACSP PanelRetired | VisionClaw, forum, agentbox | ADR-110 | **yes** |
+| 31400 | ACSP PanelDefinition | VisionClaw `acsp`, forum, agentbox (history) | ADR-110 | **yes** |
+| 31401 | ACSP PanelState | VisionClaw, forum, agentbox (history) | ADR-110 | **yes** |
+| 31402 | ACSP ActionRequest | VisionClaw, forum, agentbox (history) | ADR-110 | **yes** |
+| 31403 | ACSP ActionResponse (human decision); on the December 2026 review branch VisionClaw only forwards the person's own signed event | forum, VisionClaw, agentbox (history) | ADR-110 | **yes** |
+| 31404 | ACSP PanelUpdate | VisionClaw, forum, agentbox (history) | ADR-110 | **yes** |
+| 31405 | ACSP PanelRetired | VisionClaw, forum, agentbox (history) | ADR-110 | **yes** |
 | 31922 | Date-based calendar event | nostr-rust-forum | NIP-52 | no |
 | 31923 | Time-based calendar event | nostr-rust-forum | NIP-52 | no |
 | 31925 | Calendar RSVP | nostr-rust-forum | NIP-52 | no |
@@ -100,7 +106,7 @@ allocation cites the row it occupies.
 
 ### 2.4 Governance tags and receipt stages on kinds 31400–31405 (ADR-2011, PRD-augmentation-conditions)
 
-Kinds are unchanged; new data rides NIP-33 tags and `outcome_detail`. Schema owner: `nostr-bbs-core` (1.0.0-beta.11).
+Kinds are unchanged; new data rides NIP-33 tags and `outcome_detail`. Schema owner: `nostr-bbs-core` (1.0.0-beta.24 in the tree at 21 December 2026, beta.23 released).
 
 | Tag / field | Carried on | Values | Owner |
 |---|---|---|---|

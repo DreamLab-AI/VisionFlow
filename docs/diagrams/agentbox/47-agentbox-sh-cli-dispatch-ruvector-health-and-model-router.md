@@ -20,6 +20,7 @@ aliases:
   AB-05.6: AB-47.2
   AB-05.7: AB-47.3
   AB-05.11: AB-47.4
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): the `stratum` client (`crates/stratum-node-cli`); Stratum diagram `docs/diagrams/operations/01-the-stratum-client.md` (OP-01). The ruvector and model-router subcommands have no counterpart."
 ---
 Split from AB-05 on 2026-11-23 (formerly AB-05.6, AB-05.7 and AB-05.11), plus the successor to the frozen AB-05.5. Stamped at agentbox 1d26ebe, not AB-05's 59b1aca: agentbox.sh gained one usage line at line 62, so every agentbox.sh anchor in the moved panels moved down one line and was re-derived against 1d26ebe by content, not by offset alone. Old panel IDs resolve through the `aliases:` map above.
 

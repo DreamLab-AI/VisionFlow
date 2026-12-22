@@ -33,6 +33,7 @@ sources:
   - ../stratum/docs/evidence/step-4c/alpha17-host-run.md
   - ../stratum/docs/evidence/step-4f/alpha18-host-run.md
 verified_commit: 9e4b109fb0384245f2f5a77fb7d2a2c9c341bd62
+frozen: "2026-12-20. Stratum now maintains its own, newer diagram corpus in its repository (`DreamLab-AI/stratum`, `docs/diagrams/`); this topic records Stratum at its stamped commit and is no longer maintained or re-stamped here. Current equivalent there: `docs/diagrams/workspace/07-the-model-gateway.md` (WS-07)."
 ---
 
 ## For developers

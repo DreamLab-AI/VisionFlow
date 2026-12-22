@@ -55,7 +55,7 @@
       "files": 1,
       "disposition": "out-of-scope",
       "evidence": ".agentic-qe/start-learning.js:1-10; .agentic-qe/sessions/*.jsonl",
-      "note": "agentic-qe tool state and config; no product role. Contains committed DB password, CD-F9."
+      "note": "Credentials were found in a published history; see the private register detail."
     },
     {
       "repository": "project",
@@ -224,7 +224,7 @@
       "class": "security",
       "severity": "low",
       "citation": "project:.agentic-qe/config/memory.json:8; project:.agentic-qe/config/code-intelligence.json:10; agentbox:config/claude-flow-config.json:10; agentbox:docker-compose.yml:17",
-      "consequence": "Committed plaintext ruvector-postgres credentials matching agentbox's committed default; compose now requires RUVECTOR_PG_PASSWORD, so live validity is not checkable."
+      "consequence": "Credentials were found in a published history; see the private register detail."
     },
     {
       "id": "CD-F10",

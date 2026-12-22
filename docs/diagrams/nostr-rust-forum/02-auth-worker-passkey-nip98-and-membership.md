@@ -31,46 +31,47 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-rate-limit/src/lib.rs
   - ../nostr-rust-forum/crates/nostr-bbs-rate-limit/src/replay.rs
   - ../nostr-rust-forum/crates/nostr-bbs-core/src/nip98.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/passkey.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/passkey.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/passkey.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/mod.rs
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/recipient_keys.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/migrations/0013_recipient_keys_proof.sql
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/lib.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/moderation.rs
-verified_commit: de31aaa6e6c6b672cc310a2659cf33fd4887602c
+verified_commit: 9b551c1d4419f26fb6258607ea81ca5f2657216e
 ---
 
-## NF-02.1 Request entry — bootstrap, rate limit, body pre-read, dispatch
+## NF-02.1 Request entry — preflight, bootstrap, rate limit, body pre-read, dispatch
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant C as Client
     participant F as fetch<br/>nostr-bbs-auth-worker/src/lib.rs:145
-    participant H as handle_request<br/>nostr-bbs-auth-worker/src/lib.rs:159
-    participant S as schema::ensure_schema<br/>nostr-bbs-auth-worker/src/schema.rs:19
-    participant RL as check_rate_limit<br/>nostr-bbs-auth-worker/src/lib.rs:176
-    participant R as route<br/>nostr-bbs-auth-worker/src/lib.rs:226
+    participant H as handle_request<br/>nostr-bbs-auth-worker/src/lib.rs:160
+    participant S as schema::ensure_schema<br/>nostr-bbs-auth-worker/src/schema.rs:18
+    participant RL as check_rate_limit<br/>nostr-bbs-auth-worker/src/lib.rs:172
+    participant R as route<br/>nostr-bbs-auth-worker/src/lib.rs:222
 
     C->>F: HTTP request
     F->>H: handle_request (all errors caught by the wrapper)
-    H->>S: idempotent D1 bootstrap at the top of every request, no isolate latch nostr-bbs-auth-worker/src/lib.rs:164
-    H->>H: ensure_replay_schema on the DB binding, also every request nostr-bbs-auth-worker/src/lib.rs:165
-    H->>H: Options preflight returns 204 + CORS, so preflights are never rate-limited nostr-bbs-auth-worker/src/lib.rs:168
-    H->>RL: check_rate_limit 20 req / 60 s per IP nostr-bbs-auth-worker/src/lib.rs:176
+    H->>H: Options preflight returns 204 + CORS first, so preflights never bootstrap or count against the rate limit nostr-bbs-auth-worker/src/lib.rs:162
+    H->>S: ensure_schema on every request nostr-bbs-auth-worker/src/lib.rs:168
+    S->>S: returns at once once this isolate's READY latch is set nostr-bbs-auth-worker/src/schema.rs:19
+    S->>S: otherwise one D1 batch, then ensure_replay_schema on the DB binding, latch set only on success nostr-bbs-auth-worker/src/schema.rs:22-27
+    H->>RL: check_rate_limit 20 req / 60 s per IP nostr-bbs-auth-worker/src/lib.rs:172
     alt over budget
-        RL-->>C: 429 Too many requests nostr-bbs-auth-worker/src/lib.rs:177
+        RL-->>C: 429 Too many requests nostr-bbs-auth-worker/src/lib.rs:173
     end
-    H->>H: origin = the ACTUAL request URL, not EXPECTED_ORIGIN nostr-bbs-auth-worker/src/lib.rs:192
-    H->>H: body bytes read BEFORE routing for NIP-98 payload hashing nostr-bbs-auth-worker/src/lib.rs:196
+    H->>H: origin = the ACTUAL request URL, not EXPECTED_ORIGIN nostr-bbs-auth-worker/src/lib.rs:188
+    H->>H: body bytes read BEFORE routing for NIP-98 payload hashing nostr-bbs-auth-worker/src/lib.rs:192
     H->>R: route(path, method, body_bytes, origin)
     R-->>H: Response
     H-->>C: with_cors(resp)
 
-    Note over F: INVARIANT: no error ever leaks to the workers-rs framework - a leaked Debug string is not valid JSON. Unhandled errors become a 500 JSON body nostr-bbs-auth-worker/src/lib.rs:153
-    Note over H: The origin is THREADED through the route functions rather than stored in a thread_local (P2-06) nostr-bbs-auth-worker/src/lib.rs:192
-    Note over H: RESOLVED dual CORS builder: one cors_headers, imported by the worker nostr-bbs-auth-worker/src/lib.rs:38, emits NO Allow-Origin when EXPECTED_ORIGIN is unset or blank nostr-bbs-auth-worker/src/http.rs:19-30 - no example.com fallback
-    Note over S: About 23 CREATE TABLE and CREATE INDEX statements run per request, uncoordinated with the relay's once-per-isolate bootstrap nostr-bbs-relay-worker/src/lib.rs:224-228 - correct, they target different D1s.<br/>DOC-DRIFT: the call's comment says cold start nostr-bbs-auth-worker/src/lib.rs:160, and the closing note names the relay's ensure_tables_exist schema.rs:217-221, which is ensure_schema nostr-bbs-relay-worker/src/lib.rs:1059
+    Note over F: INVARIANT: no error ever leaks to the workers-rs framework - a leaked Debug string is not valid JSON. Unhandled errors become a 500 JSON body nostr-bbs-auth-worker/src/lib.rs:154
+    Note over H: The origin is THREADED through the route functions rather than stored in a thread_local (P2-06) nostr-bbs-auth-worker/src/lib.rs:187
+    Note over H: RESOLVED dual CORS builder: one cors_headers, imported by the worker nostr-bbs-auth-worker/src/lib.rs:39, emits NO Allow-Origin when EXPECTED_ORIGIN is unset or blank nostr-bbs-auth-worker/src/http.rs:19-30 - no example.com fallback
+    Note over S: Since e546976 the CREATE statements go as one batch nostr-bbs-auth-worker/src/schema.rs:183 and the column additions are probed first nostr-bbs-auth-worker/src/schema.rs:186-206.<br/>The relay instead gates its pass on a per-deploy schema fingerprint nostr-bbs-relay-worker/src/lib.rs:221-235 - correct, they target different D1s
 ```
 
 ## NF-02.2 Route table — public, sprint-API and legacy tiers
@@ -121,7 +122,7 @@ flowchart TB
     N3["GAP: GET /api/moderation/reports nostr-bbs-auth-worker/src/lib.rs:631 reads nip1984_reports nostr-bbs-auth-worker/src/moderation.rs:651, which no code writes.<br/>Its comment says the relay populates it nostr-bbs-auth-worker/src/moderation.rs:631-632; the relay stores kind-1984 in its OWN reports table, in the other D1<br/>nostr-bbs-relay-worker/src/moderation.rs:75"]
 ```
 
-**Invariant:** `SESSIONS` (the rate limiter's `rl:{ip}:{bucket}` keys) and `KV` (the admin pubkey cache) bind the same KV namespace id, so the admin cache key must never start with `rl:` (`../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/admins.rs:347`, `../nostr-rust-forum/crates/nostr-bbs-auth-worker/wrangler.toml:22-25`).
+**Invariant:** `SESSIONS` (the rate limiter's `rl:{ip}:{bucket}` keys) and `KV` (the admin pubkey cache) bind the same KV namespace id, so the admin cache key must never start with `rl:` (`../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/admins.rs:407`, `../nostr-rust-forum/crates/nostr-bbs-auth-worker/wrangler.toml:22-25`).
 
 **Open:** the rationale-check route and its flag `JEV_RATIONALE_CHECK` are off in the library but ON in the committed auth template, `JEV_RATIONALE_CHECK = "1"` (`../nostr-rust-forum/crates/nostr-bbs-auth-worker/wrangler.toml:53`; flag name `../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/rationale_check.rs:36`); the check is advisory and, since the 2026-10-30 pin, cloud by default: locality is the operator's own `JEV_RATIONALE_CHECK_LOCAL_ONLY` switch (`../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/rationale_check.rs:38`, read at `../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/rationale_check.rs:303`), default off, so the proxy or TypeSafe with `TYPESAFE_API_KEY` may answer; setting it to `1` makes the route report unavailable until a deployment supplies a sovereign endpoint (`../nostr-rust-forum/crates/nostr-bbs-auth-worker/wrangler.toml:54-58`).
 
@@ -190,7 +191,7 @@ sequenceDiagram
     Note over LO: Equal response shape does not close the separate public lookup route<br/>or the empty-secret fallback condition webauthn.rs:78 webauthn.rs:1485
 ```
 
-[The passkey contract review](../../estate-review/2026-11-01-forum-passkey-contracts.md) qualifies NF-02.3/4: at its stamp both clients omitted the required registration header and the issued and stored salts differed; both are repaired at 6064622 (both clients sign register/verify with NIP-98, `../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/passkey.rs:182`, `../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/passkey.rs:356`, and the stored salt is the issued one, `../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:1077`); lookup remains public, and challenge reads are separate from unconditional consumption. NF-23 records the probes and parser limits. These worker sequences show handler order, not a successfully completed client ceremony.
+[The passkey contract review](../../estate-review/2026-11-01-forum-passkey-contracts.md) qualifies NF-02.3/4: at its stamp both clients omitted the required registration header and the issued and stored salts differed; both are repaired at 6064622 (register/verify is signed with NIP-98; since ADR-2036 both clients share client-core's ceremony, `../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/passkey.rs:182`, called from the shared auth store, `../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/mod.rs:338`, and the stored salt is the issued one, `../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:1077`); lookup remains public, and challenge reads are separate from unconditional consumption. NF-23 records the probes and parser limits. These worker sequences show handler order, not a successfully completed client ceremony.
 
 ## NF-02.5 NIP-98 gate and the single-use replay store
 
@@ -199,13 +200,13 @@ sequenceDiagram
     autonumber
     participant H as Route handler
     participant A as auth::verify_nip98_replay<br/>nostr-bbs-auth-worker/src/auth.rs:15
-    participant RLC as nostr_bbs_rate_limit::verify_nip98<br/>nostr-bbs-rate-limit/src/replay.rs:148, re-exported nostr-bbs-rate-limit/src/lib.rs:21
+    participant RLC as nostr_bbs_rate_limit::verify_nip98<br/>nostr-bbs-rate-limit/src/replay.rs:148, re-exported nostr-bbs-rate-limit/src/lib.rs:26-27
     participant D1 as nostr-bbs-auth D1 (binding DB)
 
     H->>A: header, canonical URL, method, body bytes
     A->>RLC: delegate with REPLAY_DB = "DB" nostr-bbs-auth-worker/src/auth.rs:11
-    RLC->>RLC: core verify_token_full - Schnorr, URL, method, payload hash, created_at window - BEFORE any replay write nostr-bbs-core/src/nip98.rs:576
-    RLC->>D1: then seen_or_record, an atomic INSERT OR IGNORE on the replay row nostr-bbs-core/src/nip98.rs:585 nostr-bbs-rate-limit/src/replay.rs:13
+    RLC->>RLC: core verify_token_full - Schnorr, URL, method, payload hash, created_at window,<br/>64 lower-case hex pubkey nostr-bbs-core/src/nip98.rs:453 - BEFORE any replay write nostr-bbs-core/src/nip98.rs:580
+    RLC->>D1: then seen_or_record, an atomic INSERT OR IGNORE on the replay row nostr-bbs-core/src/nip98.rs:589 nostr-bbs-rate-limit/src/replay.rs:13
     alt row already present
         D1-->>H: replay rejected
     end
@@ -213,11 +214,11 @@ sequenceDiagram
 
     Note over A: INVARIANT: every worker binds its replay store to the SAME database (nostr-bbs-auth) so cross-worker replay is detected nostr-bbs-auth-worker/src/auth.rs:9-11 - the auth template's DB id nostr-bbs-auth-worker/wrangler.toml:11 is the id the relay, pod and search templates give REPLAY_DB - see NF-08.4
     Note over D1: OPEN: RESOLVED at nostr-rust-forum 6064622 - when D1 returns no write metadata the store returns an error, so the replay check fails closed on that path nostr-bbs-rate-limit/src/replay.rs:40-43 nostr-bbs-rate-limit/src/replay.rs:47-55
-    Note over H: canonical_url composes the ACTUAL origin with the path so a workers.dev token verifies against a custom-domain deployment nostr-bbs-auth-worker/src/lib.rs:314
+    Note over H: canonical_url composes the ACTUAL origin with the path so a workers.dev token verifies against a custom-domain deployment nostr-bbs-auth-worker/src/lib.rs:310
     Note over RLC: EXTERNAL: agentbox terminates NIP-98 at its own proxy with an independent single-use cache - see AB-10
 ```
 
-**Open:** RESOLVED at nostr-rust-forum 6064622 — the D1 replay store no longer answers first-seen when D1 returns no write metadata: absent metadata is an error (`../nostr-rust-forum/crates/nostr-bbs-rate-limit/src/replay.rs:40-43`) and so is an omitted changed-row count (`../nostr-rust-forum/crates/nostr-bbs-rate-limit/src/replay.rs:47-55`), which the verifier surfaces as a replay-backend error rather than a pass (`../nostr-rust-forum/crates/nostr-bbs-core/src/nip98.rs:585-588`; the trait contract is `true` on first observation, `../nostr-rust-forum/crates/nostr-bbs-core/src/nip98.rs:94-96`). The full signature, URL, method, payload and freshness check still runs first (`../nostr-rust-forum/crates/nostr-bbs-core/src/nip98.rs:576`).
+**Open:** RESOLVED at nostr-rust-forum 6064622 — the D1 replay store no longer answers first-seen when D1 returns no write metadata: absent metadata is an error (`../nostr-rust-forum/crates/nostr-bbs-rate-limit/src/replay.rs:40-43`) and so is an omitted changed-row count (`../nostr-rust-forum/crates/nostr-bbs-rate-limit/src/replay.rs:47-55`), which the verifier surfaces as a replay-backend error rather than a pass (`../nostr-rust-forum/crates/nostr-bbs-core/src/nip98.rs:589-592`; the trait contract is `true` on first observation, `../nostr-rust-forum/crates/nostr-bbs-core/src/nip98.rs:94-96`). The full signature, URL, method, payload and freshness check still runs first (`../nostr-rust-forum/crates/nostr-bbs-core/src/nip98.rs:580`).
 
 ## NF-02.6 The two gates every sprint handler chooses between
 
@@ -229,12 +230,12 @@ flowchart LR
 
     RA --> ISA
     ADMINONLY["Admin-only: mod actions nostr-bbs-auth-worker/src/moderation.rs:197 | wot status wot.rs:128 | welcome config welcome.rs:148<br/>| admins add admins.rs:136 | governance register governance_api.rs:362 | provision governance_api.rs:441<br/>| roles grant governance_api.rs:670 | admin registrations username.rs:689<br/>| reviewer telemetry governance_api.rs:1407"]
-    AUTHED["Authed-only: mod report nostr-bbs-auth-worker/src/moderation.rs:304 | invite create invites.rs:292 | redeem invites.rs:578<br/>| devices register devices.rs:376 | list devices.rs:467 | revoke devices.rs:503<br/>| username claim username.rs:568 | governance cases governance_api.rs:561 | decisions governance_api.rs:626<br/>| receipt application governance_api.rs:1130 - authed, then authorised by ROLE inside the handler"]
+    AUTHED["Authed-only: mod report nostr-bbs-auth-worker/src/moderation.rs:304 | invite create invites.rs:265 | redeem invites.rs:553<br/>| devices register devices.rs:376 | list devices.rs:467 | revoke devices.rs:503<br/>| username claim username.rs:568 | governance cases governance_api.rs:561 | decisions governance_api.rs:626<br/>| receipt application governance_api.rs:1130 - authed, then authorised by ROLE inside the handler"]
 
     RA --> ADMINONLY
     RU --> AUTHED
 
-    N1["INVARIANT device ownership: the owner is ALWAYS the NIP-98 author, never a body field -<br/>no owner leaks through devices.rs:656, gate note nostr-bbs-auth-worker/src/lib.rs:594-596"]
+    N1["INVARIANT device ownership: the owner is ALWAYS the NIP-98 author, never a body field -<br/>no owner leaks through devices.rs:656, gate note nostr-bbs-auth-worker/src/lib.rs:595-597"]
     N2["wot status is admin-gated (wot.rs:128) even though it reads as a self-status endpoint -<br/>a member cannot query their own WoT standing through this API"]
     N3["EXTERNAL: the same admin identity is enforced independently at relay ingress - see NF-03 and NF-08.7"]
 ```
@@ -253,9 +254,9 @@ flowchart TB
     D["Conditional upsert of relay D1 registry row<br/>another owner or a revoked row is refused with 409"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/devices.rs:526
     E["Owner-scoped revoke sets revoked to 1"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:2153
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:2598
     F["AUTH stores raw public key<br/>does not consult device registry"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:3782
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:5000
     G["Read/write scope resolves owner later<br/>through a 60-second cache"]
     A --> B --> C --> D --> E
     F --> G
@@ -270,25 +271,31 @@ flowchart TB
 sequenceDiagram
     autonumber
     participant I as Inviter (authed)
-    participant IC as invites::handle_create<br/>nostr-bbs-auth-worker/src/invites.rs:285
+    participant IC as invites::handle_create<br/>nostr-bbs-auth-worker/src/invites.rs:258
     participant N as New user
-    participant IR as invites::handle_redeem<br/>nostr-bbs-auth-worker/src/invites.rs:566
+    participant IR as invites::handle_redeem<br/>nostr-bbs-auth-worker/src/invites.rs:541
     participant UC as username::claim<br/>nostr-bbs-auth-worker/src/username.rs:210
-    participant AD as auth D1 members / username_reservations
+    participant AD as auth D1 members / invitations / username_reservations
     participant RD as relay D1 whitelist
 
-    I->>IC: POST /api/invites/create
-    IC->>AD: invitations row schema.rs:104
-    N->>IR: POST /api/invites/{code}/redeem
-    IR->>AD: invitation_redemptions invites.rs:662 schema.rs:117 + members row invites.rs:672 schema.rs:97
-    IR->>RD: zone invite only - grant_zone_cohorts on the relay whitelist invites.rs:223 invites.rs:238 invites.rs:263
+    I->>IC: POST /api/invites/create, NIP-98 author invites.rs:265, zone-bound invites admin-only invites.rs:284-285
+    IC->>AD: invitations row invites.rs:353, table schema.rs:107
+    N->>IR: POST /api/invites/{code}/redeem, NIP-98 author invites.rs:553
+    IR->>AD: one D1 batch invites.rs:654-663 - reserve a unique attempt in invite_fulfilment only while the invite is open,<br/>unexpired, under max_uses, not the issuer's and not yet redeemed by this key invites.rs:566-569
+    IR->>AD: same batch - uses + 1 invites.rs:570, invitation_redemptions invites.rs:572, members upsert invites.rs:574, status read invites.rs:577
+    alt no redemption row for this key
+        IR-->>N: 409 Invite is fully used invites.rs:669
+    end
+    IR->>RD: zone invite whose fulfilment is incomplete only - grant_zone_cohorts invites.rs:672-673, then complete = 1 invites.rs:676
     N->>UC: POST /api/username/claim
-    UC->>AD: one atomic INSERT into username_reservations username.rs:237, table schema.rs:189
+    UC->>AD: one atomic INSERT into username_reservations username.rs:237, table schema.rs:168
     UC->>RD: whitelist row with the auto-approved cohort set, ON CONFLICT DO NOTHING keeps admin-set cohorts username.rs:307
 
-    Note over UC: INVARIANT one name per pubkey and one pubkey per name: the claim is a single INSERT that relies on UNIQUE(username) and UNIQUE(pubkey) username.rs:231 schema.rs:192, not an upsert
-    Note over IR: INVARIANT ensure-then-merge: the zone grant inserts-or-keeps the whitelist row, then merges cohorts into it, so a concurrent username claim creating the same row cannot drop the grant invites.rs:208-218
-    Note over IC: consume_for_registration is the registration-time bypass of the WoT gate invites.rs:809
+    Note over UC: INVARIANT one name per pubkey and one pubkey per name: the claim is a single INSERT that relies on the username key and UNIQUE(pubkey) username.rs:231 schema.rs:169-171, not an upsert
+    Note over IR: INVARIANT ensure-then-merge in one batch: INSERT the whitelist row or DO NOTHING, then merge cohorts in SQL, so a concurrent username claim cannot drop the grant invites.rs:215-232 invites.rs:236
+    Note over IR: INVARIANT the cross-database grant is retried only while complete = 0, so a completed or legacy redemption never re-grants after a removal invites.rs:670-672
+    Note over IC: consume_for_registration, the registration-time bypass of the WoT gate, now runs this same redeem path invites.rs:791-802
+    Note over IC: GET /api/invites/receipts - admin only, the caller's own completed zone redemptions, no codes or key material invites.rs:589-603
     Note over UC: The granted cohort set is config-driven, not hardcoded - see NF-08.3
 ```
 
@@ -316,7 +323,7 @@ sequenceDiagram
     RD-->>C: 409 when another consumer won the race governance_api.rs:1232
     C->>RV: GET /api/governance/reviewers - ADMIN only governance_api.rs:1407
 
-    Note over H: INVARIANT the case owner is matched case-insensitively, so a mixed-case NIP-98 pubkey still resolves to the owner it belongs to governance_api.rs:1181 governance_api.rs:1189
+    Note over H: INVARIANT the case owner is matched case-insensitively governance_api.rs:1181 governance_api.rs:1189 - defence in depth now that core NIP-98 refuses any pubkey not spelt in lower-case hex nip98.rs:453
     Note over H: INVARIANT the stage write is a compare-and-swap - two consumers racing the same receipt cannot both win, the loser sees a 409 governance_api.rs:1202-1204
     Note over RV: Reviewer telemetry measures the humans, not only the agents, and is admin-gated where the case and decision reads are member-visible governance_api.rs:1407
 ```
@@ -327,7 +334,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TB
-    GATE["RECIPIENT_KEYS_ENABLED exactly true, else 404 before any D1 work<br/>recipient_keys.rs:16-18, template default false nostr-bbs-auth-worker/wrangler.toml:70"]
+    GATE["RECIPIENT_KEYS_ENABLED exactly true, else 404 before any D1 work<br/>recipient_keys.rs:16-18, template default false nostr-bbs-auth-worker/wrangler.toml:76"]
     REG["POST register - NIP-98 owner recipient_keys.rs:600<br/>role inbox only recipient_keys.rs:296, key differs from identity recipient_keys.rs:304"]
     AUTHZ["authorization, kind 27237, signed by the MEMBER, k tag names the inbox key,<br/>exp within 300 s recipient_keys.rs:201-220"]
     POSS["possession, kind 27238, signed by the INBOX key, owner tag names the member<br/>recipient_keys.rs:235-254"]
@@ -353,7 +360,7 @@ Phase 2 of the interop upgrade, merged to main at a80c572 and inactive while the
 
 ```mermaid
 flowchart TB
-    ROUTE["GET /api/moderation/reports<br/>nostr-bbs-auth-worker/src/lib.rs:631"]
+    ROUTE["GET /api/moderation/reports<br/>nostr-bbs-auth-worker/src/lib.rs:632"]
     GATE["handle_nip1984_reports requires an admin NIP-98 caller<br/>nostr-bbs-auth-worker/src/moderation.rs:671"]
     BIND["RELAY_DB binding, the relay worker's D1<br/>nostr-bbs-auth-worker/wrangler.toml:18<br/>nostr-bbs-auth-worker/src/moderation.rs:675"]
     SQL["SELECT FROM reports ORDER BY created_at DESC LIMIT 50<br/>nostr-bbs-auth-worker/src/moderation.rs:632"]
@@ -361,7 +368,7 @@ flowchart TB
     SHAPE["rows rendered in the NIP-56 event shape, plus reason and status fields<br/>nostr-bbs-auth-worker/src/moderation.rs:689"]
     ROUTE --> GATE --> BIND --> SQL --> SHAPE
     WRITE -.-> SQL
-    N["INVARIANT: the auth worker no longer creates nip1984_reports, which nothing wrote;<br/>the bootstrap leaves only a comment pointing at the relay table<br/>nostr-bbs-auth-worker/src/schema.rs:46"]
+    N["INVARIANT: the auth worker no longer creates nip1984_reports, which nothing wrote;<br/>the bootstrap leaves only a comment pointing at the relay table<br/>nostr-bbs-auth-worker/src/schema.rs:53"]
     SQL -.-> N
 ```
 

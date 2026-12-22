@@ -30,6 +30,7 @@ on:
       - 'presentation/the-coordination-collapse.md'
       - 'presentation/google-analysis.md'
       - 'scripts/drift-counter/**'
+      - 'tests/gates/drift-counter.test.sh'
       - '.github/workflows/drift-counter.yml'
   workflow_dispatch: {}
 
@@ -43,24 +44,11 @@ jobs:
       - name: Check out the canon (VisionFlow)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
-      # The counter reads its count sources from agentbox: the skill manifest
-      # (scripts/skill-count-check.js, invoked) and the ontology-bridge.js TOOLS
-      # registry length. agentbox is a sibling repository, not a submodule here,
-      # so it is checked out beside the canon and pointed at by DRIFT_AGENTBOX_DIR.
-      #
-      # PINNED. Unpinned, this step fetched whatever agentbox HEAD existed at run
-      # time, so the same canon commit could pass one day and fail the next with
-      # no canon change — the gate measured the sibling's motion, not the canon's
-      # drift. `ref` MUST equal scripts/drift-counter/allowlist.json .source_pin
-      # .revision; the counter verifies this and fails on mismatch. Moving the
-      # truth is therefore a reviewed two-line diff, not a silent Tuesday.
-      - name: Check out agentbox (count sources, pinned)
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          repository: DreamLab-AI/agentbox
-          ref: b859b37d2ffb74c08cfbb9aa9ad7e1cc61d6b188
-          path: _agentbox
-
+      # The skills and mcp-ontology-tools axes were read from a pinned agentbox
+      # checkout. Agentbox was retired and made private on 19 December 2026, so
+      # that checkout fails; the truth at the pin cannot change and is recorded
+      # in scripts/drift-counter/allowlist.json (source_pin.frozen_truth). The
+      # counter enforces against that record, so no sibling checkout is needed.
       - name: Install Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -70,11 +58,7 @@ jobs:
       # drives an intentional mismatch, a moved policed site and a pin mismatch
       # through the counter and asserts each one goes red.
       - name: Prove the counter detects an intentional mismatch
-        env:
-          DRIFT_AGENTBOX_DIR: ${{ github.workspace }}/_agentbox
         run: bash tests/gates/drift-counter.test.sh
 
       - name: Run the drift counter
-        env:
-          DRIFT_AGENTBOX_DIR: ${{ github.workspace }}/_agentbox
         run: node scripts/drift-counter/drift-counter.mjs

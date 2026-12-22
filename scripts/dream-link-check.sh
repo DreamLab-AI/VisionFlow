@@ -40,7 +40,9 @@
 # host is read from dist/CNAME and stripped to a dist-relative path. Genuinely
 # off-site URLs are skipped, exactly as they are for href/src.
 set -uo pipefail
-cd "$(dirname "$0")/../website/dist" 2>/dev/null || { echo "NO-DIST (run build first)"; exit 0; }
+# No built site is not a site with no broken links: say so and fail (it used to
+# exit 0 here, so a run on its own passed with nothing checked).
+cd "$(dirname "$0")/../website/dist" 2>/dev/null || { echo "NO-DIST (run build first)"; echo LINK-INTEGRITY-FAIL; exit 1; }
 
 site_host=$(tr -d '[:space:]' < CNAME 2>/dev/null) || site_host=''
 
@@ -61,9 +63,13 @@ resolve_ref() {
   esac
 }
 
-miss=0; checked=0; anchors=0; dangling=0; hostrefs=0; drift=0
+miss=0; checked=0; anchors=0; dangling=0; hostrefs=0; drift=0; pages=0; unread=0
 while IFS= read -r f; do
   d=$(dirname "$f")
+  # Every grep below discards errors, so an unreadable page would contribute
+  # no refs and pass; count it as a failure instead.
+  if [ ! -r "$f" ]; then echo "UNREADABLE: $f"; unread=$((unread+1)); continue; fi
+  pages=$((pages+1))
 
   # 1. href/src
   for ref in $(grep -oE '(src|href)="[^"#:]+"' "$f" 2>/dev/null | sed -E 's/.*="([^"]+)".*/\1/' | grep -vE '^(https?:|//|mailto:|data:)'); do
@@ -146,10 +152,12 @@ while IFS= read -r f; do
     done
   fi
 done < <(find . -name '*.html')
+echo "pages-checked: $pages  unreadable: $unread"
+[ "$pages" -gt 0 ] || echo "NO-PAGES: dist/ holds no readable HTML page, so nothing was checked"
 echo "internal-refs-checked: $checked  missing: $miss"
 echo "anchors-checked: $anchors  dangling: $dangling"
 echo "cname-host-refs: $hostrefs  drift: $drift"
-if [ "$miss" -eq 0 ] && [ "$dangling" -eq 0 ] && [ "$drift" -eq 0 ]; then
+if [ "$pages" -gt 0 ] && [ "$unread" -eq 0 ] && [ "$miss" -eq 0 ] && [ "$dangling" -eq 0 ] && [ "$drift" -eq 0 ]; then
   echo LINK-INTEGRITY-OK
 else
   echo LINK-INTEGRITY-FAIL

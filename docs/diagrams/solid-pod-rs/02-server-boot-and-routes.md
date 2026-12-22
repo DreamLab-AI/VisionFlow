@@ -25,6 +25,7 @@ sources:
   - ../solid-pod-rs/crates/solid-pod-rs-server/src/remotestorage.rs
   - ../solid-pod-rs/crates/solid-pod-rs-server/src/activitypub.rs
 verified_commit: d7a04bcd854729a0e8722ed2e56a89f5ac374fea
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/solid-pod-rs`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## SP-02.1 Process entry point — CLI to listening socket

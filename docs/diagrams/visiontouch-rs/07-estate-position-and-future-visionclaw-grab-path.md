@@ -20,6 +20,7 @@ sources:
   - ../project/xr-client/rust/src/selection.rs
   - ../project/src/handlers/socket_flow_handler/message_routing.rs
 verified_commit: {visiontouch-rs: a9e52b6154b44fb7afc158230c4ec26d4213c015, visionflow: a4a6c20c34c0e298bc4a6725e71e58e00685f64c, visionclaw: 2e7ecc2e731ed475982176d522877d9c89e3ff51}
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/visiontouch-rs`, is not available in this workspace; on GitHub it is private, not archived and not renamed (last push 11 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## For developers

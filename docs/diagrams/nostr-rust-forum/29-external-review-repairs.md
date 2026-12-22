@@ -12,14 +12,15 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/invites.rs
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/passkey.rs
   - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/passkey.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/passkey.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/trust_sweep.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/agent_disclosure.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/push.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/utils/push.rs
   - ../nostr-rust-forum/crates/nostr-bbs-pod-worker/src/lib.rs
   - ../nostr-rust-forum/crates/nostr-bbs-pod-worker/src/acl.rs
   - ../nostr-rust-forum/crates/nostr-bbs-rate-limit/src/replay.rs
-verified_commit: {nostr-rust-forum: de31aaa6e6c6b672cc310a2659cf33fd4887602c}
+verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
 ---
 
 ## For developers
@@ -31,6 +32,7 @@ This scoped successor records source repairs for selected findings in NF-18, NF-
 Registration now keeps the original identity input and proves the registering identity. Demotion uses one dynamic authority, revoked devices cannot silently re-enrol, and concurrent notifications retain work owed. Deployment still needs database bindings and schema reconciliation; old mismatched passkeys need authenticated recovery or re-enrolment.
 
 ## NF-29.1 Registration keeps the issued salt and proves the derived identity
+> **Superseded** by NF-29.5 at 9b551c1 (frozen at de31aaa).
 
 ```mermaid
 flowchart TB
@@ -63,11 +65,11 @@ flowchart TB
     B["Integer wire fields; invalid database numbers refuse serialisation"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/admin.rs:53
     C["Dynamic admin authority reads relay whitelist; static bootstrap authority remains explicit"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-pod-worker/src/lib.rs:2016
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-pod-worker/src/lib.rs:3639
     D["Pod administration also uses RELAY_DB"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/invites.rs:263
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/invites.rs:236
     E["Invite cohorts union in one SQL update"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/invites.rs:712
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/invites.rs:694
     F["Revoke resolves unique invitation id or code"]
     A --> B
     C --> D
@@ -84,17 +86,19 @@ flowchart TB
     A["Drain compares counters, token hash and bump sequence; retry races, then 503"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:700
     B["Delivery records the sequence captured before send; later bumps remain owed"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/push.rs:314
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/utils/push.rs:314
     C["Page stores teardown credentials alongside worker storage"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/trust_sweep.rs:562
     D["Capped or aborted sweep persists stable cursor"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/trust_sweep.rs:569
     E["Completion clears cursor for next full cycle"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/agent_disclosure.rs:88
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/agent_disclosure.rs:96
     F["Configured ingress disclosure has registered false; durable registry row wins"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/agent_disclosure.rs:81
+    G["Only agent or copy ingress roles are disclosed;<br/>a primary inbox is a person and never badged"]
+    F --- G
     A --- B --- C
     D --> E
-    F
 ```
 
 The push drain/bump/logout source findings and NF-24 bounded-prefix starvation are repaired. Disclosure is additive: consumers deciding whether provisioning is complete must require `registered === true`; a configured ingress row alone is insufficient. No registry identity was provisioned by this repair.
@@ -107,9 +111,9 @@ At the first repair revision, 7852fe8, 1,120 native tests passed across auth, BB
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-pod-worker/src/acl.rs:40
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-pod-worker/src/acl.rs:48
     A["Shared classifier plus kit 64 KiB policy cap"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-pod-worker/src/acl.rs:314
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-pod-worker/src/acl.rs:327
     B["R2 and KV reads: only absent policy ascends; invalid or unavailable settles deny"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-rate-limit/src/replay.rs:88
     C["D1 adapter implements shared ReplayStore; duplicate nonce returns Replayed"]
@@ -124,3 +128,23 @@ flowchart TB
 The a3812b8 delta adds shared Solid alpha.19 adoption. The first three panels' sources are byte-identical to their 7852fe8 evidence revision. Cargo resolves alpha.19 from the registry with a checksum; no workspace patch remains. Production SQL fixtures prove that a duplicate nonce cannot refresh its expiry and unknown write metadata is not first-seen success. Classifier fixtures prove invalid-child terminal denial and absent-child inheritance.
 
 Final adoption gates pass 1,123 native library tests, existing integration/doc tests, four workers' native all-target Clippy and WASM library Clippy with warnings denied, plus both client WASM builds. The repaired nonce module and pod were retested after recovery from a local disk-space failure. NF-19 signer retention, sealed-history migration, NIP-171 owner ceremonies, remaining cache/transport findings and live rollout are not closed here.
+
+## NF-29.5 One shared client registers, keeping the issued salt and proving the derived identity
+
+```mermaid
+flowchart TB
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:783
+    A["Options generates salt A"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:814
+    B["Persist A against registration challenge"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/passkey.rs:181
+    C["Shared client-core register_passkey signs<br/>the verify POST with the derived identity"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:719
+    E["Verify requires matching live account challenge and stored A"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:1081
+    F["Conditional credential insert stores A; batch consumes challenge and salt"]
+    A --> B --> E --> F
+    C --> E
+```
+
+At 9b551c1 the BBS client's own passkey module is gone (ADR-2036): registration exists once, in `nostr-bbs-client-core`, and the BBS client only signs in through it (NF-23.9). The worker side is byte-identical to the NF-29.1 revision. Old credential salts are still not rewritten.

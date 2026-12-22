@@ -18,7 +18,7 @@ sources:
   - ../dreamlab-ai-website/forum-config/dreamlab.toml
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/agent_disclosure.rs
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/governance_api.rs
-verified_commit: {dreamlab-ai-website: f934e26f949f3b95171544ec8ec5bcfd7679f593, nostr-rust-forum: 6064622dbb1a7cc1ba2d072109f9e3e8a96157df}
+verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
 ---
 
 ## For developers
@@ -37,24 +37,24 @@ The monitor can summarise received enquiry copies without joining private forum 
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/agent_disclosure.rs:105
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/agent_disclosure.rs:109
     A["Read active registry rows"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/agent_disclosure.rs:70
-    A --> B["Merge configured ingress identities<br/>that name an authorising principal"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/agent_disclosure.rs:78
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/agent_disclosure.rs:81
+    A --> B["Merge configured agent and copy ingress identities<br/>that name an authorising principal, never a primary inbox"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/agent_disclosure.rs:86
     B --> C["Active registry row wins for same key and is marked registered<br/>otherwise configuration fills the gap, marked not registered"]
     %% Source: ../dreamlab-ai-website/scripts/lib/website-info.mjs:83
     C --> D["Website classifier separates listed from registered<br/>registered is true only for a registry row"]
     %% Source: ../dreamlab-ai-website/scripts/seed/provision-website-info.mjs:97
     D --> E["DRIFT: RESOLVED at dreamlab-ai-website f934e26<br/>provisioner skips registration only when a registry row exists"]
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:233
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:235
     D --> F["DRIFT: RESOLVED at dreamlab-ai-website f934e26<br/>watcher reads the registered flag, so a missing registry row is a problem"]
 ```
 
-**What it shows:** Public naming still survives a missing database row, but the relay now marks it `registered: false` and both consumers require `registered: true`.
+**What it shows:** Public naming still survives a missing database row, but the relay now marks it `registered: false` and both consumers require `registered: true`. Only `agent` and `copy` ingress entries are merged, so a `primary` inbox is never disclosed (`agent_disclosure.rs:69-75`).
 **Why it is this way:** ADR-2011 adopted configuration-backed ingress, and the earlier registry-presence check was repaired by adding the registered flag to the shared response.
 
-## DW-09.2 Provisioning privilege guard versus nightly health
+## DW-09.2 Provisioning privilege guard and nightly health
 
 ```mermaid
 flowchart TB
@@ -64,35 +64,35 @@ flowchart TB
     A --> B["Require admission and reject<br/>admin flag or nonempty cohort array"]
     %% Source: ../dreamlab-ai-website/scripts/seed/provision-website-info.mjs:115
     B --> C["Repeat privilege check after adoption"]
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:239
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:241
     D["Nightly checks admin, agent and monitor<br/>through checkWhitelist"]
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:245
-    D --> E["Require effective ingress declaration<br/>do not call privilegeProblem"]
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:249
+    D --> E["Monitor only: same privilegeProblem predicate<br/>so a privileged monitor is reported"]
     %% Source: ../dreamlab-ai-website/scripts/lib/website-info.mjs:120
-    E --> F["DEBT: privileged monitor can pass<br/>nightly admission health"]
+    E --> F["Then each key must be an effective<br/>ingress recipient, not merely whitelisted"]
 ```
 
-**What it shows:** The setup guard and recurring health predicate are different. A healthy nightly receipt does not certify the monitor's lack of privilege.
-**Why it is this way:** ADR-2011 requires a labelled identity with no cohorts or admin rights; the current watcher verifies routing admission rather than that full invariant.
+**What it shows:** The setup guard and the recurring health check now share one privilege predicate for the monitor, and the nightly receipt additionally proves the ingress declaration is effective. Admin and agent keys are checked for admission only.
+**Why it is this way:** ADR-2011 requires a labelled identity with no cohorts or admin rights; DW-11.2 records the repair that added the monitor privilege check to the watcher.
 
 ## DW-09.3 Enquiry copies and the scope of the probe
 
 ```mermaid
 flowchart TB
-    %% Source: ../dreamlab-ai-website/src/lib/nostr.ts:342
+    %% Source: ../dreamlab-ai-website/src/lib/nostr.ts:347
     A["Primary submission accepted by relay"]
-    %% Source: ../dreamlab-ai-website/src/lib/nostr.ts:352
+    %% Source: ../dreamlab-ai-website/src/lib/nostr.ts:361
     A --> B["Best-effort separate monitor wrap<br/>missing/equal key is a no-op"]
-    %% Source: ../dreamlab-ai-website/src/lib/nostr.ts:363
+    %% Source: ../dreamlab-ai-website/src/lib/nostr.ts:365
     B --> C["Copy failure does not change<br/>visitor-facing primary result"]
     %% Source: ../dreamlab-ai-website/scripts/seo-watch/crontab:17
     D["07:15 UTC watcher, flock<br/>300-second timeout"]
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:299
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:301
     D --> E["Publish synthetic wrap to monitor<br/>also performed in dry-run mode"]
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:316
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:187
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:318
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:189
     E --> F["Read monitor inbox and verify<br/>seal signature and rumor author binding"]
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:255
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:257
     D --> G["Bundle substring checks for keys<br/>are not a browser form-submission test"]
 ```
 
@@ -103,20 +103,20 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:49
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:137
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:51
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:139
     A["Three-day window<br/>500 wraps per page, at most ten pages"]
     %% Source: ../dreamlab-ai-website/scripts/lib/digest.mjs:81
     A --> B["DEBT: next cursor is oldest second minus one<br/>unseen ties at the boundary can be skipped"]
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:334
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:336
     B --> C["Mark only probe wraps seen at classification<br/>other IDs wait for the digest"]
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:200
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:202
     C --> D["DEBT: any content containing probe phrase<br/>is omitted as a synthetic probe"]
     %% Source: ../dreamlab-ai-website/scripts/lib/digest.mjs:25
     C --> E["Sanitised digest itemises first 25<br/>remaining count is a summary line"]
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:377
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:379
     E --> F["Relay acknowledgement permits state save<br/>rejected digest leaves seen state unsaved"]
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:387
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:389
     F --> G["DEBT: RESOLVED at dreamlab-ai-website f934e26<br/>only itemised IDs are marked seen, the rest roll into the next digest"]
 ```
 
@@ -127,21 +127,23 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:214
-    A["Decrypted enquiry text<br/>up to 1500 characters for topic annotation"]
-    %% Source: ../dreamlab-ai-website/scripts/lib/enquiry-topic.mjs:86
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:216
+    A["Decrypted enquiry text<br/>up to 1500 characters, request state for annotation"]
+    %% Source: ../dreamlab-ai-website/scripts/lib/jev.mjs:34
     A --> B["Optional DREAMLAB_JEV switch<br/>off by default"]
-    %% Source: ../dreamlab-ai-website/scripts/lib/enquiry-topic.mjs:30
-    B --> C["Local-only restriction applies only<br/>when TOPIC_LOCAL_ONLY is set to 1"]
-    %% Source: ../dreamlab-ai-website/scripts/lib/jev.mjs:38
-    C --> D["Explicit endpoint, then configured proxy"]
-    %% Source: ../dreamlab-ai-website/scripts/lib/jev.mjs:59
-    D --> E["Otherwise vendor endpoint with API key<br/>plaintext enquiry is request state"]
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:369
+    %% Source: ../dreamlab-ai-website/scripts/lib/enquiry-topic.mjs:120
+    A --> H["Enquiries filed as privacy<br/>are never sent to a model"]
+    %% Source: ../dreamlab-ai-website/scripts/lib/enquiry-topic.mjs:63
+    B --> C["Always local-only: proxy variables stripped<br/>no TOPIC_LOCAL_ONLY switch to widen it"]
+    %% Source: ../dreamlab-ai-website/scripts/lib/jev.mjs:40
+    C --> D["Explicit endpoint needs DREAMLAB_JEV_LOCAL=1<br/>and a loopback or RFC 1918 host"]
+    %% Source: ../dreamlab-ai-website/scripts/lib/jev.mjs:60
+    D --> E["Otherwise no tagging<br/>vendor endpoint is never reached when local-only"]
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:371
     A --> F["Dry-run prints composed digest<br/>including enquiry excerpts"]
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:345
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:347
     A --> G["Normal status retains counts and problems<br/>seen state is not a complete message archive"]
 ```
 
-**What it shows:** Recipient encryption ends where the monitor decrypts. Optional annotation and dry-run output have their own plaintext destinations.
-**Why it is this way:** The topic feature annotates operator mail without changing delivery; its executable default is broader than the module's old local-only header comment.
+**What it shows:** Recipient encryption ends where the monitor decrypts. Optional annotation is confined to a local endpoint and skips privacy requests, while dry-run output has its own plaintext destination.
+**Why it is this way:** The topic feature annotates operator mail without changing delivery; since audit 2026-11-26 C-1 its executable behaviour matches the module's local-only header comment (`enquiry-topic.mjs:18-30`).

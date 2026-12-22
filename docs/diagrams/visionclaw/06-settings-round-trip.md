@@ -36,12 +36,13 @@ sources:
   - ../project/src/handlers/socket_flow_handler/filter_auth.rs
   - ../project/docs/BASELINE-architecture.md
   - ../project/AGENTS.md
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-This topic follows a settings write from the REST route through `OptimizedSettingsActor`, the GPU actors and the SQLite adapter, then out to other sessions as a `settingsUpdated` broadcast. It also covers the API-key store and the generated client types. Physics has a single write path, `apply_physics_patch` (ADR-2140). Every other bucket is a JSON row under one fixed key.
+This topic follows a settings write from the REST route through `OptimizedSettingsActor`, the GPU actors and the SQLite adapter, then out to other sessions as a `settingsUpdated` broadcast. It also covers the API-key store and the generated client types. Physics has a single write path, `apply_physics_patch` (ADR-2140). Every other bucket is a JSON row under one fixed key. Re-read at a33927b16 (local `main`): citations re-anchored (`app_state.rs` gained the ADR-2219 boot guard above the settings actor, the baseline gained two notes elsewhere), nothing drawn here changed.
 
 Three changes since the last stamp. `PUT /api/settings/rendering` now stores a `rendering` row, so lighting and background survive a restart (VC-06.10). A `visual` broadcast also re-reads the visual-bucket paths that sit in no named section. `ProtectedSettingsActor`, its model and both copies are deleted, so `NostrService` is the only API-key store (VC-06.6). Who may write which bucket is decided at the `RbacGate` (VC-03.6). At 4900ec60 the unmounted `settings_handler` module and its dead helpers are deleted, leaving `settings_validation_fix.rs` with only `validate_constraint` (VC-06.8), and an API-key POST patches the key set while the GET reports presence only (VC-06.6).
 
@@ -63,13 +64,13 @@ flowchart TB
     CFG --> AL["GET all settings_routes.rs:2072"]
     CFG --> PR["POST|GET profiles settings_routes.rs:2073-2074<br/>GET|DELETE profiles/{id} :2075-2076"]
     CFG --> U["nested scope /user<br/>GET|PUT /filter settings_routes.rs:2080-2082"]
-    ACT["state.settings_addr : Addr of OptimizedSettingsActor<br/>src/app_state.rs:305, built src/app_state.rs:1071, started :1080"]
+    ACT["state.settings_addr : Addr of OptimizedSettingsActor<br/>src/app_state.rs:305, built src/app_state.rs:1087, started :1096"]
     REPO["settings_repo : web::Data of Arc of SqliteSettingsRepository<br/>injected src/main.rs:1101"]
     P --> ACT
     P --> REPO
     N1["INVARIANT — /api/settings writes require the WriteSettings capability at the RbacGate<br/>src/main.rs:1149-1155. Request-time gate behaviour see VC-03.6"]
     S --- N1
-    N2["DIVERGENCE — the settings hot-reload watcher is DISABLED, src/app_state.rs:1082-1086<br/>reason recorded in code: it was causing database deadlocks"]
+    N2["DIVERGENCE — the settings hot-reload watcher is DISABLED, src/app_state.rs:1098-1102<br/>reason recorded in code: it was causing database deadlocks"]
     ACT --- N2
     N3["OptimizedSettingsActor's wider message surface beyond the round trip shown here — ReloadSettings<br/>(optimized_settings_actor.rs:1182) is the dormant hot-reload handler N2's disabled watcher would<br/>have driven, and nothing sends it; GetSettingByPath/GetSettingsByPaths/SetSettingsByPaths (optimized_settings_actor.rs:812,<br/>:843, :902) give granular per-path read/write alongside the full-snapshot GetSettings/UpdateSettings<br/>used above; WarmCacheMessage (optimized_settings_actor.rs:761) and GetPerformanceMetrics/ClearCaches<br/>(optimized_settings_actor.rs:1154, :1169) handle cache warm-up and introspection"]
     ACT --- N3
@@ -210,7 +211,7 @@ sequenceDiagram
 
 **Open:** `reset_layout` writes the canonical defaults to the GPU actors and to SQLite (`../project/src/settings/api/settings_routes.rs:1973-2013`) but never sends `UpdateSettings` to `OptimizedSettingsActor`. `GET /api/settings/physics` reads SQLite first (`:529-534`), so it shows the reset. The next `apply_physics_patch` merges onto the actor snapshot instead (`:707`, `:726`), and that snapshot still holds the pre-reset values until the process restarts, because nothing sends `ReloadSettings`. On source evidence, the first physics PUT after a reset writes every field it does not name back to its pre-reset value. This needs a runtime check to confirm.
 
-**Tension (risk):** every server settings bucket is written under one constant key with no owner scope: `physics` (`../project/src/settings/api/settings_routes.rs:874-875`), `rendering` (`:1101-1102`), `constraints` (`:989-990`), `node_filter` (`:1227-1228`), `quality_gates` (`:1378-1379`) and `visual` (`:1619-1620`). They land in the global layer, so one viewer's save changes every viewer's settings. BASELINE records this as intended (`../project/docs/BASELINE-architecture.md:364-366`). Only `/api/user/filter` is scoped to its owner (`../project/src/settings/api/settings_routes.rs:1763`, `../project/src/settings/api/settings_routes.rs:1836-1845`).
+**Tension (risk):** every server settings bucket is written under one constant key with no owner scope: `physics` (`../project/src/settings/api/settings_routes.rs:874-875`), `rendering` (`:1101-1102`), `constraints` (`:989-990`), `node_filter` (`:1227-1228`), `quality_gates` (`:1378-1379`) and `visual` (`:1619-1620`). They land in the global layer, so one viewer's save changes every viewer's settings. BASELINE records this as intended (`../project/docs/BASELINE-architecture.md:372-374`). Only `/api/user/filter` is scoped to its owner (`../project/src/settings/api/settings_routes.rs:1763`, `../project/src/settings/api/settings_routes.rs:1836-1845`).
 
 **Drift (code comment vs code):** `CURRENT_OWNER_PUBKEY` is documented as "set by NIP-98 middleware before any handler runs" (`../project/src/adapters/sqlite_settings_repository.rs:119-120`). No middleware sets it. Only `get_all_settings`, the two user-filter handlers and the WebSocket filter save scope it (`../project/src/settings/api/settings_routes.rs:1662`, `../project/src/settings/api/settings_routes.rs:1763`, `../project/src/settings/api/settings_routes.rs:1836`, `../project/src/handlers/socket_flow_handler/filter_auth.rs:382`).
 

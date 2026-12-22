@@ -23,6 +23,8 @@ sources:
   - ../loom/legacy/README.md
   - ../loom/tools/routing-eval/README.md
   - ../loom/docs/research/README.md
+  - ../loom/docs/research/kramabench-ontology-arms/README.md
+  - ../loom/tools/grounded-task/README.md
   - ../loom/docs/research/companion-routing/.gitignore
   - ../loom/docs/research/companion-routing/main.log
   - ../loom/deploy/Dockerfile.dockerignore
@@ -63,7 +65,7 @@ sources:
   - ../loom/.claude/evidence/EXP-attest.evidence.md
   - ../loom/.claude/evidence/EXP-deploy.evidence.md
   - ../loom/.claude/evidence/EXP-embed.evidence.md
-verified_commit: {loom: 355946dd2deacfdef21171d53eafd025887e447e}
+verified_commit: {loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9}
 ---
 
 ## LM-07.1 Dream-cycle evaluators: a /health payload piped into typed checkers
@@ -99,16 +101,17 @@ flowchart TB
 sequenceDiagram
     autonumber
     participant OP as operator
-    participant LB as loom-bench main<br/>loom-bench/src/main.rs:642
+    participant LB as loom-bench main<br/>loom-bench/src/main.rs:631
     participant F as Loom facade
-    OP->>LB: gen, build the stratified question set, loom-bench/src/main.rs:645,133
-    OP->>LB: run, loom-bench/src/main.rs:646
-    LB->>LB: per question a seeded coin decides which arm goes first, loom-bench/src/main.rs:484,490,492
-    LB->>F: arm 3, chat completions with the scaffold injected, loom-bench/src/main.rs:323,330
-    LB->>F: arm 4, the model drives /mcp tools under a call cap, loom-bench/src/main.rs:371,377
+    OP->>LB: gen, build the stratified question set, loom-bench/src/main.rs:634,129
+    OP->>LB: run, loom-bench/src/main.rs:635
+    LB->>LB: per question a seeded coin decides which arm goes first, loom-bench/src/main.rs:473,479,481
+    LB->>F: arm 3, chat completions with the scaffold injected, loom-bench/src/main.rs:319,326
+    LB->>F: arm 4, the model drives /mcp tools under a call cap, loom-bench/src/main.rs:367,373
+    LB->>F: tools listed and called through loom-client, one attempt, 900 s tool timeout, loom-bench/src/main.rs:59,63,64,391,392,439,470
     F-->>LB: answers, tokens, turns, served mode
-    OP->>LB: score, offline over stored run records, loom-bench/src/main.rs:647
-    LB->>LB: recall deltas with naive and clustered intervals, verbatim serves counted, loom-bench/src/main.rs:558,618
+    OP->>LB: score, offline over stored run records, loom-bench/src/main.rs:636
+    LB->>LB: recall deltas with naive and clustered intervals, verbatim serves counted, loom-bench/src/main.rs:547,607
     Note over LB: preregistered 2026-10-13 before the first scored run, 40 questions, not powered, PREREGISTRATION.md:3,4
     Note over LB: prediction stated in advance, injection wins single-turn lookup, tools win multi-turn research, PREREGISTRATION.md:10,11,12
 ```
@@ -117,19 +120,23 @@ sequenceDiagram
 
 ## LM-07.3 The tracked research data surface, directory by directory
 
+> **Superseded** by ET-17.2 at d2312dc (frozen at 7350f79ca6f1).
+
 ```mermaid
 flowchart TB
     subgraph LIVE["code that still runs"]
         BENCHR["crates/loom-bench, P1 pilot"]
         BEST["best-answers: selects gold-recall rows from scored uplift runs<br/>loom-facade/src/bin/best_answers.rs:1,4,5,6"]
-        PAPER["tools/paper: the paper's stdlib Python harness, see LM-07.4 and LM-07.5<br/>../loom/docs/README.md:73"]
+        PAPER["tools/paper: the paper's stdlib Python harness, see LM-07.4 and LM-07.5<br/>../loom/docs/README.md:80"]
+        GT["tools/grounded-task: offline Rust CLI over a private vault, its own workspace,<br/>contract-tested in hosted CI<br/>../loom/tools/grounded-task/README.md:3,4,6<br/>../loom/.github/workflows/rust-contracts.yml:58,59"]
     end
     subgraph FROZEN["frozen evidence"]
         UPL["uplift-results: preprint data, frozen<br/>../loom/bench/LEGACY-PYTHON-NOTE.md:18,19"]
         EVD["docs/research/evidence: raw logs<br/>../loom/bench/LEGACY-PYTHON-NOTE.md:19"]
         PYQ["bench/quality and bench/sweep Python, frozen research artefacts<br/>../loom/bench/LEGACY-PYTHON-NOTE.md:43"]
         RTE["tools/routing-eval: source snapshot of an agentbox crate, not built here<br/>../loom/tools/routing-eval/README.md:3,4,6"]
-        CEV[".claude/evidence: per-expectation executed evidence and the audit, see LM-07.6<br/>../loom/docs/README.md:78,79"]
+        CEV[".claude/evidence: per-expectation executed evidence and the audit, see LM-07.6<br/>../loom/docs/README.md:85,86"]
+        KRB["kramabench-ontology-arms: the 104-task replication with Loom arms, archives<br/>under gitignored uplift-results, on disk until force-added<br/>../loom/docs/research/kramabench-ontology-arms/README.md:1,3,4,20,25"]
     end
     subgraph RETIRED["retired"]
         LEG["legacy: the llm-server host toolkit, kept as fallback and record<br/>../loom/legacy/README.md:4,5"]
@@ -234,7 +241,7 @@ flowchart TB
         AUD2["AUDIT-gpt54-f123: the same audit over the F1 to F3 serving features<br/>../loom/.claude/evidence/AUDIT-gpt54-f123.md:1,3"]
     end
     EXPS --> EVD
-    RED["EXP-008: recall 0.8160 against the 0.87 floor, gate RED,<br/>LOOM_SEMANTIC_FALLBACK stays default-off, see LM-05.6<br/>../loom/.claude/evidence/EXP-008.evidence.md:3,4,5,6,7<br/>../loom/crates/loom-facade/src/config.rs:35,130"]
+    RED["EXP-008: recall 0.8160 against the 0.87 floor, gate RED,<br/>LOOM_SEMANTIC_FALLBACK stays default-off, see LM-05.6<br/>../loom/.claude/evidence/EXP-008.evidence.md:3,4,5,6,7<br/>../loom/crates/loom-facade/src/config.rs:40,150"]
     E1 --- RED
     DRIFT["DOC-DRIFT: EXP-attest calls the ledger build and CI time only, not on the serving path,<br/>while the default facade serves it, see LM-01.3 and LM-02.3<br/>../loom/.claude/evidence/EXP-attest.evidence.md:8,9"]
     E2 --- DRIFT
@@ -250,7 +257,7 @@ flowchart TB
         IR --> LAW
     end
     ING -->|README names the gate| RED
-    IDX["docs/README indexes both surfaces under EVIDENCE and OPERATIONS<br/>../loom/docs/README.md:62,78,79"]
+    IDX["docs/README indexes both surfaces under EVIDENCE and OPERATIONS<br/>../loom/docs/README.md:69,85,86"]
     EVD --- IDX
 ```
 

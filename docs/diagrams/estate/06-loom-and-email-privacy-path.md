@@ -33,9 +33,12 @@ sources:
   - ../project/agentbox/docs/adr/ADR-2080-metaharness-router-console-under-aoe.md
   - ../project/agentbox/docs/adr/ADR-2084-one-published-loom-client-for-every-facade-caller.md
   - ../project/agentbox/lib/explainer-tools.nix
+frozen: "2026-12-20. The Agentbox gateway, email tiers and model-router panels describe a retired runtime and the Loom panels were re-verified elsewhere. Current equivalent: ES-17 (estate/17-ontology-loom-and-the-stratum-door.md)."
 verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, loom: 355946dd2deacfdef21171d53eafd025887e447e}
 ---
 ## ES-06.1 Topology — the gateway holds a façade, never a model port
+
+> **Superseded** by ES-17.1 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 flowchart LR
     subgraph box["agentbox container"]
@@ -67,7 +70,7 @@ flowchart LR
     DIV0["DIVERGENCE — Deployment B is SPECIFIED, not running. The loom<br/>service is gated behind compose profile loom (docker-compose.unified.yml:476-477),<br/>so a default up never starts it, and its image is not built from this repo:<br/>the referenced loom/deploy/Dockerfile does not exist in this checkout<br/>(docker-compose.unified.yml:399-404, the checkout holds README.md and app/ only). Deployment A (port 8084 on HP)<br/>is the live path. see ES-01.6"]
     DIV1["DIVERGENCE — the connected node's old LAN address is DEAD. It<br/>sits downstream with no LAN IP and the gateway host routes and<br/>NATs it over the rail. Commit 2899b3b7e generalised the literal<br/>address out of the public repo, so the record now names it only<br/>as a retired address, agentbox/docs/adr/ADR-2023-loom-facade.md:100<br/>and agentbox/skills/email-search/SKILL.md:99. see ES-06.7"]
     DIV2["DIVERGENCE GOVERNANCE-capabilities — ADR-051 (Loom) is<br/>decision_status PROPOSED while the Loom is<br/>production-critical. Interim authority is the governing doc."]
-    DIV3["RESOLVED ADR-2070 — ingress and egress have different contracts.<br/>Loom facade port 8084 and raw model port 8085 are named egress doors.<br/>Task-specific raw calls do not bypass the NIP-98 ingress proxy."]
+    DIV3["resolved ADR-2070 — ingress and egress have different contracts.<br/>Loom facade port 8084 and raw model port 8085 are named egress doors.<br/>Task-specific raw calls do not bypass the NIP-98 ingress proxy."]
 
     INV1 --- INV2
     LOOMA --> DIV1
@@ -76,6 +79,8 @@ flowchart LR
 ```
 
 ## ES-06.2 ask_email — tier 1, egress filter applied
+
+> **Superseded** by ES-17.7 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -106,6 +111,8 @@ sequenceDiagram
 ```
 
 ## ES-06.3 Break-glass tier — raw tools behind a second, capability gate
+
+> **Superseded** by ES-17.7 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -138,6 +145,8 @@ sequenceDiagram
 ```
 
 ## ES-06.4 refresh_inbox — on-demand ingest across two Proton accounts
+
+> **Superseded** by ES-17.7 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -165,6 +174,8 @@ sequenceDiagram
 ```
 
 ## ES-06.5 Loom scaffold-inject — grounding, budget clamp and the confidence gate
+
+> **Superseded** by ES-17.3 at 7350f79 (frozen at 355946d).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -207,6 +218,8 @@ sequenceDiagram
 ```
 
 ## ES-06.6 Loom endpoint map — what needs a model and what does not
+
+> **Superseded** by ES-17.4 at 7350f79 (frozen at 355946d).
 ```mermaid
 flowchart TB
     subgraph nomodel["Retrieval only — NO model required"]
@@ -246,6 +259,8 @@ flowchart TB
 **Drift (corrected at visionclaw 86cdd76):** this paragraph used to say the arm was CONFIGURED and would take effect on the next activation, citing the same baseline passage, which says live (at 8692b12 too: the passage did not change, it moved down one line).
 
 ## ES-06.7 The black-hole hang — health green, every reasoning call stalls
+
+> **Superseded** by ES-17.7 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -277,6 +292,8 @@ sequenceDiagram
 ```
 
 ## ES-06.8 MCP client link loss and the mid-session JSON-RPC recovery
+
+> **Superseded** by ES-17.7 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -307,6 +324,8 @@ sequenceDiagram
 ```
 
 ## ES-06.9 Backend-swap runbook — one port, stop-park-promote-start
+
+> **Superseded** by ES-17.6 at 7350f79 (frozen at 59b1aca).
 ```mermaid
 stateDiagram-v2
     [*] --> Verify
@@ -358,6 +377,8 @@ stateDiagram-v2
 **Tension:** the runbook's smoke test asks for `max_tokens >= 2048` (`../project/agentbox/skills/email-search/SKILL.md:109`), while the façade's own floor, which ES-06.5 draws, defaults to 1536 (`../loom/crates/loom-facade/src/config.rs:24`). A request through the façade is floored at 1536 and a direct smoke test at the model port is not floored at all; the two numbers answer different questions but read as one rule.
 
 ## ES-06.10 Two model-selection planes, and the privacy line between them
+
+> **Superseded** by ES-17.1 at 1cef320 (frozen at 59b1aca).
 ```mermaid
 flowchart TB
     subgraph PRIV["Plane 1 — the Loom façade: PRIVATE work, LAN-only"]
@@ -395,6 +416,8 @@ flowchart TB
 **Tension (ADR-2080 acceptance item 3, recorded 2026-10-30):** the public-only invariant above holds for the console, which exits on any other tier, but the router wrapper pins the tier to `public` before it starts the console, so setting `AGENTBOX_MODEL_ROUTER_PRIVACY_TIER=private` cannot make the wrapper exit non-zero as the acceptance text asks (`../project/agentbox/docs/adr/ADR-2080-metaharness-router-console-under-aoe.md:129-132`). The record's `review_trigger` says items 1, 2 and 4 passed on the running image on 2026-10-30 and leaves item 3 to an owner ruling, so ADR-2080 stays `accepted` / `partial` / `staged` (`../project/agentbox/docs/adr/ADR-2080-metaharness-router-console-under-aoe.md:5-7,13`).
 
 ## ES-06.11 One published loom-client — every facade caller, one place that knows the traps
+
+> **Superseded** by ES-17.8 at 7350f79 (frozen at 59b1aca).
 ```mermaid
 flowchart TB
     BEFORE["BEFORE — five callers of the facade grew up independently and<br/>each hand-rolled chat completions, each having learned a<br/>different subset of the same lessons<br/>agentbox/docs/adr/ADR-2084-one-published-loom-client-for-every-facade-caller.md:31-38"]

@@ -46,6 +46,7 @@ sources:
   - ../project/agentbox/services/agentbox-manifest/tests/golden/live-agentbox.toml
   - ../project/agentbox/scripts/experiments/exp-b8-label-log.cjs
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): the node configuration schema with apply classes (`crates/stratum-node-config`) and the `stratum` client (`crates/stratum-node-cli`); Stratum diagrams `docs/diagrams/node/03-node-configuration.md` (ND-03) and `docs/diagrams/operations/01-the-stratum-client.md` (OP-01). The feature-gate catalogue itself has no counterpart."
 ---
 Split 2026-11-23: AB-05.6, AB-05.7 and AB-05.11 moved to [AB-47](47-agentbox-sh-cli-dispatch-ruvector-health-and-model-router.md) as AB-47.2 to AB-47.4. AB-05.5 is frozen here; its successor is AB-47.1, stamped at agentbox 1d26ebe. The old IDs resolve through the aliases declared there.
 

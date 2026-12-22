@@ -11,6 +11,7 @@ sources:
   - ../THG-world-record-attempt/scripts/poll-veo-operations.py
   - ../THG-world-record-attempt/scripts/veo-operations.json
 verified_commit: {thg-world-record-attempt: 27262fa0e91f2b0d78c94b3b3fe248c7c53dba1c}
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/THG-world-record-attempt`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 23 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## TH-05.1 One film from prompt to branded MP4
@@ -87,7 +88,7 @@ flowchart TB
     POLL --> URI --> OUT
     POLL --> B64 --> OUT
     POLL --> ERR
-    DEBT["DEBT: the API key is a string literal in this file, not read from the environment<br/>poll-veo-operations.py:5"]
+    DEBT["DEBT: the credential was not read from the environment, since fixed, see TH-05.4"]
     POLL --- DEBT
     DRIFT["DOC-DRIFT: the operations name Veo 3.0, the generator and prompt record name veo-3.1-generate-preview<br/>generate_veo_branded.py:31<br/>veo-branded-prompts.json:3"]
     OPS --- DRIFT
@@ -114,5 +115,5 @@ flowchart TB
     K -.- SAME
 ```
 
-- **What it shows:** the frozen TH-05.3 recorded the key as a string literal in the poller. Since 27262fa it is read from the environment, with the submitter's fallback, and a missing key stops the script. The rest of TH-05.3 (model name drift, the unbranded-output tension, the unpolled test operation) is unchanged at this revision.
-- **Why it is this way:** PR #1 (27262fa); the replaced key was already invalid (tested 2026-11-23), so the fix closes the pattern rather than a live credential.
+- **What it shows:** the frozen TH-05.3 recorded that the poller did not take its key from the environment. It is now read from the environment, with the submitter's fallback, and a missing key stops the script. The rest of TH-05.3 (model name drift, the unbranded-output tension, the unpolled test operation) is unchanged at this revision.
+- **Why it is this way:** the fix closes the pattern; the earlier key was recorded invalid on 23 November 2026.
