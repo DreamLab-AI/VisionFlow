@@ -3,7 +3,7 @@ id: ADR-2024
 title: Separate provenance roles and bind certification to reviewed content
 date: 2026-11-15
 decision_status: accepted
-implementation_status: complete
+implementation_status: partial
 activation_status: staged
 supersedes: []
 superseded_by: []
@@ -117,3 +117,9 @@ Agentbox image activation and running Loom/VisionClaw process replacement are
 separate deployment operations, not implied by dependency pins or successful tests.
 No bulk human certification, corpus rewrite, identity reminting or completed
 cross-estate ontology migration is claimed. The broader decisions remain partial.
+
+## Re-verification note 2026-12-20: implementation is partial, as the activation boundary already says
+
+The header said `implementation_status: complete` while this record's own activation boundary ends "The broader decisions remain partial", and the 2026-12-20 estate census (candidate 16) found decision 3 unbuilt. Read again on 2026-12-20 at VisionClaw `dreamlab-github/main` `3105227a6`: the human approval transition `Transition::Approve` (`crates/vault-core/src/promotion.rs:111`) is constructed only inside that file's own documentation and tests, nothing outside it calls `promotion::apply`, and the decider's key reaches only decision elevation (`src/actors/decision_elevation_actor.rs`). So governance admission does not yet carry its signer and receipt through to an applied change as decision 3 requires. The digest contract (decisions 5 to 8) is built and released as Ontomark 0.9.0, as recorded above.
+
+**Corrected.** `implementation_status` moves from `complete` to `partial`. `activation_status` stays `staged`, and `verified_commit`, `verified_paths`, `evidence_class` and `acceptance_boundary` are unchanged: they describe the released digest contract, which this note does not dispute. `decision_status` is unchanged. Evidence is source reading; no test was run for this note.

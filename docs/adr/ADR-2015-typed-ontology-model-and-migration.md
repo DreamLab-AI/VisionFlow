@@ -3,13 +3,13 @@ id: ADR-2015
 title: Separate ontology meaning from documents and presentation
 date: 2026-10-11
 decision_status: accepted
-implementation_status: none
+implementation_status: partial
 activation_status: inactive
 supersedes: []
 superseded_by: []
 depends_on: [ADR-2014]
-verified_commit: "not applicable — proposal without implementation"
-verified_paths: []
+verified_commit: f91dcad33db16ead18c16d8eafe8a1370fbf1e55
+verified_paths: [ontomark:crates/ontomark-model/src/model.rs, ontomark:crates/ontomark-model/tests/adr2015.rs, ontomark:crates/ontomark-compile/src/migrate/apply.rs, ontomark:crates/ontomark-cli/src/main.rs]
 owner: jjohare
 review_trigger: semantic model, vocabulary, inference profile or migration change
 repo: visionflow
@@ -51,3 +51,13 @@ The typed model costs more design work than copying the current pairwise graph, 
 Standards anchors: [OWL profiles](https://www.w3.org/TR/owl2-profiles/), [SKOS relationships](https://www.w3.org/TR/skos-reference/), and [SHACL](https://www.w3.org/TR/shacl/). SKOS broader links and OWL subclass assertions are not interchangeable. The [evidence and gates](../../../visionGraph/planning/ontology-workspace/README.md) distinguish static findings from executed checks. No corpus migration has been run under this proposal.
 
 **Owner ruling (2026-11-16).** Accepted. The decision stands as written. Implementation is recorded here as `none` because this record names no verified paths; a typed model citing this record exists in ontomark (commit 22f7a29) and on VisionClaw's unmerged `feat/tri-separation` branch, and neither has been checked against this text. No corpus migration has been run.
+
+## Re-verification note 2026-12-20: the typed model is built in ontomark
+
+The 2026-12-20 estate census (decision-record census, candidate 21) found this header saying `implementation_status: none` while the model it decides exists. Read again on 2026-12-20 at ontomark `origin/main` `f91dcad`:
+
+- the typed reference states, statement forms and reasoning dispositions are `Resolution` (`crates/ontomark-model/src/model.rs:65`), `StatementForm` (`:124`) and `Disposition` (`:153`), each citing this record;
+- `crates/ontomark-model/tests/adr2015.rs` holds 27 acceptance tests named for this record's baseline defects;
+- versioned, dry-runnable migration exists as `crates/ontomark-compile/src/migrate/apply.rs`, reachable as `ontomark migrate` (`crates/ontomark-cli/src/main.rs:729`).
+
+**Corrected.** `implementation_status` moves from `none` to `partial`, and `verified_commit` and `verified_paths` now name that ontomark commit and those paths, because the model and the migration tooling are built. It is not `complete`: no corpus migration has been run, and consumers' adoption of the typed model was not checked for this note. `activation_status` stays `inactive` for the same reason. The 2026-11-16 ruling's mention of VisionClaw's `feat/tri-separation` branch is not evidence for this record (the census found that branch holds unrelated layout work); this note does not change the ruling, and `decision_status` is unchanged. Evidence is source reading; no test was run for this note.

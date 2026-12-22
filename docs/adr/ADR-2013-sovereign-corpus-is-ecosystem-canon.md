@@ -131,3 +131,12 @@ load-bearing item is acceptance 2: **Loom `/health`, VisionClaw `/api/ontology/c
 `vault build --stats` reporting the same class count.** Until that equality is demonstrated at a
 named commit, this record describes policy rather than a running estate, and no maturity claim
 above `partial`/`staged` may cite it.
+
+## Correction note — 2026-12-21
+
+Two instructions in the decision above are out of date. Follow these instead:
+
+- **Where the vault is.** `/home/devuser/workspace/visionGraph` was the path inside an Agentbox container. The one vault is the visionGraph repository; in a Stratum workspace it is mounted at `/projects/visionGraph`.
+- **Which parser.** `VisionClaw/crates/vault` is no longer the only implementation. [ADR-2014](ADR-2014-shared-ontology-workspace.md) moved the shared parser and publisher to ontomark, and visionGraph's publish workflow builds the site with it. VisionClaw keeps `crates/vault` for its own ingest and governed edits.
+
+A change to a page goes through a signed decision; a direct `vault edit` skips that check.

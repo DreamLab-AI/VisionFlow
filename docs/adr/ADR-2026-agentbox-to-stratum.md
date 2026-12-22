@@ -7,7 +7,7 @@ implementation_status: partial
 activation_status: live
 supersedes: []
 superseded_by: []
-verified_commit: e2ba627
+verified_commit: a327aa5196397f9bc69d5b098cecfb199def728b
 verified_paths: [stratum:docs/design/ADR.md, stratum:docs/design/agentbox-retirement.md, stratum:deploy/Dockerfile, dreamlab-stratum:docs/runbooks/migration-2026-12-19.md, dreamlab-stratum:SKILL-MIGRATION.md, .github/workflows/deploy.yml, .github/workflows/drift-counter.yml, .github/workflows/harness-fitness-gates.yml, scripts/estate-health/roster.json]
 owner: jjohare
 review_trigger: the owner ratifies, amends or rejects this record; Agentbox is retired on a host under Stratum D23 (record the host and date here); a second member is admitted to a node while hub servers hold file credentials (Stratum D22 forbids it); a nightly dream cycle or the scheduled diagram review runs under Stratum; any item in the not-carried list gains a Stratum decision
@@ -15,7 +15,7 @@ repo: visionflow
 domain: BASELINE-visionflow.md
 lineage: "Records the estate-level effect of Stratum D13 (Agentbox capability disposition, from 2026-12-03), D22 (capability transfer) and D23 (host retirement), both dated 2026-12-16, in stratum docs/design/ADR.md and docs/design/agentbox-retirement.md. Fires the roster review triggers of ADR-2007 and ADR-2008. Bears on ADR-2010, ADR-2011, ADR-2019 and ADR-2020, whose carriers were Agentbox."
 evidence_class: source+ci+runtime
-acceptance_boundary: "Established: Stratum's source and release history at stratum 1cef320 (tag v0.1.0-alpha.30, released 2026-12-19); Agentbox's visibility (gh repo view, 2026-12-20: private, last push 2026-12-12); VisionFlow's deploy log of 2026-12-20 (the Agentbox checkout fails with 'repository not found'); and, at runtime, the Stratum workspace this record was drafted in (its skill list and service status, read on 2026-12-20). Not established: which hosts still run Agentbox, whether any Agentbox job still runs, whether Agentbox's pod or forge still serves anyone, and the state of any other member's workspace or any other node. The not-carried and not-yet-available lists come from Stratum's register, the 19 December migration record and one workspace; they are not a full inventory."
+acceptance_boundary: "Established: Stratum's source and release history at stratum 1cef320 (five commits after tag v0.1.0-alpha.30, which is b6c3af7, released 2026-12-19); Agentbox's visibility (gh repo view, 2026-12-20: private, last push 2026-12-12); VisionFlow's deploy log of 2026-12-20 (the Agentbox checkout fails with 'repository not found'); and, at runtime, the Stratum workspace this record was drafted in (its skill list and service status, read on 2026-12-20). Not established: which hosts still run Agentbox, whether any Agentbox job still runs, whether Agentbox's pod or forge still serves anyone, and the state of any other member's workspace or any other node. The not-carried and not-yet-available lists come from Stratum's register, the 19 December migration record and one workspace; they are not a full inventory."
 ---
 
 # ADR-2026 — Stratum replaces Agentbox as the estate's agent runtime; Agentbox is retired, private and kept only for jobs not yet moved
@@ -46,17 +46,17 @@ acceptance_boundary: "Established: Stratum's source and release history at strat
 
 **What Stratum deliberately does not carry.** D13 gives a disposition for each Agentbox capability and makes no parity commitment. It does not carry trajectory capture and learned patterns (a later opt-in package, after telemetry questions T1 to T14 are answered), the approval and elevation flow (out of the first release), Agentbox's repairs of its own historical state, services that listen on a network interface with credentials minted at boot, boot-time reconciliation of outside state, or the mobile session mirror (owner decision, 2026-12-07). Agentbox launched every session harness with permission prompts skipped (agentbox ADR-2215); Stratum keeps that only as an opt-in alias (`dspb`, `deploy/Dockerfile.workspace.workhorse:169`).
 
-**What D13 does not yet answer.** The 2026-12-20 decision-record census found ten Agentbox capabilities with no row in D13, so their disposition is undecided rather than declined:
-1. secret rotation, custodians and break-glass;
-2. model roles and advisor checkpoints;
-3. the cross-vendor review gate (Stratum has a development review process, not a runtime gate);
-4. the nightly dream cycle and its human merge gate;
-5. the harness permission (deny) floor;
-6. memory erasure (D26's draft keeps a retired member's memory database);
-7. the task-approval pipeline and its per-task token;
-8. the seccomp and gate-key CI checks;
-9. the activity sink (the Codescape activity hook);
-10. typed decisions.
+**What D13 leaves open.** The 2026-12-20 decision-record census found ten Agentbox capabilities with no row in D13. Stratum added the rows the same day (`3a9e14f`, `docs/design/ADR.md:79-90` at `e4a13e0`), so each now has a recorded answer, though most of the answers are "open":
+1. secret rotation, custodians and break-glass: **open**;
+2. model roles and advisor checkpoints: **open**;
+3. the cross-vendor review gate: **not carried at run time**; whether a runtime gate is wanted is open;
+4. the nightly dream cycle and its human merge gate: **open**;
+5. the harness permission (deny) floor: **open**;
+6. memory erasure: **open** (D13's row and D26's draft disagree on whether a retired member's memory database is kept);
+7. the task-approval pipeline and its per-task token: approval is **out of the first release**, and the token is **carried differently**, as the job lease;
+8. the seccomp and gate-key CI checks: seccomp is **carried at run time**; there is no CI check of either kind;
+9. the activity sink (the Codescape activity hook): **open**;
+10. typed decisions: **not Stratum's**; where they are re-homed is open.
 
 D13's "loopback Prometheus metrics" is decided but not built.
 
@@ -70,20 +70,49 @@ D13's "loopback Prometheus metrics" is decided but not built.
 
 ## Consequences
 
-- **Diagrams.** The `agentbox` area (47 topics) is a historical record of Agentbox at its stamps and is frozen, not re-verified. VisionFlow's `docs/diagrams/stratum/` is an older corpus than Stratum's own `docs/diagrams/`. Estate topics that route flows through Agentbox need rewriting around Stratum, not re-stamping. The diagram generator still resolves sibling repositories by the old layout (`../project/…`).
-- **The open-work register.** `docs/open-work/seams.json` has an `agentbox` component and no `stratum`, `dreamlab-stratum` or `sidestr-estate`, so the register cannot yet hold a Stratum item, and the generated VisionClaw board still covers Agentbox. Owner-queue items that target Agentbox need retargeting or closing.
+- **Diagrams.** The `agentbox` area (47 topics) is a historical record of Agentbox at its stamps and is frozen, not re-verified. VisionFlow's `docs/diagrams/stratum/` is an older corpus than Stratum's own `docs/diagrams/`. Estate topics that route flows through Agentbox need rewriting around Stratum, not re-stamping. Topic files keep the old sibling spelling (`../project/…`) as a stable name; `scripts/lib/diagram-repo-roots.cjs` maps it to where each checkout lives.
+- **The open-work register.** `docs/open-work/seams.json` lists `stratum`, `dreamlab-stratum` and `sidestr-estate` as components and marks `agentbox` as retired, so the register holds Stratum items (`c7e2123`).
 - **CI that fetched from Agentbox.** VisionFlow's `deploy.yml` checks Agentbox out with `continue-on-error`; since 2026-12-19 the checkout fails, so the self-description drift counter (ADR-2005) only reports. `drift-counter.yml` and `harness-fitness-gates.yml` make the same checkout without `continue-on-error` and will fail on their next run. Outside VisionFlow, ontomark's `scripts/adr-ledger.sh` fetches the canonical ADR checker from Agentbox and the forum's CI checks Agentbox out; both now fail. The canonical checker named in the [status contract](../architecture/adr-status-contract.md) has to be published from a public repository.
 - **Records whose carrier was Agentbox.** ADR-2019 (forge on in shipped pods) is no longer true of shipped pods; see its note of 2026-12-20. The Agentbox column of ADR-2010's augmentation grid and ADR-2011's Agentbox authority class have no Stratum successor. ADR-2020's Pele pin is no longer checked on the two Agentbox surfaces. ADR-2023's "Agentbox image rebuild" step is obsolete.
 - **The roster.** The change fires ADR-2007's and ADR-2008's roster review triggers. Stratum is on the roster; Agentbox is not. dreamlab-stratum and sidestr-estate are private and not on it.
-- **Cost.** Until the ten unanswered capabilities and the missing jobs are decided and built, documents that assume them describe something no current workspace does. They should say so rather than describe Agentbox in the present tense.
+- **Cost.** Until the open D13 rows and the missing jobs are decided and built, documents that assume them describe something no current workspace does. They should say so rather than describe Agentbox in the present tense.
 
 ## Verification
 
-Read on 2026-12-20, at VisionFlow `e2ba627`, stratum `1cef320` (tag `v0.1.0-alpha.30`) and dreamlab-stratum `fcba491`:
+Read on 2026-12-20, at VisionFlow `e2ba627`, stratum `1cef320` (five commits after tag `v0.1.0-alpha.30`, which is `b6c3af7`) and dreamlab-stratum `fcba491`:
 - `gh repo view DreamLab-AI/agentbox --json visibility,isArchived,pushedAt`: `PRIVATE`, not archived, last push 2026-12-12. `gh release list -R DreamLab-AI/stratum`: `0.1.0-alpha.30` published 2026-12-19.
 - `git log` in stratum: first commit `a56364d` and tag `v0.1.0-alpha.1` on 2026-12-03; D13 present since `a3cb8a1` (2026-12-03); D22 and D23 added in `8c629f9` (2026-12-16).
 - stratum `deploy/Dockerfile:28-36,200-213`: `solid-pod-rs-server` from crates.io at `SOLID_POD_RS_SERVER_VERSION` (`0.5.0-alpha.28`), "default features"; that crate's `[features] default = []` (solid-pod-rs tag `v0.5.0-alpha.28`).
-- The ten unanswered capabilities are the census's list (the December 2026 record census §3, "D13 needs rows for"), checked against D13's table at `stratum docs/design/ADR.md:44-56`.
+- The ten capabilities are the census's list (its section 3, "D13 needs rows for"), checked against D13's table at stratum `1cef320` (`docs/design/ADR.md:44-56`), which had no rows for them, and again at `e4a13e0`, which does.
 - Runtime, in this workspace: `skills_list` reported the skills and unbound applications named above as unavailable; the workstation service check reported `corpus: unavailable`; `stratum-sealmap-review`, `stratum-podcast` and `/run/gateway/gateway.sock` are absent.
 - CI: the `deploy.yml` run of 2026-12-20 08:29 UTC logs `fatal: repository 'https://github.com/DreamLab-AI/agentbox/' not found`. ontomark `scripts/adr-ledger.sh:18` and nostr-rust-forum `.github/workflows/ci.yml:292` name `DreamLab-AI/agentbox`.
 - `implementation_status: partial` because the not-yet-available list above is not empty and D23 has no retirement evidence. `activation_status: live` because agents run in Stratum workspaces on DreamLab's node; that is all the runtime evidence establishes.
+
+## Re-verification note — 2026-12-21
+
+The canonical checker found this record STALE: three of its VisionFlow paths changed after `e2ba627`. Re-read at VisionFlow `54d8ab3` (the paths in other repositories, `stratum:` and `dreamlab-stratum:`, were not re-read for this note):
+
+- `244224c` (2026-12-20) removed the Agentbox checkout from `.github/workflows/deploy.yml`, `drift-counter.yml` and `harness-fitness-gates.yml`. The self-description drift counter now reads the Agentbox truth recorded at its pin (`scripts/drift-counter/allowlist.json`, `source_pin.frozen_truth`) and blocks again in `deploy.yml`. The bullet "CI that fetched from Agentbox" above is therefore no longer true of VisionFlow's own workflows; what it says of ontomark and the forum was not re-checked here.
+- The canonical ADR checker is now published from VisionFlow (`docs/architecture/adr-status-contract.md` § Canonical checker, 2026-12-20), which meets that bullet's last sentence.
+- `scripts/estate-health/roster.json` is unchanged since `e2ba627`.
+
+`verified_commit` moves to `54d8ab34a923ebb75baf27c64de8270061499176`. `decision_status` stays `proposed` and the other axes are unchanged: neither change bears on the not-yet-available list or on D23's retirement evidence.
+
+## Re-verification note — 2026-12-21 (second)
+
+The canonical checker found this record STALE again: `.github/workflows/harness-fitness-gates.yml` changed after `54d8ab3`, in `6e346e2` and `635bc0e` (an independent review's VisionFlow findings). Re-read at VisionFlow `a327aa5`. The other three VisionFlow paths are unchanged since `54d8ab3`, and the paths in other repositories were not re-read for this note.
+
+- The workflow gains two jobs, `ontomark-pins` (the public consumers' manifests, fetched without credentials) and `open-work` (the register's `--check`), and its `paths:` filters now include every input of the suites `run-all.sh` runs.
+- It still makes no Agentbox checkout. Its only mention of Agentbox is the comment saying that the drift counter's Agentbox truth is recorded in `scripts/drift-counter/allowlist.json`. The first note's reading of this file stands.
+
+`verified_commit` moves to `a327aa5196397f9bc69d5b098cecfb199def728b`. `decision_status` stays `proposed` and the other axes are unchanged.
+
+## Correction note — 2026-12-21
+
+A later audit of the decision records found three facts here out of date, and each was checked and corrected in place above before the owner is asked to ratify:
+
+- D13 now has a row for each of the ten capabilities this record called unanswered. Six rows are open, and the other four are answered in whole or part.
+- `seams.json` lists Stratum, dreamlab-stratum and sidestr-estate, and `agentbox` is retired there.
+- Tag `v0.1.0-alpha.30` is `b6c3af7`. `1cef320`, the commit this record read, is five commits later.
+
+The sentence about the diagram generator's old layout was also stale and is corrected. Agentbox is not on `verified_paths` and was not re-read. `verified_commit` and the three status axes are unchanged.

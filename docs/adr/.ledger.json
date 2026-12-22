@@ -1,0 +1,4 @@
+{
+  "repo": "visionflow",
+  "regenerate": "node scripts/adr-index-gen.cjs docs/adr"
+}
