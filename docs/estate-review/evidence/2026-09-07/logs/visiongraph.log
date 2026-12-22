@@ -26,9 +26,10 @@ _________________ test_real_corpus_publishes_nothing_from_misc _________________
         misc = [p for p in (_CORPUS / "_misc").rglob("*.md")]
 >       assert len(misc) >= 14
 E       AssertionError: assert 8 >= 14
-E        +  where 8 = len([PosixPath('/home/devuser/workspace/visionGraph/knowledge/pages/_misc/ONTOLOGY_ANALYSIS_REPORT.md'), PosixPath('/home/...and jobs.md'), PosixPath('/home/devuser/workspace/visionGraph/knowledge/pages/_misc/HRI_SAFETY_TERMS_SUMMARY.md'), ...])
+E        +  where 8 = len([PosixPath('/home/devuser/workspace/visionGraph/knowledge/pages/_misc/<private page>.md'), PosixPath('/home/...and jobs.md'), PosixPath('/home/devuser/workspace/visionGraph/knowledge/pages/_misc/<private page>.md'), ...])
 
 pipeline/tests/test_vault_layout.py:165: AssertionError
 =========================== short test summary info ============================
 FAILED pipeline/tests/test_vault_layout.py::test_real_corpus_publishes_nothing_from_misc
 1 failed, 57 passed in 2.50s
+# Note (22 December 2026): names of private pages were replaced with "<private page>" before publication.

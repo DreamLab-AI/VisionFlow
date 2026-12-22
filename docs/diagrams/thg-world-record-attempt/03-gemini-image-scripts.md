@@ -15,6 +15,7 @@ sources:
   - ../THG-world-record-attempt/task-two-repose/scripts/batch3_repose.py
   - ../THG-world-record-attempt/configs/workflows/nano-banana-repose.json
 verified_commit: {thg-world-record-attempt: e79525441acff60a4e3ca4a0c1111535a39cc1e9}
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/THG-world-record-attempt`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 23 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## TH-03.1 One generateContent call, the shape every image script shares

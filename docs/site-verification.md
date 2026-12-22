@@ -7,14 +7,13 @@ The website PRD defines the target acceptance criteria for `visionflow.info`. Th
 
 | PRD item | Current status | Evidence / next action |
 |---|---|---|
-| Static build | Passing | `website/build.sh` builds both WASM crates and writes `website/dist/` |
+| Static build | Passing | `website/build.sh` copies the static tree into `website/dist/`; nothing is compiled |
 | Lighthouse CI | Superseded | Browser verification now uses the external Chrome DevTools sidecar; PRD perf budgets are checked through Playwright/CDP resource metrics |
 | axe-core accessibility scan | Passing | `tests/site.spec.js` runs axe through Playwright connected to the sidecar |
 | Contact/demo form | Not present in current static site | Add form endpoint or revise PRD scope |
 | Content-hashed assets | Not implemented | Build copies stable names such as `css/styles.css` and `js/main.js`; either hash assets or mark deferred |
 | Tailwind Play CDN | Superseded by local CSS in implementation | ADR-001 amended on 2026-05-20 |
 | Navigation covers all PRD sections | Improved | Static nav now links problem, evolution, substrates, governance, economics, cases, landscape, scaling, and repos |
-| WASM build | Passing | `wasm-pack` release builds complete for mesh hero and particle field |
 
 ## Last Verification
 
@@ -41,7 +40,7 @@ Browser automation contract:
 - `SITE_BASE_URL` must resolve from the sidecar browser. By default, Playwright serves `website/dist` on `0.0.0.0:4173` and advertises the current container's Docker-network IPv4 address to the sidecar.
 - The sidecar rejects non-localhost hostnames in the CDP `Host` header, so the test harness resolves `browsercontainer` to its Docker-network IP before connecting.
 
-`npm run check:sidecar` verifies `/json/version` before running browser tests. CI/CD uses the same external sidecar and does not install or launch a local Chromium.
+`npm run check:sidecar` verifies `/json/version` before running browser tests. CI does not run the browser tests and does not install a local Chromium; they run where the sidecar is reachable.
 
 ## Current Deferred Items
 

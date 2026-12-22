@@ -11,6 +11,7 @@ sources:
   - ../sidestr-rs/sidestr-core/src/error.rs
   - ../sidestr-rs/sidestr-core/src/state.rs
 verified_commit: 60259e848795d0cd5c5718ca5d0eb658f69fd0d7
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/sidestr-rs`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 21 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## For developers

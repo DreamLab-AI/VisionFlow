@@ -55,9 +55,9 @@
       "id": "vault-cli-ontology-door-constraints",
       "type": "constraint",
       "source": "agentbox:skills/ontology-augment/SKILL.md",
-      "source_status": "present",
+      "source_status": "retired",
       "applies_to": ["visionclaw"],
-      "description": "The governed ontology door is the vault CLI (agentbox ADR-2107, ADR-2108; the ontology-bridge MCP server is retired): agents read through vault find/retrieve/tree and propose through `vault propose`, which runs Whelk and the conflict detector as blockers and raises a forum kind-31402 that a signed kind-31403 applies. The ontology-augment skill states the budget-bounded read and propose rules."
+      "description": "The Agentbox skill cited here is retired; `vault propose` (VisionClaw crates/vault) is current, and find, retrieve and tree now live in the ontomark CLI. The governed ontology door is the vault CLI (agentbox ADR-2107, ADR-2108; the ontology-bridge MCP server is retired): agents read through vault find/retrieve/tree and propose through `vault propose`, which runs Whelk and the conflict detector as blockers and raises a forum kind-31402 that a signed kind-31403 applies. The ontology-augment skill states the budget-bounded read and propose rules."
     },
     {
       "id": "prov-o-schema",
@@ -100,10 +100,10 @@
       "id": "vault-propose-governance",
       "type": "computational",
       "source": "agentbox:tests/sovereign/ontology-propose.test.js",
-      "source_status": "present",
+      "source_status": "retired",
       "applies_to": ["visionclaw"],
       "frequency": "per_commit",
-      "description": "Governed proposal path: `vault propose` enforces Whelk and conflict blockers and a signed apply; /api/ontology-agent/propose answers 410 Gone; the ungoverned load backdoor stays disabled by default (ADR-2116)."
+      "description": "The Agentbox test cited here is retired. Governed proposal path: `vault propose` enforces Whelk and conflict blockers and a signed apply; /api/ontology-agent/propose answers 410 Gone; the ungoverned load backdoor stays disabled by default (ADR-2116)."
     },
     {
       "id": "provenance-chain-integrity",

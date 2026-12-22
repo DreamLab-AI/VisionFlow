@@ -2,7 +2,7 @@
 id: VC-57
 title: Control centre information architecture, scope badges, dock and right-hand drawer
 area: visionclaw
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 governing:
   - ../project/docs/BASELINE-architecture.md
   - ../project/docs/XR-client.md
@@ -63,6 +63,7 @@ sources:
   - ../project/src/adapters/sqlite_settings_repository.rs
   - ../project/docs/adr/ADR-2187-a-cosmos-gl-2d-overview-is-built-as-a-time-boxed-reference-spike.md
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 

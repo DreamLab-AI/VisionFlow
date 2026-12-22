@@ -58,9 +58,12 @@ sources:
   - ../project/agentbox/scripts/ci/check-ports-loopback.mjs
   - ../project/agentbox/config/entrypoint-unified.sh
   - scripts/estate-health/roster.json
+frozen: "2026-12-20. Estate topology was drawn around Agentbox's compose overlays, and Stratum replaced Agentbox as the agent runtime, so this topic is kept as a record at its stamps. Current equivalent: ES-16 (docs/diagrams/estate/16-estate-topology-stratum.md)."
 verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, agentbox: 06c2f701130aa94edf24a20f9f86de2131a0bcf4, visionflow: 3ae784ed0b547b562e1f94d017996f8ad197f5cb}
 ---
 ## ES-01.1 Substrate map — the VisionClaw checkout's neighbourhood, not the whole estate
+> **Superseded** by ES-16.1 at b192b4d (frozen at 4900ec6).
+
 ```mermaid
 flowchart TB
     subgraph ONDISK["On disk in this checkout"]
@@ -101,6 +104,8 @@ flowchart TB
 ```
 
 ## ES-01.2 Network / compute fabric — gateway host, Loom-only connected node, retired-address trap
+> **Superseded** by ES-16.8 at 7350f79 (frozen at 06c2f70).
+
 ```mermaid
 flowchart LR
     subgraph ML["The gateway host (on the LAN)"]
@@ -135,6 +140,8 @@ flowchart LR
 **Drift:** the generalisation of literal estate addresses is incomplete. `[vault].loom_url` and `loom_host` are literal values (`../project/agentbox/agentbox.toml:1239-1240`), and the ADR-2023 re-verification log names the retired model host (`../project/agentbox/docs/adr/ADR-2023-loom-facade.md:399`). Closing it means projecting those values from the gitignored local layer and rewording the log entry.
 
 ## ES-01.3 Service and port map — publishes in the reviewed compose files
+> **Superseded** by ES-16.2 at 1cef320 (frozen at 4900ec6).
+
 ```mermaid
 flowchart TB
     subgraph vcstack["VisionClaw stack — docker-compose.unified.yml"]
@@ -188,6 +195,8 @@ flowchart TB
 **Open:** the System One proxy bind (`0.0.0.0:8094`, `network = true`) is configured in the manifest (`../project/agentbox/agentbox.toml:915-916`) and the host services are pointed at it (`../project/docker-compose.unified.yml:9,410,498`), but it takes effect only when the new agentbox image is activated and those services are recreated; this source review does not establish the current running bind.
 
 ## ES-01.4 Docker networks and volumes — one external bridge joins both stacks
+> **Superseded** by ES-16.6 at a33927b (frozen at 4900ec6).
+
 ```mermaid
 flowchart TB
     subgraph net["visionclaw_network — external bridge, declared in BOTH stacks"]
@@ -227,6 +236,8 @@ flowchart TB
 ```
 
 ## ES-01.5 Compose overlay composition — which file adds what
+> **Superseded** by ES-16.3 at 1cef320 (frozen at 06c2f70).
+
 ```mermaid
 flowchart LR
     BASE["agentbox/docker-compose.yml<br/>agentbox + ruvector-postgres"]
@@ -254,7 +265,7 @@ flowchart LR
 
     N1["Every overlay declares the same external network under the<br/>local alias visionclaw, so all sidecars share one bridge."]
     N2["group_add 965 is the docker socket gid, docker-compose.override.yml:159-165.<br/>It reaches PID 1 and processes Docker starts directly; supervisord programs that<br/>drop to devuser do NOT get it — their access is the entrypoint chmod on the socket,<br/>which role_isolation turns off."]
-    D1["RESOLVED ADR-2013 — the voice overlay publishes port 8443 and<br/>port 8444 on 0.0.0.0 while the main compose publishes only port<br/>9096. Both voice doors sit on the CI-enforced SANCTIONED list<br/>(check-ports-loopback.mjs:102-103), beside the port 9096 ingress<br/>(check-ports-loopback.mjs:101) — decided exposures, not a breach. The browser,<br/>gui-tools and xr-runtime doors are no longer on that list and default to<br/>loopback (check-ports-loopback.mjs:97). see ES-10.8"]
+    D1["resolved ADR-2013 — the voice overlay publishes port 8443 and<br/>port 8444 on 0.0.0.0 while the main compose publishes only port<br/>9096. Both voice doors sit on the CI-enforced SANCTIONED list<br/>(check-ports-loopback.mjs:102-103), beside the port 9096 ingress<br/>(check-ports-loopback.mjs:101) — decided exposures, not a breach. The browser,<br/>gui-tools and xr-runtime doors are no longer on that list and default to<br/>loopback (check-ports-loopback.mjs:97). see ES-10.8"]
     D3["DECLARED STATE — the manifest enables the voice plane.<br/>This source review does not establish current service health. agentbox.toml:2318-2319 sets [voice] enabled = true<br/>and calls it sidecar state with its own lifecycle; the two doors that<br/>stack publishes are sanctioned in CI (check-ports-loopback.mjs:102-103).<br/>The earlier revision of this node recorded the opposite tension — the<br/>manifest then declared the plane OFF while the doors stayed sanctioned."]
     D2["TRAP — a build launched from INSIDE this container resolves bind<br/>paths against the HOST filesystem and silently bakes stale code.<br/>Build only from the host shell. see ES-09"]
 
@@ -273,6 +284,8 @@ flowchart LR
 **Open:** Isaac Sim (ADR-2149) is `proposed`, `partial`, `staged`: the overlay exists but publishes no port and is gated by environment variables, not by the manifest (`../project/agentbox/docs/adr/ADR-2149-isaac-sim-sidecar.md:5-7,37`).
 
 ## ES-01.6 Repositories on disk — what is a checkout, what is a stub, what is external
+> **Superseded** by ES-16.9 at b192b4d (frozen at 4900ec6).
+
 ```mermaid
 flowchart TB
     subgraph real["Tracked WITH content at the repo root (git ls-tree at the stamp)"]
@@ -309,6 +322,8 @@ flowchart TB
 **Drift:** `loom/README.md` says the directory "no longer contains an implementation" (`../project/loom/README.md:3-4`), but the tracked tree still holds `loom/app/ontology-mcp/`, a standalone stdio MCP server for the ontology (`../project/loom/app/ontology-mcp/README.md:3`), with its `.npm-cache` committed beside it. Closing it means moving or deleting that server and untracking the cache, or saying in the README that it remains.
 
 ## ES-01.7 The MCP hub is a boot-order dependency, and ADR-2104 closed the false-RUNNING gap
+> **Superseded** by ES-16.10 at 1cef320 (frozen at 06c2f70).
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -334,11 +349,13 @@ sequenceDiagram
         SERVE->>SERVE: log each registered server, hub/mod.rs:305-307,<br/>then bind the listener, hub/mod.rs:308
     end
     Note over SUP,MAN: INVARIANT — the hub is loopback only and refuses to<br/>start on any other bind, hub/mod.rs:300-301 (ADR-2034 §2).
-    Note over SUP,WAIT: RESOLVED ADR-2104 — startsecs=130, flake.nix:3570, is<br/>deliberately LONGER than the 120s wait budget, so a missing<br/>projection is now a FAILED START: autorestart=unexpected and<br/>startretries=2, flake.nix:3569,3571, park the program FATAL<br/>instead of the old autorestart=true + startsecs=2 reading<br/>RUNNING for days over an unbound port, flake.nix:3557-3562.
+    Note over SUP,WAIT: resolved ADR-2104 — startsecs=130, flake.nix:3570, is<br/>deliberately LONGER than the 120s wait budget, so a missing<br/>projection is now a FAILED START: autorestart=unexpected and<br/>startretries=2, flake.nix:3569,3571, park the program FATAL<br/>instead of the old autorestart=true + startsecs=2 reading<br/>RUNNING for days over an unbound port, flake.nix:3557-3562.
     Note over MAN: Eight servers ride the hub (was nine at an earlier<br/>revision), so this one program is the first check when<br/>several MCP servers refuse connections at once,<br/>agentbox.toml:1695-1698. see AB-09
 ```
 
 ## ES-01.8 The four governing documents and the proposed settlement sections they now carry
+> **Superseded** by ES-16.11 at 1cef320 (frozen at 06c2f70).
+
 ```mermaid
 flowchart TB
     subgraph LIVE["Live compliance surface — unchanged by the settlement pack"]

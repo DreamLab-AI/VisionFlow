@@ -4,7 +4,7 @@ title: Vault structure, publication boundaries and domain gates
 area: visiongraph
 governing:
   - ../visionGraph/docs/PUBLICATION-contract.md
-adrs: [ADR-VG-001, ADR-VG-002, ADR-VG-003, ADR-VG-004, ADR-VG-008, ADR-VG-012, ADR-VG-013]
+adrs: [ADR-VG-001, ADR-VG-002, ADR-VG-003, ADR-VG-004, ADR-VG-008, ADR-VG-010, ADR-VG-012, ADR-VG-013, ADR-VG-014]
 sources:
   - ../visionGraph/README.md
   - ../visionGraph/CLAUDE.md
@@ -13,8 +13,11 @@ sources:
   - ../visionGraph/docs/adr/ADR-VG-003-obsidian-only-authoring.md
   - ../visionGraph/docs/adr/ADR-VG-004-space-and-earth-domains.md
   - ../visionGraph/docs/adr/ADR-VG-008-supply-chains-and-logistics-domain.md
+  - ../visionGraph/docs/adr/ADR-VG-010-vocabulary-v3-time-supersession-typed-sources-and-memory-kinds.md
+  - ../visionGraph/docs/adr/ADR-VG-014-digital-fabrication-and-physical-computing.md
   - ../visionGraph/publishing-tools/WasmVOWL/modern/scripts/check-supply-chain-domain.mjs
   - ../visionGraph/publishing-tools/WasmVOWL/modern/scripts/check-space-domains.mjs
+  - ../visionGraph/publishing-tools/WasmVOWL/modern/scripts/check-fabrication-domain.mjs
   - ../visionGraph/vault.toml
   - ../visionGraph/ontology/vocabulary.yaml
   - ../visionGraph/.github/workflows/publish.yml
@@ -22,12 +25,12 @@ sources:
   - ../visionGraph/scripts/adr-ledger.sh
   - ../visionGraph/quartz/quartz/plugins/filters/explicit.ts
   - ../visionGraph/quartz/quartz.config.ts
-verified_commit: dbc50f2f1075cab9fe108d4dcf917c4917d6f454
+verified_commit: 29d6a86dcda466977aeeb3d4faefaeba5f387c0a
 ---
 
 ## For developers
 
-Trace the two authoring roles, the publication override and the limits of domain and Bases checks; the [dated source review](../../estate-review/2026-11-01-visiongraph-vault-and-domain-contracts.md) assesses all six panels with thirteen scoped probes.
+Trace the two authoring roles (the manifest is at vocabulary 3 since 2026-11-25: `vault.toml` `version = 3`, `ontology/vocabulary.yaml` `version: 3`), the publication override and the limits of domain and Bases checks; the [dated source review](../../estate-review/2026-11-01-visiongraph-vault-and-domain-contracts.md) assesses all six panels with thirteen scoped probes.
 
 ## For the business
 
@@ -35,13 +38,15 @@ The vault supports private work and public knowledge, but neither a successful v
 
 ## VG-01.1 Current repository layout and asset ownership
 
+> **Superseded** by ET-05.1 at f91dcad (frozen at 29d6a86dcda4).
+
 ```mermaid
 flowchart TB
     K["knowledge/ governed role<br/>Pages at the vault root<br/>vault.toml:27-39"]
-    W["working/ curator role<br/>Notes, episodes, drafts and journals<br/>vault.toml:41-50"]
+    W["working/ curator role<br/>Nine kinds: Note, Episode, Brief, Proposal, Belief, Procedure,<br/>Transcript, Journal, Canvas. visibility gates publication<br/>vault.toml:41-50"]
     AS["One repo-level assets/ store<br/>working/assets is a symlink<br/>knowledge/assets is a synced real subset<br/>vault.toml:56-66"]
-    VOC["ontology/vocabulary.yaml<br/>Vocabulary version and namespace<br/>vault.toml:17-21"]
-    %% Source: publish.yml:175-181,341-346,432-500
+    VOC["ontology/vocabulary.yaml<br/>Vocabulary 3 (version 3, context v5)<br/>working_private_store: git<br/>vault.toml:17-21, vocabulary.yaml:20,41"]
+    %% Source: publish.yml:290-324,345-348,476-503
     PUB["Publisher uses ontomark, Quartz and explorer<br/>Publication workflow"]
     K --> AS
     W --> AS
@@ -53,38 +58,44 @@ flowchart TB
 ```
 
 **What it shows:** The flattened vaults share an asset store through different mechanisms; neither the old `pages/` layout nor a knowledge-assets symlink describes the current tree.
-**Why it is this way:** The asset section records the October layout change, while ADR-VG-003 retires the legacy authoring path; the report verifies tracked tree types and the missing committed index.
+**Why it is this way:** The asset section records the October layout change, while ADR-VG-003 retires the legacy authoring path; the report verifies tracked tree types and the missing committed index. Vocabulary 3 (ADR-VG-010 to -013) changed the working kinds and made `visibility` the working-vault gate (`vault.toml:45-48`).
 
 ## VG-01.3 Publication staging and the Quartz inclusion predicate
 
+> **Superseded** by ET-05.1 at f91dcad (frozen at 29d6a86dcda4).
+
 ```mermaid
 flowchart TB
-    SRC["Authored knowledge and working vaults<br/>Workflow explicitly selects --vault all<br/>publish.yml:175-181"]
-    STAGE["Compiler machine outputs and Quartz staging<br/>Public working content is included by this route<br/>publish.yml:156-160"]
-    QUARTZ["Quartz configured with key public<br/>quartz.config.ts:126"]
-    FILTER["ExplicitPublish accepts boolean true<br/>OR the exact string true<br/>explicit.ts:23-25"]
-    SITE["www/ deployed to knowledgeGraph gh-pages<br/>Then a VisionClaw refresh request is sent<br/>publish.yml:544-560"]
+    SRC["Authored knowledge and working vaults<br/>Workflow explicitly selects --vault all<br/>publish.yml:318-324"]
+    STAGE["Compiler machine outputs and Quartz staging<br/>Working pages with visibility public are included by this route<br/>publish.yml:298-304"]
+    QUARTZ["Quartz configured with key public, visibilityKey visibility<br/>and visibilityFolder working<br/>quartz.config.ts:130"]
+    FILTER["Under working/ only visibility public opens the gate<br/>elsewhere boolean true OR the exact string true<br/>explicit.ts:40-49"]
+    SITE["www/ deployed to knowledgeGraph gh-pages<br/>Then a VisionClaw refresh request is sent<br/>publish.yml:679-695"]
     SRC --> STAGE --> QUARTZ --> FILTER --> SITE
-    LIMIT["TENSION: README describes typed true only<br/>The downstream predicate is more permissive<br/>visionGraph/README.md:143-145<br/>Upstream compiler filtering is a separate boundary"]
+    LIMIT["TENSION: README and CLAUDE.md describe a typed public true<br/>The downstream predicate also accepts the string true for knowledge pages<br/>visionGraph/README.md:149-151, CLAUDE.md:10, explicit.ts:43<br/>Upstream compiler filtering is a separate boundary"]
     FILTER --- LIMIT
 ```
 
-**What it shows:** The publisher chooses both vaults and Quartz applies its own predicate to the staging tree; an exact string true passes that downstream predicate.
+**What it shows:** The publisher chooses both vaults and Quartz applies its own predicate to the staging tree. The filter is folder-aware since vocabulary 3: a working page is gated by `visibility` only, any other page by `public` only, so a stale `public: true` on a working page does not pass (`explicit.ts:47-48`); an exact string true still passes for knowledge pages (`explicit.ts:43`).
 **Why it is this way:** Staging and rendering are distinct steps, and a broader downstream predicate does not by itself demonstrate that a malformed source flag can pass the upstream compiler.
 
 ## VG-01.4 Historical findings and current acceptance obligations
+
+> **Superseded** by ET-05.1 at f91dcad (frozen at 29d6a86dcda4).
 
 ```mermaid
 flowchart TB
     HIST["September publication evidence is historical<br/>Retired Python behaviour is not a current runbook<br/>PUBLICATION-contract.md:3-8"]
     %% Source: ADR-VG-003-obsidian-only-authoring.md:25-33
     RETIRE["ADR-VG-003 retires Logseq authoring and fallbacks<br/>Keep rejection tests and provenance history<br/>ADR-VG-003 decision"]
-    GATE["Current workflow validates through ontomark<br/>Then checks body repair and other release gates<br/>publish.yml:128-146,249-254"]
+    GATE["Current workflow validates through ontomark in a separate gate job<br/>Then checks body repair, conflicts, collision lint and the reasoner<br/>publish.yml:176-213"]
     ACCEPT["Inclusion and generation decisions remain proposed<br/>ADR-VG-001 and ADR-VG-002: partial, inactive<br/>docs/adr/README.md:13-14"]
     HIST --> RETIRE --> GATE --> ACCEPT
-    NEW["CHANGED 2026-11-23: index grows to 13 records<br/>ADR-VG-012 shared working memory and ADR-VG-013 review lifecycle<br/>both proposed, impl none, inactive<br/>docs/adr/README.md:9,24-25"]
+    NEW["CHANGED 2026-12-15: index is now 14 records<br/>ADR-VG-012 and ADR-VG-013 still proposed, impl none, inactive<br/>ADR-VG-014 domain 9 accepted, complete, staged<br/>docs/adr/README.md:9,24-26"]
     PINCK["Index regenerated by the agentbox checker<br/>pin bumped to 1ea5494 with sha256<br/>scripts/adr-ledger.sh:19-20"]
     ACCEPT --> NEW --> PINCK
+    VDRIFT["DOC-DRIFT: ADR-VG-010 says vocabulary.yaml is still version 2<br/>and nothing here is implemented, yet it is version 3 and pinned in production<br/>ADR-VG-010-vocabulary-v3-time-supersession-typed-sources-and-memory-kinds.md:22-23<br/>vocabulary.yaml:20, vault.toml:19, publish.yml:61"]
+    NEW --- VDRIFT
     LIMIT["OPEN: retiring old code does not certify<br/>visibility, identity or consumer activation<br/>PUBLICATION-contract.md:20-26"]
     ACCEPT --- LIMIT
 ```
@@ -97,19 +108,21 @@ flowchart TB
 ```mermaid
 flowchart TB
     K["knowledge role declares unknown_keys=fail<br/>Required metadata and public gate<br/>vault.toml:27-39"]
-    W["working role declares unknown_keys=allow<br/>publishable=false and reasoned=false<br/>vault.toml:41-50"]
+    W["working role declares unknown_keys=allow<br/>publishable=true on visibility public and reasoned=false<br/>vault.toml:41-50"]
     DEFAULT["Build defaults to knowledge, public_only=true<br/>Domain-root disjointness disabled<br/>vault.toml:74-80"]
-    PUBLISH["Publish section says knowledge-only content<br/>and working excluded<br/>vault.toml:144-153"]
-    ACTUAL["TENSION: active workflow passes --vault all<br/>and stages public working content too<br/>publish.yml:156-181"]
+    PUBLISH["Publish section says content is knowledge<br/>and working joins through the staging tree<br/>vault.toml:144-153"]
+    ACTUAL["TENSION: build default is vault knowledge<br/>while the active workflow passes --vault all<br/>vault.toml:76, publish.yml:301-324"]
     K --> DEFAULT
     W --> DEFAULT
     DEFAULT --> PUBLISH --> ACTUAL
-    PIN["DRIFT: README says v0.2.0, rules say v0.5.0<br/>Workflow pins ontomark v0.9.0 and SHA-256<br/>visionGraph/README.md:66, CLAUDE.md:23, publish.yml:48-51"]
+    PIN["DRIFT: README says the workflow triggers on knowledge, quartz and ontology only<br/>The workflow also triggers on working, static, explorer and itself<br/>visionGraph/README.md:137-138, publish.yml:33-41"]
+    ARTS["DRIFT: manifest artefact list stops at context v2<br/>The workflow requires context v3 and v5 as well<br/>vault.toml:93-94, publish.yml:414-419"]
+    ACTUAL --- ARTS
     ACTUAL --- PIN
 ```
 
-**What it shows:** Manifest values express defaults and policy declarations; the active workflow selects a broader publication route and a newer compiler than the accompanying prose names.
-**Why it is this way:** The migration retained old manifest comments and documentation while the publisher evolved; this map records those tensions without declaring every manifest field a proven enforcement point.
+**What it shows:** Manifest values express defaults and policy declarations; the active workflow selects a broader publication route than the manifest default. The compiler pin now agrees across README, CLAUDE.md and the workflow (`v0.16.0`: `README.md:72`, `CLAUDE.md:24`, `publish.yml:61`).
+**Why it is this way:** The migration retained some manifest and documentation text while the publisher evolved; this map records those tensions without declaring every manifest field a proven enforcement point.
 
 ## VG-01.6 Bases checks are a bounded linter
 
@@ -134,22 +147,26 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    ROOTS["Nine vocabulary roots<br/>Space and Earth appended, then supply chains<br/>vocabulary.yaml:356-359"]
-    %% Source: check-space-domains.mjs:14-35,40-75
+    ROOTS["Ten vocabulary roots<br/>Space and Earth appended, then supply chains, then fabrication<br/>vocabulary.yaml:390-394"]
+    %% Source: check-space-domains.mjs:14-39,41-75
     SPACE["Space gate: IDs 6 and 7, minimum counts,<br/>root titles and catalogue-backed page checks<br/>Space domain gate"]
-    %% Source: check-supply-chain-domain.mjs:31-46,62-77
+    %% Source: check-supply-chain-domain.mjs:31-46,62-74
     SUP["Supply gate: ID 8, root and one-member minimum<br/>Check present category IDs and new/rehome pages<br/>Supply-chain domain gate"]
-    %% Source: check-space-domains.mjs:25, check-supply-chain-domain.mjs:36
+    %% Source: check-space-domains.mjs:26, check-supply-chain-domain.mjs:36
     TIERS["DEBT: tier existence is checked, bytes are not decoded<br/>Empty and invalid tiers pass scoped probes<br/>Space gate: tier presence<br/>Supply gate: tier presence"]
-    %% Source: check-supply-chain-domain.mjs:42-54
+    %% Source: check-supply-chain-domain.mjs:49-54
+    %% Source: check-fabrication-domain.mjs:11-13,21,26-29,37-47
+    FAB["Fabrication gate (ADR-VG-014): ID 9, tier file non-empty,<br/>taxonomy positions 68 onward, catalogue identities, ancestry<br/>DEBT: needs the repository profile, tier bytes are still not decoded<br/>Fabrication domain gate"]
     SKIP["DEBT: absent supply catalogue exits successfully<br/>No requirement that all 15 category IDs exist<br/>Supply gate: optional catalogue"]
     ROOTS --> SPACE --> TIERS
     ROOTS --> SUP --> SKIP
+    ROOTS --> FAB
     %% Source: ADR-VG-004-space-and-earth-domains.md:43-44
     NOTE["OPEN: stable IDs and page metadata do not prove<br/>competency answers or meaningful bridges<br/>ADR-VG-004 acceptance"]
     TIERS --> NOTE
     SKIP --> NOTE
+    FAB --> NOTE
 ```
 
-**What it shows:** Domain metadata and catalogue identities are checked, but binary tier integrity and complete category identity are outside these particular gates.
+**What it shows:** Domain metadata and catalogue identities are checked, but binary tier integrity and complete category identity are outside these particular gates. Domain 9 (Digital Fabrication and Physical Computing, ADR-VG-014, accepted, staged) adds a third gate that fails on the built-in estate profile, which knows only nine domains (`check-fabrication-domain.mjs:11`, `README.md:135`).
 **Why it is this way:** The expansion records require useful cross-domain behaviour as well as stable identifiers; the gates only establish part of that acceptance contract, and later workflow checks must be assessed separately.

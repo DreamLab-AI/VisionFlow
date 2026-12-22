@@ -17,6 +17,7 @@ sources:
   - ../project/agentbox/config/tab0-bridge/server.mjs
   - ../project/agentbox/config/session-plane/client.cjs
 verified_commit: {agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): declared tabs reconciled by `crates/stratum-sessions`; Stratum diagram `docs/diagrams/workspace/03-the-session-plane.md` (WS-03)."
 ---
 
 ## For developers

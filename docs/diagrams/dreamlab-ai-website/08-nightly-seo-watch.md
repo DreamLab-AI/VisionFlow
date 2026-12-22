@@ -9,6 +9,7 @@ sources:
   - ../dreamlab-ai-website/docs/adr/ADR-2010-seo-watch-nightly.md
   - ../dreamlab-ai-website/scripts/seo-watch/crontab
   - ../dreamlab-ai-website/scripts/seo-watch/config.json
+  - ../dreamlab-ai-website/.github/workflows/deploy.yml
   - ../dreamlab-ai-website/scripts/seo-watch/run.mjs
   - ../dreamlab-ai-website/scripts/seo-watch/lib/audit.mjs
   - ../dreamlab-ai-website/scripts/seo-watch/lib/checks.mjs
@@ -19,7 +20,9 @@ sources:
   - ../dreamlab-ai-website/scripts/seo-watch/lib/presence.mjs
   - ../project/agentbox/flake.nix
   - ../project/agentbox/agentbox.toml
-verified_commit: {dreamlab-ai-website: e255b2b113ee47d58a0c872c6b4702afc62a46e5, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+frozen_repositories: [agentbox]
+frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
 
 ## For developers
@@ -35,6 +38,8 @@ Follow the mounted cron through deterministic receipts, optional model advice an
 The running watch gives the site owner nightly discovery checks. Its clean audit rows do not prove search ranking, full-page coverage or a working route from suggested changes to draft pull requests.
 
 ## DW-08.1 Supervisor, schedule and state
+
+> **Superseded** by ET-15.4 at 275c02b (frozen at 46730393c543).
 
 ```mermaid
 flowchart TB
@@ -53,8 +58,9 @@ flowchart TB
     B --> F["Same crontab also runs inbox watch<br/>07:15 UTC, separate lock and state"]
 ```
 
-**What it shows:** The scheduler is baked while the job and schedule are mounted source. The separate inbox job shares the scheduler switch.
+**What it shows:** At agentbox 59b1aca the scheduler stanza is baked while the job and schedule are mounted source, and the separate inbox job shares the scheduler switch. The website's own records still say the agentbox supervises it (`ADR-2010-seo-watch-nightly.md:53-54`, `crontab:1-2`).
 **Why it is this way:** ADR-2010 places this watch alongside the dream engine; overlap locking is not a once-per-date model-call limit.
+**Open:** the agentbox has been replaced by Stratum, and no source in this topic establishes where the job is supervised at the target; the flake and manifest citations above hold at the frozen agentbox revision only.
 
 ## DW-08.2 Fetching and deterministic receipts
 
@@ -144,7 +150,7 @@ flowchart TB
     F --> G["Push, label and draft PR code<br/>human merge remains required"]
 ```
 
-**What it shows:** Non-executable text and exact-tree checks bound the model patch, and the publisher now checks the committed file set (not the emptied index) before it pushes.
+**What it shows:** Non-executable text and exact-tree checks bound the model patch, and the publisher now checks the committed file set (not the emptied index) before it pushes. **Drift:** the proposal build environment still carries the earlier admin key in `config.json:113`, while the deploy workflow's `VITE_ADMIN_PUBKEY` is the new one (`.github/workflows/deploy.yml:81`).
 **Why it is this way:** ADR-2010 requires tested, human-reviewed proposals; the earlier staged-index check that failed after committing is replaced by a diff-tree read of the commit.
 
 ## DW-08.6 Reconciliation, receipts and outcome limits

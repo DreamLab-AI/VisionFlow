@@ -35,6 +35,7 @@ aliases:
   AB-08.12: AB-48.4
   AB-08.13: AB-48.5
   AB-08.14: AB-48.6
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): the memory hook `crates/stratum-recall` (no Stratum diagram yet) and the decline recorder `crates/stratum-floor`; Stratum diagram `docs/diagrams/workspace/08-the-floor-and-the-decline-recorder.md` (WS-08). Trust-seed, brain grounding, the publishers and the trajectory recorder have no counterpart."
 ---
 Split from AB-08 on 2026-11-23: the individual handler scripts and their shared helpers (formerly AB-08.8 and AB-08.10 to AB-08.14). Registration, the per-event pipelines and the registration mechanisms stay in AB-08. Old panel IDs resolve through the `aliases:` map above; the stamp is AB-08's, and the panels were not re-read.
 

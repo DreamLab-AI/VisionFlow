@@ -41,6 +41,7 @@ sources:
   - ../project/agentbox/tests/config/role-isolation-supervisor.test.sh
   - ../project/agentbox/docs/estate-closeout/x1-rehearsal-20261003T090708Z.json
 verified_commit: 1ea5494a1a9eca5e8da62a3f7db7354970b1c0f2
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): one workspace container and slot per member and the signer's two sockets; Stratum diagrams `docs/diagrams/work/04-slots-wipe-and-workspace-containers.md` (WK-04) and `docs/diagrams/node/06-key-custody-the-signer.md` (ND-06). The in-container identity port has no counterpart."
 ---
 
 ## For developers

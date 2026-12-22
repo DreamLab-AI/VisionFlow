@@ -14,6 +14,7 @@ sources:
   - ../project/agentbox/docs/PROTOCOL-registry.md
   - ../sidestr-rs/sidestr-round/Cargo.toml
 verified_commit: {agentbox: 720e0d89656a4360998b3a716d0f3ee8cac66f93, sidestr-rs: 60259e848795d0cd5c5718ca5d0eb658f69fd0d7}
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (elsewhere): `sidestr-estate` `docs/plans/federated-mirrors-and-quorum.md` and its upstream pins; protocol libraries in the public `sidestr-rs`."
 ---
 
 ## For developers

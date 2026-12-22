@@ -229,46 +229,46 @@ D Standard.md"
 D Testing.md"
 D Ultra.md"
 D knowledge/.obsidian/daily-notes.json
-D knowledge/journals/2022-11-18.md
-D knowledge/journals/2022-12-12.md
-D knowledge/journals/2023-01-14.md
-D knowledge/journals/2023-02-05.md
-D knowledge/journals/2023-03-02.md
-D knowledge/journals/2023-03-23.md
-D knowledge/journals/2023-03-29.md
-D knowledge/journals/2023-03-31.md
-D knowledge/journals/2023-05-10.md
-D knowledge/journals/2023-06-12.md
-D knowledge/journals/2023-06-19.md
-D knowledge/journals/2023-06-26.md
-D knowledge/journals/2023-10-19.md
-D knowledge/journals/2023-10-24.md
-D knowledge/journals/2023-11-05.md
-D knowledge/journals/2023-11-26.md
-D knowledge/journals/2023-12-04.md
-D knowledge/journals/2024-01-19.md
-D knowledge/journals/2024-01-20.md
-D knowledge/journals/2024-02-18.md
-D knowledge/journals/2024-03-12.md
-D knowledge/journals/2024-03-31.md
-D knowledge/journals/2024-04-05.md
-D knowledge/journals/2024-04-25.md
-D knowledge/journals/2024-04-29.md
-D knowledge/journals/2024-05-10.md
-D knowledge/journals/2024-05-19.md
-D knowledge/journals/2024-05-21.md
-D knowledge/journals/2024-05-28.md
-D knowledge/journals/2024-06-11.md
-D knowledge/journals/2024-06-12.md
-D knowledge/journals/2024-06-19.md
-D knowledge/journals/2024-06-22.md
-D knowledge/journals/2024-07-11.md
-D knowledge/journals/2024-07-14.md
-D knowledge/journals/2024-07-15.md
-D knowledge/journals/2024-07-17.md
-D knowledge/journals/2024-07-21.md
-D knowledge/journals/2024-07-27.md
-D knowledge/journals/2024-07-28.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
+D knowledge/journals/<private page>.md
 ```
 
 ## knowledgeGraph
@@ -354,3 +354,5 @@ R 2017.md"
 R 2018.md"
 R 2021.md"
 ```
+
+Note (22 December 2026): names of private pages were replaced with "<private page>" before publication.

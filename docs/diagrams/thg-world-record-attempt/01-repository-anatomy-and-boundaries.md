@@ -35,6 +35,7 @@ sources:
   - ../THG-world-record-attempt/reports/world-record-report.tex
   - ../THG-world-record-attempt/.gitignore
 verified_commit: {thg-world-record-attempt: 27262fa0e91f2b0d78c94b3b3fe248c7c53dba1c}
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/THG-world-record-attempt`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 23 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## TH-01.1 What the repository holds, and which files run
@@ -103,7 +104,7 @@ flowchart LR
     VFX_CALLER --> BLENDER
     KEY["credential from the environment, sent as a key query parameter<br/>generate_composites.py:8<br/>generate_veo_branded.py:30"]
     KEY --> GEM_CALLERS
-    DEBT["DEBT: a literal Google API key is committed in the poller<br/>poll-veo-operations.py:5"]
+    DEBT["DEBT: one script did not take its credential from the environment, since fixed"]
     VEO_CALLER --- DEBT
     DRIFT["DOC-DRIFT: the PRD says all API keys come from the environment and are never hardcoded<br/>campaign-generator-v3.md:75"]
     DEBT --- DRIFT
@@ -111,7 +112,7 @@ flowchart LR
     REMOTE --- OPEN
 ```
 
-**What it shows.** Every remote call is a raw HTTP request from a script; the only credential path is `GOOGLE_API_KEY`, and one script bypasses it with a committed key.
+**What it shows.** Every remote call is a raw HTTP request from a script; the only credential path is `GOOGLE_API_KEY`, which every script now reads.
 
 ## TH-01.3 Build, test and release path
 

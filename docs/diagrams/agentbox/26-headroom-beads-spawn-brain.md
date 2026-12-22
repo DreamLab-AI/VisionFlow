@@ -37,6 +37,7 @@ sources:
   - ../project/agentbox/mcp/mcp.json
   - ../project/agentbox/management-api/adapters/contract-versions.js
 verified_commit: 76ad253ae575d61eb43a2bdefeb163f8247cabb8
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (none): headroom, beads, typed spawn and RuvNet grounding have no Stratum counterpart; a Rust Headroom compactor is only planned (Step 4d in Stratum's `docs/design/roadmap.md`)."
 ---
 
 ## AB-26.1 headroom — lazy native load and slot gating

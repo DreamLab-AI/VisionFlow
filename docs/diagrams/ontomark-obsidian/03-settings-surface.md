@@ -14,6 +14,7 @@ sources:
   - ../ontomark-obsidian/src/jev.ts
   - ../ontomark-obsidian/manifest.json
 verified_commit: {ontomark-obsidian: e1f2e4c85fccb4587f96c07e4fca79014d5a7103}
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/ontomark-obsidian`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 18 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## OO-03.1 What is stored in data.json and what lives only in memory

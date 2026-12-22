@@ -34,6 +34,7 @@ sources:
   - ../solid-pod-rs/crates/solid-pod-rs/docs/adr/ADR-2010-forge-and-mirror-are-on-in-shipped-builds.md
   - ../solid-pod-rs/.github/workflows/ci.yml
 verified_commit: a28a74832dd0a6e47a531e34e4adc46a3946dfd3
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/solid-pod-rs`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## SP-01.1 Eight workspace members and the library-first split

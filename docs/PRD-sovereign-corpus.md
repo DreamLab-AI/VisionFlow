@@ -28,7 +28,7 @@ Owner's governing principle for this work: *"we have git tracking and should car
 
 | # | Decision | Chosen |
 |---|---|---|
-| Q1 | Canonical vault | `/home/devuser/workspace/visionGraph` (`knowledge/` + `working/`). Delete `workspace/vault`, `vault-working`; remove the `logseq` symlink and its host bind. |
+| Q1 | Canonical vault | The visionGraph repository (`knowledge/` + `working/`); in 2026-09 mounted at `/home/devuser/workspace/visionGraph` in Agentbox, now at `/projects/visionGraph` in Stratum. Delete `workspace/vault`, `vault-working`; remove the `logseq` symlink and its host bind. |
 | Q2 | VisionClaw ingest | Mount the `multi-agent-docker_workspace` named volume read-only; extract a `CorpusSource` trait (`GitHub`, `LocalDirectory`); the full `GitHubSyncService` pipeline runs unchanged over `LocalDirectory`. GitHub pull removed; `GitHubConfig` optional. |
 | Q3 | Pipelines | Retire `knowledgeGraph`'s Logseq corpus + pipeline (archive with marker; the repo keeps its published-export role). Rewrite the four "Logseq corpus" passages. Delete `logseq-publisher{,-rust,-npm}`. |
 | Q4 | OKF placement | **Frontmatter only.** The two json-ld fences fold into typed Obsidian Properties on all 8,454 pages; the JSON-LD context becomes a build output. |

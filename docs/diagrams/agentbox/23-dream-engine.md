@@ -93,6 +93,7 @@ sources:
   - ../dream-engine/docs/adr/ADR-DE-006-automerge-is-an-option.md
   - ../dream-engine/docs/adr/ADR-DE-007-a-night-is-identified-by-its-directory.md
 verified_commit: {agentbox: 1ea5494a1a9eca5e8da62a3f7db7354970b1c0f2, dream-engine: f438e031fbb5792274fb5f0dd73075ff771c0123}
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (elsewhere): `dreamlab-stratum` runs Dream as separate jobs and applications: `jobs/dream-roster` (a port of Agentbox's roster selection on `dream-core`), `sidecars/dream-review` and `skills/dream-machine`; the engine itself stays in the public `dream-engine` repository."
 ---
 Split 2026-11-23: AB-23.13 to AB-23.24 moved to [AB-44](44-dream-adapter-selection-decisions-and-delivery-limits.md) as AB-44.1 to AB-44.12. The old IDs resolve through the aliases declared there.
 

@@ -26,7 +26,7 @@
     "visionGraph": {
       "revision": "556a0156b5c326fb61141ed2ab1760dd8d9c4dd6",
       "dirty_paths": [
-        "?? working/journals/2026-10-31.md"
+        "?? working/journals/<private page>.md"
       ]
     }
   },
@@ -463,7 +463,7 @@
     "source/ontomark/crates/ontomark-compile/src/profile.rs.txt": "5c2b0aa74facd2922f78cb491758197e23fbdbd26013c773ffcec64de1dd6a6c",
     "source/ontomark/crates/ontomark-compile/tests/machine_scope.rs": "1b04da4873f210739753628f4c8a9d6d8a43d8f5458c413fef40a8741817793a",
     "source/ontomark/crates/whelk-el/Cargo.toml": "8df1db773ed4719d769f3fd7fadb5204b5a97a57593a37d6df08843b8cb86ec3",
-    "source/ontomark/docs/DEPRECATION.md.txt": "c8fd6b90ef1a6ac606290feddedab3b3095c7e228a151613d99247a9954fe846",
+    "source/ontomark/docs/DEPRECATION.md.txt": "8a9f6512c32755d50616b7d3580dc98784a0cc865d99c25271e3a00bee94f0ab",
     "source/ontomark/docs/adr/ADR-OM-005-estate-alignment-one-producer-explicit-projections.md": "fc68a04c69546a22b1857f162f3093d5799108ddb872713adfbbdbebf5209620",
     "source/ontomark/docs/adr/ESTATE-ADRS.md": "5563e0ae92df90fe4e09680c67136dcdb5212ed7991deccaf326712866788bab",
     "source/ontomark/docs/design/machine-bundle-brief.md": "4d12a3c53b51fe7f6bdf4ac713da68408108a7ba3f4074c7c97cd6f585c547cb",

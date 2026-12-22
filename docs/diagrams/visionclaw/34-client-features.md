@@ -124,8 +124,9 @@ sources:
   - ../project/client/src/api/settings/schemaMappings.ts
   - ../project/client/src/api/settings/__tests__/settingsRoundTrip.test.ts
   - ../project/client/src/features/control-center/drawer/RightDrawer.tsx
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 ## For developers
 
 `client/src/features/` holds one directory per product surface, and this topic traces what each one calls on the server: REST through `unifiedApiClient`, WebSocket through `webSocketService`, and settings through the registry and autosave chain. The ec785afa9 refresh picked up the ADR-2189 control-centre rework, and the 809a859 refresh picks up the settings-integrity audit: a failed or held save is now recorded and shown as an unsaved count (VC-34.1), the chat no longer writes a node opacity nothing reads, and glow is the one glow switch (VC-34.19). The analytics store sends only a numeric SSSP source and computes locally otherwise (VC-34.12). Every settings change from a registry row, a dock dial, the Ask box or a Jev patch now goes through one function, `applySettingWrites` (VC-34.1, VC-34.19). The registry regroups its ten source groups into seven sections, and the emitter writes a v2.0 manifest plus two `ia.json` copies (VC-34.2). The memory explorer has moved into the right drawer (VC-34.20). The analytics store's SSSP call targets the surviving `pathfinding/sssp` route (VC-34.12). The section layout, the drawer and the scope badges belong to VC-57, and the explore layer to VC-56.
@@ -335,6 +336,9 @@ flowchart TD
     Note2["AgentOpsSurface hosts the shared agent-demo toggle: useAgentDemo polls GET /agents/demo (4 s) and POSTs {running} to start or stop it, so the state shown is the server's and a headset-started demo reads as running here (agentDemo.ts:56, :73, AgentOpsSurface.tsx:55)"]
 ```
 ## VC-34.7 control-center — ACSP governance case queue (ADR-2006)
+
+> **Superseded** by ET-10.2 at 57e2960 (frozen at 3105227a63aa).
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -578,6 +582,9 @@ sequenceDiagram
     end
     Note over CP,Onb: help.tour is the only command-palette to onboarding link, and the only help command with a listener -<br/>onboarding otherwise self-contained via localStorage.onboarding.completedFlows
 ```
+
+**Debt:** the shared System One proxy named in VC-34.14 and VC-34.19 is Agentbox's: the compose default is still `http://agentbox:8094/v1/systemone` (`docker-compose.unified.yml:9`). Agentbox is retired and Stratum is now the runtime; the Agentbox side was not re-read. Only `STRATUM_DECISIONS=local` or `openjev` reroutes it, by adding a compose file from the separate Stratum extensions checkout (`scripts/launch.sh:414-422`); under the default `external` the route still names Agentbox.
+
 ## VC-34.15 design-system — presentational primitives, no network calls of its own
 ```mermaid
 flowchart LR

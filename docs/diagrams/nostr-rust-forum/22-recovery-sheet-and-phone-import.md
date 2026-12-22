@@ -12,22 +12,24 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/connect.rs
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/recovery_sheet.rs
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/mod.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/session.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/devices.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/storage.rs
-verified_commit: de31aaa6e6c6b672cc310a2659cf33fd4887602c
+  - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/utils/connect_link.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/mod.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/index.html
+verified_commit: 9b551c1d4419f26fb6258607ea81ca5f2657216e
 ---
 
 ## For developers
 
-[The section review](../../estate-review/2026-11-01-forum-recovery-and-connect.md) covers archived ADR-095/098/099 with nineteen native cases and five isolated Chrome cases. Extracted callbacks use mocked browser/reactive state; Chrome runs synthetic formatter output and History API controls. Neither suite executes the full signup, relay or phone journey.
+[The section review](../../estate-review/2026-11-01-forum-recovery-and-connect.md) covers archived ADR-095/098/099 with nineteen native cases and five isolated Chrome cases. Extracted callbacks use mocked browser/reactive state; Chrome runs synthetic formatter output and History API controls. Neither suite executes the full signup, relay or phone journey. The recovery sheet was deleted in e546976b: NF-22.1 to NF-22.4 and NF-22.6 are frozen at de31aaa, and NF-22.7 and NF-22.8 describe sign-in link capture and the signup step at 9b551c1.
 
 ## For the business
 
-A saved recovery key, a locally imported account and a revocable phone are three different outcomes. Show which one the user has obtained. A download click does not prove a usable backup, and a successful local import does not prove access to the forum.
+A saved recovery key, a locally imported account and a revocable phone are three different outcomes. Show which one the user has obtained. A copied sign-in link does not prove a usable backup, and a successful local import does not prove access to the forum.
 
 ## NF-22.1 Connect calls strip before import but ignores strip failure
+> **Superseded** by NF-22.7 at 9b551c1 (frozen at de31aaa).
 
 ```mermaid
 flowchart TB
@@ -51,6 +53,7 @@ flowchart TB
 Native probes reproduce failed clearing followed by import. A deliberately cross-origin Chrome replacement demonstrates `SecurityError` retaining the fragment, not a production routing defect. Clearing runs at mount time, not before every possible page observer.
 
 ## NF-22.2 Recovery HTML contains raw interpolated text beside the key
+> **Superseded** by NF-22.8 at 9b551c1 (frozen at de31aaa).
 
 ```mermaid
 flowchart TB
@@ -71,6 +74,7 @@ flowchart TB
 Chrome executes the synthetic display-name marker in this formatter output. An escaped test-only control does not. This is active-content injection in an exported secret-bearing document; remote delivery and real-secret exfiltration were not demonstrated. Pure-Rust QR generation does not make the exported DOM or Blob inaccessible to scripts.
 
 ## NF-22.3 The backup gate latches an attempted output and acknowledgement
+> **Superseded** by NF-22.8 at 9b551c1 (frozen at de31aaa).
 
 ```mermaid
 flowchart TB
@@ -93,6 +97,7 @@ flowchart TB
 A failed print and a missing window still set `printed`. Unchecking confirmation does not clear the parent latch. These are extracted-callback probes, not a complete reactive-runtime test. The advanced override is intentional; this gate is a user acknowledgement, not proof of file creation or account authorisation.
 
 ## NF-22.4 Master recovery and device enrolment have different exports
+> **Superseded** by NF-22.8 at 9b551c1 (frozen at de31aaa).
 
 ```mermaid
 flowchart TB
@@ -119,15 +124,15 @@ NF-20 documents the missing registration proof and incompatible list parser. Thi
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1094
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1120
     A["Receive signed device-authored event"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1161
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1210
     B["Resolve effective principal for policy<br/>selected kinds use owner lookup"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1618
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1966
     C["Pass original event to save_event"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/storage.rs:118
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/storage.rs:151
     D["Serialise original tags<br/>store original pubkey and signature"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1620
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1996
     E["Broadcast original event after successful save"]
     A --> B --> C --> D
     C -->|save succeeds| E
@@ -136,6 +141,7 @@ flowchart TB
 This ordinary stored-event path has no appended owner-attribution tag. Ephemeral events broadcast directly without storage. Separate UI projections were not exhaustively reviewed here. Preserve signed event bytes and specify any owner presentation as an independent authenticated assertion; see NF-20 for policy/cache limits.
 
 ## NF-22.6 No encrypted key export yet, and the third-party import warning
+> **Superseded** by NF-22.8 at 9b551c1 (frozen at de31aaa).
 
 ```mermaid
 flowchart TB
@@ -159,3 +165,55 @@ flowchart TB
 ```
 
 The confusion risk is a reading of the copy, not a tested user journey: the warning appears only inside the advanced disclosure on screen, and the downloaded file carries no equivalent line.
+
+## NF-22.7 The sign-in fragment is scrubbed before the bundle loads and imported only on import paths
+
+```mermaid
+flowchart TB
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/index.html:61-62
+    A["index.html capture script: key-like fragment<br/>replaceState to path and query before WASM loads"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/index.html:65-73
+    B["One-shot non-enumerable getter<br/>returns the raw fragment once, then deletes itself"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/utils/connect_link.rs:213
+    C["take_pending_key: getter first, else read<br/>location.hash and strip it in WASM"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/utils/connect_link.rs:251
+    D["WASM fallback strip: replaceState error ignored"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/utils/connect_link.rs:227
+    E["Import only on base root or base/connect<br/>other paths drop the key"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/connect.rs:147
+    F["Connect page derives the incoming pubkey<br/>invalid key shows an error"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/connect.rs:155
+    G["prior_identity: another account on this device<br/>asks before switching"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/mod.rs:552
+    H["login_with_local_key: nsec or hex,<br/>32 bytes, valid scalar, signer installed"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/connect.rs:120
+    I["Welcome onboarding<br/>no relay acceptance awaited here"]
+    A --> B --> C
+    C -.-> D
+    C --> E --> F --> G --> H --> I
+```
+
+## NF-22.8 Signup shows one private sign-in link; Continue does not wait for a backup
+
+```mermaid
+flowchart TB
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/signup.rs:277
+    A["Display name trimmed, 2 to 50 bytes"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/signup.rs:294
+    B["Generate key in browser and register<br/>then move to Save access"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/signup.rs:516
+    C["Build root-form sign-in link<br/>origin plus base plus #k= nsec"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/signup.rs:523
+    D["Copy button puts the link, or the raw hex<br/>when no origin, on the clipboard"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/signup.rs:347
+    E["Continue navigates on<br/>no download, print or acknowledgement gate"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/signup.rs:517
+    F["OPEN: no NIP-49 encrypted export;<br/>the only export is the bearer sign-in link"]
+    G["No device enrolment at signup:<br/>devices are added in Settings, see NF-20"]
+    A --> B --> C --> D
+    C --> E
+    D -.-> F
+    B -.-> G
+```
+
+The frozen panels' HTML injection, backup latch and master-versus-device export findings have no current code path: there is no downloadable or printable document.

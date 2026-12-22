@@ -32,6 +32,7 @@ sources:
   - ../project/agentbox/docs/adr/ADR-2105-agentbox-kind-bands-and-the-colloquy-move.md
   - ../project/agentbox/management-api/lib/sidestr-spend-key.js
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (elsewhere): the private `sidestr-estate` repository holds the settlement decisions (`docs/adr/` ADR-2096 to ADR-2103) and the roadmap `docs/plans/federated-mirrors-and-quorum.md`."
 ---
 
 ## For developers

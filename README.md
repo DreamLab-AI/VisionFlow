@@ -58,14 +58,16 @@ flowchart TB
     SR["sidestr-rs: economic protocol libraries"] -.->|"chain operations"| SE["sidestr-estate: chain producer and mirrors"]
 ```
 
-Arrows describe ownership and intended data flow; they do not certify that every edge is active in one deployment. Until December 2026 this diagram routed grounding, proposals, activity and pod access through Agentbox. Which of those paths Stratum takes over is not yet recorded, so they are not redrawn onto it. Solid pods, governance events, grounding requests and graph-position frames have different contracts. The [cross-estate diagrams](docs/diagrams/estate/) and [compatibility matrix](docs/architecture/compatibility-matrix.md) track those seams explicitly.
+Arrows describe ownership and intended data flow; they do not certify that every edge is active in one deployment. Until December 2026 this diagram routed grounding, proposals, activity and pod access through Agentbox. [Agentbox to Stratum](docs/diagrams/agentbox-to-stratum.md) records what became of each part: Stratum took over agent workspaces, pods, model access and team memory, and has no counterpart for the action pipeline or the agent event stream. New to the estate? Follow the [reader's map](docs/readers-map.md), which walks one change from proposal to verified fact. Solid pods, governance events, grounding requests and graph-position frames have different contracts. The [cross-estate diagrams](docs/diagrams/estate/) and [compatibility matrix](docs/architecture/compatibility-matrix.md) track those seams explicitly.
 
 ### One workflow: from a note to shared knowledge
 
 1. An author writes Markdown with ontology frontmatter. Ontomark builds a typed model, reports unsupported constructs and produces machine-readable artefacts.
 2. Consumers use an identified corpus generation. VisionClaw makes knowledge visible; Loom selects context for model requests. Private working knowledge and public releases remain distinct projections.
-3. An agent proposes a change. The human review path and consistency checks decide whether it may proceed; a proposal is not an accepted fact.
-4. A pull request or reviewed edit carries the change through the owning repository's workflow. Merge observation and downstream refresh depend on the configured adapters and credentials.
+3. An agent proposes a change with `vault propose`, which signs a request and posts it to the forum. A person signs a decision there; a proposal is not an accepted fact.
+4. `vault apply` checks that decision, asks the forum whether it still stands, writes the page and cites both events in it. `vault verify` checks a page's stamp afterwards. VisionClaw applies its own graph cases as pull requests by the same rule.
+
+`vault propose` is on VisionClaw's default branch. The forum's part of steps 3 and 4 is merged but its relay and auth workers are not deployed from it; VisionClaw's part is on a review branch, not merged. None of it has been run against the live forum. The [golden thread](docs/diagrams/estate-today/01-the-golden-thread.md) shows each step, who signs it, and what is built.
 
 Read the [sovereign corpus contracts](docs/engineering/sovereign-corpus-contracts.md), [identity spine](docs/protocol/identity-spine.md) and [mesh smoke-test procedure](docs/protocol/mesh-smoke-test.md) for the integration requirements. These boundaries matter for research corpora, engineering handover, organisational knowledge and immersive teaching alike.
 
@@ -110,7 +112,7 @@ The sidecar prerequisites and browser checks are documented in [site verificatio
 
 [`deploy.yml`](.github/workflows/deploy.yml) builds [`website/static/`](website/static/) through [`website/build.sh`](website/build.sh), checks the candidate and uploads `website/dist/` as a GitHub Pages artefact. The build writes `www.visionflow.info` into its CNAME.
 
-Blocking publication checks cover the declared asset inventory, build output, internal links, metadata, structured data and diagram baseline. The drift counter's enforcement depends on whether the pinned sibling source is available; that source is Agentbox, private since 19 December 2026, so the counter currently reports without blocking. The [build receipt tooling](scripts/website-assets.mjs) records the artefact revision, asset hashes and inventory results.
+Blocking publication checks cover the declared asset inventory, build output, internal links, metadata, structured data and diagram baseline. The drift counter blocks publication too: figures once read from Agentbox, private since 19 December 2026, are checked against a frozen record in [`allowlist.json`](scripts/drift-counter/allowlist.json). The [build receipt tooling](scripts/website-assets.mjs) records the artefact revision, asset hashes and inventory results.
 
 The [estate-health workflow](.github/workflows/estate-health.yml) collects repository and public-surface information into [`estate-health.json`](website/static/data/estate-health.json). The website displays that committed snapshot. It is dated evidence, not a query made when a visitor opens the page.
 
@@ -120,7 +122,7 @@ The [dream configuration](dream.config.json) supplies this repository's improvem
 
 ## Working status
 
-**Reviewed 21 October 2026; updated for the move to Stratum on 20 December 2026.** This repository ships documentation, site assets and verification tooling. Runtime claims belong to their implementation repositories. Read a status word together with its revision, feature flags, deployment configuration and acceptance evidence.
+**Reviewed 21 October 2026; updated for the move to Stratum on 20 December 2026 and for the governed-change path on 21 December 2026.** This repository ships documentation, site assets and verification tooling. Runtime claims belong to their implementation repositories. Read a status word together with its revision, feature flags, deployment configuration and acceptance evidence.
 
 | Surface | What this checkout establishes | What needs separate evidence |
 |---|---|---|
@@ -128,7 +130,7 @@ The [dream configuration](dream.config.json) supplies this repository's improvem
 | Architecture and diagrams | A traceable source map with declared revision stamps | Semantic review after source changes; live integration |
 | Estate health | A CI-collected, committed snapshot | Anything that changed after collection |
 | Shared ontology | Ontomark ownership and explicit consumer projections are documented | Consumer upgrades, generation alignment and deployment |
-| Governance | Proposal, review and identity contracts are documented | A complete configured live session across the participating services |
+| Governance | Proposal, review and identity contracts are documented; the code is merged in the forum, not deployed, and on a review branch in VisionClaw | A complete configured live session across the participating services. None has been run |
 | Dreaming | Repository-specific experiment configuration and records | Host activation. No nightly dream cycle has run for this repository since 15 November 2026; under Stratum it is packaged but not scheduled |
 | GPU, XR and haptics | Product-specific source and evidence links | Hardware acceptance on the intended device |
 
@@ -148,6 +150,7 @@ The canonical maturity vocabulary is explained in the [status reconciliation](do
 
 | Entry point | Use it for |
 |---|---|
+| [Reader's map](docs/readers-map.md) | One page through the estate, in the order a change travels |
 | [Documentation index](docs/README.md) | Requirements, architecture, protocols and engineering guides |
 | [Current baseline](docs/BASELINE-visionflow.md) and [decision ledger](docs/adr/README.md) | This repository's governing architecture and amendments |
 | [Repository map](docs/architecture/repository-map.md) | Every repository's GitHub identity, visibility and role, and the layout of a Stratum workspace |

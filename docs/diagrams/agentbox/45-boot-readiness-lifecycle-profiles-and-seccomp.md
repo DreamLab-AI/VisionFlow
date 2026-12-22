@@ -33,6 +33,7 @@ aliases:
   AB-02.13: AB-45.5
   AB-02.14: AB-45.6
   AB-02.16: AB-45.7
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): the workspace profile and container anatomy, declared tmux tabs and the runner's fixed container profile; Stratum diagrams `docs/diagrams/workspace/01-workspace-anatomy-and-profile.md` (WS-01), `docs/diagrams/workspace/03-the-session-plane.md` (WS-03) and `docs/diagrams/work/03-the-runner.md` (WK-03)."
 ---
 Split from AB-02 on 2026-11-23: what the booted container reports and how its programs and profiles behave (formerly AB-02.9 to AB-02.14 and AB-02.16). Boot phases and the supervision tree stay in AB-02. Old panel IDs resolve through the `aliases:` map above; the stamp is AB-02's, and the panels were not re-read.
 

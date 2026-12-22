@@ -32,8 +32,11 @@ sources:
   - ../dreamlab-ai-website/forum-config/src/branding.rs
   - ../dreamlab-ai-website/forum-config/README.md
   - ../dreamlab-ai-website/docs/adr/ADR-2002-split-hosting-pages-workers.md
+  - ../dreamlab-ai-website/forum-config/Cargo.toml
+  - ../dreamlab-ai-website/.github/workflows/test-and-lint.yml
+  - ../dreamlab-ai-website/docs/adr/ADR-2004-kit-pin-version-and-sha-lockstep.md
   - ../nostr-rust-forum/docs/adr/ADR-2016-end-to-end-encrypted-zones.md
-verified_commit: {dreamlab-ai-website: 5dc4c644517ff36219b7fe6cc1a70f20dc6a8d83, nostr-rust-forum: 8a0ca418b9f129b219431880d9fa5a81603428fc}
+verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
 ---
 
 ## DW-06.1 Pre-build content pipeline — two generators, run before every dev/build
@@ -96,31 +99,37 @@ flowchart TB
 - `MODERATION_API.md`'s four endpoint families are backed by Nostr parameterised-replaceable event kinds **30910-30914** (`docs/api/MODERATION_API.md:15`), with D1 projections into `moderation_actions`/`reports` for fast querying; every mutating endpoint requires a NIP-98 header binding method, URL and body-SHA256 to prevent replay (`docs/api/MODERATION_API.md:9`).
 
 ## DW-06.6 Invariants register — consolidated from both governing docs
+
+> **Superseded** by ET-15.2 at 275c02b (frozen at 46730393c543).
+
 ```mermaid
 flowchart TB
-    I1["1. KIT_REF identical at three sites and equal to CANONICAL_KIT_SHA,<br/>crates move only on a kit release, BASELINE-architecture.md:172-178<br/>RESOLVED 2026-11-22: rewritten to the SHA and crate split, see DW-01.5"]
-    I2["2. Privileged deploy downloads nothing unverified<br/>BASELINE-architecture.md:179-181 — see DW-01.6"]
-    I3["3. window.__ENV__ vs Vite build vars, validate every endpoint<br/>BASELINE-architecture.md:182-184"]
-    I4["4. GitHub Pages is origin of record until DNS re-cut<br/>BASELINE-architecture.md:185-187 — see DW-01.3"]
-    I5["5. Identity stays raw 64-hex pubkey, no silent DID move<br/>IDENTITY-zones.md:176-178 — see DW-04.1"]
-    I6["6. Zone required_cohorts stays dual-accept<br/>IDENTITY-zones.md:179-180 — see DW-03.1"]
-    I7["7. BREACHED at HEAD: doc says only zone3 is encrypted<br/>IDENTITY-zones.md:181-182, but dreamlab.toml has zone2/3/4<br/>encrypted=true (dreamlab.toml:123,137,148); the toml's own<br/>[encryption] gate + zone4.agent_keys cite 'ADR-2016'<br/>(dreamlab.toml:34,149): a KIT ADR, not this repo's docs/adr/<br/>ADR-2016-end-to-end-encrypted-zones.md:1-4<br/>see DW-03.1"]
-    I8["8. Talk-to-AI reply relays subset of of agent publish fan-out<br/>IDENTITY-zones.md:183-184 — see DW-04.3"]
-    I9["9. Admin/Jarvis pubkeys + ZONE_CONFIG hand-mirrored, rotation touches every mirror<br/>IDENTITY-zones.md:185-187 — see DW-03.3/DW-03.5"]
-    I10["10. website-info holds no cohort, never agent, no admin or zone key;<br/>monitor key and [[ingress]] entries equal across mirrors<br/>IDENTITY-zones.md:188-192 — see DW-04.9"]
+    I1["1. KIT_REF identical at three sites and equal to CANONICAL_KIT_SHA,<br/>crates move only on a kit release, BASELINE-architecture.md:177-183<br/>Resolved 2026-11-22: rewritten to the SHA and crate split, see DW-01.10"]
+    I2["2. Privileged deploy downloads nothing unverified<br/>BASELINE-architecture.md:184-186 — see DW-01.6"]
+    I3["3. window.__ENV__ vs Vite build vars, validate every endpoint<br/>BASELINE-architecture.md:187-189"]
+    I4["4. GitHub Pages is origin of record until DNS re-cut<br/>BASELINE-architecture.md:190-192 — see DW-01.3"]
+    I5["5. Identity stays raw 64-hex pubkey, no silent DID move<br/>IDENTITY-zones.md:184-186 — see DW-04.1"]
+    I6["6. Zone required_cohorts stays dual-accept<br/>IDENTITY-zones.md:187-188 — see DW-03.1"]
+    I7["7. BREACHED at HEAD: doc says only zone3 is encrypted<br/>IDENTITY-zones.md:189-190, but dreamlab.toml has zone2/3/4 and<br/>chat-with-agents encrypted=true (dreamlab.toml:99,116,127,143);<br/>the toml's own [encryption] gate + zone4.agent_keys cite 'ADR-2016'<br/>(dreamlab.toml:36,128): a KIT ADR, not this repo's docs/adr/<br/>ADR-2016-end-to-end-encrypted-zones.md:1-4<br/>see DW-03.1"]
+    I8["8. Talk-to-AI reply relays subset of of agent publish fan-out<br/>IDENTITY-zones.md:191-192 — see DW-04.3"]
+    I9["9. Admin/Jarvis pubkeys + ZONE_CONFIG hand-mirrored, rotation touches every mirror<br/>IDENTITY-zones.md:193-195 — see DW-03.3/DW-03.5"]
+    I10["10. website-info holds no cohort, never agent, no admin or zone key;<br/>monitor key and [[ingress]] entries equal across mirrors<br/>IDENTITY-zones.md:196-200 — see DW-04.9"]
 ```
 - These ten invariants are the compliance surface for this area: any change touching them requires a governing-doc update plus a thin ADR under `docs/adr/`, per each doc's own Change-process section — the pack itself is a **thin ledger** amending `BASELINE-architecture.md` / `IDENTITY-zones.md` (the living docs are normative); the pre-2026-08-31 legacy corpus (numbered 013+) is frozen under `docs/archive/adr/` as evidence, not authority (`CLAUDE.md:21-23`). Its ADR-2xxx numbering overlaps VisionFlow/agentbox's own ADR-2xxx space by design — each area's ids are area-scoped, resolved by directory, not globally unique across repos.
 
 ## DW-06.7 Known divergences / DOC-DRIFT register — this area's open items
+
+> **Superseded** by ET-15.2 at 275c02b (frozen at 46730393c543).
+
 ```mermaid
 flowchart TB
     D1["BASELINE divergence: README said two SPAs, now says three<br/>dreamlab-ai-website/README.md:54, CLAUDE.md:14 still dual-SPA, see DW-01.2"]
     D2["BASELINE divergence: Cloudflare-edge vs GitHub Pages origin<br/>README now says one GitHub Pages origin, dreamlab-ai-website/README.md:43, see DW-01.3"]
-    D3["RESOLVED 2026-11-22: forum-config/README.md now names the exact<br/>crates.io =1.0.0-beta.20 pins and KIT_REF, forum-config/README.md:10<br/>BASELINE dropped the entry"]
+    D3["Resolved 2026-11-22: forum-config/README.md named the exact<br/>crates.io pins and KIT_REF, forum-config/README.md:10, BASELINE dropped the entry;<br/>at 4673039 that line says =1.0.0-beta.22 against =1.0.0-beta.23 in Cargo.toml, see DW-06.13"]
     D4["Branded worker custom domains undeployed, workers.dev is shipped reality<br/>see DW-01.3"]
     D5["dreamlab.toml README: 'Friends' zone does not exist<br/>see DW-03.1"]
     D6["DID/Multikey convergence is documentation-only<br/>see DW-04.1"]
-    D7["Admin/governance key unsplit, staged not applied<br/>see DW-03.4"]
+    D7["dreamlab.toml now lists one static admin, beema, so the key is split in code,<br/>but IDENTITY-zones.md:174-176 still says unsplit, see DW-03.3 and DW-06.13"]
     D8["Roster authorised_by authored but not rendered by the kit<br/>see DW-03.3"]
 ```
 
@@ -133,7 +142,7 @@ flowchart TB
     D10["branding.rs dead code: dreamlab_zone_names() keeps a superseded<br/>3-zone naming, branding.rs:40-42; branding values now match<br/>dreamlab.toml, see DW-03.1"]
     D11["BASELINE-architecture.md estate-closeout note predates the 2026-09-05 gate fix<br/>see DW-05.3"]
     D12["Closed 2026-11-22: dreamlab-ai-website/README.md:65 names no kit SHA,<br/>it points at KIT_REF and CANONICAL_KIT_SHA — see DW-06.8"]
-    D13["Closed 2026-10-07: root-level seed scripts with a hardcoded key<br/>deleted by 3baf2fa4, historical — see DW-07.2"]
+    D13["Closed 2026-10-07: root-level seed scripts deleted, historical — see DW-07.2"]
     D14["embeddings/ tooling targets RuVector Postgres + all-MiniLM-L6-v2,<br/>unrelated to the search worker; the README claim was removed — see DW-07.4"]
     D15["IDENTITY-zones.md I7 breached: zone2/zone4 now encrypted=true too<br/>(dreamlab.toml:123,148), master gate [encryption].enabled added<br/>(dreamlab.toml:33-37) citing kit ADR-2016; DW-03.1 records the<br/>breach, the governing doc is still unrevised<br/>see DW-06.6 I7"]
     D16["BASELINE divergence: native pod tier advertised but unreachable,<br/>its host has no DNS record, card gated by the NATIVE_POD_URL secret,<br/>BASELINE-architecture.md:156-161<br/>open item ADR-2002-split-hosting-pages-workers.md:130, see DW-03.12"]
@@ -158,6 +167,8 @@ flowchart TB
 - **Drift (closed):** `../dreamlab-ai-website/README.md:65` no longer states a kit SHA (it had said `8a5cf81…` while the pins moved on); it now names `KIT_REF` and defers the current value to `CANONICAL_KIT_SHA`, which the pin sites carry as `fd31193090a29471972bd408e07a7e5b8654f087` (`.github/workflows/rust-ci.yml:20`, `.github/workflows/workers-deploy.yml:45`).
 
 ## DW-06.10 README feature claims and the kit pin the README defers to, after the 2026-11-23 repin
+> **Superseded** by DW-06.14 at 4673039 (frozen at 5dc4c64).
+
 ```mermaid
 flowchart TB
     CLI["npm run check:claims, package.json:31<br/>advisory, always exits 0, scripts/check-claims.mjs:2-3,33"] --> EXTRACT["extractClaims: list items of five or more words<br/>outside code fences, scripts/lib/claims.mjs:28-45"]
@@ -180,7 +191,7 @@ flowchart TB
     D10["branding.rs dead code: dreamlab_zone_names() keeps a superseded<br/>3-zone naming, branding.rs:40-42; branding values now match<br/>dreamlab.toml, see DW-03.1"]
     D11["BASELINE-architecture.md estate-closeout note predates the 2026-09-05 gate fix<br/>see DW-05.3"]
     D12["Closed 2026-11-22: dreamlab-ai-website/README.md:65 names no kit SHA,<br/>it points at KIT_REF and CANONICAL_KIT_SHA — see DW-06.10"]
-    D13["Closed 2026-10-07: root-level seed scripts with a hardcoded key<br/>deleted by 3baf2fa4, historical — see DW-07.2"]
+    D13["Closed 2026-10-07: root-level seed scripts deleted, historical — see DW-07.2"]
     D14["embeddings/ tooling targets RuVector Postgres + all-MiniLM-L6-v2,<br/>unrelated to the search worker; the README claim was removed — see DW-07.4"]
     D15["IDENTITY-zones.md I7 breached: zone2/zone4 now encrypted=true too<br/>(dreamlab.toml:123,148), master gate [encryption].enabled added<br/>(dreamlab.toml:33-37) citing kit ADR-2016; DW-03.1 records the<br/>breach, the governing doc is still unrevised<br/>see DW-06.6 I7"]
     D16["BASELINE divergence: native pod tier advertised but unreachable,<br/>its host has no DNS record, card gated by the NATIVE_POD_URL secret,<br/>BASELINE-architecture.md:156-161<br/>open item ADR-2002-split-hosting-pages-workers.md:130, see DW-03.12"]
@@ -189,16 +200,49 @@ flowchart TB
 - D12/D13/D14 are Wave 2 findings, closing the material gaps the estate audit (`reports/audit-web.md`) identified for this area (D12 reopened at the 2026-10-30 repin and closed by `faf572d8`); D15 is a Wave 3 finding — see DW-06.6 and DW-06.11 for the full evidence. **Drift (corrected):** I7 and D15 once said ADR-2016 was never written; it is the kit's ADR (`ADR-2016-end-to-end-encrypted-zones.md:1-4`), which this repo's config cites across the repository boundary.
 
 ## DW-06.12 Known divergences / DOC-DRIFT register after the 2026-11-24 repin (D9-D16)
+> **Superseded** by DW-06.13 at 4673039 (frozen at 5dc4c64).
+
 ```mermaid
 flowchart TB
     D9["DRIFT, unchanged by the 2026-11-24 repin: BASELINE-architecture.md:118 still records KIT_REF fd31193,<br/>the three pin sites and CANONICAL_KIT_SHA carry de31aaa, deploy.yml:131<br/>docs/architecture/kit-compatibility-record.md:30, and no gate reads the document, see DW-05.11"]
     D10["branding.rs dead code: dreamlab_zone_names() keeps a superseded<br/>3-zone naming, branding.rs:40-42; branding values now match<br/>dreamlab.toml, see DW-03.1"]
     D11["BASELINE-architecture.md estate-closeout note predates the 2026-09-05 gate fix<br/>see DW-05.3"]
     D12["Closed 2026-11-22: dreamlab-ai-website/README.md:65 names no kit SHA,<br/>it points at KIT_REF and CANONICAL_KIT_SHA — see DW-06.10"]
-    D13["Closed 2026-10-07: root-level seed scripts with a hardcoded key<br/>deleted by 3baf2fa4, historical — see DW-07.2"]
+    D13["Closed 2026-10-07: root-level seed scripts deleted, historical — see DW-07.2"]
     D14["embeddings/ tooling targets RuVector Postgres + all-MiniLM-L6-v2,<br/>unrelated to the search worker; the README claim was removed — see DW-07.4"]
     D15["IDENTITY-zones.md I7 breached: zone2/zone4 now encrypted=true too<br/>(dreamlab.toml:123,148), master gate [encryption].enabled added<br/>(dreamlab.toml:33-37) citing kit ADR-2016; DW-03.1 records the<br/>breach, the governing doc is still unrevised<br/>see DW-06.6 I7"]
     D16["BASELINE divergence: native pod tier advertised but unreachable,<br/>its host has no DNS record, card gated by the NATIVE_POD_URL secret,<br/>BASELINE-architecture.md:156-161<br/>open item ADR-2002-split-hosting-pages-workers.md:130, see DW-03.12"]
 ```
 - Only D9 moved: the 2026-11-24 repin to kit `de31aaa` (website `5dc4c64`) changed the pin sites and the record again (`.github/workflows/deploy.yml:131`, `docs/architecture/kit-compatibility-record.md:30`) and left the BASELINE paragraph at `fd31193` (`docs/BASELINE-architecture.md:118`), so the prose record is now three pins behind.
 - D10 to D16 were re-read at `5dc4c64`; none of their cited files changed since `389a644`, so each holds as drawn in DW-06.11.
+
+## DW-06.13 Known divergences / DOC-DRIFT register at 4673039 (D9-D22)
+```mermaid
+flowchart TB
+    D9["DOC-DRIFT: BASELINE-architecture.md:110,118 and ADR-2004:130-135 record =1.0.0-beta.22 and KIT_REF 3307b8d,<br/>the pin sites and record carry 9b551c1 and beta.23, deploy.yml:139<br/>docs/architecture/kit-compatibility-record.md:30, no gate reads the prose, see DW-05.12"]
+    D10["branding.rs dead code: dreamlab_zone_names() keeps a superseded<br/>3-zone naming, branding.rs:40-42, unchanged since 5dc4c64, see DW-03.1"]
+    D11["BASELINE-architecture.md:208 estate-closeout note predates the 2026-09-05 gate fix<br/>see DW-05.3"]
+    D12["../dreamlab-ai-website/README.md:65 names no kit SHA, it points at KIT_REF and CANONICAL_KIT_SHA — see DW-06.14"]
+    D15["IDENTITY-zones.md invariant 3 (:189-190) says only zone3 is encrypted, dreamlab.toml has<br/>zone2, zone3, zone4 and chat-with-agents encrypted (dreamlab.toml:99,116,127,143), see DW-06.6 I7"]
+    D17["workers-deploy.yml is workflow_dispatch only, workers-deploy.yml:16-18, BASELINE-architecture.md:126-129<br/>still says a Cargo.lock or KIT_REF change fires it; CLAUDE.md:247-248 says it builds five workers, the matrix has three"]
+    D18["forum-config/README.md:10 and CLAUDE.md:265 say =1.0.0-beta.22, Cargo.toml:52-55 pins beta.23"]
+    D19["test-and-lint.yml:106-108 says the kit crates are published as nostr-bbs-* v3.0.0-rc4,<br/>the overlay links =1.0.0-beta.23, forum-config/Cargo.toml:52-55"]
+    D20["IDENTITY-zones.md:58-62, ../dreamlab-ai-website/README.md:69 and CLAUDE.md:271 describe four zones,<br/>deploy.yml:115 ships five and no governing doc names chat-with-agents"]
+    D21["IDENTITY-zones.md:174-176 says the admin key is unsplit,<br/>dreamlab.toml:41-46 lists beema alone, see DW-03.3"]
+    D22["deploy.yml:76-80 calls VITE_ADMIN_PUBKEY the visionclaw-server key at dreamlab.toml:57,<br/>its value is the beema key, deploy.yml:81"]
+```
+- **What it shows:** successor to the frozen DW-06.12. D9 stays open and now spans two releases; D16 (native pod tier advertised but unreachable) is gone with the tier, replaced by `[stratum]` (`docs/adr/ADR-2002-split-hosting-pages-workers.md:171-175`, see DW-03.12); D13 and D14 are historical and unchanged.
+- D17 to D22 are new at this stamp. D19 was a suspected defect and is confirmed: the workflow comment and the manifest disagree (`.github/workflows/test-and-lint.yml:107`, `forum-config/Cargo.toml:52`).
+
+## DW-06.14 README feature claims and the kit pin the README defers to, at 4673039
+```mermaid
+flowchart TB
+    CLI["npm run check:claims, package.json:31<br/>advisory, always exits 0, scripts/check-claims.mjs:2-3,33"] --> EXTRACT["extractClaims: list items of five or more words<br/>outside code fences, scripts/lib/claims.mjs:28-45"]
+    README["README.md list items, default input<br/>scripts/check-claims.mjs:19"] --> EXTRACT
+    EXTRACT --> CLASS["classifyDeterministic: first register match wins,<br/>else unclassified, scripts/lib/claims.mjs:48-56"]
+    REG["docs/claims-register.json<br/>3 feature notes, 2 claims, docs/claims-register.json:3-40"] --> CLASS
+    CLASS --> REPORT["formatReport lists only stale and unsupported<br/>scripts/lib/claims.mjs:135-142"]
+    CLASS -.->|"DREAMLAB_JEV=1 and feature notes present"| JEV["advisory notes, never a verdict<br/>scripts/lib/claims.mjs:89-131"]
+```
+- Successor to the frozen DW-06.10. The checker and register are unchanged since 5dc4c64; the README still says the register ships in this repository and the checker runs at the end of `postbuild` (`../dreamlab-ai-website/README.md:125`, `package.json:33`).
+- `../dreamlab-ai-website/README.md:65` still names no kit SHA and defers to `CANONICAL_KIT_SHA`, which the pin sites carry as `9b551c1d4419f26fb6258607ea81ca5f2657216e` at this stamp (`.github/workflows/rust-ci.yml:20`, `.github/workflows/workers-deploy.yml:42`). The documents that do name an older one are DW-06.13 D9.

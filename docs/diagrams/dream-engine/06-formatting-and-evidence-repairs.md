@@ -12,6 +12,7 @@ sources:
   - ../dream-engine/crates/dream-core/src/source.rs
   - ../dream-engine/crates/dream-core/Cargo.toml
 verified_commit: 413f1bbd2927251fcd3a919f64b824837d80d1f5
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/dream-engine`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 17 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## For developers

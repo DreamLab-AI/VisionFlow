@@ -29,6 +29,7 @@ sources:
   - ../stratum/docs/evidence/step-4f/alpha18-host-run.md
   - ../stratum/docs/design/ADR.md
 verified_commit: 9e4b109fb0384245f2f5a77fb7d2a2c9c341bd62
+frozen: "2026-12-20. Stratum now maintains its own, newer diagram corpus in its repository (`DreamLab-AI/stratum`, `docs/diagrams/`); this topic records Stratum at its stamped commit and is no longer maintained or re-stamped here. Current equivalent there: `docs/diagrams/work/06-pod-proxy-and-job-sdk.md` (WK-06)."
 ---
 
 ## For developers

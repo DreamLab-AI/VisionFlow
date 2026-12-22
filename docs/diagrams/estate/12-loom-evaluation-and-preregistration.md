@@ -14,7 +14,11 @@ sources:
   - ../loom/docs/design/LOOM-POSITIONING.md
   - ../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md
   - ../project/agentbox/skills/email-search/SKILL.md
-verified_commit: {loom: 741c5dffd3253038bbe4fadea7fada7c46474a25, agentbox: 720e0d89656a4360998b3a716d0f3ee8cac66f93, visionflow: 4d361b58ce2b3ee17e1570361eaf78270b630012}
+  - ../stratum/crates/stratum-gateway/src/server/mcp.rs
+  - docs/diagrams/agentbox-to-stratum.md
+verified_commit: {loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9, agentbox: 720e0d89656a4360998b3a716d0f3ee8cac66f93, visionflow: b192b4d170df1405b4a8b96c80dc0786ef125f0c, stratum: 1cef32058feffe5a6c69add38b68809b861247d9}
+frozen_repositories: [agentbox]
+frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. What this topic says of Agentbox records it at its stamped commit (agentbox 720e0d8) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
 
 ## For developers
@@ -30,7 +34,8 @@ a 2026-10-02 disposition on the PRD records the visionGraph strata inventoried w
 reproducible counts, the pilot floor NOT met from that source, and the remaining inventory
 (owner-gated estate operational records) still to do
 (`../loom/docs/design/PRD-028-does-loom-earn-its-complexity.md:315-326`).
-The facade mechanics live in AB-24; this topic is about the evidence, not the wire.
+The facade mechanics live in AB-24, which describes Agentbox and is frozen; the Loom is now reached
+through Stratum's model gateway, drawn in ES-12.9. This topic is about the evidence, not the wire.
 
 ## For the business
 
@@ -270,3 +275,26 @@ flowchart TB
 **Tension (PRD-025 vs ADR-140):** PRD-025 §3 measured agentic tool traversal at 0.65 recall, below static injection, and concluded "feed, do not send traversing" (`../loom/docs/design/PRD-025-ontology-loom-and-connector-platform.md:189`); the ADR-140 pilot finds the agentic-plane arm tied on lookup and ahead on path questions at several times the token cost, on a different corpus and question set (`../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md:640`).
 
 **Tension (ADR-140 vs PRD-028):** ADR-140 calls its comparison "PRD-028 arms 3 and 4" (`../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md:628`) and numbers its own four arms 1 to 4 (`../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md:283-285`), while PRD-028 defines lettered arms A to E, none of them an agent-plane arm (`../loom/docs/design/PRD-028-does-loom-earn-its-complexity.md:149-155`).
+
+## ES-12.9 How the Loom is reached now, through Stratum's gateway rather than Agentbox
+```mermaid
+flowchart LR
+    AGENT["a member's agent in a Stratum workspace<br/>speaks the Model Context Protocol to the gateway"]
+    subgraph GW["Stratum model gateway, the mcp route"]
+        PASS["four JSON-RPC methods are carried:<br/>initialize, ping, tools/list, tools/call<br/>mcp.rs:21-22"]
+        LOCAL["two notifications are answered by the gateway itself,<br/>the Loom does nothing with them, mcp.rs:23-26"]
+        CUT["a tools/list answer is cut to the tools the route names,<br/>mcp.rs:7-9"]
+    end
+    LOOM["EXTERNAL: the Loom, the grounding facade<br/>the subject of ES-12.1 to ES-12.8, see LM-01"]
+    OLD["Agentbox's chat-completions facade and its AB-24 path<br/>frozen, agentbox-to-stratum.md:32"]
+
+    AGENT --> PASS
+    PASS --> CUT
+    AGENT -.-> LOCAL
+    CUT --> LOOM
+    OLD -. "no counterpart in Stratum" .-> GW
+```
+
+**What it shows:** the evaluation in ES-12.1 to ES-12.8 is about the Loom's grounding, which has not changed; what changed is the consumer. The mapping table sends the old Agentbox consumer path to Stratum's gateway tool routes (`docs/diagrams/agentbox-to-stratum.md:32`), and the gateway's own source says which JSON-RPC methods it carries and how a tool list is cut to the route (`../stratum/crates/stratum-gateway/src/server/mcp.rs:1-9`, `:21-26`).
+
+**Open:** the same mapping row records that the chat-completions facade has no Stratum counterpart (`docs/diagrams/agentbox-to-stratum.md:32`), so no record here says whether the scaffold opt-out of ES-12.6, a facade behaviour, has any Stratum equivalent. None of the measurements in this topic cites Stratum.

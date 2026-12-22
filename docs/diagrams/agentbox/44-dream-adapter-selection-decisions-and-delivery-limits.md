@@ -50,6 +50,7 @@ aliases:
   AB-23.22: AB-44.10
   AB-23.23: AB-44.11
   AB-23.24: AB-44.12
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (elsewhere): `dreamlab-stratum` `scripts/dream-inbox` (forum decisions reconciled offline) and `sidecars/dream-review`."
 ---
 Split from AB-23 on 2026-11-23: the adapter's selection, provider, governance, signing, source-supply and delivery boundaries (formerly AB-23.13 to AB-23.24). The night mechanics, module map, persistence, journal and core types stay in AB-23. Old panel IDs resolve through the `aliases:` map above; the stamp is AB-23's, and the panels were not re-read.
 

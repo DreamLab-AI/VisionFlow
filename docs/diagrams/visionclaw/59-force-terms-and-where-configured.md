@@ -25,12 +25,13 @@ sources:
   - ../project/docs/adr/ADR-2140-physics-forces-have-one-stored-definition-and-no-scale-factors.md
   - ../project/docs/adr/ADR-2174-layout-forces-are-learned-per-relation-type.md
   - ../project/crates/relational-field/PREREGISTRATION.md
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-One page per force term on the default path at main 4900ec60b: the law the kernel computes, the flag or pointer that switches it on, and the stored setting or code constant it reads. VC-11 draws the step that runs them, VC-58 the edge data they consume. Of the physics rework (ADR-2204, proposed), the landed slices are drawn: the FA2 repulsion buffer (D4) and schema-held edge weights (S2); the opt-in weighting modes are off by default and the rest appears only as register entries.
+One page per force term on the default path at main 4900ec60b, re-read at visionclaw a33927b16 (local `main`, not yet on the remote), where only line numbers moved: the law the kernel computes, the flag or pointer that switches it on, and the stored setting or code constant it reads. VC-11 draws the step that runs them, VC-58 the edge data they consume. Of the physics rework (ADR-2204, proposed), the landed slices are drawn: the FA2 repulsion buffer (D4) and schema-held edge weights (S2); the opt-in weighting modes are off by default and the rest appears only as register entries.
 
 ## For the business
 
@@ -87,7 +88,7 @@ flowchart TB
     MODE -->|"false"| HK["Hooke: spring_k times dist minus rest times w times s<br/>rest_length default 50, optional SSSP rest<br/>visionclaw_unified.cu:439-451, physics_config.rs:675"]
     LL --> HOLD["hold overlay: plus spring_k times dist minus snapshot<br/>only while a node is held<br/>visionclaw_unified.cu:453-456"]
     HK --> HOLD
-    W["w = CSR weight, the relation's legacy_weight for typed edges<br/>github_sync_service.rs:2149-2151, unchanged in default legacy weighting<br/>physics_config.rs:152-154"] --> LL
+    W["w = CSR weight, the relation's legacy_weight for typed edges<br/>github_sync_service.rs:2156-2158, unchanged in default legacy weighting<br/>physics_config.rs:152-154"] --> LL
 ```
 
 **What it shows:** the default attraction is LinLog, which uses the edge weight and the population multiplier but not `spring_k` or `rest_length`; `spring_k` acts only as the on switch and inside the hold overlay. **Why it is this way:** LinLog was made the default for modularity (comment at `visionclaw_unified.cu:435-436`); ADR-2169 added the overlay so a held node drags its neighbours.
@@ -112,13 +113,13 @@ flowchart TB
 
 **Debt:** the relation spring computes `strength * displacement / dist` and multiplies by the normalised direction (`../project/crates/visionclaw-gpu/src/cuda_sources/semantic_forces.cu:561-563`), dividing by distance twice; its own comment says Hooke's law (`../project/crates/visionclaw-gpu/src/cuda_sources/semantic_forces.cu:560`).
 
-**Debt:** the attribute spring's rest length assumes a weight in 0–1 (`../project/crates/visionclaw-gpu/src/cuda_sources/semantic_forces.cu:385-388`), but it is fed the edge's stored weight (`../project/src/utils/unified_gpu_compute/semantic.rs:189`), which for a typed edge is the relation's `legacy_weight` (`../project/src/services/github_sync_service.rs:2149-2151`) and reaches 1.6 for `hierarchical` (`../project/crates/visionclaw-domain/data/relations.yaml:65`); with the defaults (`../project/crates/visionclaw-domain/src/types/semantic_config.rs:129-132`) the rest length is negative above a weight of about 1.18.
+**Debt:** the attribute spring's rest length assumes a weight in 0–1 (`../project/crates/visionclaw-gpu/src/cuda_sources/semantic_forces.cu:385-388`), but it is fed the edge's stored weight (`../project/src/utils/unified_gpu_compute/semantic.rs:189`), which for a typed edge is the relation's `legacy_weight` (`../project/src/services/github_sync_service.rs:2156-2158`) and reaches 1.6 for `hierarchical` (`../project/crates/visionclaw-domain/data/relations.yaml:65`); with the defaults (`../project/crates/visionclaw-domain/src/types/semantic_config.rs:129-132`) the rest length is negative above a weight of about 1.18.
 
 ## VC-59.5 One relation strength, held twice, three springs
 
 ```mermaid
 flowchart TB
-    STR["registry strength for the edge's label<br/>kept equal to legacy_weight over 2 by a test<br/>semantic_type_registry.rs:871-888"] --> CSRW["1. CSR weight = legacy_weight from relations.yaml<br/>github_sync_service.rs:2149-2151<br/>LinLog spring visionclaw_unified.cu:437"]
+    STR["registry strength for the edge's label<br/>kept equal to legacy_weight over 2 by a test<br/>semantic_type_registry.rs:871-888"] --> CSRW["1. CSR weight = legacy_weight from relations.yaml<br/>github_sync_service.rs:2156-2158<br/>LinLog spring visionclaw_unified.cu:437"]
     CSRW --> ATT["2. attribute spring stiffness and rest<br/>from the same weight semantic_forces.cu:382-388"]
     STR --> REL["3. relation spring at strength<br/>table semantic_type_registry.rs:692<br/>kernel semantic_forces.cu:492"]
 ```

@@ -50,12 +50,13 @@ sources:
   - ../project/docs/PROTOCOL-registry.md
   - ../project/docs/SECURITY-profiles.md
   - ../project/docs/adr/ADR-2184-a-client-side-columnar-node-table-drives-visual-encoding.md
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-Every read that returns node identities applies one visibility policy, whether it is REST, the `/wss` initial load, an analytics answer or an ontology read. `NodeVisibility::of_node` is the only reader of the `public` and `owner_pubkey` metadata keys. `node_is_visible` applies the rule: keep a node that is public or owned by the caller, drop everything else. `visible_subgraph` builds the caller's graph from that rule: visible nodes, edges whose two endpoints are both visible, metadata rows a visible node names, and visible metadata with hidden page names scrubbed out, wikilinks inside a `definition` included (VC-19.1, VC-19.2). The `/wss` `initialGraphLoad` and `GET /api/graph/data` are pinned to the same output for three callers (VC-19.3). Handlers reach the policy through `graph_access` (VC-19.4). Since the 2026-11-06 sweep there is one decision type, `CallerGate`, which carries the caller's view and two distinct sets: visible node ids and visible GPU positions. A gated caller's analytics are computed on the CPU over the view (SSSP, point-to-point, components, APSP landmarks, communities with modularity, PageRank). Full-access callers go to the GPU through `gpu_routes`. Only structural anomalies and semantic centrality are still filtered on the way out (VC-19.5). Hidden reads answer exactly like missing ones, and share deletion is checked against the recorded creator (VC-19.6). The Oxigraph ontology store still holds formal classes whose pages are private, so every ontology read now takes a per-caller deny-list of hidden class IRIs (VC-19.7). The live position stream applies the same rule through a drop set (VC-03.9).
+Every read that returns node identities applies one visibility policy, whether it is REST, the `/wss` initial load, an analytics answer or an ontology read. `NodeVisibility::of_node` is the only reader of the `public` and `owner_pubkey` metadata keys. `node_is_visible` applies the rule: keep a node that is public or owned by the caller, drop everything else. `visible_subgraph` builds the caller's graph from that rule: visible nodes, edges whose two endpoints are both visible, metadata rows a visible node names, and visible metadata with hidden page names scrubbed out, wikilinks inside a `definition` included (VC-19.1, VC-19.2). The `/wss` `initialGraphLoad` and `GET /api/graph/data` are pinned to the same output for three callers (VC-19.3). Handlers reach the policy through `graph_access` (VC-19.4). Since the 2026-11-06 sweep there is one decision type, `CallerGate`, which carries the caller's view and two distinct sets: visible node ids and visible GPU positions. A gated caller's analytics are computed on the CPU over the view (SSSP, point-to-point, components, APSP landmarks, communities with modularity, PageRank). Full-access callers go to the GPU through `gpu_routes`. Only structural anomalies and semantic centrality are still filtered on the way out (VC-19.5). Hidden reads answer exactly like missing ones, and share deletion is checked against the recorded creator (VC-19.6). The Oxigraph ontology store still holds formal classes whose pages are private, so every ontology read now takes a per-caller deny-list of hidden class IRIs (VC-19.7). The live position stream applies the same rule through a drop set (VC-03.9). Re-read at a33927b16 (local `main`): citations re-anchored. The flat-mirror gate in `files/mod.rs` now names its rule, `public: true` alone and never `visibility` (VC-19.6), the corpus sync applies the vocabulary-3 rule instead (VC-21), and the community-labels handler changed only in formatting.
 
 ## For the business
 
@@ -143,8 +144,8 @@ sequenceDiagram
     T->>GDP: rest_view (graph/mod.rs:2497)
     Note over T: anonymous, non-owner and owner callers must see the same node ids on both paths<br/>(graph/mod.rs:2632, :2637, :2642), and wss node metadata is scrubbed like REST (graph/mod.rs:2526)
     Note over IGL,GDP: INVARIANT: neither path reads the visibility keys itself, both call visible_subgraph<br/>(types.rs:548, graph/mod.rs:383). This is the ADR-2184 D1 precondition (graph/mod.rs:2434)
-    Note over IGL,VS: DRIFT: PROTOCOL-registry.md:418 places visible_subgraph at visibility_filter.rs line 184 and,<br/>with ADR-2184-a-client-side-columnar-node-table-drives-visual-encoding.md:40,<br/>initial_graph_load_projection at types.rs line 488. They are at visibility_filter.rs:171 and types.rs:531
-    Note over VS: TENSION: ids keep their gaps (visibility_filter.rs:201-208), so a gated load shows how many<br/>nodes are hidden. PROTOCOL records it as documented, not renumbered (PROTOCOL-registry.md:418)
+    Note over IGL,VS: DRIFT: PROTOCOL-registry.md:419 places visible_subgraph at visibility_filter.rs line 184 and,<br/>with ADR-2184-a-client-side-columnar-node-table-drives-visual-encoding.md:40,<br/>initial_graph_load_projection at types.rs line 488. They are at visibility_filter.rs:171 and types.rs:531
+    Note over VS: TENSION: ids keep their gaps (visibility_filter.rs:201-208), so a gated load shows how many<br/>nodes are hidden. PROTOCOL records it as documented, not renumbered (PROTOCOL-registry.md:419)
 ```
 
 **What it shows.** The two first-load paths, the session counts sent before them, and the test that holds them equal. **Why it is this way.** ADR-2184 builds the desktop node table from the REST load and refuses a second read path; its precondition now reads "met 2026-11-06" (`../project/docs/adr/ADR-2184-a-client-side-columnar-node-table-drives-visual-encoding.md:40`).
@@ -182,7 +183,7 @@ flowchart TB
         S2["insights and insights/realtime<br/>insights_handlers.rs:44, :183"]
         S3["hierarchy-levels<br/>semantic_forces.rs:68"]
         S4["GET /api/constraints/list<br/>constraints_handler.rs:269"]
-        S5["refresh_graph and state_sync counts<br/>files/mod.rs:261, types.rs:249"]
+        S5["refresh_graph and state_sync counts<br/>files/mod.rs:263, types.rs:249"]
     end
     subgraph OTH["other users"]
         O1["export and share, the caller's view<br/>graph_export_handler.rs:111"]
@@ -190,7 +191,7 @@ flowchart TB
         O3["cycles, schema, layout mode, mock agents<br/>cycles_handlers.rs:66, schema_handler.rs:116-117,<br/>layout_handler.rs:141, bots_visualization_handler.rs:360"]
         O4["analytics: SSSP, DBSCAN, VC-19.5<br/>sssp_handlers.rs:229, clustering_handlers.rs:390"]
         O5["analytics GPU-or-CPU routing: community, anomaly, PageRank, VC-19.5<br/>analytics/mod.rs:79, :116, pagerank_handlers.rs:138, :200"]
-        O6["community labels: caller_pubkey, then visible_subgraph directly, not a CallerGate<br/>community_labels_handlers.rs:165, :107"]
+        O6["community labels: caller_pubkey, then visible_subgraph directly, not a CallerGate<br/>community_labels_handlers.rs:190, :121"]
     end
     CV --> G1
     CV --> G3
@@ -262,11 +263,11 @@ flowchart TB
         NR["GET /api/graph/node/id/relations and POST /node/id/expand<br/>graph/mod.rs:1219, :1251"] --> NV["the caller's view has no such id<br/>graph/mod.rs:1237, :1272"] --> NF["404 Node id not found, the same text for hidden and absent<br/>graph/mod.rs:1238-1239, :1273-1274"]
         SSP["POST /analytics/sssp/compute, a source outside gate.ids<br/>sssp_handlers.rs:229-239"] --> SNF["the same reply as a missing source, source_not_found<br/>sssp_handlers.rs:237"]
     end
-    subgraph FILE["GET /api/files/get_content/filename, files/mod.rs:366"]
+    subgraph FILE["GET /api/files/get_content/filename, files/mod.rs:368"]
         F0["get_file_content, filter_enabled, caller pubkey<br/>files/mod.rs:141-152"] --> F1["path traversal: 400<br/>files/mod.rs:175-184, :204-213"]
         F1 --> F2["one path for absent and present: canonicalize, then read,<br/>None when either fails<br/>files/mod.rs:197-222"]
         F2 --> F3["page_is_visible runs on whatever was read, empty for an absent file<br/>files/mod.rs:223-224"]
-        F3 --> F4["only a .md that vault_core parses with public: true, then node_is_visible<br/>files/mod.rs:233-246"]
+        F3 --> F4["only a .md that vault_core parses with public: true, then node_is_visible<br/>files/mod.rs:233-248"]
         F4 -->|"absent or not visible"| F5["file_not_found, the one no-such-file reply<br/>files/mod.rs:156-161, :225-228"]
     end
     subgraph SHARE["/api/graph-export, RequireAuth on the scope, graph_export_handler.rs:357"]
@@ -291,7 +292,7 @@ flowchart TB
 ## VC-19.7 The ontology deny-list: a hidden class reads as one never stored
 ```mermaid
 flowchart TB
-    REQ["an ontology read: /api/ontology GETs, query and sparql,<br/>or /api/ontology-agent discover, read, query, traverse, validate, check<br/>ontology/mod.rs:1846-1869, ontology_agent_handler.rs:470-476"] --> CHC
+    REQ["an ontology read: /api/ontology GETs, query and sparql,<br/>or /api/ontology-agent discover, read, query, traverse, validate, check<br/>ontology/mod.rs:1769-1792, ontology_agent_handler.rs:470-476"] --> CHC
     CHC["caller_hidden_classes(supervisor, caller)<br/>graph_access.rs:229-237"] --> CHI["caller_hidden_class_iris: caller_gate, then hidden_class_iris,<br/>empty when nothing is hidden<br/>graph_access.rs:215-223"]
     CHI --> HCI["hidden_class_iris: owl_class_iri of every graph node outside the caller's ids<br/>graph_access.rs:203-210"]
     CHC --> F503["graph unreadable: 503, never the unfiltered store<br/>graph_access.rs:232-236"]
@@ -301,7 +302,7 @@ flowchart TB
     HC --> GR["graph: drop hidden class nodes and their axiom records, renumber ids densely<br/>ontology_visibility.rs:141-193"]
     HC --> SP["sparql_json and query_rows: drop a row with a binding equal to a hidden IRI<br/>ontology_visibility.rs:196-224"]
     HC --> TR["triples_json, validation_report, provenance_chain<br/>ontology_visibility.rs:228-301"]
-    SC --> USE["call sites: ontology_handler.rs:94, :175, :222, :1027, :1108,<br/>ontology/mod.rs:1088, :1741, ontology_agent_handler.rs:135, :200, :240"]
+    SC --> USE["call sites: ontology_handler.rs:94, :175, :222, :1027, :1108,<br/>ontology/mod.rs:1093, :1664, ontology_agent_handler.rs:135, :200, :240"]
     T["tests: ontology_handler hidden_class_tests, ontology_agent_handler hidden_class_tests,<br/>graph_access the_deny_list_is_the_class_iris_of_nodes_outside_the_view<br/>ontology_handler.rs:1513, ontology_agent_handler.rs:488, graph_access.rs:451"]
     USE --- T
     RES["OPEN: SPARQL ASK, aggregates, queries that do not project the class and literal forms<br/>pass the row filter, which compares binding values to IRIs only (ontology_visibility.rs:204-211)"]
@@ -310,7 +311,7 @@ flowchart TB
     CHI -.- COST
 ```
 
-**What it shows.** How a class whose page is private disappears from every ontology read for a caller who cannot see the page. **Why it is this way.** The vault admits a formal class page with `public: false`, so the store holds classes the graph hides; the operator chose "hidden reads as unknown" and accepted hierarchy gaps (SECURITY-profiles 0.1.6, `../project/docs/SECURITY-profiles.md:111`; PROTOCOL 0.1.22, `../project/docs/PROTOCOL-registry.md:10`).
+**What it shows.** How a class whose page is private disappears from every ontology read for a caller who cannot see the page. **Why it is this way.** The vault admits a formal class page with `public: false`, so the store holds classes the graph hides; the operator chose "hidden reads as unknown" and accepted hierarchy gaps (SECURITY-profiles 0.1.6, `../project/docs/SECURITY-profiles.md:111`; PROTOCOL 0.1.22, `../project/docs/PROTOCOL-registry.md:11`).
 
 **Open (risk):** SECURITY-profiles lists the residuals the deny-list does not catch (`../project/docs/SECURITY-profiles.md:111`): inferences computed over the whole store on routes outside per-view reasoning (the SPARQL routes over the inferred graph and the validator's inferred triples), store-wide totals in validation reports (left as computed, `../project/src/services/ontology_visibility.rs:266-268`), ontology nodes stored under a slug IRI with no `owl_class_iri` (`hidden_class_iris` reads only that field, `../project/src/handlers/graph_access.rs:208`), and `jev_nlq` and `natural_language_query_service`, which query the store outside these routes. The per-view reasoning of 0.1.8 has since closed the stored-run reads and the `/inferred` run id (`../project/docs/SECURITY-profiles.md:112`).
 

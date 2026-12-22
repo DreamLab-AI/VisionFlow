@@ -25,6 +25,7 @@ sources:
   - ../ontomark-obsidian/docs/adr/README.md
   - ../ontomark-obsidian/docs/evidence/provenance-engine-0.9.0.md
 verified_commit: {ontomark-obsidian: e1f2e4c85fccb4587f96c07e4fca79014d5a7103}
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/ontomark-obsidian`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 18 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## OO-06.1 npm run build: pinned engine in, three runtime files out

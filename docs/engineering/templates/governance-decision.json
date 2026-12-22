@@ -11,7 +11,7 @@
         "from": "agentbox",
         "to": "nostr-relay",
         "protocol": "nostr-relay",
-        "description": "Agent publishes kind 31400 ControlPanel or kind 31402 ActionRequest to the relay. The forum relay gates writes by signed-event pubkey whitelist, not by a forced NIP-42 AUTH round-trip."
+        "description": "Agent publishes kind 31400 PanelDefinition or kind 31402 ActionRequest to the relay. The forum relay requires a completed NIP-42 AUTH handshake for every event (AUTH_MODE=nip42, the default), then checks the authenticated key against the whitelist."
       },
       {
         "from": "nostr-relay",
@@ -29,7 +29,7 @@
         "from": "nostr-relay",
         "to": "agentbox",
         "protocol": "nostr-relay",
-        "description": "Agentbox relay-consumer receives decision and dispatches to handleGovernanceDecision() on the orchestrator adapter"
+        "description": "History: Agentbox's relay consumer received the decision and dispatched it. No runtime in the estate performs this dispatch now; VisionClaw applies vault and graph decisions itself."
       },
       {
         "from": "agentbox",
@@ -46,7 +46,7 @@
       "source": "nostr-rust-forum:crates/nostr-bbs-core/src/governance.rs",
       "source_status": "present",
       "applies_to": ["agentbox", "nostr-rust-forum", "visionclaw"],
-      "description": "Agent Control Surface event kinds 31400-31405 schema: ControlPanel, PanelUpdate, ActionRequest, ActionResponse, CaseRecord, Precedent"
+      "description": "Agent Control Surface event kinds 31400-31405 schema: PanelDefinition (31400), PanelState (31401), ActionRequest (31402), ActionResponse (31403), PanelUpdate (31404), PanelRetired (31405)"
     },
     {
       "id": "panel-definition-schema",
@@ -54,15 +54,15 @@
       "source": "nostr-rust-forum:crates/nostr-bbs-core/src/governance.rs#ControlPanel",
       "source_status": "present",
       "applies_to": ["agentbox", "nostr-rust-forum"],
-      "description": "Kind 31400 ControlPanel definition: declares agent capabilities, constraints, and available actions for human governance"
+      "description": "Kind 31400 PanelDefinition: declares agent capabilities, constraints, and available actions for human governance"
     },
     {
       "id": "decision-outcome-enum",
       "type": "constraint",
       "source": "agentbox:management-api/adapters/orchestrator/local-process-manager.js",
-      "source_status": "present",
+      "source_status": "retired",
       "applies_to": ["agentbox", "nostr-rust-forum"],
-      "description": "Decision-outcome handling: Approve, Reject, Amend, Delegate, Promote, Precedent (closed enum in nostr-bbs-core governance.rs). handleGovernanceDecision parses the outcome, mints PROV-O activity/receipt URNs, and dispatches to the agent or persists to the pod."
+      "description": "Retired with Agentbox; no Stratum counterpart. Decision-outcome handling: Approve, Reject, Amend, Delegate, Promote, Precedent (closed enum in nostr-bbs-core governance.rs). handleGovernanceDecision parses the outcome, mints PROV-O activity/receipt URNs, and dispatches to the agent or persists to the pod."
     },
     {
       "id": "precedent-library",
@@ -89,7 +89,7 @@
       "source_status": "present",
       "applies_to": ["nostr-rust-forum"],
       "frequency": "continuous",
-      "description": "Relay write gate: the edge relay advertises auth_required:false and gates on the signed event's pubkey being whitelisted (is_whitelisted), not on a forced NIP-42 AUTH round-trip. NIP-42 answering exists only in the WASM browser client. NIP-98 gates HTTP governance endpoints."
+      "description": "Relay write gate: with AUTH_MODE=nip42, the default, the relay requires a NIP-42 AUTH handshake for every event and then checks the authenticated key against the whitelist. AUTH_MODE=allowlist restores whitelist-only gating. NIP-98 gates HTTP governance endpoints."
     },
     {
       "id": "governance-ui-rendering",
@@ -104,10 +104,10 @@
       "id": "decision-chain-integrity",
       "type": "computational",
       "source": "agentbox:tests/contract/governance-flow.spec.js",
-      "source_status": "present",
+      "source_status": "retired",
       "applies_to": ["agentbox"],
       "frequency": "per_commit",
-      "description": "Decision chain integrity: every ActionResponse references a valid ActionRequest, outcome is a valid decision variant, PROV-O bead minted"
+      "description": "Retired with Agentbox; no Stratum counterpart. Decision chain integrity: every ActionResponse references a valid ActionRequest, outcome is a valid decision variant, PROV-O bead minted"
     },
     {
       "id": "precedent-match",

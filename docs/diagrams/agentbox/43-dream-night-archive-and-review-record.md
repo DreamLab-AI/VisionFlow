@@ -18,6 +18,7 @@ sources:
   - ../project/agentbox/schema/agentbox.toml.schema.json
   - ../project/agentbox/docs/adr/ADR-2190-dream-ledger-human-cells-come-only-from-recorded-reviews-and-night-artefacts-are-a-durable-archived-record.md
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (elsewhere): `dreamlab-stratum` `jobs/dream-roster` with its shared ledger `jobs/_ledger`, and the offline review tooling `scripts/dream-inbox`."
 ---
 
 ## For developers

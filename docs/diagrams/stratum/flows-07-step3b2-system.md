@@ -39,6 +39,7 @@ sources:
   - ../stratum/docs/evidence/step-3/step-3b2-plan.md
   - ../stratum/docs/expectations/step-3b.md
 verified_commit: 9e4b109fb0384245f2f5a77fb7d2a2c9c341bd62
+frozen: "2026-12-20. Stratum now maintains its own, newer diagram corpus in its repository (`DreamLab-AI/stratum`, `docs/diagrams/`); this topic records Stratum at its stamped commit and is no longer maintained or re-stamped here. Current equivalent there: `docs/diagrams/work/01-applications-installations-grants.md` (WK-01), `docs/diagrams/work/02-schedules-jobs-and-leases.md` (WK-02) and `docs/diagrams/work/03-the-runner.md` (WK-03)."
 ---
 
 ## For developers

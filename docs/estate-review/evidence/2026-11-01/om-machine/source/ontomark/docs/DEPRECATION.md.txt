@@ -22,7 +22,7 @@
 476:
 477: ## 14. Obsidian-native completion: 2026-10-31
 478:
-479: Owner order (31 October): remove every live Logseq path across the estate (ontomark, ontomark-obsidian, visionGraph, knowledgeGraph, VisionClaw `project/`, Loom, Agentbox) and make `ontomark` the one ontology CLI. Census by four read-only passes the same day; `ontomark repair bodies --check --vault all` on visionGraph `e3cebfcce`: 11,631 pages, 4 failing (`knowledge/AI User`, `knowledge/Player Two Platform Implementation`, `working/2026-10-29`, `working/2026-10-30`).
+479: Owner order (31 October): remove every live Logseq path across the estate (ontomark, ontomark-obsidian, visionGraph, knowledgeGraph, VisionClaw `project/`, Loom, Agentbox) and make `ontomark` the one ontology CLI. Census by four read-only passes the same day; `ontomark repair bodies --check --vault all` on visionGraph `e3cebfcce`: 11,631 pages, 4 failing (`<private page>`, `<private page>`, `<private page>`, `<private page>`).
 480:
 481: **Owner decisions**
 482:
@@ -34,3 +34,5 @@
 488: | `jjohare/logseq` | Archive on GitHub once nothing pins it (census: nothing does; its two gh-pages workflows still target knowledgeGraph) |
 489: | One CLI | `ontomark` for every verb it carries; `vault` shrinks to the AGPL governance transport (`propose`, `panel publish`), per ADR-OM-005 decisions 5–6 |
 490: | VisionClaw `graphs.logseq` localStorage shim | Remove behind a persisted-version bump |
+
+Note (22 December 2026): names of private pages were replaced with "<private page>" before publication.

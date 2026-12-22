@@ -17,6 +17,7 @@ sources:
   - ../ontomark-obsidian/src/graph-layout.ts
   - ../ontomark-obsidian/test/layout-params.test.ts
 verified_commit: {ontomark-obsidian: e1f2e4c85fccb4587f96c07e4fca79014d5a7103}
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/ontomark-obsidian`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 18 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## OO-04.1 Two protocol layers and what counts as a mutation

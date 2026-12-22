@@ -44,6 +44,10 @@ as COM-15 (landed P1). It is the base case on which the multi-party model is bui
   request (kind 31402) to the selected actor's `did:nostr`, authored under the
   operator's configured key.
 
+> **No receiver since December 2026.** The receiving end, `POST /v1/voice-intent`, was served by
+> Agentbox. Stratum does not provide it, so the VisionClaw half exists and the governed voice loop
+> has nothing to answer it. Unconfigured, VisionClaw falls back to its settings assistant.
+
 COM-15 is single-address: one operator, one selected actor, one floor. Everything
 below defines the semantics that make that primitive well-formed and extends it to
 the case where more than one actor could respond.

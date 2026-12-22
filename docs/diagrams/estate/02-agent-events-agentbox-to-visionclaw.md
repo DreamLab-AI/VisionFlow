@@ -48,8 +48,11 @@ sources:
   - ../project/agentbox/schema/federation-kinds.json
   - ../project/docs/explanation/visionflow-coordination-platform.md
 verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum replaced it and has no agent-event stream or provenance bridge. This topic records the Agentbox producer and forwarder, and the VisionClaw ingest as they stood at the stamped commits, and is no longer maintained or re-stamped. Current equivalent: ES-14 (estate/14-agent-events-visionclaw-ingest-no-producer.md)."
 ---
 ## ES-02.1 Producer — POST /v1/agent-events/emit, NIP-98 gate, local publish
+
+> **Superseded** by ES-14.1 at a33927b (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -109,6 +112,8 @@ sequenceDiagram
 **Drift:** the task-token branch (ADR-2164) is new since the previous stamp. A per-task action token proves a task, not a Nostr identity, so the emit carries no `did` and its source agent id is derived from the task id rather than the posted value (`agentbox/management-api/routes/agent-events.js:400-406`).
 
 ## ES-02.2 Cross-container forward — agentbox WS subscriber to VisionClaw ingest, auth + envelope validation
+
+> **Superseded** by ES-14.1 at a33927b (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -161,7 +166,7 @@ sequenceDiagram
         VCW-->>SUB: ctx.text {"error":"malformed_json"}
     end
     Note over HUB: INVARIANT: HUB_CAPACITY=256 tokio broadcast channel, a lagged receiver observes<br/>RecvError::Lagged(skipped) and resyncs on next frame drop-oldest no crash
-    Note over VCW: RESOLVED ADR-2084: src/agent_events/mod.rs and ingest.rs now state that the beam render<br/>actor is SHIPPED and subscribes to this hub, and that the attractive gluon transient edge is a<br/>separate deferred sub-feature. DOC-DRIFT: mod.rs:13 and ingest.rs:11, :24 still send the reader to<br/>agent_beam_actor.rs:331 for the packed-CSR reason, but the gluon_deferral_note block was deleted by 4a3452c91.<br/>At this stamp :331 is the BeamCoalescer construction inside the forwarding task, and the comment at<br/>agent_beam_actor.rs:406 still names the deleted note. hub.rs:4-7 still calls the render actor future and latent
+    Note over VCW: resolved ADR-2084: src/agent_events/mod.rs and ingest.rs now state that the beam render<br/>actor is SHIPPED and subscribes to this hub, and that the attractive gluon transient edge is a<br/>separate deferred sub-feature. DOC-DRIFT: mod.rs:13 and ingest.rs:11, :24 still send the reader to<br/>agent_beam_actor.rs:331 for the packed-CSR reason, but the gluon_deferral_note block was deleted by 4a3452c91.<br/>At this stamp :331 is the BeamCoalescer construction inside the forwarding task, and the comment at<br/>agent_beam_actor.rs:406 still names the deleted note. hub.rs:4-7 still calls the render actor future and latent
     end
 ```
 
@@ -172,6 +177,8 @@ sequenceDiagram
 **Tension:** this ingest socket still reads `?token=` in every build (`src/agent_events/ingest.rs:267-271`), while ADR-2090's amendment compiles the query carrier out of release on `/ws/mcp-relay` and `/multi-mcp/ws` (`src/handlers/mcp_relay_handler.rs:482,496`). The agent-events socket is the one server-to-server door that keeps the bearer in the URL.
 
 ## ES-02.3 Canonical wire envelope — AgentActionNotification / AgentActionEnvelope
+
+> **Superseded** by ES-14.2 at a33927b (frozen at 4900ec6).
 ```mermaid
 classDiagram
     class AgentActionNotification {
@@ -218,6 +225,8 @@ classDiagram
 **Open:** agentbox puts `failure_mode` (REC-5) and `authority_class` (REC-6) on the wire envelope (`agentbox/management-api/utils/agent-event-publisher.js:326,335`), but the Rust mirror declares neither field and does not deny unknown fields (`src/agent_events/schema.rs:60-147`), so both are parsed away at ingest. Whether VisionClaw should carry the MAST tag and the authority class through to the hub is undecided in source.
 
 ## ES-02.4 Hub fan-out and beam coalescing — backpressure to ClientCoordinatorActor
+
+> **Superseded** by ES-14.3 at a33927b (frozen at 4900ec6).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -280,6 +289,8 @@ sequenceDiagram
 **Drift:** since the previous stamp `AgentBeamActor` is no longer only the hub's beam forwarder. It also owns the real-agent roster: `GraphServiceSupervisor` forwards every `UpdateBotsGraph` to it (`src/actors/graph_service_supervisor.rs:2045-2051`), and it emits presence and state `0x23` frames from that roster on a 1 s tick (`src/actors/agent_beam_actor.rs:248,307-313`). Those roster frames go through `broadcast`, a plain `try_send` that logs and drops on a full mailbox (`src/actors/agent_beam_actor.rs:222-236`), so the held-backlog invariant below covers hub actions only. The comment at `src/actors/agent_beam_actor.rs:306` says the keep-alive fires every 5 s while the tick constant is 1 s; the 5 s cadence may live inside `RosterFeed::tick`, which this topic did not trace.
 
 ## ES-02.5 Binary wire 0x23 AGENT_ACTION — single event and batch layout
+
+> **Superseded** by ES-14.4 at a33927b (frozen at 4900ec6).
 ```mermaid
 classDiagram
     class MessageType {
@@ -313,6 +324,8 @@ classDiagram
 ```
 
 ## ES-02.6 Client render — decode, beam store, DIVERGENCE beam+gluon vs class_charge
+
+> **Superseded** by ES-14.5 at a33927b (frozen at 4900ec6).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -325,7 +338,7 @@ sequenceDiagram
     WS->>WS: firstByte = DataView(data).getUint8(0)
     alt firstByte == MessageType.AGENT_ACTION (0x23)
         WS->>WS: handleAgentActionTagged(data): decodeAgentActions(data.slice(1)) if byteLength>=18<br/>client/src/store/websocket/binaryProtocol.ts:435-439
-        Note over WS: RESOLVED ADR-2099 (2026-09-05): the 0x23 frame is a bare [tag][count]... layout, never the<br/>6-byte framed header. The unreachable handleAgentAction parseHeader branch is DELETED, not kept<br/>as a fallback - parseHeader reads type from offset 0, the same first byte processBinaryData tests at<br/>binaryProtocol.ts:475,484 before returning. Tests assert extractPayload is never reached for 0x23 - binaryProtocolAgentAction.test.ts
+        Note over WS: resolved ADR-2099 (2026-09-05): the 0x23 frame is a bare [tag][count]... layout, never the<br/>6-byte framed header. The unreachable handleAgentAction parseHeader branch is DELETED, not kept<br/>as a fallback - parseHeader reads type from offset 0, the same first byte processBinaryData tests at<br/>binaryProtocol.ts:475,484 before returning. Tests assert extractPayload is never reached for 0x23 - binaryProtocolAgentAction.test.ts
     else firstByte in {PROTOCOL_V3, PROTOCOL_V5}
         WS->>WS: handleLegacyBinaryData(data)
     else any other lead byte
@@ -346,6 +359,8 @@ sequenceDiagram
 ```
 
 ## ES-02.7 LEGACY — :9500 MCP-TCP relay lifecycle (docker-exec supervision)
+
+> **Superseded** by ES-14.6 at a33927b (frozen at 4900ec6).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -383,13 +398,15 @@ sequenceDiagram
         MGR->>DOCKER: health_manager.check_service_now("mcp-relay")
     end
     Note over MGR: INVARIANT: RetryableError classifies DockerCommandFailed/HealthCheckFailed/Timeout as<br/>retryable, ContainerNotFound as terminal
-    Note over MGR: RESOLVED ADR-2090 — the /ws/mcp-relay upgrade (mcp_relay_handler.rs, route<br/>src/main.rs:1133) and /multi-mcp/ws (multi_mcp_websocket_handler.rs) previously accepted<br/>ANY non-empty string as a credential: neither referenced NostrService at all, and the sole<br/>gate was .is_empty(), so ?token=x opened the socket. Both now resolve the token through<br/>NostrService::get_session and fail closed on absent token, absent service, or a token that<br/>names no live unexpired session. Found by vc-core, fixed here as owner. see ADR-2044
-    Note over MGR: RESOLVED ADR-2090 amendment / ADR-2058 — the ?token= query carrier is now<br/>DEV-ONLY on both sockets: compiled out of release behind cfg(any(debug_assertions,<br/>feature="dev-auth")), with a SECURITY warning on the dev arm and a SECURITY rejection<br/>warning on the release arm. The Authorization header is the only release carrier, so the<br/>bearer stops reaching access logs, proxy logs and Referer. Clients that cannot set headers<br/>use the post-connect NIP-98 authenticate envelope (kind 27235). Both cfg arms type-checked
-    Note over MGR: RESOLVED ADR-2091 — the /multi-mcp scope also served two REST routes that<br/>returned FICTION: GET /status (get_mcp_server_status) emitted a hardcoded server list<br/>claiming claude-flow is_connected:true with agent_count:4, never querying anything, and<br/>POST /refresh (refresh_mcp_discovery) reported "Discovery refresh initiated" while doing<br/>nothing. Both took _app_state unused. Both REMOVED with their registrations — zero callers<br/>in src/, client/ or xr-client/. Real state lives in multi_mcp_agent_discovery.rs (ES-02.9)
+    Note over MGR: resolved ADR-2090 — the /ws/mcp-relay upgrade (mcp_relay_handler.rs, route<br/>src/main.rs:1133) and /multi-mcp/ws (multi_mcp_websocket_handler.rs) previously accepted<br/>ANY non-empty string as a credential: neither referenced NostrService at all, and the sole<br/>gate was .is_empty(), so ?token=x opened the socket. Both now resolve the token through<br/>NostrService::get_session and fail closed on absent token, absent service, or a token that<br/>names no live unexpired session. Found by vc-core, fixed here as owner. see ADR-2044
+    Note over MGR: resolved ADR-2090 amendment / ADR-2058 — the ?token= query carrier is now<br/>DEV-ONLY on both sockets: compiled out of release behind cfg(any(debug_assertions,<br/>feature="dev-auth")), with a SECURITY warning on the dev arm and a SECURITY rejection<br/>warning on the release arm. The Authorization header is the only release carrier, so the<br/>bearer stops reaching access logs, proxy logs and Referer. Clients that cannot set headers<br/>use the post-connect NIP-98 authenticate envelope (kind 27235). Both cfg arms type-checked
+    Note over MGR: resolved ADR-2091 — the /multi-mcp scope also served two REST routes that<br/>returned FICTION: GET /status (get_mcp_server_status) emitted a hardcoded server list<br/>claiming claude-flow is_connected:true with agent_count:4, never querying anything, and<br/>POST /refresh (refresh_mcp_discovery) reported "Discovery refresh initiated" while doing<br/>nothing. Both took _app_state unused. Both REMOVED with their registrations — zero callers<br/>in src/, client/ or xr-client/. Real state lives in multi_mcp_agent_discovery.rs (ES-02.9)
     end
 ```
 
 ## ES-02.8 LEGACY — bots_client :9500 state-snapshot poll (JSON-RPC over raw TCP)
+
+> **Superseded** by ES-14.7 at a33927b (frozen at 4900ec6).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -399,7 +416,7 @@ sequenceDiagram
     participant GSS as GraphServiceSupervisor<br/>src/actors/graph_service_supervisor.rs
 
     BC->>BC: new(): host=env CLAUDE_FLOW_HOST or MCP_HOST or multi-agent-container, port=env MCP_TCP_PORT or 9500<br/>src/services/bots_client.rs:119-126
-    Note over BC: RESOLVED ADR-2088 — get_status() previously returned THREE literals<br/>(connected: true, host: agentic-workstation, port: 9090) that contradicted these<br/>resolved values. It now reports self.mcp_client.host/.port and a real<br/>AtomicBool connection state set by connect(). Routed from vc-knowledge (VC-27.1)
+    Note over BC: resolved ADR-2088 — get_status() previously returned THREE literals<br/>(connected: true, host: agentic-workstation, port: 9090) that contradicted these<br/>resolved values. It now reports self.mcp_client.host/.port and a real<br/>AtomicBool connection state set by connect(). Routed from vc-knowledge (VC-27.1)
     BC->>TCP: connect(): test_connection() then initialize_session()
     alt server reachable
         TCP-->>BC: Ok(true)
@@ -433,10 +450,12 @@ sequenceDiagram
             BC->>BC: clear stored agents (agents_lock.clear())
         end
     end
-    Note over TCP: RESOLVED ADR-2084: ingest.rs no longer calls this deprecated. It is documented as legacy<br/>but LOAD-BEARING - the sole source of agent state snapshots (query_agent_list), constructed at<br/>app_state.rs:1132 with a boot poll at :1143-1168, no replacement built. ADR-2084 stages the WS cutover with an<br/>acceptance test rather than implying one already exists
+    Note over TCP: resolved ADR-2084: ingest.rs no longer calls this deprecated. It is documented as legacy<br/>but LOAD-BEARING - the sole source of agent state snapshots (query_agent_list), constructed at<br/>app_state.rs:1132 with a boot poll at :1143-1168, no replacement built. ADR-2084 stages the WS cutover with an<br/>acceptance test rather than implying one already exists
 ```
 
 ## ES-02.9 LEGACY — multi-MCP agent discovery, concurrent fan-out poll, run only while a /multi-mcp/ws socket is attached
+
+> **Superseded** by ES-14.8 at a33927b (frozen at 4900ec6).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -446,7 +465,7 @@ sequenceDiagram
     participant RS as ruv-swarm server<br/>RUV_SWARM_PORT default 9501, enabled only when set
     participant DAA as DAA server<br/>src/services/multi_mcp_agent_discovery.rs:254-259, enabled only when set
 
-    Note over CALLER,DISC: DOC-DRIFT (RESOLVED 2026-10-12, project 6a1a74b8b/4f4345503) - this diagram used to open with an unnamed start_discovery caller because nothing constructed the service.<br/>AppState::new now builds it and initialises the default servers (src/app_state.rs:1134-1136), and each /multi-mcp/ws socket attaches and calls sync_running (VC-05.13)
+    Note over CALLER,DISC: DOC-DRIFT (resolved 2026-10-12, project 6a1a74b8b/4f4345503) - this diagram used to open with an unnamed start_discovery caller because nothing constructed the service.<br/>AppState::new now builds it and initialises the default servers (src/app_state.rs:1134-1136), and each /multi-mcp/ws socket attaches and calls sync_running (VC-05.13)
     CALLER->>DISC: attach() then sync_running() which calls start_discovery()<br/>src/services/multi_mcp_agent_discovery.rs:170-172, :184-193, :298
     alt discovery_running already true
         DISC-->>CALLER: warn Discovery already running, return<br/>src/services/multi_mcp_agent_discovery.rs:300-303
@@ -468,14 +487,16 @@ sequenceDiagram
             DISC->>DISC: stats.failed_discoveries+=1 :383, server_info.is_connected=false :403,<br/>entry inserted when absent so a first-cycle failure is visible src/services/multi_mcp_agent_discovery.rs:386-402
         end
     end
-    Note over DISC: RESOLVED ADR-2083: discovery_interval_ms is now READ. select_discovery_interval_ms<br/>(:46) takes the MINIMUM across ENABLED servers so each is polled at least as often as it<br/>asked, floored at MIN_DISCOVERY_INTERVAL_MS 250 so a misconfigured 0 cannot busy-poll, with<br/>DEFAULT_DISCOVERY_INTERVAL_MS 5000 when no server is enabled. The hardcoded 1000ms sleep is<br/>gone - the loop now sleeps sleep_ms (:333 derived, :425-428 applied). Routed from vc-knowledge
+    Note over DISC: resolved ADR-2083: discovery_interval_ms is now READ. select_discovery_interval_ms<br/>(:46) takes the MINIMUM across ENABLED servers so each is polled at least as often as it<br/>asked, floored at MIN_DISCOVERY_INTERVAL_MS 250 so a misconfigured 0 cannot busy-poll, with<br/>DEFAULT_DISCOVERY_INTERVAL_MS 5000 when no server is enabled. The hardcoded 1000ms sleep is<br/>gone - the loop now sleeps sleep_ms (:333 derived, :425-428 applied). Routed from vc-knowledge
     rect rgb(255,235,235)
     Note over DISC: OPEN: ruv-swarm and daa are enabled only when RUV_SWARM_HOST or RUV_SWARM_PORT, DAA_HOST or DAA_PORT is non-empty (src/services/multi_mcp_agent_discovery.rs:242, :259).<br/>They have no confirmed endpoint in this estate, and nothing was observed against a live claude-flow hub
-    Note over DISC: RESOLVED at this stamp: discovery resolves the claude-flow host as BotsClient does (CLAUDE_FLOW_HOST, then MCP_HOST, then multi-agent-container, see multi_mcp_agent_discovery.rs:143-147 and :220), so both pollers target the same host on port 9500 (bots_client.rs:119-126). At the earlier stamp the discovery fallback was localhost.
+    Note over DISC: resolved at this stamp: discovery resolves the claude-flow host as BotsClient does (CLAUDE_FLOW_HOST, then MCP_HOST, then multi-agent-container, see multi_mcp_agent_discovery.rs:143-147 and :220), so both pollers target the same host on port 9500 (bots_client.rs:119-126). At the earlier stamp the discovery fallback was localhost.
     end
 ```
 
 ## ES-02.10 REVERSE — VisionClaw calling agentbox: task lifecycle family
+
+> **Superseded** by ES-14.9 at a33927b (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -509,6 +530,8 @@ sequenceDiagram
 ```
 
 ## ES-02.11 REVERSE — VisionClaw calling agentbox: briefing workflow + status/health family
+
+> **Superseded** by ES-14.9 at a33927b (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -532,10 +555,12 @@ sequenceDiagram
         HLT-->>VC: Ok(false)
     end
     Note over VC,BRF: family: create_brief/execute_brief/create_debrief share identical Bearer + StatusCode-match<br/>+ ApiError(text,status) shape - src/services/management_api_client.rs:493-644
-    Note over BRF: RESOLVED ADR-2085/2072 (2026-09-05): all three routes now exist in<br/>agentbox/management-api/routes/briefing.js, registered at management-api/server.js:1311.<br/>Brief documents and the durable brief record go through the pods adapter slot, the epic and<br/>role child beads through the beads slot, and every identifier is minted via lib/uris.js.<br/>The execute step is gated by the same ADR-2041 action pipeline as POST /v1/tasks and fails<br/>closed with 503 when the execution journal has no live events adapter.<br/>Activation is staged - the routes go live at the next image rebuild.
+    Note over BRF: resolved ADR-2085/2072 (2026-09-05): all three routes now exist in<br/>agentbox/management-api/routes/briefing.js, registered at management-api/server.js:1311.<br/>Brief documents and the durable brief record go through the pods adapter slot, the epic and<br/>role child beads through the beads slot, and every identifier is minted via lib/uris.js.<br/>The execute step is gated by the same ADR-2041 action pipeline as POST /v1/tasks and fails<br/>closed with 503 when the execution journal has no live events adapter.<br/>Activation is staged - the routes go live at the next image rebuild.
 ```
 
 ## ES-02.12 Colloquy kinds 38410-38415 — rebalanced out of the agent-response band, registered in both registries
+
+> **Superseded** by ES-14.10 at a33927b (frozen at 59b1aca).
 ```mermaid
 flowchart TB
     BAND["BAND TABLE (ADR-2105) — every agentbox kind allocation cites the<br/>registry row it occupies. 38000-38099 agent intent, 38100-38199<br/>agent response, 38200-38299 job/payment, 38300-38399 LLM<br/>marketplace are all reserved; within 38400-38499 the row<br/>38400-38409 is free and 38410-38415 is already SPENT by colloquy.<br/>agentbox/docs/PROTOCOL-registry.md:85-90"]
@@ -563,7 +588,7 @@ flowchart TB
     K0 --> INV2
     K3 --> INV3
 
-    FIX["RESOLVED 2026-10-31 — the allocation is now fixture-backed. The six kinds are<br/>rows in the event_kinds section of schema/federation-kinds.json (artefact 1.1.0),<br/>every row crosses false, and federation-identity.v1.json stays frozen.<br/>agentbox/docs/PROTOCOL-registry.md:145-151,<br/>agentbox/schema/federation-kinds.json:302-304,337"]
+    FIX["resolved 2026-10-31 — the allocation is now fixture-backed. The six kinds are<br/>rows in the event_kinds section of schema/federation-kinds.json (artefact 1.1.0),<br/>every row crosses false, and federation-identity.v1.json stays frozen.<br/>agentbox/docs/PROTOCOL-registry.md:145-151,<br/>agentbox/schema/federation-kinds.json:302-304,337"]
     SCHEMA --> FIX
 
     RETIRE["RETIRED — colloquy replaced the precedent system estate-wide.<br/>No precedent-service.js or precedent-bridge.js survives in the<br/>agentbox tree at this revision. The host keeps its own broker<br/>precedent registry, which is a different thing and is drawn in<br/>ES-05."]

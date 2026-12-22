@@ -14,6 +14,7 @@ sources:
   - ../loom/deploy/loom-generation-reload.timer
   - ../loom/deploy/loom-generation-reload.service
   - ../loom/deploy/ontomark-release.env
+  - ../loom/deploy/ontomark-pin.sh
   - ../loom/crates/loom-facade/src/promote.rs
   - ../loom/crates/loom-facade/src/reload.rs
   - ../loom/crates/loom-facade/src/fallback.rs
@@ -29,7 +30,7 @@ sources:
   - ../loom/crates/loom-embed-xinference/src/lib.rs
   - ../loom/app/mirror.sh
   - ../loom/README.md
-verified_commit: {loom: 355946dd2deacfdef21171d53eafd025887e447e}
+verified_commit: {loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9}
 ---
 
 ## LM-05.1 Two timers, one direction: build and install nightly, restart on the reload tick
@@ -38,28 +39,30 @@ verified_commit: {loom: 355946dd2deacfdef21171d53eafd025887e447e}
 sequenceDiagram
     autonumber
     participant NT as nightly timer<br/>loom-nightly-promotion.timer:5
-    participant NS as loom-nightly-promotion.sh<br/>loom-nightly-promotion.sh:32
+    participant NS as loom-nightly-promotion.sh<br/>loom-nightly-promotion.sh:45
     participant VG as visionGraph checkout
     participant OM as pinned ontomark binary
     participant RT as reload timer<br/>loom-generation-reload.timer:5
     participant RB as reload_published_generation<br/>reload_published_generation.rs:185
     NT->>NS: daily 03:15 with up to 10 min jitter, loom-nightly-promotion.timer:5,6
-    NS->>NS: single flock, loom-nightly-promotion.sh:60,61
-    NS->>VG: fetch, resolve origin/HEAD to a sha, id visionGraph at sha, loom-nightly-promotion.sh:64,65,67
-    NS->>RB: verify --data-dir, exit 0 as current if it already serves that id, loom-nightly-promotion.sh:70,71,72,73
-    NS->>OM: install release by tag and check the pinned sha256, loom-nightly-promotion.sh:55,80,93
-    NS->>OM: build all vaults from a detached clean clone with --with-rvdb, loom-nightly-promotion.sh:103,104,131,132,138
-    NS->>NS: promote_vault_build on the build output, loom-nightly-promotion.sh:140
-    NS->>NS: rename to bundles by sha only when complete, loom-nightly-promotion.sh:143,145,148
-    NS->>NS: promote_generation into the data dir with a promotions.jsonl line, loom-nightly-promotion.sh:151,152,153,155
-    NS->>NS: keep the newest LOOM_KEEP_BUNDLES, default 5, loom-nightly-promotion.sh:39,160,161
+    NS->>NS: single flock, loom-nightly-promotion.sh:106,107
+    NS->>VG: fetch, resolve origin/HEAD to a sha, id visionGraph at sha, loom-nightly-promotion.sh:110,111,113
+    NS->>RB: verify --data-dir, exit 0 as current if it already serves that id, loom-nightly-promotion.sh:116,117,118,119
+    NS->>VG: read the ontomark pin from that revision's publish workflow, see LM-05.7, loom-nightly-promotion.sh:122,125
+    NS->>OM: install that release by tag and check its sha256, loom-nightly-promotion.sh:164,167,180
+    NS->>OM: build all vaults from a detached clean clone with --with-rvdb, loom-nightly-promotion.sh:190,192,219,220,226
+    NS->>NS: promote_vault_build on the build output, loom-nightly-promotion.sh:228
+    NS->>NS: rename to bundles by sha only when complete, loom-nightly-promotion.sh:231,233,236
+    NS->>NS: promote_generation into the data dir with a promotions.jsonl line, loom-nightly-promotion.sh:239,240,241,243
+    NS->>NS: a run that gets this far removes the last-failure record, loom-nightly-promotion.sh:246
+    NS->>NS: keep the newest LOOM_KEEP_BUNDLES, default 5, loom-nightly-promotion.sh:52,250,251
     Note over NS: INVARIANT: the nightly never restarts the service, loom-nightly-promotion.sh:7,8
     RT->>RB: two minutes after boot, then every five minutes, loom-generation-reload.timer:5,6
     RB->>RB: reconcile the data dir against the served identity, see LM-05.3
     Note over RB: the restart command is compose up --force-recreate for Profile A only, loom-generation-reload.service:6
 ```
 
-**What it shows.** Installation and activation are decoupled: the nightly can only put a validated bundle on disk, and only the reload tick restarts the container. The release pin is a tag plus digest (`../loom/deploy/ontomark-release.env:3,5`).
+**What it shows.** Installation and activation are decoupled: the nightly can only put a validated bundle on disk, and only the reload tick restarts the container. The ontomark that builds a revision is the one that revision's publish workflow names; the Loom's own tag-plus-digest pin is the fallback (`../loom/deploy/ontomark-release.env:3,5`).
 
 ## LM-05.2 promote_generation: lock, validate, compare, install, log
 
@@ -162,13 +165,13 @@ flowchart TB
     SHAPES --> STRICT --> REQ --> SIDE
     MIR["app/mirror.sh: four artefacts fetched over HTTPS into app/data<br/>../loom/app/mirror.sh:28,29,35"]
     LEG --- MIR
-    TENS["TENSION: the retained mirror writes four files to a directory neither profile<br/>mounts, the strict path refuses a four-file set<br/>../loom/README.md:38<br/>loom-facade/src/reload.rs:33,34"]
+    TENS["TENSION: the retained mirror writes four files to a directory neither profile<br/>mounts, the strict path refuses a four-file set<br/>../loom/README.md:40<br/>loom-facade/src/reload.rs:33,34"]
     MIR --- TENS
     READ["the reader keeps the legacy shape so a node still on a mirror marker stays up<br/>loom-facade/src/mirror.rs:30,31,32,33,34"]
     LEG --- READ
 ```
 
-**What it shows.** The tolerant reader serves either shape; anything that promotes or reloads uses the strict reader and the six-artefact list. The README records the first served ontomark bundle, on 12 October 2026 (`../loom/README.md:158`).
+**What it shows.** The tolerant reader serves either shape; anything that promotes or reloads uses the strict reader and the six-artefact list. The README records the first served ontomark bundle, on 12 October 2026 (`../loom/README.md:160`).
 
 ## LM-05.6 The semantic artefact: two producers, one writer, a contract at open
 
@@ -199,3 +202,33 @@ flowchart TB
 ```
 
 **What it shows.** Readiness means the artefact passed its contract, not merely that it opened; the fallback stays off in both profiles until the recall bench clears. See ES-12.1 for what that bench has measured.
+
+## LM-05.7 Which ontomark builds the corpus: the revision's own pin, the local fallback, the failure record
+
+> **Superseded** by ET-17.2 at d2312dc (frozen at 7350f79ca6f1).
+
+```mermaid
+flowchart TB
+    MODE["LOOM_ONTOMARK_PIN: corpus by default, or local; anything else stops the run<br/>loom-nightly-promotion.sh:100,102"]
+    LOCAL["local pin sourced first: repo, tag, asset, sha256 all required<br/>loom-nightly-promotion.sh:96,97<br/>../loom/deploy/ontomark-release.env:2,3,4,5"]
+    READ["git show sha:.github/workflows/publish.yml, read four env keys, never evaluated<br/>loom-nightly-promotion.sh:101,125<br/>ontomark-pin.sh:14,15,16,22"]
+    CHECK{"ontomark_pin_check<br/>ontomark-pin.sh:28"}
+    USE["corpus pin: tag and asset must be plain, the release repository must be the Loom's own<br/>loom-nightly-promotion.sh:135,136,137,140,145,152"]
+    REF["tag without a 64-hex sha256: refuse to run an unverified tool<br/>ontomark-pin.sh:37<br/>loom-nightly-promotion.sh:154"]
+    FALL["no tag, or no workflow at that revision: log it and keep the local pin<br/>ontomark-pin.sh:36<br/>loom-nightly-promotion.sh:155,158"]
+    MODE --> LOCAL --> READ --> CHECK
+    CHECK -->|0| USE
+    CHECK -->|4| REF
+    CHECK -->|3| FALL
+    LOGP["log which pin and where it came from<br/>loom-nightly-promotion.sh:161"]
+    USE --> LOGP
+    FALL --> LOGP
+    STEP["run_step: each build step's stderr captured; on failure its last 20 lines go to the journal<br/>and to STATE_DIR/last-failure with step, exit, generation, tag and pin origin<br/>loom-nightly-promotion.sh:62,63,66,74,76,78,81,82"]
+    LOGP --> STEP
+    WHY["the vocabulary format moves with the tool, an old pinned build cannot read a newer corpus<br/>loom-nightly-promotion.sh:24,25,26,27"]
+    READ --- WHY
+    OPEN["OPEN: the local fallback is still v0.9.0 and nothing checks it can read the corpus it falls back on<br/>../loom/deploy/ontomark-release.env:3"]
+    FALL --- OPEN
+```
+
+**What it shows.** Since this topic was first stamped the corpus, not the Loom, chooses the ontomark version, while the Loom keeps the release repository and refuses a tag that comes without a digest. A failed build now leaves a `last-failure` record that the next successful run clears (`loom-nightly-promotion.sh:29,30,246`).

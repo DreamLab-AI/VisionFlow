@@ -21,6 +21,7 @@ sources:
   - ../diagram-ir/src/mermaid/shapes.rs
   - ../diagram-ir/tests/golden_parity.rs
 verified_commit: d0b6ba40c46d6a283ba2b4b33da0b3526db327dc
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/diagram-ir`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 21 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## For developers

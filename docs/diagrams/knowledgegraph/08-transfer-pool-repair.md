@@ -8,6 +8,7 @@ sources:
   - ../knowledgeGraph/explorer/modern/src/workers/positionTransport.ts
   - ../knowledgeGraph/explorer/modern/src/workers/physics.worker.ts
 verified_commit: 4809ea9772e61766058cf20d38e7527082e78fed
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/knowledgeGraph`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## For developers

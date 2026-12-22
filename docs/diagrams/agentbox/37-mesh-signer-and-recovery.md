@@ -19,6 +19,7 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-mesh/src/transport.rs
   - ../nostr-rust-forum/crates/nostr-bbs-core/src/gift_wrap.rs
 verified_commit: {agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, nostr-rust-forum: 4a73a7a94bfb4d92fea03f04926cccd38c14e9af}
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): node key custody, backup and peer trust; Stratum diagrams `docs/diagrams/node/06-key-custody-the-signer.md` (ND-06), `docs/diagrams/node/07-backup-restore-purge-and-archive.md` (ND-07) and `docs/diagrams/federation/02-federation-in-the-node.md` (FD-02). The proposed mesh signer was never built."
 ---
 
 ## For developers

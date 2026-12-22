@@ -37,7 +37,7 @@ sources:
   - ../loom/docs/design/RUST-ARCHITECTURE.md
   - ../loom/tests/golden-python/meta.json
   - ../loom/crates/loom-scaffold/src/tests.rs
-verified_commit: {loom: 355946dd2deacfdef21171d53eafd025887e447e}
+verified_commit: {loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9}
 ---
 
 ## LM-01.1 Eleven workspace members and their internal dependency edges
@@ -58,12 +58,13 @@ flowchart TB
         MCP["loom-mcp: JSON-RPC framing, no retrieval logic<br/>loom-mcp/Cargo.toml:12"]
     end
     subgraph ROOT["composition root"]
-        FAC["loom-facade: lib + binary + six tool binaries<br/>loom-facade/Cargo.toml:11,15,61,63,64,65,66,67,68,73"]
+        FAC["loom-facade: lib + binary + six tool binaries<br/>loom-facade/Cargo.toml:11,15,63,65,66,67,68,69,70,75"]
     end
-    subgraph LOOSE["no internal dependency"]
-        CLI["loom-client: reqwest, serde, thiserror, tokio only<br/>loom-client/Cargo.toml:14,15"]
-        BEN["loom-bench: publish false, talks HTTP to a running node<br/>loom-bench/Cargo.toml:10,12"]
+    subgraph LOOSE["outside the ring: HTTP clients of a running node"]
+        CLI["loom-client: reqwest, serde, serde_json, thiserror, tokio only<br/>loom-client/Cargo.toml:16,17,18,19,20,21"]
+        BEN["loom-bench: publish false, its one internal dependency is loom-client<br/>loom-bench/Cargo.toml:10,12,14"]
     end
+    BEN --> CLI
     WS --> CORE --> ADAPT --> ROOT --> LOOSE
     EDGE["optional adapter-to-adapter edge: pg-write pulls loom-embed-xinference<br/>loom-vector-ruvector/Cargo.toml:29,40"]
     VEC --- EDGE
@@ -71,7 +72,7 @@ flowchart TB
     EDGE --- DRIFT1
 ```
 
-**What it shows.** The ring holds for the default build; the one adapter-to-adapter edge exists only under `pg-write`. `loom-client` and `loom-bench` sit outside the ring and reach a node over HTTP.
+**What it shows.** The ring holds for the default build; the one adapter-to-adapter edge exists only under `pg-write`. `loom-client` and `loom-bench` sit outside the ring and reach a node over HTTP; the bench now drives it through the published client.
 
 ## LM-01.2 Ports and the one concrete adapter bound to each
 
@@ -90,16 +91,16 @@ flowchart TB
     subgraph IMPLS["adapters"]
         A1["LexicalRetriever<br/>loom-scaffold/src/lib.rs:384,526"]
         A2["HnswIndex<br/>loom-vector-ruvector/src/hnsw.rs:255"]
-        A3["OxigraphStore<br/>loom-graph-oxigraph/src/lib.rs:419"]
+        A3["OxigraphStore<br/>loom-graph-oxigraph/src/lib.rs:695"]
         A4["XinferenceEmbedder<br/>loom-embed-xinference/src/lib.rs:146"]
         A5["OpenAiBackend<br/>loom-backend-openai/src/lib.rs:173"]
         A6["LoadedBundle and MirrorStore<br/>loom-facade/src/bundle.rs:278<br/>loom-facade/src/mirror.rs:236"]
-        A7["ChainedLedger<br/>loom-attest-proofgate/src/lib.rs:305"]
+        A7["ChainedLedger<br/>loom-attest-proofgate/src/lib.rs:318"]
     end
     PORTS --> IMPLS
     HOST["AppState implements loom-mcp ToolHost over the same ports<br/>loom-facade/src/mcp_host.rs:93<br/>loom-mcp/src/lib.rs:66"]
     IMPLS --> HOST
-    INV["INVARIANT: one retriever Arc is both the lexical index and the manifest source<br/>loom-facade/src/lib.rs:268,269,270,273,274"]
+    INV["INVARIANT: one retriever Arc is both the lexical index and the manifest source<br/>loom-facade/src/lib.rs:270,271,272,275,276"]
     A1 --- INV
     INV2["INVARIANT I-P1: retrieval ports return Iri, ConceptMatch, CanonicalUnit or Scaffold,<br/>never a raw engine artefact<br/>loom-domain/src/ports.rs:3,4"]
     P1 --- INV2
@@ -109,38 +110,42 @@ flowchart TB
 
 ## LM-01.3 External pins and the feature planes
 
+> **Superseded** by ET-17.2 at d2312dc (frozen at 7350f79ca6f1).
+
 ```mermaid
 flowchart TB
-    RUV["ruvector-core by PATH from the sibling checkout, explicit feature set<br/>../loom/Cargo.toml:67"]
-    PIN["fork commit pinned by script and CI, not by the lockfile<br/>../loom/Cargo.toml:58,59,60"]
-    ONT["published ontomark-compile 0.9.0 and ontomark-parse 0.1.4<br/>../loom/Cargo.toml:56,57"]
-    DENY["cargo-deny: yanked denied, unknown-git allowed for the path dep<br/>../loom/deny.toml:6,61"]
+    RUV["ruvector-core by PATH from the sibling checkout, explicit feature set<br/>../loom/Cargo.toml:73"]
+    PIN["fork commit pinned by script and CI, not by the lockfile<br/>../loom/Cargo.toml:64,65,66"]
+    ONT["published ontomark-compile 0.9.0 and ontomark-parse 0.1.4<br/>../loom/Cargo.toml:62,63"]
+    OXV["oxigraph 0.5.14, default features off: in-memory store, no HTTP client,<br/>evaluator takes a cancellation token<br/>../loom/Cargo.toml:50,51,52"]
+    DENY["cargo-deny: yanked denied, unknown-git allowed for the path dep<br/>../loom/deny.toml:6,66"]
     RUV --- PIN
     ONT --- DENY
+    ONT --- OXV
     subgraph FEATURES["feature planes"]
-        F1["loom-facade default = attest, mounts the ledger routes<br/>loom-facade/Cargo.toml:57,58"]
-        F2["proofgate attest = ruvector-core, deliberately NOT enabled by the facade<br/>loom-attest-proofgate/Cargo.toml:25<br/>loom-facade/Cargo.toml:70,71,72"]
+        F1["loom-facade default = attest: the ledger routes plus k256 for the signed-decision check<br/>loom-facade/Cargo.toml:57,58,59,60"]
+        F2["proofgate attest = ruvector-core, deliberately NOT enabled by the facade<br/>loom-attest-proofgate/Cargo.toml:25<br/>loom-facade/Cargo.toml:72,73,74"]
         F3["pg-write: postgres staging bins, compiled out of serving<br/>loom-vector-ruvector/Cargo.toml:40,49,56"]
         F4["semantic-fallback: gates only the ignored recall test<br/>loom-vector-ruvector/Cargo.toml:42<br/>../loom/crates/loom-vector-ruvector/tests/recall_gate.rs:26"]
     end
     RUV --> FEATURES
     PG["ProofGate and MutationLedger are not in ruvector-core, the attest feature<br/>re-exports the sha2 ChainedLedger instead<br/>loom-attest-proofgate/src/lib.rs:26,27,45,46"]
     F2 --- PG
-    TENS["TENSION: the proofgate crate calls itself build and CI time only,<br/>never on the serving hot path, yet the default facade serves its ledger<br/>loom-attest-proofgate/src/lib.rs:1,2<br/>loom-facade/src/routes/mod.rs:71,72,73"]
+    TENS["TENSION: the proofgate crate calls itself build and CI time only,<br/>never on the serving hot path, yet the default facade serves its ledger<br/>loom-attest-proofgate/src/lib.rs:1,2<br/>loom-facade/src/routes/mod.rs:79,80,82"]
     F1 --- TENS
-    DRIFT["DOC-DRIFT: the layout names a flake.nix Nix build, absent at this commit<br/>../loom/docs/design/RUST-ARCHITECTURE.md:27,833"]
+    DRIFT["DOC-DRIFT: the layout names a flake.nix Nix build, absent at this commit<br/>../loom/docs/design/RUST-ARCHITECTURE.md:27,988"]
     PIN --- DRIFT
     SEE["see LM-06.5 for how the build receipt records the path revision"]
     RUV --- SEE
 ```
 
-**What it shows.** Two upstream inputs decide what the binary contains: a sibling RuVector checkout identified only by script, and two published Ontomark crates. Feature flags separate the serving binary from build-time and evaluation code.
+**What it shows.** Two upstream inputs decide what the binary contains: a sibling RuVector checkout identified only by script, and two published Ontomark crates; oxigraph is taken without its defaults so the store stays in memory and cannot fetch. Feature flags separate the serving binary from build-time and evaluation code.
 
 ## LM-01.4 The retired Python reference that the Rust port still names
 
 ```mermaid
 flowchart TB
-    MAP["deprecation map: loom_facade.py, loom_graph.py and ontology_scaffold.py<br/>ported, the proxy and pipeline dropped<br/>../loom/docs/design/RUST-ARCHITECTURE.md:763,764,765,767,768"]
+    MAP["deprecation map: loom_facade.py, loom_graph.py and ontology_scaffold.py<br/>ported, the proxy and pipeline dropped<br/>../loom/docs/design/RUST-ARCHITECTURE.md:918,919,920,922,923"]
     GOLD["byte-parity anchors generated by app/ontology_scaffold.py<br/>../loom/tests/golden-python/meta.json:18,19"]
     TEST["scaffold tests compare served blocks with the golden files<br/>loom-scaffold/src/tests.rs:5,229,239,249,257"]
     MAP --> GOLD --> TEST
@@ -154,6 +159,8 @@ flowchart TB
     GOLD --- INV
     OPEN["OPEN: with the reference deleted, the golden files are the only oracle left,<br/>so a parity claim cannot be re-derived from this tree"]
     INV --- OPEN
+    ALIAS["Erratum E: alias matching departs from the Python matcher on purpose; parity holds<br/>only for an index with no al key, and the golden fixture has none<br/>../loom/docs/design/RUST-ARCHITECTURE.md:431,437"]
+    INV --- ALIAS
 ```
 
-**What it shows.** The parity comments are history, not live cross-references: `app/` now holds only `mirror.sh`. The frozen golden fixtures are what keep the port honest.
+**What it shows.** The parity comments are history, not live cross-references: `app/` now holds only `mirror.sh`. The frozen golden fixtures are what keep the port honest, and since alias matching they bind only an index without aliases.

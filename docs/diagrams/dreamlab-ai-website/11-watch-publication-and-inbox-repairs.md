@@ -12,7 +12,7 @@ sources:
   - ../dreamlab-ai-website/scripts/lib/website-info.mjs
   - ../dreamlab-ai-website/scripts/lib/digest.mjs
   - ../dreamlab-ai-website/scripts/inbox-watch/run.mjs
-verified_commit: f934e26f949f3b95171544ec8ec5bcfd7679f593
+verified_commit: 46730393c543b832f7b379ab4dc3cb4144b266e2
 ---
 
 ## For developers
@@ -52,11 +52,11 @@ flowchart TD
     A["Disclosure response"] --> B{"registered is explicitly true?"}
     B -->|No| C["Report missing registry entry; provisioning may register"]
     B -->|Yes| D["Registry presence confirmed"]
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:247
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:249
     D --> E["Check monitor identity has no extra privilege"]
     %% Source: ../dreamlab-ai-website/scripts/lib/digest.mjs:16
     F["Fresh decoded wraps"] --> G["Render at most 25 messages"]
-    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:387
+    %% Source: ../dreamlab-ai-website/scripts/inbox-watch/run.mjs:389
     G --> H{"Digest delivery succeeded?"}
     H -->|Yes| I["Mark only displayed wrap IDs seen"]
     H -->|No| J["Keep messages eligible for retry"]

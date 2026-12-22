@@ -87,7 +87,7 @@
       "command": "../knowledgeGraph/.venv/bin/python -m pytest pipeline/tests -q",
       "exit_code": 1,
       "log": "logs/visiongraph.log",
-      "sha256": "8c3bcf65096a996fb7bb56381019d65775fae96501ff85f9ff0b8a9623ff6d46",
+      "sha256": "dace3782d5a70b184cccaf877d74559d6839b4ad8b731678689ceaa8a54f164d",
       "scope": "57 passed, 1 corpus-layout failure; authored _misc deletions preserved"
     }
   ],

@@ -57,6 +57,8 @@ These are the graph insights a user can ask for: clusters, important nodes, path
 
 ## VC-15.1 POST /analytics/clustering/run — spectral/kmeans/louvain/default dispatch with CPU fallback
 
+> **Superseded** by ET-11.3 at 57e2960 (frozen at 4900ec60bc1b).
+
 ```mermaid
 sequenceDiagram
     autonumber

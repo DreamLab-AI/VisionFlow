@@ -50,6 +50,7 @@ sources:
   - ../project/agentbox/docs/GOVERNANCE-capabilities.md
   - ../loom/.gitignore
 verified_commit: {agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, loom: 355946dd2deacfdef21171d53eafd025887e447e}
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): the model gateway's tool routes reach the Loom over MCP (`crates/stratum-gateway/src/server/mcp.rs`, D27); Stratum diagram `docs/diagrams/workspace/07-the-model-gateway.md` (WS-07). The chat-completions facade has no counterpart."
 ---
 
 ## AB-24.1 Two deployments of one facade contract — topology

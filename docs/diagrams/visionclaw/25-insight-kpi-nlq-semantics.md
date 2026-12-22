@@ -51,12 +51,13 @@ sources:
   - ../project/src/handlers/graph_export_handler.rs
   - ../project/docs/SECURITY-profiles.md
   - ../project/src/utils/response_macros.rs
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-This topic covers the read-side analytics: the insight loop trace, KPI compute and lineage, the briefing service, natural-language queries to SPARQL, and the semantic processor and edge classifier. At ec785afa9 the `/api/semantic` routes filter their answers per caller. At 809a859aa a gated caller's communities and shortest paths are computed over that caller's view instead; centrality is still filtered after a whole-graph run, which is sound only while the analyser returns empty results, as a tripwire test enforces (VC-25.14).
+This topic covers the read-side analytics: the insight loop trace, KPI compute and lineage, the briefing service, natural-language queries to SPARQL, and the semantic processor and edge classifier. At ec785afa9 the `/api/semantic` routes filter their answers per caller. At 809a859aa a gated caller's communities and shortest paths are computed over that caller's view instead; centrality is still filtered after a whole-graph run, which is sound only while the analyser returns empty results, as a tripwire test enforces (VC-25.14). Re-read at a33927b16 (local `main`): citations re-anchored. `RelationSchema` now builds its committed JSON projection with sorted keys whatever the serde_json feature set, and the corpus sync stops on a vocabulary that will not load, neither of which changes the typing drawn in VC-25.9; the MetadataActor drift in VC-25.12 still holds at the new lines.
 
 ## For the business
 
@@ -379,7 +380,7 @@ sequenceDiagram
     autonumber
     participant SPA as SemanticProcessorActor::process_metadata_blocking<br/>src/actors/semantic_processor_actor.rs:246
     participant SA as SemanticAnalyzer::analyze_metadata<br/>src/services/semantic_analyzer.rs:261
-    participant GS as GitHubSyncService::relation_edges<br/>src/services/github_sync_service.rs:2112
+    participant GS as GitHubSyncService::relation_edges<br/>src/services/github_sync_service.rs:2119
     participant RS as RelationSchema (relations.yaml)<br/>crates/visionclaw-domain/src/relations.rs:252
     participant REG as SemanticTypeRegistry<br/>src/services/semantic_type_registry.rs:90
 
@@ -394,14 +395,14 @@ sequenceDiagram
     end
     Note over SA: compute_similarity weights: topic 0.4 + domain 0.2 + file_type 0.1 + depth 0.1 + temporal 0.1 + importance 0.1<br/>src/services/semantic_analyzer.rs:545-580
 
-    Note over GS: one typed edge per vocab.relations key whose ParsedPage frontmatter has<br/>a wikilink target - src/services/github_sync_service.rs:2123-2128
-    GS->>RS: RelationSchema::builtin().classify(predicate)<br/>crates/visionclaw-domain/src/relations.rs:413,src/services/github_sync_service.rs:2129
+    Note over GS: one typed edge per vocab.relations key whose ParsedPage frontmatter has<br/>a wikilink target - src/services/github_sync_service.rs:2130-2135
+    GS->>RS: RelationSchema::builtin().classify(predicate)<br/>crates/visionclaw-domain/src/relations.rs:413,src/services/github_sync_service.rs:2136
     alt PredicateClass::Relation
-        RS-->>GS: relation - edge_type = relation.label, weight = relation.legacy_weight<br/>src/services/github_sync_service.rs:2148-2151
+        RS-->>GS: relation - edge_type = relation.label, weight = relation.legacy_weight<br/>src/services/github_sync_service.rs:2155-2158
     else PredicateClass::Ignored
-        RS-->>GS: counted, no edge (src/services/github_sync_service.rs:2131-2133)
+        RS-->>GS: counted, no edge (src/services/github_sync_service.rs:2138-2140)
     else PredicateClass::Unknown
-        GS->>RS: Quarantine::global().record(predicate, n) - warn once, no edge, no default<br/>crates/visionclaw-domain/src/relations.rs:547,src/services/github_sync_service.rs:2138
+        GS->>RS: Quarantine::global().record(predicate, n) - warn once, no edge, no default<br/>crates/visionclaw-domain/src/relations.rs:547,src/services/github_sync_service.rs:2145
     end
     Note over GS,REG: REMOVED since 010e110 (ADR-2204 D1): relation_edges no longer calls get_or_register_id or<br/>get_config - an unknown predicate is quarantined, never auto-registered with a default config<br/>src/services/semantic_type_registry.rs:379. The registry still feeds the GPU kernel (:867)
     Note over REG: version() = next_id atomic counter, used for hot-reload detection<br/>src/services/semantic_type_registry.rs:706
@@ -441,7 +442,7 @@ sequenceDiagram
     participant Caller as AppState / handler
     participant MA as MetadataActor<br/>src/actors/metadata_actor.rs:23
 
-    Note over MA: replaces Arc<RwLock<MetadataStore>> - started at src/app_state.rs:792 (BASELINE-architecture.md "Actor system topology")
+    Note over MA: replaces Arc<RwLock<MetadataStore>> - started at src/app_state.rs:808 (BASELINE-architecture.md "Actor system topology")
     Caller->>MA: GetMetadata<br/>crates/visionclaw-actors/src/messages/graph_messages.rs:221
     MA-->>Caller: Ok(MetadataStore clone)<br/>src/actors/metadata_actor.rs:58-64
     Caller->>MA: UpdateMetadata{metadata}<br/>crates/visionclaw-actors/src/messages/graph_messages.rs:225
@@ -450,7 +451,7 @@ sequenceDiagram
     Note right of MA: RESOLVED ADR-2097 (2026-09-05): RefreshMetadata and refresh_metadata are deleted - the message had no senders<br/>and the actor holds no source. metadata.json is owned by FileService, which pushes rebuilt stores in via UpdateMetadata
 ```
 
-**Drift:** the governing baseline places MetadataActor's start at line 802 of `src/app_state.rs` (`../project/docs/BASELINE-architecture.md:177`); at this revision the actor starts at `../project/src/app_state.rs:792`, with its log line at `:791`.
+**Drift:** the governing baseline places MetadataActor's start at line 802 of `src/app_state.rs` (`../project/docs/BASELINE-architecture.md:181`); at this revision the actor starts at `../project/src/app_state.rs:808`, with its log line at `:807`.
 
 ## VC-25.13 file_service + graph_serialization + empty-graph guard
 
@@ -458,29 +459,29 @@ sequenceDiagram
 sequenceDiagram
     autonumber
     participant Boot as AppState::new (startup)
-    participant FS as FileService::load_graph_from_files<br/>src/services/file_service.rs:1090
+    participant FS as FileService::load_graph_from_files<br/>src/services/file_service.rs:1097
     participant Repo as KnowledgeGraphRepository (Oxigraph)<br/>src/ports/knowledge_graph_repository.rs
     participant GSS as GraphSerializationService::export_graph<br/>src/services/graph_serialization.rs:29
 
     Boot->>FS: load_graph_from_files(graph_repo)
-    FS->>Repo: load_graph() - idempotency guard (ADR-2004, not in docs/adr/ ledger)<br/>src/services/file_service.rs:1096
+    FS->>Repo: load_graph() - idempotency guard (ADR-2004, not in docs/adr/ ledger)<br/>src/services/file_service.rs:1103
     alt existing.nodes not empty
         Repo-->>FS: existing graph populated
-        FS-->>Boot: Ok(()) - skip local-file seed, GitHub sync is authoritative<br/>src/services/file_service.rs:1097-1103
+        FS-->>Boot: Ok(()) - skip local-file seed, GitHub sync is authoritative<br/>src/services/file_service.rs:1104-1110
     else store empty or query failed
-        FS->>FS: load_or_create_metadata()<br/>src/services/file_service.rs:1116
+        FS->>FS: load_or_create_metadata()<br/>src/services/file_service.rs:1123
         alt metadata.is_empty()
-            FS-->>Boot: Ok(()) - warn "no data to load", nothing seeded<br/>src/services/file_service.rs:1117-1119
+            FS-->>Boot: Ok(()) - warn "no data to load", nothing seeded<br/>src/services/file_service.rs:1124-1126
         else metadata present
-            FS->>FS: Phase 1 - build AppNode per file, classify ontology_node vs page via owl_class_iri<br/>src/services/file_service.rs:1124-1179
-            FS->>FS: Phase 2 - wikilink regex extracts AppEdge set, dedup via seen_edges<br/>src/services/file_service.rs:1184-1195 - weight and edge_type from the schema's Wikilink producer :1196-1202
-            FS->>Repo: save_graph(&graph_data)<br/>src/services/file_service.rs:1222
+            FS->>FS: Phase 1 - build AppNode per file, classify ontology_node vs page via owl_class_iri<br/>src/services/file_service.rs:1131-1186
+            FS->>FS: Phase 2 - wikilink regex extracts AppEdge set, dedup via seen_edges<br/>src/services/file_service.rs:1191-1202 - weight and edge_type from the schema's Wikilink producer :1203-1209
+            FS->>Repo: save_graph(&graph_data)<br/>src/services/file_service.rs:1229
             FS-->>Boot: Ok(())
         end
     end
 
     Note over FS: the legacy GitHub-to-markdown mirror initialize_local_storage now returns LocalStorageSync and is skipped outright for a local corpus (ADR-2114)<br/>src/services/file_service.rs:302-317
-    Note over FS: RESOLVED ADR-2065: src/services/empty_graph_check.rs (check_empty_graph) had zero call sites<br/>and has been deleted - the only live empty-graph guard is the idempotency check at file_service.rs:1096
+    Note over FS: RESOLVED ADR-2065: src/services/empty_graph_check.rs (check_empty_graph) had zero call sites<br/>and has been deleted - the only live empty-graph guard is the idempotency check at file_service.rs:1103
 
     Note over GSS: distinct empty-graph handling path - export_graph has no explicit empty check,<br/>writes whatever GraphData it is given, through write_export (src/services/graph_serialization.rs:29-36, :41)
     Boot->>GSS: export_graph(graph, request)

@@ -8,7 +8,7 @@ sources:
   - ../ontomark/crates/ontomark-compile/src/build/mod.rs
   - ../ontomark/crates/ontomark-compile/src/write/apply.rs
   - ../ontomark/crates/rdfs-certificate/src/lib.rs
-verified_commit: 8222170c5243f58f1f9a93ac800660dfe0197ac4
+verified_commit: f91dcad33db16ead18c16d8eafe8a1370fbf1e55
 ---
 
 ## For developers
@@ -24,9 +24,9 @@ The published ontology and its warrant now change together. An approved amendmen
 ```mermaid
 flowchart TB
     DEST["certificate destination below output<br/>reject traversal and symlinks<br/>build/mod.rs:437"]
-    STAGE["one Staged bundle<br/>build/mod.rs:786"]
-    CERT["certificate files enter bundle<br/>build/mod.rs:823<br/>build/mod.rs:828"]
-    PROMOTE["promote complete generation<br/>build/mod.rs:1154"]
+    STAGE["one Staged bundle<br/>build/mod.rs:827"]
+    CERT["certificate files enter bundle<br/>build/mod.rs:864<br/>build/mod.rs:869"]
+    PROMOTE["promote complete generation<br/>build/mod.rs:1227"]
     DEST --> STAGE --> CERT --> PROMOTE
 ```
 
@@ -38,15 +38,15 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    PATCH["parse resulting approved page<br/>apply.rs:280"]
-    ID["compare patched and original IRI<br/>apply.rs:282"]
-    REFUSE["IRI_MISMATCH on changed identity<br/>apply.rs:283"]
+    PATCH["parse resulting approved page<br/>apply.rs:307"]
+    ID["compare patched and original IRI<br/>apply.rs:309"]
+    REFUSE["IRI_MISMATCH on changed identity<br/>apply.rs:310"]
     PATCH --> ID --> REFUSE
 ```
 
 **What it shows:** validation after patching includes an explicit old/new identity comparison. **Why it is this way:** the governed single-page amendment contract under ADR-OM-005 is not a resource-renaming mechanism. Ordinary content amendments retain their successful control.
 
-**Invariant:** the resulting resource must equal the original resource IRI (`apply.rs:283`).
+**Invariant:** the resulting resource must equal the original resource IRI (`apply.rs:310`).
 
 ## OM-13.3 Generation labels do not become semantic delta
 

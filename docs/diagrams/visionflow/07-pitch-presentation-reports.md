@@ -10,6 +10,7 @@ sources:
   - ./README.md
   - scripts/generate-release-manifest.sh
   - scripts/render-wardley.mjs
+  - scripts/estate-health/roster.json
   - scripts/check-fixture-drift.sh
   - docs/releases/ecosystem-release.schema.json
   - docs/releases/README.md
@@ -32,7 +33,7 @@ sources:
   - docs/architecture/compatibility-matrix.md
   - docs/architecture/repository-map.md
   - .gitignore
-verified_commit: 3ae784ed0b547b562e1f94d017996f8ad197f5cb
+verified_commit: b192b4d170df1405b4a8b96c80dc0786ef125f0c
 ---
 
 ## VF-07.1 Artefact map — what produces each output and where it lands
@@ -70,12 +71,12 @@ flowchart LR
 
     RM -->|"generate-release-manifest.sh<br/>generate-release-manifest.sh:249"| O10["stdout — docs/releases/*.json by redirection<br/>releases/README.md:8"]:::auto
 
-    B1 --> NOP["NO pipeline. Two long-form root documents, 249 lines each,<br/>differing in content. Nothing builds, validates or publishes them;<br/>they are referenced once, as content the two real surfaces publish<br/>BASELINE-visionflow.md:80"]:::content
+    B1 --> NOP["NO pipeline. Two long-form root documents, 249 lines each,<br/>differing in content. Nothing builds, validates or publishes them;<br/>they are referenced once, as content the two real surfaces publish<br/>BASELINE-visionflow.md:81"]:::content
     B2 --> NOP
 
     ORPH["texput.log, in an operator working tree only — a git-ignored log of a XeTeX run on<br/>2026-07-08 that ABORTED because main.tex is not at the root.<br/>It exists in no commit, so this is a waived citation, not a verified one<br/>texput.log:1"]:::content
 
-    NOTE["DOC-DRIFT: pdf-reports/ holds byte-identical copies of the two pitch/ PDFs.<br/>No script produces them and no doc explains the duplication; the<br/>rewritten README links only the pdf-reports/ copy of the ecosystem pitch, ./README.md:17,<br/>and links no pitch/ path, so the one-pager copy is no longer linked from it"]
+    NOTE["DOC-DRIFT: pdf-reports/ holds byte-identical copies of the two pitch/ PDFs.<br/>No script produces them and no doc explains the duplication; the<br/>rewritten README links only the pdf-reports/ copy of the ecosystem pitch, ./README.md:21,<br/>and links no pitch/ path, so the one-pager copy is no longer linked from it"]
 ```
 
 ## VF-07.2 generate-release-manifest.sh — building the sixteen-repository roster
@@ -109,7 +110,9 @@ sequenceDiagram
     JQ-->>OP: JSON on stdout — the caller redirects it<br/>generate-release-manifest.sh:249
 
     Note over OP,RO: EXTERNAL: the roster spans VisionClaw (VC-NN), agentbox (AB-NN),<br/>solid-pod-rs (SP-NN), nostr-rust-forum (NF-NN), dreamlab-ai-website (DW-NN),<br/>vowl-wasm (VW-NN), knowledgeGraph (KG-NN) and visionGraph (VG-NN),<br/>plus loom, dream-machine, logseq, ruvector, RuView, ontomark and ontomark-obsidian
-    Note over RO: DIVERGENCE: the roster carries WasmVOWL as the WASM ontology visualiser,<br/>generate-release-manifest.sh:100, but repository-map.md records WasmVOWL as a retained<br/>standalone demo, not an alias for the published vowl-wasm engine, repository-map.md:32,<br/>and vowl-wasm itself, repository-map.md:16, is not in the roster
+    Note over RO: DIVERGENCE: the roster carries WasmVOWL as the WASM ontology visualiser,<br/>generate-release-manifest.sh:100, but repository-map.md records WasmVOWL as a retained<br/>standalone demo, not an alias for the published vowl-wasm engine, repository-map.md:55,<br/>and vowl-wasm itself, repository-map.md:31, is not in the roster
+    Note over RO: DIVERGENCE: the repository map lists Stratum as the agent runtime, repository-map.md:22, and Agentbox as retired and private, repository-map.md:36,<br/>but the manifest roster has no Stratum row and still carries agentbox as the sovereign agent runtime at project/agentbox,<br/>generate-release-manifest.sh:94, a repository that is no longer the runtime
+    Note over RO: DRIFT: this ROSTER is a SECOND enumeration of the estate, kept in step with an ADR inventory rather than with the health roster,<br/>generate-release-manifest.sh:90-91, though roster.json declares itself the ONLY place the estate is enumerated, roster.json:3.<br/>The two disagree: roster.json has no agentbox row and carries stratum, sidestr-rs, codescape, sealmap and visioncraft, roster.json:12 and roster.json:22-25,<br/>while the manifest roster has agentbox, dream-engine at dream-machine and logseq at project4, generate-release-manifest.sh:94, :102 and :103, and none of those five
 ```
 
 ## VF-07.3 The fixtures block — a canonical revision set, or an explicit refusal
@@ -135,7 +138,7 @@ flowchart TB
     DIR -->|yes| DIG["digest: sha256 over SORTED hashes of top-level working-tree JSON<br/>The resolved commit is recorded but its tree is not read<br/>Nested JSON is omitted from this digest<br/>generate-release-manifest.sh:195"]
     DIG --> CNT{"any *.json fixtures?"}
     CNT -->|no| E5["ERROR: corpus contains no *.json fixtures, exit 3<br/>generate-release-manifest.sh:198"]:::refuse
-    CNT -->|yes| CMP["run check-fixture-drift.sh against the corpus when it is<br/>executable here; verdict is match, drift, or not-run<br/>Missing consumer fixtures do not fail the comparator<br/>generate-release-manifest.sh:206 and check-fixture-drift.sh:257"]
+    CNT -->|yes| CMP["run check-fixture-drift.sh against the corpus when it is<br/>executable here; verdict is match, drift, or not-run<br/>Missing consumer fixtures do not fail the comparator<br/>generate-release-manifest.sh:206 and check-fixture-drift.sh:266"]
     CMP --> OUT["fixtures.status = compared, with canonical repo, resolved<br/>revision, dir, corpus_sha256 and fixture_count<br/>generate-release-manifest.sh:214"]:::ok
 
     NOTE["LIMIT: supplying a resolvable canonical spec permits output.<br/>The requested candidate or released label does not require match,<br/>complete consumers or clean checkouts<br/>generate-release-manifest.sh:223 and generate-release-manifest.sh:255"]
@@ -438,6 +441,7 @@ sequenceDiagram
     Note over OP,PDF: twenty slides, each one self-contained infographic mapped to a<br/>book chapter in the deck's own narrative-arc table<br/>pitch-deck-2026-07/README.md:10
     Note over RB: DIVERGENCE: no exit-code contract. A slide that fails both attempts leaves<br/>no file and the batch still reports DONE — make-pdf.sh then silently builds a<br/>PDF with that slide missing. The run logs, slides/ and jpg/ are git-ignored,<br/>pitch-deck-2026-07/.gitignore:1-3, so no commit records a past run
     Note over NB: EXTERNAL: the image generator lives in agentbox — see AB-NN. Nothing in<br/>this repository pins its version or asserts its presence
+    Note over RB,NB: DOC-DRIFT: Agentbox is now private and Stratum has replaced it as the runtime, yet render-batch.sh<br/>still hard-codes the agentbox checkout path, so the deck cannot be re-rendered on a Stratum node, render-batch.sh:5
 ```
 
 ## VF-07.11 Content with no pipeline — stated as such, not invented
@@ -446,7 +450,7 @@ flowchart TB
     classDef content fill:#f0f0f0,stroke:#888,color:#222
     classDef surface fill:#e0f2e4,stroke:#2f7a45,color:#222
 
-    BASE["BASELINE-visionflow.md: the repo has exactly TWO concrete surfaces —<br/>a static marketing website and the governance canon under docs/.<br/>Everything else is content that those two surfaces publish<br/>BASELINE-visionflow.md:73-81"]
+    BASE["BASELINE-visionflow.md: the repo has exactly TWO concrete surfaces —<br/>a static marketing website and the governance canon under docs/.<br/>Everything else is content that those two surfaces publish<br/>BASELINE-visionflow.md:74-82"]
 
     BASE --> C1["the-bubble-is-the-architecture.md<br/>249 lines, long-form essay with numbered citations"]:::content
     BASE --> C2["the-bubble-is-the-architecture-v3.md<br/>249 lines, a revised edition with different content —<br/>its method note records how the revision was checked<br/>the-bubble-is-the-architecture-v3.md:117"]:::content
@@ -466,14 +470,14 @@ flowchart TB
     XREF["Cross-references rather than duplication: the report's mermaid figures<br/>and their render gate are VF-06; the release manifest is VF-07.2 to VF-07.6;<br/>the compatibility posture those documents cite is VF-08"]
 ```
 
-**Drift (matrix relabelled, release prose not):** the compatibility matrix's harness-coverage and gap-close tables were relabelled historical and explicitly not rerun (`docs/architecture/compatibility-matrix.md:81`, `docs/architecture/compatibility-matrix.md:112`), while the release surface still reads as a live obligation (`docs/releases/README.md:3`) and no candidate is committed (`docs/releases/README.md:26`). The 2026-05-22 candidate this paragraph used to cite was deleted on 2026-10-14 (`5a3107d`).
+**Drift (matrix relabelled, release prose not):** the compatibility matrix's harness-coverage and gap-close tables were relabelled historical and explicitly not rerun (`docs/architecture/compatibility-matrix.md:93`, `docs/architecture/compatibility-matrix.md:124`), while the release surface still reads as a live obligation (`docs/releases/README.md:3`) and no candidate is committed (`docs/releases/README.md:26`). The 2026-05-22 candidate this paragraph used to cite was deleted on 2026-10-14 (`5a3107d`).
 
 **Debt (unverifiable citation):** `texput.log` is gitignored (`.gitignore:48-50`), so it exists in no commit. The five citations into it (VF-07.1 line 1; VF-07.8 lines 1, 5, 10 and 21) are waived one by one in `docs/diagrams/citation-allowlist.json` and counted as allowlisted, never as verified. A clean checkout of this repository has no such file. The aborted-run evidence comes from one operator working tree and cannot be re-checked from history.
 
 **Drift (generated source path, 2026-11-02):** `sources:` used to list `texput.log`. A path that exists in no commit fails the source-path check in any clean checkout, so the entry was dropped. No committed file can stand in for it. `.gitignore` is listed instead, as the committed evidence that the log is deliberately untracked. The allowlist's reason calls the log "written by pdflatex", but VF-07.8 describes a XeTeX run, so that sentence in the allowlist needs its owner to correct it.
 
 
-**Debt (canonical revision does not bind fixture bytes, 2026-10-31):** The generator verifies that the commit exists, then hashes the current directory rather than that commit's tree (`scripts/generate-release-manifest.sh:182`, `scripts/generate-release-manifest.sh:195`). A temporary-repository probe emitted the same canonical revision with different corpus hashes after an uncommitted edit. A second probe returned `released`/`match` with zero matched and two missing consumer fixtures, because only checksum mismatches fail the comparator (`scripts/check-fixture-drift.sh:257`). The [release-evidence audit](../../estate-review/2026-10-31-release-evidence.md) records inputs, limits and acceptance obligations. Both scripts are unchanged between the 2026-10-31 audit and this topic's restamp at `5f8b1da`, where every panel was re-read.
+**Debt (canonical revision does not bind fixture bytes, 2026-10-31):** The generator verifies that the commit exists, then hashes the current directory rather than that commit's tree (`scripts/generate-release-manifest.sh:182`, `scripts/generate-release-manifest.sh:195`). A temporary-repository probe emitted the same canonical revision with different corpus hashes after an uncommitted edit. A second probe returned `released`/`match` with zero matched and two missing consumer fixtures, because only checksum mismatches fail the comparator (`scripts/check-fixture-drift.sh:266`). The [release-evidence audit](../../estate-review/2026-10-31-release-evidence.md) records inputs, limits and acceptance obligations. Both scripts are unchanged between the 2026-10-31 audit and this topic's restamp at `5f8b1da`, where every panel was re-read.
 
 **Drift (working-tree observations stamped as committed, corrected 2026-11-02):** several panels described files that a working tree held but no commit does. The LaTeX intermediates beside `main.tex` and the two pitch sources, the arXiv `dist/` tarballs and tree, the deck's `render*.log`, `slides/` and `jpg/` are all git-ignored (`.gitignore:17-38`, `presentation/pitch-deck-2026-07/.gitignore:1-3`). The ignore rules date from 2026-07-08, and the last tracked intermediates were removed in `8d4990d` (2026-07-10). At the earlier stamp, as at `5f8b1da`, only `presentation/report/main.pdf` and the two pitch PDFs are committed. So VF-07.8 no longer claims committed intermediates, VF-07.9 no longer reports ARXIV.md as contradicted, and VF-07.1 and VF-07.8 no longer date `texput.log` against a tarball that exists in no commit.
 
@@ -481,5 +485,5 @@ flowchart TB
 
 **Drift (anchors, corrected 2026-11-02):** three anchors were wrong:
 - VF-07.10's `BATCH DONE` cited the loop's closing `done`; it now cites the line that prints it (`presentation/pitch-deck-2026-07/render-batch.sh:20`).
-- VF-07.11's two-surface claim cited one line of the list; it now cites the whole statement (`docs/BASELINE-visionflow.md:73-81`).
-- VF-07.2's WasmVOWL divergence said the repository map names the visualiser `vowl-wasm`. The map now lists both repositories and records WasmVOWL as a retained standalone demo, not an alias of the published engine (`docs/architecture/repository-map.md:16`, `docs/architecture/repository-map.md:32`). The roster carries WasmVOWL and omits `vowl-wasm`.
+- VF-07.11's two-surface claim cited one line of the list; it now cites the whole statement (`docs/BASELINE-visionflow.md:74-82`).
+- VF-07.2's WasmVOWL divergence said the repository map names the visualiser `vowl-wasm`. The map now lists both repositories and records WasmVOWL as a retained standalone demo, not an alias of the published engine (`docs/architecture/repository-map.md:31`, `docs/architecture/repository-map.md:55`). The roster carries WasmVOWL and omits `vowl-wasm`.

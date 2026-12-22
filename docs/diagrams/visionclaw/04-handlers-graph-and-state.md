@@ -69,12 +69,13 @@ sources:
   - ../project/src/services/mcp_relay_manager.rs
   - ../project/src/actors/physics_orchestrator_actor.rs
   - ../project/src/utils/auth.rs
-verified_commit: {visionclaw: c6cc081d5ae2c4501d847fded65b5b91576dd721}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-Each panel is one route family under `/api`: the handler, the actor or service it calls, and every reply branch. At `809a859aa` every handler that returns graph-shaped data or counts (nodes, ids, positions and their bounding box, hierarchy levels, schema labels, analytics results, page lists, exports, file bodies, health counts) first cuts the graph to the caller's view through `graph_access` (VC-04.1, VC-04.2, VC-04.4, VC-04.6, VC-04.7, VC-04.11, VC-04.12, VC-04.16, VC-04.20, VC-04.22, VC-04.24). A caller with something hidden gets communities, modularity and shortest paths computed over the view on the CPU, not a filtered whole-graph result. Graph shares now live in one SQLite store shared by every worker (VC-04.29). The policy itself, and what a hidden id answers, is drawn once in VC-19; this topic shows only where each handler calls it. At 4900ec60 `GET /api/graph/data` answers 503 while the stored graph is still loading instead of an empty graph (VC-04.1), community and anomaly detection route on whether a node is actually hidden (VC-04.6), `PhysicsService` publishes no events (VC-04.13), and the pay routes refuse a session-key token (VC-04.27).
+Each panel is one route family under `/api`: the handler, the actor or service it calls, and every reply branch. At `809a859aa` every handler that returns graph-shaped data or counts (nodes, ids, positions and their bounding box, hierarchy levels, schema labels, analytics results, page lists, exports, file bodies, health counts) first cuts the graph to the caller's view through `graph_access` (VC-04.1, VC-04.2, VC-04.4, VC-04.6, VC-04.7, VC-04.11, VC-04.12, VC-04.16, VC-04.20, VC-04.22, VC-04.24). A caller with something hidden gets communities, modularity and shortest paths computed over the view on the CPU, not a filtered whole-graph result. Graph shares now live in one SQLite store shared by every worker (VC-04.29). The policy itself, and what a hidden id answers, is drawn once in VC-19; this topic shows only where each handler calls it. At 4900ec60 `GET /api/graph/data` answers 503 while the stored graph is still loading instead of an empty graph (VC-04.1), community and anomaly detection route on whether a node is actually hidden (VC-04.6), `PhysicsService` publishes no events (VC-04.13), and the pay routes refuse a session-key token (VC-04.27). Re-read at a33927b16 (local `main`): citations re-anchored. The flat-mirror gate in `files/mod.rs` and `FileService` now names its rule (`public: true` alone, never `visibility`), which is the reading VC-04.4 already draws, and the VC-04.29 drift is restated for the moved share-store lines.
 
 ## For the business
 
@@ -302,9 +303,9 @@ sequenceDiagram
         GC-->>C: 404 file_not_found, the one shared reply (files/mod.rs:227, :156-161)
     end
     Note over GC: INVARIANT: a missing page and a hidden one take the same steps, resolve, read, decide, so neither answers faster (files/mod.rs:197-200)
-    Note over C: POST /api/files/refresh_graph (files/mod.rs:248) and POST /api/files/update_graph (files/mod.rs:295)<br/>are a DIFFERENT pair from /api/graph/refresh and /api/graph/update (VC-04.3) — same names,<br/>same GraphServiceSupervisor messages (GetGraphData / AddNodesFromMetadata), no RequireAuth<br/>wrap here (only the scope-wide RbacGate mutating classification applies)
-    Note over GS: DOC-DRIFT — files::update_graph (files/mod.rs:295) calls AddNodesFromMetadata with metadata<br/>freshly loaded from disk via load_or_create_metadata, NOT the request body — the route accepts<br/>no JSON payload despite being a POST that #quot;updates#quot the graph
-    Note over C: files::refresh_graph answers the caller view's nodes_count and edges_count through graph_access::visible_counts (files/mod.rs:259-276)
+    Note over C: POST /api/files/refresh_graph (files/mod.rs:250) and POST /api/files/update_graph (files/mod.rs:297)<br/>are a DIFFERENT pair from /api/graph/refresh and /api/graph/update (VC-04.3) — same names,<br/>same GraphServiceSupervisor messages (GetGraphData / AddNodesFromMetadata), no RequireAuth<br/>wrap here (only the scope-wide RbacGate mutating classification applies)
+    Note over GS: DOC-DRIFT — files::update_graph (files/mod.rs:297) calls AddNodesFromMetadata with metadata<br/>freshly loaded from disk via load_or_create_metadata, NOT the request body — the route accepts<br/>no JSON payload despite being a POST that #quot;updates#quot the graph
+    Note over C: files::refresh_graph answers the caller view's nodes_count and edges_count through graph_access::visible_counts (files/mod.rs:261-278)
 ```
 
 **What it shows.** The `files` scope: processing, the file reader and the second refresh/update pair. **Why it is this way.** The reader answers a hidden page exactly as a missing one, in the same steps, so neither the body nor the timing says a hidden page exists (ADR-060); `refresh_graph` reports the caller's own counts.
@@ -602,7 +603,7 @@ sequenceDiagram
 ## VC-04.29 The share store — one SQLite file for every worker, swept at start-up, backed up without its files
 ```mermaid
 flowchart TB
-    AS["AppState::new opens data/shares.sqlite3<br/>src/app_state.rs:476-483"] --> RM["main: remove_expired(now) before the first request,<br/>then remove each returned file<br/>src/main.rs:965-982"]
+    AS["AppState::new opens data/shares.sqlite3<br/>src/app_state.rs:492-499"] --> RM["main: remove_expired(now) before the first request,<br/>then remove each returned file<br/>src/main.rs:965-982"]
     RM --> GH["GraphExportHandler::new(data_dir, share_repository)<br/>built once outside HttpServer::new<br/>src/main.rs:984-987"]
     GH --> W["each worker clones the same web::Data<br/>src/main.rs:1215"]
     subgraph Store["SqliteShareRepository"]
@@ -621,7 +622,7 @@ flowchart TB
 
 **Open (risk):** `scripts/backup-sqlite.sh` backs up `shares.sqlite3` (`scripts/backup-sqlite.sh:75`) but not the share files the rows point at, so a restore yields rows whose `GET /shared/{id}` answers 500 at the file read (`src/handlers/graph_export_handler.rs:284`); and per-user erasure does not reach a share its creator made (`docs/DATA-authority-erasure.md:144-146`).
 
-**Drift:** `docs/DATA-authority-erasure.md:135` places the store's opening at lines 475-482 of `app_state.rs`, but at this commit line 475 closes the KPI store opening (begun at `src/app_state.rs:470`) and the share store is opened at `src/app_state.rs:476-483`, and `docs/DATA-authority-erasure.md:139` says only the recorded creator may delete, whereas a power user may delete a creator-less legacy share (`src/handlers/graph_export_handler.rs:320`).
+**Drift:** `docs/DATA-authority-erasure.md:135` places the store's opening at lines 475-482 of `app_state.rs`, but at this commit lines 475-482 are the liveness-canary seeding that precedes the KPI store opening (`src/app_state.rs:486`), and the share store is opened at `src/app_state.rs:492-499`, and `docs/DATA-authority-erasure.md:139` says only the recorded creator may delete, whereas a power user may delete a creator-less legacy share (`src/handlers/graph_export_handler.rs:320`).
 
 ## VC-04.12 `layout` scope — mode/radial/zones/reset; the mode is the stored physics.layoutMode (ADR-2140)
 ```mermaid
@@ -801,10 +802,10 @@ sequenceDiagram
     C->>GL: GET /api/health/mcp/logs?...
     GL-->>C: 200 LogQuery-filtered MCP relay logs
     Note over C,GL: root /healthz and /readyz (consolidated_health_handler.rs:489 liveness_probe, :495 readiness_probe) sit<br/>OUTSIDE /api (no RbacGate) — configure_routes (consolidated_health_handler.rs:506) ALSO re-registers them at<br/>/api/healthz and /api/readyz (consolidated_health_handler.rs:520-521 per VC-01.7) — same handlers, second registration
-    Note over SR,GL: /api/health/* is on the RbacGate public allowlist (src/middleware/rbac_gate.rs:55-61), and neither MCP route has a handler auth wrap (consolidated_health_handler.rs:511-515)
+    Note over SR,GL: routes registered at consolidated_health_handler.rs:511-515
 ```
 
-**Tension:** `POST /api/health/mcp/start` and `GET /api/health/mcp/logs` are reachable without any credential. The whole `api/health` prefix is public in the RbacGate (`src/middleware/rbac_gate.rs:55-61`, `:154-159`), and the routes carry no `RequireAuth` (`src/handlers/consolidated_health_handler.rs:511-515`). The start route runs `docker exec -d multi-agent-container … npm run mcp:start` when the relay is not running (`src/services/mcp_relay_manager.rs:171-187`), then blocks its actix worker thread for two seconds with `std::thread::sleep` (`src/services/mcp_relay_manager.rs:194`). The logs route returns the tail of `/tmp/mcp-server.log` (`src/services/mcp_relay_manager.rs:210-219`). An anonymous caller can therefore start a process in another container, read its log, and stall one of the four workers per request. Source tracing only; the `PublicDemoGuard` refuses mutating methods only when `PUBLIC_DEMO=read-only` (`src/main.rs:1145-1148`). Close it by moving the two MCP routes under an authenticated scope, or off `/api/health`.
+**Open:** remove two old health routes (VC-H-0996 in the open-work register)
 
 **Open (risk):** health now answers per caller, so on a corpus with no public pages an anonymous probe of `GET /api/health/physics` reads `warning`, "No nodes in graph" (`src/handlers/consolidated_health_handler.rs:353-358`) while a signed-in owner reads healthy; a monitor that polls anonymously sees the view, not the server (counts rule at `src/handlers/consolidated_health_handler.rs:71-77`).
 

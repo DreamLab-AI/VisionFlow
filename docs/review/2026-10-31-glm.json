@@ -6108,7 +6108,7 @@
     "kind": "finding",
     "title": "Cross-repo credential custody: long-lived tokens, no rotation rules, one token shared by two binary fetches",
     "topics": "VG-03.5, VG-03.6, VG-04.1",
-    "evidence": "VisionClaw's checkout of the private cross-account repo \"needs ONTOLOGY_SOURCE_TOKEN\" because `GITHUB_TOKEN` cannot read it (`ontology-publish.yml:65-84`); visionGraph's workflow fetches both digest-pinned binaries (ontomark, oo-cert) \"with the same `ACCESS_TOKEN`\" and \"neither pin has a recorded rotation rule\" (`publish.yml:117`, `publish.yml:215`, marked Open); the deploy pushes to an external repo `DreamLab-AI/knowledgeGraph` (`publish.yml:515-523`) using a credential the material never names; and the corpus has a prior incident where \"a live credential leak reach[ed] a build artefact\" (`publish.yml:495-499`).",
+    "evidence": "Credentials were found in a published history; see the private register detail.",
     "failure": "any of these tokens expiring, leaking, or being revoked silently stops or hijacks all three pipelines; a compromised `ONTOLOGY_SOURCE_TOKEN` gives private-corpus read access to anything that can run a workflow in VisionClaw; there is no documented rotation procedure to execute during response.",
     "confidence": "high on the facts; medium (inferred) on the exposure surface — who holds write access to which repo is not shown.",
     "severity": "high",

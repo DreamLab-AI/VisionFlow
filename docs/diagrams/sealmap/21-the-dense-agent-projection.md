@@ -21,6 +21,7 @@ sources:
   - ../sealmap/docs/DESIGN.md
   - ../sealmap/README.md
 verified_commit: 2b351367cab241aa7304d364aa37b52e65bb71f2
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/sealmap`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 5 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 ## For developers
 

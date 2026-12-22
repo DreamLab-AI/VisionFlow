@@ -16,18 +16,23 @@ sources:
   - ../project/src/services/ontology_generation.rs
   - ../project/src/main.rs
   - ../ontomark/crates/ontomark-compile/src/build/generation.rs
-verified_commit: {visiongraph: dbc50f2f1075cab9fe108d4dcf917c4917d6f454, visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, ontomark: 8222170c5243f58f1f9a93ac800660dfe0197ac4}
+  - ../ontomark/crates/ontomark-compile/src/build/mod.rs
+  - ../project/crates/vault/src/build/mod.rs
+verified_commit: {visiongraph: 29d6a86dcda466977aeeb3d4faefaeba5f387c0a, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55}
 ---
+<!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-Distinguish the configured pod-release workflow from its server-side loader and the separate Markdown/Loom consumers in KG-06; the [identity review](../../estate-review/2026-11-01-visiongraph-publication-and-identity.md) reproduces a source-refresh failure in the pod loader.
+Distinguish the configured pod-release workflow from its server-side loader and the separate Markdown/Loom consumers in KG-06; the [identity review](../../estate-review/2026-11-01-visiongraph-publication-and-identity.md) reproduces a source-refresh failure in the pod loader. The agentbox side of the local release route is frozen at the stamp it was last verified at; Stratum is now the agent runtime, and this topic does not re-verify the agentbox build host.
 
 ## For the business
 
 Publishing the website and delivering a refresh request do not establish that the pod has activated the same corpus; source identity, built bytes and loaded generation need separate evidence.
 
 ## VG-04.1 Configured pod release paths and actual server pull
+
+> **Superseded** by ET-05.1 at f91dcad (frozen at 29d6a86dcda4).
 
 ```mermaid
 flowchart TB
@@ -45,16 +50,21 @@ flowchart TB
     LOCAL --> BUILD
     PACK --> GEN --> PULL
     PACK --> PUSH
-    TENSION["TENSION: visionGraph publish.yml:554-560 sends corpus-sync<br/>VisionClaw ontology-publish.yml:3-9 no longer accepts it"]
+    TENSION["TENSION: visionGraph publish.yml:689-695 sends corpus-sync<br/>VisionClaw ontology-publish.yml:3-9 no longer accepts it"]
     EVENT --- TENSION
     NOTE["DEBT: triggers reduced to workflow_dispatch<br/>pull_request, corpus-sync and client_payload references remain<br/>ontology-publish.yml:21-26,29,93,292,363"]
     PARK --- NOTE
     DEF["DRIFT: DEFAULT_RELEASE_URL doc says ontology-publish.yml keeps it current on main<br/>that workflow is now dispatch only, and compose supplies file://<br/>ontology_pull.rs:48-50 vs ontology-publish.yml:3-9"]
     PULL --- DEF
+    TWO["DRIFT: two producers write ns/v2.jsonld and context/v3.jsonld with different bytes<br/>VisionClaw vault copies v1 to ns/v2 and adds reviewBinding for v3<br/>ontomark generates its own v2 and v3, and v5 under vocabulary 3<br/>crates/vault/src/build/mod.rs:442-453 vs crates/ontomark-compile/src/build/mod.rs:1018-1032<br/>the pod pack reads only context/v1, pack-pod-resources.py:46"]
+    BUILD --- TWO
     %% Source: project/.github/workflows/ontology-publish.yml:3-9
     %% Source: project/.github/workflows/ontology-publish.yml:26
     %% Source: project/.github/workflows/ontology-publish.yml:292
-    %% Source: visionGraph/.github/workflows/publish.yml:554
+    %% Source: visionGraph/.github/workflows/publish.yml:689
+    %% Source: crates/vault/src/build/mod.rs:442
+    %% Source: crates/ontomark-compile/src/build/mod.rs:1018
+    %% Source: scripts/ontology/pack-pod-resources.py:46
     %% Source: project/.github/workflows/ontology-publish.yml:89
     %% Source: project/.github/workflows/ontology-publish.yml:171-173
     %% Source: project/.github/workflows/ontology-publish.yml:181
@@ -74,7 +84,7 @@ flowchart TB
     %% Source: src/services/ontology_pull.rs:446
 ```
 
-**What it shows:** both routes still build VisionClaw's `vault`, while the site uses the released `ontomark`; the compose default points the boot pull at the local release directory, and this source map does not prove a running deployment's configuration (`build-local-release.sh:62`, `ontology-publish.yml:171-173`, `publish.yml:48`, `docker-compose.unified.yml:141`, `src/main.rs:911`).
+**What it shows:** both routes still build VisionClaw's `vault`, while the site uses the released `ontomark`; the compose default points the boot pull at the local release directory, and this source map does not prove a running deployment's configuration (`build-local-release.sh:62`, `ontology-publish.yml:171-173`, `publish.yml:61`, `docker-compose.unified.yml:141`, `src/main.rs:911`).
 **Why it is this way:** the GitHub release route was parked as network-expensive and replaced by a local twin with the same gates; the rolling URL, the local directory and the optional push job are distinct delivery paths, and a successful dispatch is not an activation acknowledgement (`build-local-release.sh:4-9`, `ontology_pull.rs:48`, `ontology-publish.yml:363`).
 
 ## VG-04.3 Source, bundle, deployment and loaded identity differ
@@ -95,7 +105,7 @@ flowchart TB
     %% Source: docs/PUBLICATION-contract.md:14
     %% Source: crates/ontomark-compile/src/build/generation.rs:92
     %% Source: crates/ontomark-compile/src/build/generation.rs:95
-    %% Source: visionGraph/.github/workflows/publish.yml:370
+    %% Source: visionGraph/.github/workflows/publish.yml:505
     %% Source: scripts/ontology/pack-pod-resources.py:116
     %% Source: scripts/ontology/build-local-release.sh:84
     %% Source: src/services/ontology_pull.rs:250

@@ -27,6 +27,7 @@ sources:
   - ../WasmVOWL/modern/src/lib/labelCandidates.ts
   - ../WasmVOWL/docs/adr/ADR-001-explorer-consumer-contract-closeout.md
 verified_commit: {wasmvowl: 2bb54b3ee2dc3a7eda34b60d9f08fdb0fb535aab}
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/WasmVOWL`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 24 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## WV-02.1 Loading a file or a bundled sample into the graph store

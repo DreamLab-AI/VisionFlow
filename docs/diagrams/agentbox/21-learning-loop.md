@@ -28,6 +28,7 @@ sources:
   - ../project/agentbox/config/hooks/nostr-live-mirror.cjs
   - ../project/agentbox/mcp/servers/ruvector-mcp.cjs
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (none): Stratum carries no trajectory recorder, aggregate sweep or pattern distiller; its `docs/design/agent-runtime.md` (Telemetry and learned patterns) defers capture to an opt-in package."
 ---
 
 ## AB-21.1 Capture — transcript-driven grading

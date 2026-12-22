@@ -23,6 +23,7 @@ sources:
   - ../visionGraph/publishing-tools/WasmVOWL/modern/src/api/fetchArtefact.ts
   - ../visionGraph/.github/workflows/publish.yml
 verified_commit: {knowledgegraph: 22c9bb8f54eafbc68faa3c0f2186bbae40364a93, visiongraph: dbc50f2f1075cab9fe108d4dcf917c4917d6f454}
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/knowledgeGraph`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 **Retirement note — 2026-11-23:** knowledgeGraph PR 6 (`d77a41c`) removed the retained `explorer/` copy from main. Every panel below is redrawn at `22c9bb8`; the retired tree's findings stay readable at `7815bbc` in this topic's git history and in [KG-08](08-transfer-pool-repair.md).

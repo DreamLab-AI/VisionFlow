@@ -38,6 +38,7 @@ sources:
   - ../stratum/docs/crates/stratum-web-core.md
   - ../stratum/docs/design/ADR.md
 verified_commit: 9e4b109fb0384245f2f5a77fb7d2a2c9c341bd62
+frozen: "2026-12-20. Stratum now maintains its own, newer diagram corpus in its repository (`DreamLab-AI/stratum`, `docs/diagrams/`); this topic records Stratum at its stamped commit and is no longer maintained or re-stamped here. Current equivalent there: `docs/diagrams/gate/04-web-page-logic.md` (GT-04), `docs/diagrams/gate/05-browser-view-and-build.md` (GT-05) and `docs/diagrams/node/05-membership-admission-and-pod-provisioning.md` (ND-05)."
 ---
 
 ## For developers

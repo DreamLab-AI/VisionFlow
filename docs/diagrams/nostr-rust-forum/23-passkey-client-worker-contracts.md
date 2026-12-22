@@ -15,13 +15,19 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/http.rs
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/nip98.rs
   - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/passkey.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/mod.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/passkey.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/webauthn.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/nip98.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/home.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/views/system.rs
   - ../nostr-rust-forum/crates/nostr-bbs-core/src/keys.rs
-verified_commit: {nostr-rust-forum: de31aaa6e6c6b672cc310a2659cf33fd4887602c}
+verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
 ---
 
 ## For developers
 
-NF-23.1 and NF-23.2 are frozen as the c39f41f audit record and superseded by NF-23.7 and NF-23.8, which describe the current registration behaviour at 4a06539. The scoped source-repair record is [NF-29](29-external-review-repairs.md#nf-291-registration-keeps-the-issued-salt-and-proves-the-derived-identity). Other discovery, recovery and authenticator boundaries below were not re-read for this change and are not closed.
+NF-23.1 and NF-23.2 are frozen as the c39f41f audit record and superseded by NF-23.7 and NF-23.8, which described registration at 4a06539. NF-23.7 is in turn frozen: under ADR-2036 the BBS client's own passkey module was deleted, and both clients now share one registration path in `nostr-bbs-client-core` (NF-23.9). The scoped source-repair record is [NF-29](29-external-review-repairs.md#nf-291-registration-keeps-the-issued-salt-and-proves-the-derived-identity). Other discovery, recovery and authenticator boundaries below were not re-read for this change and are not closed.
 
 [The passkey review](../../estate-review/2026-11-01-forum-passkey-contracts.md) adds 10 audit cases to the actual worker's 65 passing native WebAuthn tests, plus four isolated SQLite scenarios. No live Worker, browser ceremony or authenticator ran. Request/header findings are source composition; the salt probe holds PRF output constant to isolate downstream derivation drift.
 
@@ -83,7 +89,7 @@ flowchart TB
     B["Unknown pubkey gets deterministic fallback salt"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:78
     C["Missing server secret defaults to empty<br/>fallback becomes publicly reproducible"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/lib.rs:276
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/lib.rs:272
     D["Separate public POST /auth/lookup"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:1503
     E["Known credential returns owner<br/>unknown credential returns 404"]
@@ -98,15 +104,15 @@ The common IP rate limiter still applies. The lookup finding concerns supplied c
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/passkey.rs:334
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/passkey.rs:334
     A["Creation guard inspects function text<br/>rejects missing native-code marker"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/webauthn.rs:123
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/webauthn.rs:123
     B["Creation must yield PRF results.first<br/>enabled-only result is rejected"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/webauthn.rs:205
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/webauthn.rs:205
     C["Login checks cross-platform attachment"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/webauthn.rs:220
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/webauthn.rs:220
     D["Tries response.getTransports<br/>call failure permits continuation"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/passkey.rs:293
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/passkey.rs:293
     E["Verification body uses derived pubkey<br/>no prior requested-identity equality check"]
     A --> B
     C --> D --> E
@@ -138,7 +144,7 @@ Native probes accept contradictory COSE metadata and a truncated final unknown f
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/schema.rs:33
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/schema.rs:42
     A["Bootstrap credential table<br/>no owner or credential uniqueness constraint"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:1351
     B["Read challenge age and owner bucket"]
@@ -154,6 +160,7 @@ flowchart TB
 SQLite permits duplicate owner rows under this bootstrap and two batches after a chosen two-reader schedule. Serial reuse correctly finds no challenge. D1 scheduling, deployed constraints and NIP-98 replay behaviour were not executed; both modelled requests assume independently valid tokens.
 
 ## NF-23.7 Both registration clients sign the verify request with the derived key
+> **Superseded** by NF-23.9 at 9b551c1 (frozen at de31aaa).
 
 ```mermaid
 flowchart TB
@@ -185,7 +192,7 @@ flowchart TB
     A["Options generates random salt A"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:814
     B["Options persists A against the registration challenge"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/passkey.rs:153
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/passkey.rs:153
     C["Client derives identity from the PRF output<br/>with the encoded A as HKDF salt"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:1077
     D["Verify reads A back with the challenge<br/>and never accepts a caller replacement"]
@@ -193,7 +200,7 @@ flowchart TB
     E["Conditional credential insert stores A"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:1186
     F["Login options returns the stored A"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/passkey.rs:274
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/passkey.rs:274
     G["Login derives with the same A"]
     A --> B --> D
     A --> C
@@ -203,3 +210,31 @@ flowchart TB
 **What it shows.** The salt the client used to derive the identity is the salt the worker stores and later returns at login, so registration and login derive the same keypair. The native test `registration_and_login_use_the_same_server_issued_prf_input` asserts this for the stored value (`../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:723`). No authenticator PRF was emulated.
 
 **Why it is this way.** NF-23.2 recorded verify hashing a different salt B at c39f41f, which broke the same-identity guarantee. Credentials registered before the repair keep their old stored salt: the original PRF input cannot be reconstructed, so those need recovery or re-enrolment (NF-29.1).
+
+## NF-23.9 One shared registration client signs the verify request with the derived key
+
+```mermaid
+flowchart TB
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/home.rs:288
+    A["Forum home page create-account<br/>calls AuthStore register_with_passkey"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/mod.rs:331
+    B["Shared client-core AuthStore<br/>register_with_passkey"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/passkey.rs:105
+    C["register_passkey: options, create with PRF,<br/>derive key, then verify"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/passkey.rs:181
+    D["Verify POST through fetch_with_nip98_post<br/>with the derived private key"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/nip98.rs:48
+    E["Request carries a NIP-98<br/>Authorization Nostr token"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/lib.rs:258
+    F["Router dispatches register_verify"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:893
+    G["Missing Authorization returns 401<br/>before attestation validation"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:905
+    H["Signer pubkey must equal the claimed pubkey,<br/>else 401 NIP-98 pubkey mismatch"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/views/system.rs:475
+    I["BBS client: passkey sign-in only,<br/>through the same AuthStore login_with_passkey"]
+    A --> B --> C --> D --> E --> F --> G --> H
+    I -. "no registration path of its own" .-> B
+```
+
+**What it shows.** At 9b551c1 there is one registration implementation, in `nostr-bbs-client-core` (ADR-2036); the forum page calls it and the BBS client only signs in through the same store. The verify POST is still NIP-98 signed with the derived key, so the worker's matching-author proof holds. Source composition, not a live request trace.

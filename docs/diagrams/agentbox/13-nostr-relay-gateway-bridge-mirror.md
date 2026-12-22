@@ -41,6 +41,7 @@ sources:
   - ../project/agentbox/config/custody/session-plane-acl.json
   - ../project/agentbox/services/agentbox-sessions/src/api.rs
 verified_commit: 3f66d51ff7614db0e6fac23f6d3d4350bccd4bd4
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): node-to-node federation and its relay (`crates/stratum-federation`, NIP-59 wraps in the controller); Stratum diagrams `docs/diagrams/federation/01-relay-transport-and-tls.md` (FD-01) and `docs/diagrams/federation/02-federation-in-the-node.md` (FD-02). The session mirror, pod bridge and control gateway have no counterpart."
 ---
 
 ## AB-13.1 Nostr topology — relay, gateway, pod bridge, mirror, mesh

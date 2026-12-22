@@ -64,12 +64,12 @@ sources:
   - ../project/src/services/github_sync_service.rs
   - ../project/src/services/corpus_source/github.rs
   - ../project/crates/visionclaw-domain/src/vault/mod.rs
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
 ## For developers
 
-The server is arranged as ports and adapters: domain types and ports live in workspace crates, adapters and the actor runtime still mostly in `src/`, and a CQRS layer sits between handlers and repositories (VC-07.1, VC-07.5 to VC-07.7). ADR-2005's extraction is partial, and several crate modules are shims or second copies of `src/` code (VC-07.2). The ADR-2114 `CorpusSource` port decouples ingest from GitHub. At ec785afa9 it gains `page_history`, which feeds the ADR-2184/2185 temporal node keys (VC-07.13). At 809a859aa the duplicated `ProtectedSettingsActor` is deleted from both `src/` and `visionclaw-actors`, and a share store joins the SQLite adapters (VC-07.1). At 4900ec60 the workspace gains `visionclaw-splat` and `visionclaw-backup` (VC-07.1), and `DomainEvent` is left with no consumer once the event bus is deleted (VC-07.6).
+The server is arranged as ports and adapters: domain types and ports live in workspace crates, adapters and the actor runtime still mostly in `src/`, and a CQRS layer sits between handlers and repositories (VC-07.1, VC-07.5 to VC-07.7). ADR-2005's extraction is partial, and several crate modules are shims or second copies of `src/` code (VC-07.2). The ADR-2114 `CorpusSource` port decouples ingest from GitHub. At ec785afa9 it gains `page_history`, which feeds the ADR-2184/2185 temporal node keys (VC-07.13). At 809a859aa the duplicated `ProtectedSettingsActor` is deleted from both `src/` and `visionclaw-actors`, and a share store joins the SQLite adapters (VC-07.1). At 4900ec60 the workspace gains `visionclaw-splat` and `visionclaw-backup` (VC-07.1), and `DomainEvent` is left with no consumer once the event bus is deleted (VC-07.6). Re-read at a33927b16 (local `main`): citations re-anchored. `Cargo.toml` now pins solid-pod-rs 0.5.0-alpha.26, still a crates.io requirement, and drops the unused `horned-functional`, and the vault module grew the vocabulary-3 publication rules without changing the ingest exclusion drawn in VC-07.13.
 
 ## For the business
 
@@ -117,7 +117,7 @@ flowchart TB
     ADAPT --- N1
     N2["src/repositories/mod.rs is documentation only — all legacy Neo4j and SQL repositories<br/>were removed. Canonical adapters named there are OxigraphOntologyRepository,<br/>OxigraphGraphRepository, SqliteSettingsRepository (ADR-2004)."]
     ADAPT --- N2
-    N3["Workspace — the orphan crates/graph-cognition-extract directory has been removed<br/>(docs/BASELINE-architecture.md:139) and is absent from the tree. solid-pod-rs is a crates.io<br/>version requirement, not a git rev (Cargo.toml:243, comment :29-30) — the former rev=main resolution error no longer applies.<br/>The workspace now also lists visionclaw-wire, memory-cloud, tri-layout and jev (Cargo.toml:7,17-19),<br/>then splat and backup (:20-21), backup holding ADR-2103's one Oxigraph checkpoint writer (:56-57).<br/>Codescape is a separate repository mounted as the codescape/ submodule, never a root member (AGENTS.md:15, ADR-2143 A5)"]
+    N3["Workspace — the orphan crates/graph-cognition-extract directory has been removed<br/>(docs/BASELINE-architecture.md:143) and is absent from the tree. solid-pod-rs is a crates.io<br/>version requirement, not a git rev (Cargo.toml:242, comment :29-30) — the former rev=main resolution error no longer applies.<br/>The workspace now also lists visionclaw-wire, memory-cloud, tri-layout and jev (Cargo.toml:7,17-19),<br/>then splat and backup (:20-21), backup holding ADR-2103's one Oxigraph checkpoint writer (:56-57).<br/>Codescape is a separate repository mounted as the codescape/ submodule, never a root member (AGENTS.md:15, ADR-2143 A5)"]
     XCRATE --- N3
     N4["DOC-DRIFT — the adapters module doc src/adapters/mod.rs:8-15 lists seven modules as<br/>still in webxr, resolved in Phase A3; they are still there at this commit, so Phase A3<br/>has not landed. The dev build feature set is gpu,ontology,dev-auth — see VC-08."]
     ADAPT --- N4
@@ -148,8 +148,8 @@ sequenceDiagram
     SH->>CR: pub use visionclaw_domain::ports::* (src/ports/mod.rs:26-45)
     Note over SH: module-path aliases kept so legacy call sites keep resolving
     Note over C,CR: project/src/lib.rs:52-59 re-exports ClientCoordinatorActor, MetadataActor,<br/>OptimizedSettingsActor, AppState, UserSettings from the root crate itself, plus ADR-090<br/>compatibility aliases MetadataStore and SimulationParams from<br/>visionclaw_domain::models (the ProtectedSettings alias went with that model) — preserving the old visionclaw_server:: API for external callers
-    Note over C,CR: DIVERGENCE (BASELINE-architecture.md:411-412, detail :149-154) — actor extraction incomplete, 25 src/actors/*.rs<br/>vs 11 in crates/visionclaw-actors. The live tree runs from src/. See VC-02.
-    Note over C,CR: DIVERGENCE (BASELINE 2026-09-04 crate and supervision closeout, BASELINE-architecture.md:475) — ADR-2005<br/>remains partial. The workspace adds converter and integration-test members to the census.
+    Note over C,CR: DIVERGENCE (BASELINE-architecture.md:419-420, detail :153-158) — actor extraction incomplete, 25 src/actors/*.rs<br/>vs 11 in crates/visionclaw-actors. The live tree runs from src/. See VC-02.
+    Note over C,CR: DIVERGENCE (BASELINE 2026-09-04 crate and supervision closeout, BASELINE-architecture.md:487) — ADR-2005<br/>remains partial. The workspace adds converter and integration-test members to the census.
 ```
 
 ## VC-07.5 CQRS application layer — settings and knowledge-graph domains
@@ -355,8 +355,8 @@ sequenceDiagram
     H->>AD: persist StoredDecision / EnrichmentProposal
     H->>AC: emit ACSP event
     Note over AC: stateless producer — there is no BrokerActor
-    Note over H,AC: DIVERGENCE (BASELINE-architecture.md:413-414) — BrokerActor was never merged. main uses a stateless<br/>ACSP producer plus a cherry-picked storage-agnostic domain broker kernel (~936 LOC).<br/>Measured here: broker_case.rs 490 + broker_decision.rs 437 = 927 lines, 1071 including<br/>mod.rs and precedent_registry.rs — consistent with the doc's ~936.
-    Note over H,AC: DIVERGENCE (BASELINE ACSP workflow closeout 2026-09-04, BASELINE-architecture.md:471) — the retained kernel's<br/>presence does not prove integration into the elevation actor or the inbox DTO.<br/>Current source review does not certify a complete human-approval journey. See VC-05.
+    Note over H,AC: DIVERGENCE (BASELINE-architecture.md:421-422) — BrokerActor was never merged. main uses a stateless<br/>ACSP producer plus a cherry-picked storage-agnostic domain broker kernel (~936 LOC).<br/>Measured here: broker_case.rs 490 + broker_decision.rs 437 = 927 lines, 1071 including<br/>mod.rs and precedent_registry.rs — consistent with the doc's ~936.
+    Note over H,AC: DIVERGENCE (BASELINE ACSP workflow closeout 2026-09-04, BASELINE-architecture.md:483) — the retained kernel's<br/>presence does not prove integration into the elevation actor or the inbox DTO.<br/>Current source review does not certify a complete human-approval journey. See VC-05.
     Note over K,AD: ADR-2016 provenance append-only applies to the decision record — see VC-22
 ```
 
@@ -393,19 +393,19 @@ flowchart TB
     T --> G["GitHubSource — src/services/corpus_source/github.rs:15,47<br/>wraps EnhancedContentAPI, pre-existing remote pull"]
     B["source_from_env_with_github — src/services/corpus_source/mod.rs:167<br/>selects by corpus_source_kind() (src/services/corpus_source/mod.rs:203)<br/>over CORPUS_SOURCE, defaulting to local when VAULT_ROOT is set"]
     B --> T
-    AS["AppState::new — src/app_state.rs:522-528<br/>corpus_source = source_from_env_with_github(enhanced_content_api)<br/>GitHubSyncService::new(corpus_source, ...)"]
+    AS["AppState::new — src/app_state.rs:538-544<br/>corpus_source = source_from_env_with_github(enhanced_content_api)<br/>GitHubSyncService::new(corpus_source, ...)"]
     B --> AS
     N1["INVARIANT — change_marker differs by source: SHA1 blob hash for<br/>GitHub (src/services/corpus_source/github.rs:40), mtime:size on disk for local<br/>(src/services/corpus_source/local.rs:146)<br/>— equal markers across two listings mean unchanged"]
     L --- N1
     G --- N1
     N2["GitHubSyncService::new took EnhancedContentAPI directly before<br/>ADR-2114; the port now sits between it and the sync pipeline so<br/>parse -> dual graph -> Whelk reasoning runs unchanged over either source"]
     AS --- N2
-    H["page_history, ADR-2184/2185 temporal keys, never an error<br/>local: one git log over the vault, 120 s cap (src/services/corpus_source/local.rs:301-302,<br/>src/services/corpus_source/history.rs:42, :77-78)<br/>GitHub: batched GraphQL commit_history (src/services/corpus_source/github.rs:95-97)<br/>called once per sync for the pages it builds (src/services/github_sync_service.rs:462)"]
+    H["page_history, ADR-2184/2185 temporal keys, never an error<br/>local: one git log over the vault, 120 s cap (src/services/corpus_source/local.rs:301-302,<br/>src/services/corpus_source/history.rs:42, :77-78)<br/>GitHub: batched GraphQL commit_history (src/services/corpus_source/github.rs:95-97)<br/>called once per sync for the pages it builds (src/services/github_sync_service.rs:466)"]
     L --- H
     G --- H
-    N3["shared-corpus-layout, a DEFAULT feature (Cargo.toml:276, :278) — LocalDirectorySource resolves prefixes and roots<br/>through ontomark_compile::profile::resolve_roots, refuses a prefix outside the configured roots<br/>(src/services/corpus_source/local.rs:93-105, checked_roots :120-124) and skips symlinks (local.rs:175-179)"]
+    N3["shared-corpus-layout, a DEFAULT feature (Cargo.toml:275, :277) — LocalDirectorySource resolves prefixes and roots<br/>through ontomark_compile::profile::resolve_roots, refuses a prefix outside the configured roots<br/>(src/services/corpus_source/local.rs:93-105, checked_roots :120-124) and skips symlinks (local.rs:175-179)"]
     L --- N3
-    N4["one ingest exclusion rule for every source: is_excluded_from_ingest and its repo-path form<br/>(crates/visionclaw-domain/src/vault/mod.rs:446-461), applied by the local walk (src/services/corpus_source/local.rs:195)<br/>and both GitHub listings. A GraphQL 200 carrying errors and no repository is a failed batch,<br/>not empty history (src/services/corpus_source/history.rs:143-160, :165-168)"]
+    N4["one ingest exclusion rule for every source: is_excluded_from_ingest and its repo-path form<br/>(crates/visionclaw-domain/src/vault/mod.rs:510-525), applied by the local walk (src/services/corpus_source/local.rs:195)<br/>and both GitHub listings. A GraphQL 200 carrying errors and no repository is a failed batch,<br/>not empty history (src/services/corpus_source/history.rs:143-160, :165-168)"]
     H --- N4
 ```
 

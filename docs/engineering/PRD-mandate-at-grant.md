@@ -2,6 +2,7 @@
 
 **Owner:** DreamLab AI
 **Status:** Speculative
+**Runtime note (December 2026):** Written against Agentbox's `spawnAgent()` adapter, which is retired. The analysis has not been redone for Stratum.
 **Date:** 2026-06-23
 **Version:** 0.1 (speculative — design exploration, not committed to implementation)
 **Provenance:** Cross-reference of "The Moment of Authorisation" principle (mandate-at-grant) against VisionFlow ecosystem audit (5-agent mesh, 2026-06-23). Extends ADR-004 harness engineering framework and ADR-122 two-speed governance routing.

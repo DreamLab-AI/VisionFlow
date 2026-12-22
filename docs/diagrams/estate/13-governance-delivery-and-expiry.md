@@ -12,6 +12,7 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-core/src/ontology_governance.rs
   - ../project/agentbox/mcp/nostr-bridge/relay-consumer.js
   - ../project/agentbox/management-api/adapters/orchestrator/local-process-manager.js
+frozen: "2026-12-20. The Agentbox consumer this topic follows moved to dreamlab-stratum with Agentbox's retirement; this topic records the crossing at its stamped commits and is no longer re-stamped. Current equivalent: ES-23 (estate/23-governed-change-across-the-estate.md), panels ES-23.7 and ES-23.8."
 verified_commit: {nostr-rust-forum: 4a73a7a94bfb4d92fea03f04926cccd38c14e9af, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
 ---
 
@@ -24,6 +25,7 @@ A stored decision, a projected case transition and an applied corpus change have
 A human decision needs both a reliable effect and a reliable record. A deadline on the review case does not protect the corpus if its writer ignores that deadline. A delivery checkpoint must also distinguish completed work from a decision still waiting to finish, so restarting a service does not silently suppress it.
 
 ## ES-13.1 Storage broadcast, projection and mutation are separate boundaries
+> **Superseded** by ES-23.7 at 9b551c1 (frozen at 4a73a7a).
 
 ```mermaid
 flowchart TD
@@ -43,6 +45,7 @@ flowchart TD
 **Why it is this way.** ADR-2013 implements expiry as a case transition. Agentbox ADR-2109 applies the human event directly. The audit verifies the consumer gap with signed expired-proposal fixtures, while the whole deployed crossing remains untested. **Tension:** the Agentbox apply path has no expiry or projection input. The orchestrator checks the request's `d` tag and IRI, then calls `applyOntologyDecision` (`../project/agentbox/management-api/adapters/orchestrator/local-process-manager.js:445,450,467`), and nothing on the consumer or apply path (`mcp/nostr-bridge`, `management-api`) reads `stale_after`. A decision the forum has already closed as expired is still applied. **Debt:** `parse_rfc3339_utc` checks the byte length, then indexes the string with `s[..19]` and `&s[19..]` (`../nostr-rust-forum/crates/nostr-bbs-core/src/ontology_governance.rs:284,289,313`). A `stale_after` value whose 20th byte falls inside a multibyte UTF-8 character panics on the relay's proposal admission path (`../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:449`), where the doc comment promises `None` for anything the parser will not vouch for (`../nostr-rust-forum/crates/nostr-bbs-core/src/ontology_governance.rs:246-250`). `s.get(..19)` would close it. This is source reading only: no panic was reproduced.
 
 ## ES-13.2 A checkpoint can include a later unfinished decision
+> **Superseded** by ES-23.8 at a33927b (frozen at 59b1aca).
 
 ```mermaid
 sequenceDiagram

@@ -15,6 +15,7 @@ sources:
   - ../project/agentbox/lib/nostr-pod-bridge.nix
   - ../project/agentbox/lib/colloquy.nix
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (none): the identity port's typed callers and consumer source pins have no Stratum counterpart; the nearest is the signer in Stratum's `docs/diagrams/node/06-key-custody-the-signer.md` (ND-06)."
 ---
 
 ## For developers

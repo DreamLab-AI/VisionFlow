@@ -57,6 +57,7 @@ sources:
   - ../project/agentbox/docs/adr/ADR-2104-direct-control-over-mcp.md
   - ../project/agentbox/docs/adr/ADR-2153-session-plane-replaces-aoe.md
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): the controller's boot and `/readyz` readiness (`crates/stratum-controller`) and the per-member workspace container; Stratum diagrams `docs/diagrams/node/01-controller-composition-and-boot.md` (ND-01) and `docs/diagrams/workspace/01-workspace-anatomy-and-profile.md` (WS-01). The single supervisord tree has no counterpart."
 ---
 Split 2026-11-23: AB-02.9 to AB-02.14 and AB-02.16 moved to [AB-45](45-boot-readiness-lifecycle-profiles-and-seccomp.md); AB-02.8 and AB-02.17 to AB-02.24 moved to [AB-46](46-boot-mcp-hub-session-plane-and-role-isolation.md). The old IDs resolve through the aliases declared there.
 

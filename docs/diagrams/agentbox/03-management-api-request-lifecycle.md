@@ -60,6 +60,7 @@ sources:
   - ../project/agentbox/flake.nix
   - ../project/agentbox/scripts/agentbox-config-validate.js
 verified_commit: 76ad253ae575d61eb43a2bdefeb163f8247cabb8
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): the controller's HTTP API (`crates/stratum-controller/src/api`) and its hash-chained audit log; Stratum diagrams `docs/diagrams/node/08-controller-http-surface.md` (ND-08) and `docs/diagrams/node/04-durable-state.md` (ND-04). The beads, payments, marketplace and dream routes have no counterpart."
 ---
 
 ## AB-03.1 server.js boot part 1 — Fastify construction, hooks, static route registers

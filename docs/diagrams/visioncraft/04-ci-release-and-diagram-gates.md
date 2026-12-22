@@ -16,6 +16,7 @@ sources:
   - ../visioncraft/docs/adr/0001-portable-quality-contract.md
   - ../visioncraft/docs/adr/0002-specialist-upstream-boundaries.md
 verified_commit: 2c6627ce01d0e68bb0f48fc55a209b2c674716f1
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/visioncraft`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## VK-04.1 CI jobs on push to main and on every pull request

@@ -13,6 +13,7 @@ sources:
   - ../visiontouch-rs/crates/device/src/lib.rs
   - ../visiontouch-rs/docs/adr/ADR-0004-reset-pose-registration.md
 verified_commit: a9e52b6154b44fb7afc158230c4ec26d4213c015
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/visiontouch-rs`, is not available in this workspace; on GitHub it is private, not archived and not renamed (last push 11 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## For developers

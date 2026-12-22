@@ -69,14 +69,16 @@ sources:
   - ../project/src/utils/binary_protocol.rs
   - ../project/crates/visionclaw-protocol/Cargo.toml
   - ../project/docs/XR-client.md
-verified_commit: {visionclaw: bc6ac309e0c9e6c415b24d98a9ba1b7fdfd050f8, agentbox: ca07b59603137ca76159634cf664a622c34ab9ec, codescape: e3b76f63e801c6a8460110b93e88a0b420e9b0b4}
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, agentbox: ca07b59603137ca76159634cf664a622c34ab9ec, codescape: a9c407af4fc556b8b054be8858601ed3bdf37ff7}
+frozen_repositories: [agentbox]
+frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. What this topic says of Agentbox records it at its stamped commit (agentbox ca07b59) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
 
 ## For developers
 
-Consumer scope checked on 16 November 2026: VisionClaw main `d2780e26f870ce21fa92bccb29fa47f001015b16` still pins Codescape gitlink `e3b76f63e801c6a8460110b93e88a0b420e9b0b4`. This topic retains that producer revision; the standalone Codescape area describes newer source. No deployment was requalified by this pin check. Re-checked on 21 November 2026: `git ls-tree HEAD codescape` at VisionClaw main `13a1e84a7` still names `e3b76f63e801c6a8460110b93e88a0b420e9b0b4`, the same revision as this stamp's `codescape` key, so the stamp matches the submodule pin. Re-checked on 23 November 2026: `git ls-tree` at VisionClaw `4900ec60bc1ba9075343fe848c62e64434126c7e` still names `e3b76f63e801c6a8460110b93e88a0b420e9b0b4`, so the `codescape` key stays at the submodule pin although standalone Codescape is at `a9c407af4fc556b8b054be8858601ed3bdf37ff7`; only the VisionClaw and agentbox keys moved. The other Codescape revisions this topic names are not pins: `13e056d` is an earlier stamp and an earlier standalone `main` (VC-39.7), and `58108c0` is not named here. Re-checked on 24 November 2026: `git ls-tree` at VisionClaw `bc6ac309e0c9e6c415b24d98a9ba1b7fdfd050f8` still names `e3b76f63e801c6a8460110b93e88a0b420e9b0b4`; the VisionClaw and agentbox keys moved to `bc6ac309e` and `ca07b59`.
+Consumer scope checked on 16 November 2026: VisionClaw main `d2780e26f870ce21fa92bccb29fa47f001015b16` still pins Codescape gitlink `e3b76f63e801c6a8460110b93e88a0b420e9b0b4`. This topic retains that producer revision; the standalone Codescape area describes newer source. No deployment was requalified by this pin check. Re-checked on 21 November 2026: `git ls-tree HEAD codescape` at VisionClaw main `13a1e84a7` still names `e3b76f63e801c6a8460110b93e88a0b420e9b0b4`, the same revision as this stamp's `codescape` key, so the stamp matches the submodule pin. Re-checked on 23 November 2026: `git ls-tree` at VisionClaw `4900ec60bc1ba9075343fe848c62e64434126c7e` still names `e3b76f63e801c6a8460110b93e88a0b420e9b0b4`, so the `codescape` key stays at the submodule pin although standalone Codescape is at `a9c407af4fc556b8b054be8858601ed3bdf37ff7`; only the VisionClaw and agentbox keys moved. The other Codescape revisions this topic names are not pins: `13e056d` is an earlier stamp and an earlier standalone `main` (VC-39.7), and `58108c0` is not named here. Re-checked on 24 November 2026: `git ls-tree` at VisionClaw `bc6ac309e0c9e6c415b24d98a9ba1b7fdfd050f8` still names `e3b76f63e801c6a8460110b93e88a0b420e9b0b4`; the VisionClaw and agentbox keys moved to `bc6ac309e` and `ca07b59`. Re-checked on 20 December 2026: `git ls-tree` at VisionClaw local `main` `a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301` (not yet on the remote) still names `e3b76f63e801c6a8460110b93e88a0b420e9b0b4`; only the VisionClaw key moved. Re-verified on 21 December 2026 against standalone Codescape `origin/main` `a9c407af4fc556b8b054be8858601ed3bdf37ff7`: the `codescape` key now names that tip, not the VisionClaw gitlink, which `git ls-tree` at `3105227a63aa4f6ce8226af5844e504ad4e14bb1` still gives as `e3b76f63e801c6a8460110b93e88a0b420e9b0b4`. Anchors into Codescape therefore describe standalone source, which is ahead of what VisionClaw consumes; no deployment was requalified. The agentbox key stays at `ca07b59`: Agentbox is retired, Stratum is now the runtime, and the Agentbox side of this topic is frozen there.
 
-Codescape is a separate section: a near-real-time 3D view of a codebase that humans and agents share by voice, with its own Cargo workspace, its own compose service and tested dependency-isolation checks (ADR-2143). It reuses the frozen V3/V5 position wire and is intended to exclude corpus access, RuVector access and signing keys; the [runtime-boundary assessment](../../estate-review/2026-11-01-codescape-runtime-boundary.md) separates verified mount and port metadata from the still-open filesystem and network guarantees. Every Codescape citation here is at `e3b76f6`, the submodule commit VisionClaw `d2780e2` records; standalone `main` is ahead (see VC-43 and VC-45). The agentbox hook is on agentbox `main` (ADR-2146, activity-sink.cjs:5). VC-39.8 lists what Codescape still copies from VisionClaw by hand, and what holds each copy in step.
+Codescape is a separate section: a near-real-time 3D view of a codebase that humans and agents share by voice, with its own Cargo workspace, its own compose service and tested dependency-isolation checks (ADR-2143). It reuses the frozen V3/V5 position wire and is intended to exclude corpus access, RuVector access and signing keys; the [runtime-boundary assessment](../../estate-review/2026-11-01-codescape-runtime-boundary.md) separates verified mount and port metadata from the still-open filesystem and network guarantees. Every Codescape citation here is at standalone `main` `a9c407af4`, re-verified on 21 December 2026; the submodule commit VisionClaw records, `e3b76f6`, is behind it (see VC-43 and VC-45). The agentbox hook is on agentbox `main` at the frozen agentbox stamp (ADR-2146, activity-sink.cjs:5); whether anything on a Stratum node posts to the ingest listener was not checked. VC-39.8 lists what Codescape still copies from VisionClaw by hand, and what holds each copy in step.
 
 ## For the business
 
@@ -126,24 +128,24 @@ flowchart TB
 flowchart TB
     subgraph HOST["host"]
         LAN["laptop or headset on the LAN"]
-        LOOP["host loopback, port 4100 published to 127.0.0.1 by default<br/>docker-compose.unified.yml:664"]
+        LOOP["host loopback, port 4100 published to 127.0.0.1 by default<br/>docker-compose.unified.yml:652"]
     end
     subgraph NET["visionclaw_network"]
         subgraph VC["visionclaw_container, mounts /vault, never hosts the Codescape service"]
             NGX["dev nginx port 3001, location ^~ /codescape/, upstream resolved lazily by Docker DNS<br/>nginx.dev.conf:66 nginx.dev.conf:74-77"]
         end
-        subgraph CS["codescape service, profile codescape, runs the standalone submodule mounted read-only at /app/codescape through its own deploy/codescape-entrypoint.sh, plus read-only views of the estate scene and ten member repositories<br/>docker-compose.unified.yml:486 docker-compose.unified.yml:496 docker-compose.unified.yml:551 docker-compose.unified.yml:515 docker-compose.unified.yml:561-642 docker-compose.unified.yml:682-683"]
-            MAIN["main listener port 4100: REST, /ws/positions, /ws/events, /wss, /ws/voice, /ws/presence<br/>codescape-server/src/routes/mod.rs:441-454"]
-            ING["ingest listener port 4101, only when a token file is configured, never published<br/>codescape-server/src/main.rs:175-189 docker-compose.unified.yml:660"]
+        subgraph CS["codescape service, profile codescape, runs the standalone submodule mounted read-only at /app/codescape through its own deploy/codescape-entrypoint.sh, plus read-only views of the estate scene and ten member repositories, the Stratum extensions from the untracked stratum/ checkout in agentbox's former place<br/>docker-compose.unified.yml:476 docker-compose.unified.yml:486 docker-compose.unified.yml:541 docker-compose.unified.yml:505 docker-compose.unified.yml:551-630 docker-compose.unified.yml:560-567 docker-compose.unified.yml:670-671"]
+            MAIN["main listener port 4100: REST, /ws/positions, /ws/events, /wss, /ws/voice, /ws/presence<br/>codescape-server/src/routes/mod.rs:443-456"]
+            ING["ingest listener port 4101, only when a token file is configured, never published<br/>codescape-server/src/main.rs:175-189 docker-compose.unified.yml:648"]
             ENG["RepoEngine per repo: ingest thread, layout thread up to 240 Hz, publish every 16 ms<br/>codescape-server/src/engine.rs:33-37 codescape-server/src/engine.rs:783 codescape-server/src/engine.rs:837"]
             MAIN --> ENG
             ING --> ENG
         end
-        AB["agentbox container: activity-sink hook, fail-open, Bearer token, 1 s budget<br/>activity-sink.cjs:4-23 activity-sink.cjs:276 activity-sink.cjs:306"]
+        AB["agentbox container: activity-sink hook, fail-open, Bearer token, 1 s budget<br/>activity-sink.cjs:4-23 activity-sink.cjs:276 activity-sink.cjs:306<br/>frozen at agentbox ca07b59: Agentbox is retired and Stratum is now the runtime"]
         ASR["nemotron-asr, streaming ASR websocket<br/>codescape-server/src/config.rs:129-134"]
         TTS["pocket-tts<br/>codescape-server/src/config.rs:137-142"]
-        LOOM["Loom door, optional out-of-grammar fallback<br/>docker-compose.unified.yml:534"]
-        JEV["System One through the shared agentbox proxy agentbox:8094, never published, opt-in CODESCAPE_JEV=1.<br/>The proxy and API branches need a local or cloud permission, and compose now grants neither:<br/>CODESCAPE_JEV_ALLOW_CLOUD defaults to 0 and AGENTBOX_SYSTEM_ONE_BACKEND_LOCAL to 0, so under the defaults resolve answers NoEndpoint<br/>docker-compose.unified.yml:11 docker-compose.unified.yml:527-531 voice/jev.rs:156-205 voice/jev.rs:172-174 voice/jev.rs:185-187<br/>an explicit CODESCAPE_JEV_ENDPOINT still returns before that check, voice/jev.rs:175-184<br/>the proxy's selected backend is now laya, the keyless LAN facade, agentbox.toml:914, agentbox.toml:999-1005,<br/>agentbox docker-compose.system-one.yml:3 and :111"]
+        LOOM["Loom door, optional out-of-grammar fallback<br/>docker-compose.unified.yml:524"]
+        JEV["System One through the shared agentbox proxy agentbox:8094, never published, opt-in CODESCAPE_JEV=1.<br/>The proxy and API branches need a local or cloud permission, and compose now grants neither:<br/>CODESCAPE_JEV_ALLOW_CLOUD defaults to 0 and AGENTBOX_SYSTEM_ONE_BACKEND_LOCAL to 0, so under the defaults resolve answers NoEndpoint<br/>docker-compose.unified.yml:11 docker-compose.unified.yml:517-521 voice/jev.rs:171-228 voice/jev.rs:187-189 voice/jev.rs:200-202<br/>an explicit CODESCAPE_JEV_ENDPOINT still returns before that check, voice/jev.rs:190-199<br/>the proxy's selected backend is now laya, the keyless LAN facade, agentbox.toml:914, agentbox.toml:999-1005,<br/>agentbox docker-compose.system-one.yml:3 and :111"]
     end
     LAN -->|"http port 3001 /codescape/"| NGX
     LAN -.->|"direct, only with CODESCAPE_PUBLISH_ADDR set"| LOOP
@@ -154,7 +156,7 @@ flowchart TB
     ENG --> TTS
     ENG -.-> LOOM
     ENG -.->|"Jev URL joins the allowlist only when enabled and resolved<br/>codescape-server/src/config.rs:281-282"| JEV
-    DESK["desktop client: base from a /codescape first path segment, ?server= override<br/>codescape/client/src/net/config.ts:15-18 codescape/client/src/net/config.ts:32-57"]
+    DESK["desktop client: base from a /codescape first path segment; the ?server= override is honoured only for the page's own origin, loopback from a loopback page, or a build-time VITE_CODESCAPE_SERVER_ALLOW host, else ignored and reported as rejectedServer (W4COVC-F1)<br/>codescape/client/src/net/config.ts:30-33 codescape/client/src/net/config.ts:82-114"]
     XR["Godot XR client: no Backend toggle at this pin - GraphScene opens a second BackendConnection for Codescape at start (ADR-2159), and _cs_base takes XR_CODESCAPE_WS else XR_BACKEND_WS and appends /codescape once<br/>xr-client/scripts/graph_scene.gd:1375-1388 xr-client/scripts/graph_scene.gd:2973-2978 xr-client/scripts/backend_connection.gd:25 xr-client/scripts/backend_connection.gd:84-89"]
     XRN["see VC-40.1 - the XR client gates every server-bound request on the connection's capability table (ADR-2143 A6); the switch-and-abandon path of VC-40.2 no longer exists at this pin, both connections stay open<br/>xr-client/scripts/backend_connection.gd:200-208"]
     DESK --- LAN
@@ -164,7 +166,7 @@ flowchart TB
     CS --- REF
 ```
 
-**What it shows.** Codescape is a network peer of VisionClaw, never a co-tenant: nginx reaches it by service name and answers 502 when it is down, the hook reaches port 4101 only across the compose network, and voice egress goes only to the configured ASR, TTS and Loom URLs plus the P6 voice-intent URL and, when enabled, the Jev URL (codescape-server/src/config.rs:265-283); the compose peer now maps the estate scene and ten member repositories read-only, not just VisionClaw and agentbox (docker-compose.unified.yml:515). **Why it is this way.** `visionclaw_container` mounts `/vault` and carries the RuVector connection string, so running Codescape there would make isolation a convention (ADR-2143-codescape-section-separate-workspace-and-port.md:187-193); `/codescape/` on port 3001 is the owner's dev-only waiver of A2 gap 4 (nginx.dev.conf:63-65).
+**What it shows.** Codescape is a network peer of VisionClaw, never a co-tenant: nginx reaches it by service name and answers 502 when it is down, the hook reaches port 4101 only across the compose network, and voice egress goes only to the configured ASR, TTS and Loom URLs plus the P6 voice-intent URL and, when enabled, the Jev URL (codescape-server/src/config.rs:265-283); the compose peer maps the estate scene and ten member repositories read-only (docker-compose.unified.yml:505), and since a33927b16 the Stratum extensions take agentbox's place in that list and in the source mounts (docker-compose.unified.yml:560-567). **Why it is this way.** `visionclaw_container` mounts `/vault` and carries the RuVector connection string, so running Codescape there would make isolation a convention (ADR-2143-codescape-section-separate-workspace-and-port.md:187-193); `/codescape/` on port 3001 is the owner's dev-only waiver of A2 gap 4 (nginx.dev.conf:63-65).
 
 ## VC-39.3 One position socket tick: admission, base records, selection, V5, ack
 
@@ -270,9 +272,9 @@ sequenceDiagram
     participant V as voice_loop<br/>codescape-server/src/routes/voice.rs:192
     participant F as FloorGate over FloorArbiter<br/>codescape-server/src/state.rs:182
     participant A as AsrSession, nemotron<br/>codescape-server/src/voice/asr.rs:256
-    participant R as run_command_inner<br/>codescape-server/src/routes/mod.rs:291
+    participant R as run_command_inner<br/>codescape-server/src/routes/mod.rs:297
     participant G as parse_command<br/>grammar.rs:484
-    participant JV as Jev pick, after_grammar<br/>codescape-server/src/voice/jev.rs:375
+    participant JV as Jev pick, after_grammar<br/>codescape-server/src/voice/jev.rs:435
     participant LM as Loom ask<br/>codescape-server/src/voice/loom.rs:148
     participant T as pocket-tts speak<br/>codescape-server/src/voice/tts.rs:78
     B->>V: text type start, button down (codescape-server/src/routes/voice.rs:238-245)
@@ -284,29 +286,29 @@ sequenceDiagram
     B->>V: text type stop, finish (codescape-server/src/routes/voice.rs:247-250)
     A-->>V: Final transcript, floor released (codescape-server/src/routes/voice.rs:340-343)
     Note over V: one command at a time per socket, a second is answered busy (codescape-server/src/routes/voice.rs:347-349)
-    V->>R: run_command, text cut to 512 characters (codescape-server/src/routes/mod.rs:289)
-    R->>G: parse_command(text), wrapped by after_grammar (codescape-server/src/routes/mod.rs:299-300)
+    V->>R: run_command, text cut to 512 characters (codescape-server/src/routes/mod.rs:295)
+    R->>G: parse_command(text), wrapped by after_grammar (codescape-server/src/routes/mod.rs:305-306)
     alt grammar match
         G-->>R: typed Command
     else no match and Jev enabled and it picks an offered argument-free command
-        R->>JV: NoMatch only, never a grammar hit, empty or invalid<br/>(codescape-server/src/voice/jev.rs:380-385)
-        JV-->>R: typed Command, validated, confidence at or above the threshold<br/>(codescape-server/src/voice/jev.rs:345-354)
-        Note over JV: none, timeout, transport, non-2xx, malformed or low confidence<br/>all fall through to Loom (codescape-server/src/voice/jev.rs:326-351)
+        R->>JV: NoMatch only, never a grammar hit, empty or invalid<br/>(codescape-server/src/voice/jev.rs:440-446)
+        JV-->>R: typed Command, validated, confidence at or above the threshold<br/>(codescape-server/src/voice/jev.rs:401-414)
+        Note over JV: none, timeout, transport, non-2xx, malformed or low confidence<br/>all fall through to Loom (codescape-server/src/voice/jev.rs:377-411)
     else no match and Loom configured
-        R->>LM: ask with LOOM_SYSTEM and command_schema (codescape-server/src/routes/mod.rs:311)
-        LM-->>R: JSON, then command_from_llm validates it (llm.rs:209)
-        Note over R: INVARIANT: a reply that fails validation is spoken as text, never executed (codescape-server/src/routes/mod.rs:323-337)
+        R->>LM: ask with LOOM_SYSTEM and command_schema (codescape-server/src/routes/mod.rs:317)
+        LM-->>R: JSON, then command_from_llm validates it and caps the answer at 600 characters (llm.rs:231, llm.rs:23, llm.rs:238)
+        Note over R: INVARIANT: a reply that fails validation is never executed and none of its text is spoken,<br/>only the fixed string I could not interpret that (codescape-server/src/routes/mod.rs:329-339,<br/>codescape-server/src/routes/mod.rs:290)
     else no match, no Loom
-        R-->>V: error naming the normalised text (codescape-server/src/routes/mod.rs:306-309)
+        R-->>V: error naming the normalised text (codescape-server/src/routes/mod.rs:312-315)
     end
-    R->>R: execute(Command) on a blocking thread (codescape-server/src/routes/mod.rs:354-357)
+    R->>R: execute(Command) on a blocking thread (codescape-server/src/routes/mod.rs:356-359)
     R-->>V: QueryResult and a Focus effect, view and layout burst follow (codescape-server/src/routes/voice.rs:359-366)
     V->>T: speak(answer), to the speaker only (codescape-server/src/routes/voice.rs:372)
     T-->>B: tts_start, s16le chunks, tts_end (codescape-server/src/routes/voice.rs:112-117)
     Note over F: claim per connection, hold cap 30 s, ticked every second by main (codescape-server/src/state.rs:139 floor.rs:13 codescape-server/src/main.rs:239-250)
 ```
 
-**What it shows.** A single floor gates the single-stream ASR, the final transcript goes through the same executor as typed commands, Jev may pick one of ten argument-free commands only when the grammar fails (off by default, README.md:289), and the Loom is consulted only when both miss. **Why it is this way.** Every action must be a typed `Command` before it runs and LLM output that fails the schema is spoken, never executed; agent dispatch is deferred to a browser-signed kind-31402 relay in P6 because Codescape holds no signing key (ADR-2143-codescape-section-separate-workspace-and-port.md:65).
+**What it shows.** A single floor gates the single-stream ASR, the final transcript goes through the same executor as typed commands, Jev may pick one of ten argument-free commands only when the grammar fails (off by default, README.md:289), and the Loom is consulted only when both miss. **Why it is this way.** Every action must be a typed `Command` before it runs and LLM output that fails the schema is never executed and, since W4COVC-F2, not even echoed, while a valid reply's spoken answer is capped at 600 characters; agent dispatch is deferred to a browser-signed kind-31402 relay in P6 because Codescape holds no signing key (ADR-2143-codescape-section-separate-workspace-and-port.md:65).
 
 ## VC-39.6 Proxy trust: whose forwarded headers are believed
 
@@ -324,7 +326,7 @@ flowchart TB
     IP["rate-limit key: LAST X-Forwarded-For hop, the one nginx appended<br/>proxy.rs:295-308"]
     ORIG["public origin: explicit --public-origin wins, else proto://forwarded-host plus prefix<br/>proxy.rs:368-375 proxy.rs:313-326"]
     PFX["prefix: a well-formed X-Forwarded-Prefix, else --public-path-prefix<br/>proxy.rs:322-324 proxy.rs:78-95"]
-    USE["NIP-98 URL for /wss and every verify is rebuilt from that origin, never from Host<br/>codescape-server/src/routes/mod.rs:463-466 codescape-server/src/routes/ws.rs:263-266"]
+    USE["NIP-98 URL for /wss and every verify is rebuilt from that origin, never from Host<br/>codescape-server/src/routes/mod.rs:465-468 codescape-server/src/routes/ws.rs:263-266"]
     REQ --> EN
     CFG -.-> EN
     EN -->|no| OFF
@@ -340,7 +342,7 @@ flowchart TB
     ORIG --> PFX
     ORIG --> USE
     OFF --> USE
-    COMPOSE["compose sets trust on, narrowed to the VisionClaw service alias, prefix /codescape<br/>docker-compose.unified.yml:537 docker-compose.unified.yml:541-542"]
+    COMPOSE["compose sets trust on, narrowed to the VisionClaw service alias, prefix /codescape<br/>docker-compose.unified.yml:527 docker-compose.unified.yml:531-532"]
     NG["nginx sends Host, X-Forwarded-For appended, Proto, Host, Prefix, hides upstream COOP/COEP/CORP<br/>nginx.dev.conf:81-86 nginx.dev.conf:94-96"]
     COMPOSE -.-> EN
     NG -.-> REQ
@@ -431,11 +433,11 @@ flowchart TB
     WIREG --> PTXG --> ROUTE
 ```
 
-**What it shows.** Three couplings survive the extraction as hand-held copies: the wire (one crate, but a second encoder in the server), the PTX ABI (numbers and a parser on both sides), and the route (one nginx location). **Why it is this way.** ADR-0001 accepted a two-repository change for any V3 or PTX change as the cost of independence (`ADR-0001-extraction-from-visionclaw.md:46`).
+**What it shows.** Three couplings survive the extraction as hand-held copies: the wire (one crate, but a second encoder in the server), the PTX ABI (numbers and a parser on both sides), and the route (one nginx location). **Why it is this way.** ADR-0001 accepted a two-repository change for any V3 or PTX change as the cost of independence (`ADR-0001-extraction-from-visionclaw.md:77`).
 **Debt (parallel):** `content_tag` exists twice byte for byte (`codescape-layout/src/ptx_source.rs:142`, `crates/visionclaw-gpu/src/ptx_policy.rs:295`) and the `.entry` arity parser twice (`codescape-layout/src/abi.rs:87`, `src/utils/unified_gpu_compute/execution.rs:3169`); only the FNV test vectors (`ptx_source.rs:138`) and VisionClaw's mirror test (`execution.rs:3184`) keep them aligned.
 **Debt (parallel):** The VisionClaw server's V3 encoder `WireNodeDataItemV3` (`src/utils/binary_protocol.rs:43`) is a second implementation of the record `visionclaw-wire` publishes; it is checked against the crate's fixtures in tests (`src/utils/binary_protocol.rs:925`), not built from it.
 **Open (risk):** VisionClaw uses `visionclaw-wire` by path (`visionclaw-protocol/Cargo.toml:18`), so an in-tree edit without a version bump would change VisionClaw's view of the "frozen" wire while Codescape keeps resolving the published 0.1.0 (`codescape/Cargo.toml:48`).
-**Open (risk):** With only `XR_BACKEND_WS` set to port 4000, the headset's Codescape connection dials a path the Rust backend never routes (`xr-client/scripts/graph_scene.gd:2978`; `nginx.dev.conf:74`), so the LAN route is port 3001 unless port 4100 is published (`docker-compose.unified.yml:664`).
+**Open (risk):** With only `XR_BACKEND_WS` set to port 4000, the headset's Codescape connection dials a path the Rust backend never routes (`xr-client/scripts/graph_scene.gd:2978`; `nginx.dev.conf:74`), so the LAN route is port 3001 unless port 4100 is published (`docker-compose.unified.yml:652`).
 **Debt (loose end):** The submodule pin lags standalone Codescape: at `e3b76f6` ADR-0001 still reads `activation_status: inactive` (`ADR-0001-extraction-from-visionclaw.md:6`), while standalone `13e056d` records activation as live (so does standalone `main` `8401ff8` on 2026-11-21, at line 7 of its `docs/adr/ADR-0001-extraction-from-visionclaw.md`) and `d2c3c3b` carries the presence and provenance fixes VC-43 and VC-45 depend on.
 
 
@@ -445,14 +447,14 @@ flowchart TB
     subgraph SEC["OPEN: auth"]
         direction TB
         R1["OPEN until P6: the main port runs OpenAccess, reported honestly as auth open, while<br/>port 3001 /codescape/ is LAN-published in dev by owner decision<br/>codescape-server/src/auth.rs:120-124 codescape-server/src/routes/mod.rs:71 nginx.dev.conf:63-65"]
-        R2["OPEN: /ws/presence shim accepts the Schnorr signature unverified, the claimed DID is only a label,<br/>bounds 64 members per room, 256 rooms<br/>codescape-server/src/xr_presence.rs:20-23 codescape-server/src/xr_presence.rs:65-67"]
+        R2["OPEN: /ws/presence shim accepts the Schnorr signature unverified, the claimed DID is only a label,<br/>bounds 64 members per room, 256 rooms<br/>codescape-server/src/xr_presence.rs:20-23 codescape-server/src/xr_presence.rs:67-69"]
         R3["TENSION: I8a egress allowlist and no-/vault are REJECTED as invariants, compose non-publication<br/>is not an egress boundary, open until P2 ships an egress test<br/>ADR-2143-codescape-section-separate-workspace-and-port.md:82 ADR-2143-codescape-section-separate-workspace-and-port.md:144"]
         R1 --- R2 --- R3
     end
     subgraph JEVG["OPEN: Jev option and estate scene"]
         direction TB
-        J1["TENSION: enabled in compose with the threshold left empty, so it defaults to 1.0, which accepts a valid offered command at confidence exactly 1.0;<br/>README states wiring and fallback tests only, no measured uplift; VisionClaw ADR-2148 is accepted / complete / live (docs/adr/ADR-2148-enable-local-typed-decisions.md:5-7)<br/>codescape-server/src/voice/jev.rs:166-171 codescape-server/src/voice/jev.rs:349-354 docker-compose.unified.yml:527 docker-compose.unified.yml:530-531 codescape/README.md:296<br/>CHANGED: the 2026-11-16 owner ruling set CODESCAPE_JEV_ALLOW_CLOUD to default 0 (docker-compose.unified.yml:528, docs/adr/ADR-2148-enable-local-typed-decisions.md:114),<br/>so under the compose defaults no utterance leaves (VC-39.2). The VisionClaw baseline now says the same, VISIONCLAW_JEV_ALLOW_CLOUD defaults to 0,<br/>docs/BASELINE-architecture.md:57-63"]
-        J2["DEBT: the estate mounts default to an absolute host volume path, overridable only by CODESCAPE_ESTATE_ROOT<br/>docker-compose.unified.yml:587"]
+        J1["TENSION: enabled in compose with the threshold left empty, so it defaults to 1.0, which accepts a valid offered command at confidence exactly 1.0;<br/>README states wiring and fallback tests only, no measured uplift; VisionClaw ADR-2148 is accepted / complete / live (docs/adr/ADR-2148-enable-local-typed-decisions.md:5-7)<br/>codescape-server/src/voice/jev.rs:181-186 codescape-server/src/voice/jev.rs:409-414 docker-compose.unified.yml:517 docker-compose.unified.yml:520-521 codescape/README.md:296<br/>CHANGED: the 2026-11-16 owner ruling set CODESCAPE_JEV_ALLOW_CLOUD to default 0 (docker-compose.unified.yml:518, docs/adr/ADR-2148-enable-local-typed-decisions.md:114),<br/>so under the compose defaults no utterance leaves (VC-39.2). The VisionClaw baseline now says the same, VISIONCLAW_JEV_ALLOW_CLOUD defaults to 0,<br/>docs/BASELINE-architecture.md:57-63"]
+        J2["DEBT: the estate mounts default to an absolute host volume path, overridable only by CODESCAPE_ESTATE_ROOT<br/>docker-compose.unified.yml:575"]
         J1 --- J2
     end
     subgraph PERF["DEBT: scale targets"]
@@ -465,7 +467,7 @@ flowchart TB
     subgraph XRG["OPEN: XR"]
         direction TB
         X1["OPEN: empty agent hover label in the headset, actor ids carry AGENT_FLAG but the headset<br/>names agents from its label table, else a demo role, else agent N<br/>ADR-2143-codescape-section-separate-workspace-and-port.md:114 xr-client/scripts/graph_scene.gd:4193-4203"]
-        X2["P4 records partly landed XR support, including the registered /ws/presence shim<br/>A4.5 describes its handshake<br/>ADR-2143-codescape-section-separate-workspace-and-port.md:114 codescape-server/src/routes/mod.rs:454 ADR-2143-codescape-section-separate-workspace-and-port.md:217-218"]
+        X2["P4 records partly landed XR support, including the registered /ws/presence shim<br/>A4.5 describes its handshake<br/>ADR-2143-codescape-section-separate-workspace-and-port.md:114 codescape-server/src/routes/mod.rs:456 ADR-2143-codescape-section-separate-workspace-and-port.md:217-218"]
         X3["OPEN: /wss ignores nodePin, nodeUnpin and nodeDrag and there is no physics write, so the headset greys<br/>those controls (see VC-40.1); whether Codescape should honour drag and pin is undecided"]
         X1 --- X2 --- X3
     end
@@ -486,4 +488,4 @@ flowchart TB
     end
 ```
 
-**What it shows.** Successor to the frozen VC-39.7, re-read at visionclaw bc6ac309e and agentbox ca07b59; the codescape gitlink is still `e3b76f63e`, so every codescape anchor is unchanged. The DRIFT in J1 is closed: VisionClaw PR #50 changed the baseline to say that `VISIONCLAW_JEV_ALLOW_CLOUD` defaults to 0 (`../project/docs/BASELINE-architecture.md:57-63`), as the compose defaults already did. Every other entry stands as recorded.
+**What it shows.** Successor to the frozen VC-39.7, re-read at visionclaw bc6ac309e and agentbox ca07b59, and at visionclaw a33927b16, where only line numbers moved; the codescape gitlink is still `e3b76f63e`, so every codescape anchor then was unchanged; at codescape `a9c407af4` (21 December 2026) the `jev.rs`, `routes/mod.rs`, `config.ts`, `llm.rs` and `xr_presence.rs` anchors are renumbered (`jev.rs` by formatting only) and the Loom and `?server=` entries of VC-39.2 and VC-39.5 describe the W4COVC-F1 and F2 hardening. The DRIFT in J1 is closed: VisionClaw PR #50 changed the baseline to say that `VISIONCLAW_JEV_ALLOW_CLOUD` defaults to 0 (`../project/docs/BASELINE-architecture.md:57-63`), as the compose defaults already did. Every other entry stands as recorded.

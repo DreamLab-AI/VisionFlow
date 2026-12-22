@@ -19,7 +19,7 @@ sources:
   - ../ontomark/crates/rdfs-certificate/src/lib.rs
   - ../ontomark/crates/rdfs-certificate/tests/oo_cert.rs
   - ../ontomark/docs/adr/ADR-OM-009-every-published-closure-carries-a-derivation-certificate.md
-verified_commit: {ontomark: 8222170c5243f58f1f9a93ac800660dfe0197ac4}
+verified_commit: {ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55}
 ---
 
 **Repair note — 2026-11-03:** the external-certificate write counterexample in OM-10.2 is repaired in source and is stated, with its acceptance boundary, in the [scoped successor verification](13-certificate-transaction-and-identity-repairs.md). The remaining counterexamples below are unchanged at the declared revision.
@@ -36,7 +36,7 @@ A certificate can let another person recheck a derivation without trusting the c
 
 ```mermaid
 flowchart TD
-    V["Vocabulary mappings checked at load<br/>vocabulary.rs:540,587"] --> G["Compiler graph extraction selects supported shapes<br/>ontomark-compile/src/reason.rs:283"]
+    V["Vocabulary mappings checked at load<br/>vocabulary.rs:719,766"] --> G["Compiler graph extraction selects supported shapes<br/>ontomark-compile/src/reason.rs:283"]
     G --> E["Legacy EL input converted to typed axioms<br/>whelk.rs:35"]
     E --> P["Typed profile check<br/>profile.rs:100,103"]
     DIRECT["Caller supplies typed axioms directly<br/>profile.rs:100,103"] --> P
@@ -54,20 +54,20 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    GRAPH["Build graph and classify<br/>mod.rs:779,783"] --> FLAG{"certificate_out set?<br/>mod.rs:787"}
+    GRAPH["Build graph, take the reasoner view without deprecated classes (vocabulary 3 only), classify that view<br/>mod.rs:815,822,824"] --> FLAG{"certificate_out set?<br/>mod.rs:828"}
     FLAG -->|yes| DEST["Destination must be a directory below --out; traversal and symlinks refused before any work<br/>mod.rs:437,468,638-641"]
-    DEST --> CERT["Certify same graph<br/>mod.rs:790"]
-    CERT --> PAR{"Named inferred sets equal?<br/>mod.rs:791; certificate.rs:63,66"}
-    PAR -->|no| STOP["CertificateParity refusal<br/>mod.rs:793"]
-    PAR -->|yes| STAGEC["Four certificate files staged into the bundle under the destination prefix<br/>mod.rs:823,828"]
-    STAGEC --> CONS{"Consistent?<br/>mod.rs:858"}
+    DEST --> CERT["Certify the same reasoned view the classifier read<br/>mod.rs:831"]
+    CERT --> PAR{"Named inferred sets equal?<br/>mod.rs:832; certificate.rs:63,66"}
+    PAR -->|no| STOP["CertificateParity refusal<br/>mod.rs:834"]
+    PAR -->|yes| STAGEC["Four certificate files staged into the bundle under the destination prefix<br/>mod.rs:864,869"]
+    STAGEC --> CONS{"Consistent?<br/>mod.rs:899"}
     FLAG -->|no| CONS
-    CONS -->|no| UNSAT["Unsatisfiable refusal; nothing has been written, so no new certificate sits beside an old bundle<br/>mod.rs:859"]
-    CONS -->|yes| STAGE["Stage the rest of the bundle and markers<br/>mod.rs:786,1151"]
-    STAGE --> SWAP["Promote bundle and certificate in one swap<br/>mod.rs:1154"]
+    CONS -->|no| UNSAT["Unsatisfiable refusal; nothing has been written, so no new certificate sits beside an old bundle<br/>mod.rs:900"]
+    CONS -->|yes| STAGE["Stage the rest of the bundle and markers<br/>mod.rs:827,1224"]
+    STAGE --> SWAP["Promote bundle and certificate in one swap<br/>mod.rs:1227"]
 ```
 
-**What it shows.** Parity is enforced when requested. A build without the flag has no certificate. The certificate files are staged with the bundle, so a parity or consistency refusal writes nothing and a successful promotion replaces bundle and certificate together. A destination outside `--out`, one containing parent traversal, or one that follows a symlink is refused before publication work.
+**What it shows.** Parity is enforced when requested. A build without the flag has no certificate. The certificate files are staged with the bundle, so a parity or consistency refusal writes nothing and a successful promotion replaces bundle and certificate together. A destination outside `--out`, one containing parent traversal, or one that follows a symlink is refused before publication work. Under vocabulary 3 the classifier and the certificate read the same view with deprecated classes and their axioms removed, so parity compares like with like.
 
 **Why it is this way.** ADR-OM-009 makes certification an option, and its 2026-11-03 repair narrows the flag to a bundle child so the certificate shares the bundle's commit point (`ADR-OM-009-every-published-closure-carries-a-derivation-certificate.md:19-21`). The probes that first found the direct write and the path-overlap loss are recorded in the [scoped successor](13-certificate-transaction-and-identity-repairs.md); the parity refusal remains the valid, separate control.
 

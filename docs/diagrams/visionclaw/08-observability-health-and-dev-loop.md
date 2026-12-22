@@ -32,12 +32,12 @@ sources:
   - ../project/crates/visionclaw-gpu/build.rs
   - ../project/build.rs
   - ../project/docker-compose.unified.yml
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
 ## For developers
 
-How the server reports on itself: what `/healthz` and `/readyz` actually check (VC-08.1), the knowledge-graph watchdog that drives the `kg_backend_up` gauge (VC-08.2), the liveness canary register and its Nostr tap (VC-08.3 to VC-08.5), and the ADR-2008 development restart loop with its build-input inventory (VC-08.9, VC-08.10). Image builds and the ADR-2037 dev-auth exclusion are in VC-08.11. At 809a859aa `/api/health` and `/api/health/physics` state the caller's view counts rather than the whole graph's (VC-08.1); nothing else in this topic changed mechanism. At 4900ec60 `/api/metrics` loses its event-bus counters with the deleted bus (VC-08.3).
+How the server reports on itself: what `/healthz` and `/readyz` actually check (VC-08.1), the knowledge-graph watchdog that drives the `kg_backend_up` gauge (VC-08.2), the liveness canary register and its Nostr tap (VC-08.3 to VC-08.5), and the ADR-2008 development restart loop with its build-input inventory (VC-08.9, VC-08.10). Image builds and the ADR-2037 dev-auth exclusion are in VC-08.11. At 809a859aa `/api/health` and `/api/health/physics` state the caller's view counts rather than the whole graph's (VC-08.1); nothing else in this topic changed mechanism. At 4900ec60 `/api/metrics` loses its event-bus counters with the deleted bus (VC-08.3). Re-read at a33927b16 (local `main`): citations re-anchored. The build-input globs now also count `federation-kinds.json`, the frozen copy the URI translator embeds now that neither the image nor the dev mounts carry `agentbox/schema` (VC-08.10).
 
 ## For the business
 
@@ -232,7 +232,7 @@ sequenceDiagram
     WR->>WR: RUST_BINARY = $APP_ROOT/target/dev-runtime/visionclaw-server (scripts/rust-backend-wrapper.sh:39)
     WR->>WR: export CARGO_PROFILE_DEV_RUNTIME_DEBUG_ASSERTIONS=true (scripts/rust-backend-wrapper.sh:45)
     WR->>WR: BUILD_STAMP = $APP_ROOT/target/.visionclaw-dev-runtime-build-stamp (scripts/rust-backend-wrapper.sh:46)
-    Note over WR: INVARIANT (2026-09-07, ADR-2038) — the dev launcher builds profile dev-runtime<br/>(Cargo.toml:328-331, inherits release but keeps debug-assertions and overflow-checks, ADR-2156 also sets lto off, codegen-units 256 and incremental, Cargo.toml:332-334),<br/>NOT --release. Optimisation without letting a dev-auth artefact present itself as a<br/>production build to the boot-time profile assertion. The assertion override is exported<br/>so the identity is pinned rather than inherited
+    Note over WR: INVARIANT (2026-09-07, ADR-2038) — the dev launcher builds profile dev-runtime<br/>(Cargo.toml:327-330, inherits release but keeps debug-assertions and overflow-checks, ADR-2156 also sets lto off, codegen-units 256 and incremental, Cargo.toml:331-333),<br/>NOT --release. Optimisation without letting a dev-auth artefact present itself as a<br/>production build to the boot-time profile assertion. The assertion override is exported<br/>so the identity is pinned rather than inherited
     alt SKIP_RUST_REBUILD != true
         WR->>DI: dev_inputs_install (scripts/rust-backend-wrapper.sh:91)
         Note over WR,DI: ADR-2008 2026-10-07 amendment — Cargo.toml, Cargo.lock, build.rs and the Vite root files reach /app by COPY<br/>from the read-only /app/.dev-inputs mount that the host publishes and stamps with launch.sh (scripts/lib/dev-inputs.sh:12-17),<br/>never by a single-file bind mount that pins a stale inode after a git operation. A missing or mismatched stamp makes the wrapper<br/>log FATAL and exit 1 (scripts/rust-backend-wrapper.sh:91-94) rather than build something stale. The stamp's source_sha is logged (scripts/rust-backend-wrapper.sh:95)
@@ -267,10 +267,10 @@ sequenceDiagram
 ## VC-08.10 ADR-2008 build-input inventory — what counts as a build input
 ```mermaid
 flowchart TB
-    NR["needs_rebuild(binary, root, stamp, features)<br/>scripts/lib/build-inputs.sh:122 — rebuild is the SAFE DEFAULT"]
+    NR["needs_rebuild(binary, root, stamp, features)<br/>scripts/lib/build-inputs.sh:123 — rebuild is the SAFE DEFAULT"]
     NR --> C1{"binary file exists?"}
     C1 -->|no| B1["BUILD — 'no binary at PATH'"]
-    C1 -->|yes| C2["latest_build_input_mtime(root) :80"]
+    C1 -->|yes| C2["latest_build_input_mtime(root) :81"]
     C2 --> C3{"latest == 0?"}
     C3 -->|yes| B2["BUILD — 'no build inputs found (refusing to trust the binary)'"]
     C3 -->|no| C4{"bin_mtime <= latest?"}
@@ -280,21 +280,21 @@ flowchart TB
     C5 -->|yes| C6{"stamp == build_env_signature(features)?"}
     C6 -->|no| B5["BUILD — 'build environment changed (was X, now Y)'"]
     C6 -->|yes| SK["SKIP — 'binary is up to date, environment unchanged'"]
-    GLOB["BUILD_INPUT_NAME_GLOBS :44<br/>*.rs (incl. every crate build.rs) · *.cu *.cuh *.ptx<br/>Cargo.toml (root AND crate manifests) · Cargo.lock<br/>rust-toolchain · rust-toolchain.toml · config.toml"]
+    GLOB["BUILD_INPUT_NAME_GLOBS :45<br/>*.rs (incl. every crate build.rs) · *.cu *.cuh *.ptx<br/>federation-kinds.json (embedded by the URI translator, :41) · Cargo.toml (root AND crate manifests) · Cargo.lock<br/>rust-toolchain · rust-toolchain.toml · config.toml"]
     PRUNE["BUILD_INPUT_PRUNE_DIRS :35 — target node_modules .git .venv dist .dev-inputs<br/>(the published copies are installed into /app, so walking the directory would double-count them)"]
-    ENVV["BUILD_INPUT_ENV_VARS :48 — CUDA_ARCH CUDA_PATH DOCKER_ENV CARGO_BUILD_FEATURES<br/>plus CARGO_PROFILE_DEV_RUNTIME_DEBUG_ASSERTIONS, added 2026-09-07 so a flipped<br/>assertion override invalidates the binary with no file touched.<br/>DRIFT — the comment (:46-47) says the build scripts declare all of these, they do not — see the Drift note below"]
+    ENVV["BUILD_INPUT_ENV_VARS :49 — CUDA_ARCH CUDA_PATH DOCKER_ENV CARGO_BUILD_FEATURES<br/>plus CARGO_PROFILE_DEV_RUNTIME_DEBUG_ASSERTIONS, added 2026-09-07 so a flipped<br/>assertion override invalidates the binary with no file touched.<br/>DRIFT — the comment (:47-48) says the build scripts declare all of these, they do not — see the Drift note below"]
     C2 --- GLOB
     C2 --- PRUNE
     C6 --- ENVV
-    SIG["build_env_signature :94 renders an UNSET variable explicitly as &lt;unset&gt;<br/>so unset and empty stay distinguishable — this is what makes a GPU swap<br/>(CUDA_ARCH 75 to 89) or a feature-set edit visible with no file touched"]
+    SIG["build_env_signature :95 renders an UNSET variable explicitly as &lt;unset&gt;<br/>so unset and empty stay distinguishable — this is what makes a GPU swap<br/>(CUDA_ARCH 75 to 89) or a feature-set edit visible with no file touched"]
     ENVV --- SIG
     HOLES["the two holes this file closed (:9-13) — the original heuristic globbed only the ROOT<br/>Cargo.toml/Cargo.lock/build.rs so a CRATE manifest edit left a stale binary running,<br/>and globbed *.cu under /app/src only so a crate CUDA kernel edit was missed"]
     GLOB --- HOLES
-    DIV["DIVERGENCE (BASELINE 2026-09-04 development acceptance, BASELINE-architecture.md:479) — ADR-2008 is PARTIAL.<br/>Normal development startup uses this timestamp-gated wrapper, with demonstrated<br/>misses for crate CUDA and manifest edits. The 2026-09-04 text predates the .dev-inputs<br/>publish-and-verify path (VC-08.9), which the doc does not mention."]
+    DIV["DIVERGENCE (BASELINE 2026-09-04 development acceptance, BASELINE-architecture.md:491) — ADR-2008 is PARTIAL.<br/>Normal development startup uses this timestamp-gated wrapper, with demonstrated<br/>misses for crate CUDA and manifest edits. The 2026-09-04 text predates the .dev-inputs<br/>publish-and-verify path (VC-08.9), which the doc does not mention."]
     NR --- DIV
 ```
 
-**Drift:** `BUILD_INPUT_ENV_VARS` is introduced as the variables "the build scripts declare as `rerun-if-env-changed`" (`../project/scripts/lib/build-inputs.sh:46-48`), and the header says both build scripts declare `CUDA_ARCH`, `DOCKER_ENV` and `CARGO_FEATURE_GPU` (`:15-17`). At this revision the root `build.rs` declares `CARGO_FEATURE_GPU`, `CUDA_ARCH` and `DOCKER_ENV` (`../project/build.rs:43-45`). `crates/visionclaw-gpu/build.rs` declares `CUDA_ARCH`, `CUDA_PATH`, `NVCC_CCBIN`, `CUDAHOSTCXX` and `DOCKER_ENV` (`../project/crates/visionclaw-gpu/build.rs:50-54`), so the GPU crate does not declare `CARGO_FEATURE_GPU`. No build script declares `CARGO_BUILD_FEATURES` or `CARGO_PROFILE_DEV_RUNTIME_DEBUG_ASSERTIONS`. Those two are the wrapper's own identity inputs, and putting them in the stamp is still correct.
+**Drift:** `BUILD_INPUT_ENV_VARS` is introduced as the variables "the build scripts declare as `rerun-if-env-changed`" (`../project/scripts/lib/build-inputs.sh:47-49`), and the header says both build scripts declare `CUDA_ARCH`, `DOCKER_ENV` and `CARGO_FEATURE_GPU` (`:15-17`). At this revision the root `build.rs` declares `CARGO_FEATURE_GPU`, `CUDA_ARCH` and `DOCKER_ENV` (`../project/build.rs:43-45`). `crates/visionclaw-gpu/build.rs` declares `CUDA_ARCH`, `CUDA_PATH`, `NVCC_CCBIN`, `CUDAHOSTCXX` and `DOCKER_ENV` (`../project/crates/visionclaw-gpu/build.rs:50-54`), so the GPU crate does not declare `CARGO_FEATURE_GPU`. No build script declares `CARGO_BUILD_FEATURES` or `CARGO_PROFILE_DEV_RUNTIME_DEBUG_ASSERTIONS`. Those two are the wrapper's own identity inputs, and putting them in the stamp is still correct.
 
 ## VC-08.11 Image builds and the dev-auth exclusion (ADR-2037)
 ```mermaid
@@ -309,8 +309,8 @@ sequenceDiagram
 
     rect rgb(232,240,232)
     Note over DU,SD: development image
-    DU->>DU: cargo build --release --features gpu (Dockerfile.unified:184 and :213)
-    DU->>SD: COPY supervisord.dev.conf ./supervisord.dev.conf (Dockerfile.unified:308)
+    DU->>DU: cargo build --release --features gpu (Dockerfile.unified:184 and :207)
+    DU->>SD: COPY supervisord.dev.conf ./supervisord.dev.conf (Dockerfile.unified:302)
     SD->>WR: program rust-backend runs the wrapper at container start
     WR->>RT: cargo build --profile dev-runtime --features "gpu,ontology,dev-auth" then exec (scripts/rust-backend-wrapper.sh:66)
     Note over WR,RT: dev-auth is added at CONTAINER START by the wrapper's BUILD_FEATURES default,<br/>not at image-build time. The image layer itself carries no dev-auth binary.
@@ -319,7 +319,7 @@ sequenceDiagram
     rect rgb(244,236,236)
     Note over DP,SP: production image
     DP->>DP: cargo build --release (Dockerfile.production:164) — NO --features, so no dev-auth
-    DU->>SP: COPY supervisord.production.conf in the unified file's production stage (Dockerfile.unified:414) — Dockerfile.production copies no supervisord config
+    DU->>SP: COPY supervisord.production.conf in the unified file's production stage (Dockerfile.unified:408) — Dockerfile.production copies no supervisord config
     DP->>RT: the shipped binary is a production artefact
     Note over RT: ADR-2037 — with dev-auth absent, every bypass codepath is #[cfg]-stripped.<br/>enforce_release_env_hygiene becomes the real impl (src/main.rs:118) rather than the stub (:169)
     end
@@ -360,4 +360,4 @@ sequenceDiagram
 
 **Tension:** ADR-2049's stated intent, written into `../project/Dockerfile.production:89-93`, is that the stub stage fails when a dependency fails to compile. The command that implements it is `cargo build --release 2>&1 | tail -40 || echo ...` (`../project/Dockerfile.production:101-102`). The file sets no `SHELL` with `pipefail`, so the pipeline's status is `tail`'s and the stage passes for any compile result. Only `cargo fetch --locked` (`:100`) gates the layer.
 
-**Debt:** `NVCC_CCBIN` and `CUDAHOSTCXX` are declared `rerun-if-env-changed` by `../project/crates/visionclaw-gpu/build.rs:52-53` but are missing from `BUILD_INPUT_ENV_VARS` (`../project/scripts/lib/build-inputs.sh:48`). A change to either one does not invalidate the wrapper's stamp, so the timestamp gate can skip cargo when cargo itself would have rebuilt.
+**Debt:** `NVCC_CCBIN` and `CUDAHOSTCXX` are declared `rerun-if-env-changed` by `../project/crates/visionclaw-gpu/build.rs:52-53` but are missing from `BUILD_INPUT_ENV_VARS` (`../project/scripts/lib/build-inputs.sh:49`). A change to either one does not invalidate the wrapper's stamp, so the timestamp gate can skip cargo when cargo itself would have rebuilt.

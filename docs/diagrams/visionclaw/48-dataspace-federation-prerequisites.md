@@ -16,13 +16,14 @@ sources:
   - ../project/xr-client/rust/src/transport.rs
   - ../project/xr-client/scripts/backend_connection.gd
   - ../project/src/services/corpus_history.rs
+  - ../project/crates/visionclaw-adapters/src/corpus_history.rs
   - ../project/src/actors/agent_demo_director.rs
-verified_commit: {visionclaw: c6cc081d5ae2c4501d847fded65b5b91576dd721}
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
 ## For developers
 
-The [audit](../../estate-review/2026-10-31-portals-and-federation.md) traces current upgrade and identifier code against ADR-2161. Proposed nodes below are requirements, not implemented services; no live federation session was run.
+The [audit](../../estate-review/2026-10-31-portals-and-federation.md) traces current upgrade and identifier code against ADR-2161. Proposed nodes below are requirements, not implemented services; no live federation session was run. Re-read on 20 December 2026 at VisionClaw local `main` `a33927b16` (not yet on the remote): the federation kind contract is now a frozen copy inside VisionClaw, since Agentbox is retired and Stratum is now the runtime, and the corpus-history writer moved to `visionclaw-adapters`.
 
 ## For the business
 
@@ -51,13 +52,13 @@ flowchart TD
     FLAG["Visibility flag defaults ON, absent or unrecognised is ON, explicit false tokens opt out<br/>visibility_filter.rs:29 visibility_filter.rs:34-40"] --> OF["of_node reads public and owner_pubkey, the stated single reading<br/>visibility_filter.rs:97-101"]
     OF --> SUB["visible_subgraph: visible nodes, edges with both ends visible, metadata rows of visible nodes, hidden page names scrubbed, now also wiki links to hidden pages inside definitions<br/>visibility_filter.rs:171 visibility_filter.rs:302 visibility_filter.rs:367"]
     SUB --> WSS["initial_graph_load_projection: visible_subgraph for the caller, then the top-N by quality<br/>types.rs:531 types.rs:548"]
-    KINDS["Current typed URN kind set has no Dataspace arm<br/>uri/mod.rs:54,86,94"] --> SHARED["Compile shared agentbox crossing-kind artefact<br/>uri/mod.rs:665"]
-    SPEC["PROPOSED: viewer bound to one dataspace with selector and ACL<br/>PROTOCOL-registry.md:405"] --> RECHECK["PROPOSED: re-evaluate at least every 10 s and close access-losing connections<br/>PROTOCOL-registry.md:405"]
+    KINDS["Current typed URN kind set has no Dataspace arm<br/>uri/mod.rs:53,85,93"] --> SHARED["Compile the crossing-kind contract, frozen at 1.1.0 in src/uri,<br/>no longer read from the agentbox submodule<br/>uri/mod.rs:632-636"]
+    SPEC["PROPOSED: viewer bound to one dataspace with selector and ACL<br/>PROTOCOL-registry.md:406"] --> RECHECK["PROPOSED: re-evaluate at least every 10 s and close access-losing connections<br/>PROTOCOL-registry.md:406"]
     SUB -.->|"PROPOSED: selector and acl intersect after this"| SPEC
 ```
 
 **What it shows.** Owner/public filtering is now one function shared by REST reads and `/wss`; the identifier bridge still refuses a dataspace kind. **Why it is this way.** ADR-060 Phase 4 unified the gate; the earlier comment-versus-parser drift (OFF vs ON) is gone, `types.rs:184` now says default ON.
-**Debt (parallel):** the demo director still re-reads the `public` key itself (`agent_demo_director.rs:500-504`), although `visibility_filter.rs:98-100` calls `of_node` the only reading on every wire path. The two copies agree today. `public_subgraph` was the other copy and now goes through `of_node` (`corpus_history.rs:140`, `corpus_history.rs:144`).
+**Debt (parallel):** the demo director still re-reads the `public` key itself (`agent_demo_director.rs:500-504`), although `visibility_filter.rs:98-100` calls `of_node` the only reading on every wire path. The two copies agree today. `public_subgraph` was the other copy and now goes through `of_node`; it moved to the adapters crate (`visionclaw-adapters/src/corpus_history.rs:125`, `visionclaw-adapters/src/corpus_history.rs:129`), which `src/services/corpus_history.rs:9` re-exports.
 
 ## VC-48.3 Proposed reference lifetimes distinguish authored data from received copies
 

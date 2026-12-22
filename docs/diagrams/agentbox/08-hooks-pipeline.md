@@ -44,6 +44,7 @@ sources:
   - ../project/agentbox/scripts/factrail-store-migrate.mjs
   - ../project/agentbox/docs/adr/ADR-2121-factrail-implements-jev-compaction.md
 verified_commit: 59b1aca1cc3541b767872ecbc161c89e65d6ebca
+frozen: "2026-12-20. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. This topic records Agentbox at its stamped commit and is no longer maintained or re-stamped. Successor (Stratum): the profile projector writes Claude Code and Codex hooks (`crates/stratum-skills`), with the memory hook `stratum-recall` and the decline recorder `stratum-floor`; Stratum diagrams `docs/diagrams/workspace/02-the-projector.md` (WS-02) and `docs/diagrams/workspace/08-the-floor-and-the-decline-recorder.md` (WS-08). `stratum-recall` has no Stratum diagram yet."
 ---
 Split 2026-11-23: AB-08.8 and AB-08.10 to AB-08.14 moved to [AB-48](48-hook-handler-scripts-and-shared-helpers.md) as AB-48.1 to AB-48.6. The old IDs resolve through the aliases declared there.
 

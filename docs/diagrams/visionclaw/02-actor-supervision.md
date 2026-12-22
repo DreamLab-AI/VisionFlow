@@ -27,12 +27,12 @@ sources:
   - ../project/crates/visionclaw-actors/src/supervisor.rs
   - ../project/tests/orchestration_improvements_test.rs
   - ../project/src/actors/mod.rs
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
 ## For developers
 
-The graph side of the server is a tree of actix actors under `GraphServiceSupervisor`, the one live supervision path since ADR-2045 removed the generic supervisor (VC-02.4 to VC-02.7). It starts four children in a fixed order, routes every graph, physics and client message to the right one (VC-02.3) and restarts a failed child with backoff or escalates. The position path is GPU to `ForceComputeActor` to the supervisor to `ClientCoordinatorActor`, never through the physics orchestrator (ADR-2141, VC-02.12). A node interaction carries its holder, so only the connection that took a node can release it (VC-02.12). At 809a859aa `ProtectedSettingsActor` is gone from the tree (VC-02.1). At 4900ec60 the dead `EventCoordinator` and domain-event bus are deleted (VC-02.1), and the supervisor hands a `GraphReadiness` gate to `GraphStateActor`, which marks it ready or failed after the first load (VC-02.2).
+The graph side of the server is a tree of actix actors under `GraphServiceSupervisor`, the one live supervision path since ADR-2045 removed the generic supervisor (VC-02.4 to VC-02.7). It starts four children in a fixed order, routes every graph, physics and client message to the right one (VC-02.3) and restarts a failed child with backoff or escalates. The position path is GPU to `ForceComputeActor` to the supervisor to `ClientCoordinatorActor`, never through the physics orchestrator (ADR-2141, VC-02.12). A node interaction carries its holder, so only the connection that took a node can release it (VC-02.12). At 809a859aa `ProtectedSettingsActor` is gone from the tree (VC-02.1). At 4900ec60 the dead `EventCoordinator` and domain-event bus are deleted (VC-02.1), and the supervisor hands a `GraphReadiness` gate to `GraphStateActor`, which marks it ready or failed after the first load (VC-02.2). Re-read at a33927b16 (local `main`): citations re-anchored; the `ElevationActor` change there only passes the vault publication rules to `vault::parse`, so nothing drawn here changed.
 
 ## For the business
 
@@ -42,21 +42,21 @@ These are the server's internal workers for the graph, physics and connected vie
 ```mermaid
 flowchart TB
     APP["AppState::new<br/>src/app_state.rs:363"]
-    CC["ClientCoordinatorActor<br/>src/app_state.rs:657<br/>Addr~ClientCoordinatorActor~"]
-    AB["AgentBeamActor<br/>src/app_state.rs:672<br/>Addr~AgentBeamActor~ kept and handed to GSS<br/>by SetAgentBeamAddr (src/app_state.rs:814)"]
-    MD["MetadataActor<br/>src/app_state.rs:792<br/>Addr~MetadataActor~"]
-    GSS["GraphServiceSupervisor<br/>src/app_state.rs:798<br/>Addr~GraphServiceSupervisor~"]
-    DEMO["AgentDemoDirector (ADR-2142)<br/>src/app_state.rs:834<br/>Addr~AgentDemoDirector~ — stored as AppState.agent_demo_addr"]
-    REBIND["SetClientCoordinatorAddr<br/>src/app_state.rs:809"]
-    GPU["GPUManagerActor boundary<br/>src/app_state.rs:929<br/>Note: GPU internals see VC-10"]
-    ANA["analytics actors — supervised, not started here<br/>src/app_state.rs:1249-1255<br/>ADR-2053: GraphAnalyticsSupervisor owns ShortestPathActor and<br/>ConnectedComponentsActor, AppState keeps an empty GraphSubsystem, see VC-10"]
-    SET["OptimizedSettingsActor<br/>src/app_state.rs:1071-1080<br/>Addr~OptimizedSettingsActor~"]
-    AM["AgentMonitorActor<br/>src/app_state.rs:1103<br/>Addr~AgentMonitorActor~"]
-    WS["WorkspaceActor<br/>src/app_state.rs:1115<br/>Addr~WorkspaceActor~"]
-    ONT["OntologyActor<br/>src/app_state.rs:1128<br/>Option~Addr~OntologyActor~~"]
-    TO["TaskOrchestratorActor<br/>src/app_state.rs:1182<br/>Addr~TaskOrchestratorActor~"]
-    EL["ElevationActor<br/>src/app_state.rs:1190<br/>anon start — no Addr retained"]
-    VI["VoiceInterfaceActor<br/>src/app_state.rs:1213<br/>anon start — no Addr retained"]
+    CC["ClientCoordinatorActor<br/>src/app_state.rs:673<br/>Addr~ClientCoordinatorActor~"]
+    AB["AgentBeamActor<br/>src/app_state.rs:688<br/>Addr~AgentBeamActor~ kept and handed to GSS<br/>by SetAgentBeamAddr (src/app_state.rs:830)"]
+    MD["MetadataActor<br/>src/app_state.rs:808<br/>Addr~MetadataActor~"]
+    GSS["GraphServiceSupervisor<br/>src/app_state.rs:814<br/>Addr~GraphServiceSupervisor~"]
+    DEMO["AgentDemoDirector (ADR-2142)<br/>src/app_state.rs:850<br/>Addr~AgentDemoDirector~ — stored as AppState.agent_demo_addr"]
+    REBIND["SetClientCoordinatorAddr<br/>src/app_state.rs:825"]
+    GPU["GPUManagerActor boundary<br/>src/app_state.rs:945<br/>Note: GPU internals see VC-10"]
+    ANA["analytics actors — supervised, not started here<br/>src/app_state.rs:1265-1271<br/>ADR-2053: GraphAnalyticsSupervisor owns ShortestPathActor and<br/>ConnectedComponentsActor, AppState keeps an empty GraphSubsystem, see VC-10"]
+    SET["OptimizedSettingsActor<br/>src/app_state.rs:1087-1096<br/>Addr~OptimizedSettingsActor~"]
+    AM["AgentMonitorActor<br/>src/app_state.rs:1119<br/>Addr~AgentMonitorActor~"]
+    WS["WorkspaceActor<br/>src/app_state.rs:1131<br/>Addr~WorkspaceActor~"]
+    ONT["OntologyActor<br/>src/app_state.rs:1144<br/>Option~Addr~OntologyActor~~"]
+    TO["TaskOrchestratorActor<br/>src/app_state.rs:1198<br/>Addr~TaskOrchestratorActor~"]
+    EL["ElevationActor<br/>src/app_state.rs:1206<br/>anon start — no Addr retained"]
+    VI["VoiceInterfaceActor<br/>src/app_state.rs:1229<br/>anon start — no Addr retained"]
     DE["DecisionElevationActor<br/>src/main.rs:576<br/>started OUTSIDE AppState::new"]
 
     APP --> CC
@@ -78,11 +78,11 @@ flowchart TB
     EL --> VI
     VI -.->|"same process, later in main()"| DE
 
-    N1["INVARIANT (BASELINE Invariants) — the live ClientCoordinatorActor clients register<br/>with must be the CC instance above, not GraphServiceSupervisor's own child.<br/>REBIND at src/app_state.rs:809 makes GSS forward broadcasts through CC's non-empty registry."]
+    N1["INVARIANT (BASELINE Invariants) — the live ClientCoordinatorActor clients register<br/>with must be the CC instance above, not GraphServiceSupervisor's own child.<br/>REBIND at src/app_state.rs:825 makes GSS forward broadcasts through CC's non-empty registry."]
     REBIND --- N1
     N2["RESOLVED (VisionClaw 745a46f12, CD-F1): the dead EventCoordinator, the domain-event bus and its handlers are deleted.<br/>src/actors/mod.rs no longer declares event_coordination, the Phase 5 block now opens on the ADR-2045 note (src/actors/mod.rs:86-87),<br/>and AppState carries no event_bus or event_store field. Only direct Actix do_send/send is live."]
     APP --- N2
-    N3["OntologyActor wiring (src/app_state.rs:1119-1128): set_gpu_manager_addr (src/app_state.rs:1122, only if<br/>gpu_manager_addr Some) then set_client_manager_addr (:1126, unconditional) BEFORE start() (:1128)."]
+    N3["OntologyActor wiring (src/app_state.rs:1135-1144): set_gpu_manager_addr (src/app_state.rs:1138, only if<br/>gpu_manager_addr Some) then set_client_manager_addr (:1142, unconditional) BEFORE start() (:1144)."]
     ONT --- N3
     N4["ProtectedSettingsActor, its AppState field and get_api_keys / get_nostr_user are deleted (7a0674e79).<br/>API keys live in NostrService only, see VC-05.3 and VC-06.6"]
     AM --- N4
@@ -445,10 +445,10 @@ sequenceDiagram
     GSS->>CC: PublishPositions via publish_positions (:624)
     CC->>CC: update_position_cache then pump, each client streamed its next chunk until acknowledged (client_coordinator_actor.rs:1472-1479)
     Note over PO,CC: INVARIANT (ADR-2141) — PhysicsOrchestratorActor has no UpdateNodePositions handler and<br/>no client_coordinator_addr: the position path is GPU to ForceComputeActor to GraphServiceSupervisor<br/>to ClientCoordinatorActor to WebSocket (physics_orchestrator_actor.rs:585-588)
-    Note over GSS,CC: DRIFT: docs/BASELINE-architecture.md:436-438 still routes the position broadcast<br/>through PhysicsOrchestratorActor, and its :170-172 reads the same way
+    Note over GSS,CC: DRIFT: docs/BASELINE-architecture.md:448-450 still routes the position broadcast<br/>through PhysicsOrchestratorActor, and its :174-176 reads the same way
 ```
 
-**Drift (BASELINE-architecture.md vs code):** `docs/BASELINE-architecture.md:436-438` and `:170-172` name `PhysicsOrchestratorActor` as the hop between `ForceComputeActor` and `ClientCoordinatorActor`; `src/actors/graph_service_supervisor.rs:2072-2078` hands `UpdateNodePositions` to `publish_positions` (`:624`), which sends `PublishPositions` straight to the coordinator, and the orchestrator has no handler for it (`src/actors/physics_orchestrator_actor.rs:585-588`).
+**Drift (BASELINE-architecture.md vs code):** `docs/BASELINE-architecture.md:448-450` and `:174-176` name `PhysicsOrchestratorActor` as the hop between `ForceComputeActor` and `ClientCoordinatorActor`; `src/actors/graph_service_supervisor.rs:2072-2078` hands `UpdateNodePositions` to `publish_positions` (`:624`), which sends `PublishPositions` straight to the coordinator, and the orchestrator has no handler for it (`src/actors/physics_orchestrator_actor.rs:585-588`).
 
 ## VC-02.15 SemanticProcessorActor and OptimizedSettingsActor — message surfaces
 ```mermaid
@@ -456,13 +456,13 @@ sequenceDiagram
     autonumber
     participant GSS as GraphServiceSupervisor<br/>src/actors/graph_service_supervisor.rs:781-787
     participant SP as SemanticProcessorActor<br/>src/actors/semantic_processor_actor.rs
-    participant APP as AppState::new<br/>src/app_state.rs:1071
+    participant APP as AppState::new<br/>src/app_state.rs:1087
     participant SET as OptimizedSettingsActor<br/>src/actors/optimized_settings_actor.rs
     participant REDIS as REDIS_URL<br/>src/actors/optimized_settings_actor.rs:138
 
     GSS->>SP: SemanticProcessorActor::new(SemanticProcessorConfig::default()).start() (:785)
-    APP->>SET: OptimizedSettingsActor::with_actors(sqlite_settings_repository, Some(graph_service_addr), None) (:1071-1075)
-    SET->>SET: settings_actor.start() (src/app_state.rs:1080)
+    APP->>SET: OptimizedSettingsActor::with_actors(sqlite_settings_repository, Some(graph_service_addr), None) (:1087-1091)
+    SET->>SET: settings_actor.start() (src/app_state.rs:1096)
     alt REDIS_URL set (src/actors/optimized_settings_actor.rs:138)
         SET->>REDIS: connect for distributed settings cache
     else REDIS_URL unset
@@ -475,17 +475,17 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     autonumber
-    participant APP as AppState::new<br/>src/app_state.rs:1190-1208
+    participant APP as AppState::new<br/>src/app_state.rs:1206-1224
     participant EL as ElevationActor<br/>src/actors/elevation_actor.rs:191
     participant EV as elevation_voice<br/>src/actors/elevation_voice.rs
     participant MAIN as main<br/>src/main.rs:576
     participant DE as DecisionElevationActor<br/>src/actors/decision_elevation_actor.rs:175
 
     alt ELEVATION_ACTOR_ENABLED gate passes (src/actors/elevation_actor.rs:191)
-        APP->>EL: ElevationActor::new(graph_adapter, sqlite_enrichment_repository, speech_service, Some(ontology_repository)).start() (:1190)
-        Note over EL,EV: voice-guided path when local speech stack (Whisper STT, PocketTts TTS) is up (app_state.rs:1185-1187) — elevation_voice.rs
+        APP->>EL: ElevationActor::new(graph_adapter, sqlite_enrichment_repository, speech_service, Some(ontology_repository)).start() (:1206)
+        Note over EL,EV: voice-guided path when local speech stack (Whisper STT, PocketTts TTS) is up (app_state.rs:1201-1203) — elevation_voice.rs
     else gate closed
-        APP->>APP: log "ElevationActor disabled" (src/app_state.rs:1206)
+        APP->>APP: log "ElevationActor disabled" (src/app_state.rs:1222)
     end
     Note over MAIN,DE: DecisionElevationActor is started in main() src/main.rs:576, NOT in AppState::new —<br/>a second, separately-gated ACSP actor family alongside ElevationActor
     alt DECISION_ELEVATION_ENABLED gate passes (src/actors/decision_elevation_actor.rs:175)
@@ -500,25 +500,28 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     autonumber
-    participant APP as AppState::new<br/>src/app_state.rs:1213-1224
+    participant APP as AppState::new<br/>src/app_state.rs:1229-1240
     participant VI as VoiceInterfaceActor<br/>src/actors/voice_interface_actor.rs
     participant VC as voice_commands<br/>src/actors/voice_commands.rs
     participant MMV as MultiMcpVisualizationActor<br/>src/actors/multi_mcp_visualization_actor.rs
 
     alt speech_service Some
-        APP->>VI: VoiceInterfaceActor::new(task_orchestrator_addr.clone(), speech_service.clone()).start() (:1213)
+        APP->>VI: VoiceInterfaceActor::new(task_orchestrator_addr.clone(), speech_service.clone()).start() (:1229)
         VI->>VC: dispatch parsed spoken command to settings-assistant path
     else speech_service None
-        APP->>APP: log "VoiceInterfaceActor disabled (no speech service)" (:1223)
+        APP->>APP: log "VoiceInterfaceActor disabled (no speech service)" (:1239)
     end
     Note over MMV: MultiMcpVisualizationActor has no start() call found in src/app_state.rs or src/main.rs —<br/>coverage gap, reported not diagrammed further (see report)
 ```
 
 ## VC-02.20 AgentMonitorActor and AgentBeamActor — message surfaces
+
+> **Superseded** by ET-11.3 at 57e2960 (frozen at a33927b16f6c).
+
 ```mermaid
 sequenceDiagram
     autonumber
-    participant APP as AppState::new<br/>src/app_state.rs:1088-1103
+    participant APP as AppState::new<br/>src/app_state.rs:1104-1119
     participant AM as AgentMonitorActor<br/>src/actors/agent_monitor_actor.rs:491
     participant CFC as ClaudeFlowClient
     participant AB as AgentBeamActor<br/>src/actors/agent_beam_actor.rs:203
@@ -526,15 +529,15 @@ sequenceDiagram
     participant CC as ClientCoordinatorActor
     participant HUB as agent-events hub
 
-    APP->>CFC: ClaudeFlowClient::new(mcp_host, mcp_port) (:1101)
-    APP->>AM: AgentMonitorActor::new(claude_flow_client, graph_service_addr.clone()).start() (:1103)
+    APP->>CFC: ClaudeFlowClient::new(mcp_host, mcp_port) (:1117)
+    APP->>AM: AgentMonitorActor::new(claude_flow_client, graph_service_addr.clone()).start() (:1119)
     alt MOCK_AGENTS set (src/actors/agent_monitor_actor.rs:634)
         AM->>AM: synthesize mock agent roster, skip live MCP poll
     else unset
         AM->>CFC: poll live MCP agent roster
     end
-    APP->>AB: let agent_beam_addr = AgentBeamActor::new(client_manager_addr.clone()).start() (src/app_state.rs:672)
-    APP->>GSS: SetAgentBeamAddr { addr: agent_beam_addr } (src/app_state.rs:814)
+    APP->>AB: let agent_beam_addr = AgentBeamActor::new(client_manager_addr.clone()).start() (src/app_state.rs:688)
+    APP->>GSS: SetAgentBeamAddr { addr: agent_beam_addr } (src/app_state.rs:830)
     AM->>GSS: UpdateBotsGraph { source: ManagementApi, agents, targets } (src/actors/agent_monitor_actor.rs:714-718)
     GSS->>AB: forward UpdateBotsGraph, also GetBotsGraphData (:1829) and UpdateChainPayments (:2057)
     AB->>AB: RosterFeed.apply turns the roster into presence and state events (src/actors/agent_beam_actor.rs:250-268)
@@ -544,4 +547,4 @@ sequenceDiagram
     Note over AB,GSS: Swarm agents are no longer graph nodes: GraphStateActor holds no bots graph<br/>(src/actors/graph_state_actor.rs:961-963) — /bots/data is the AgentBeamActor roster view (src/actors/agent_beam_actor.rs:271-287)
 ```
 
-**Drift (RESOLVED in this restamp, 2026-11-02):** at 8692b12 this file routed `GetBotsGraphData`, `UpdateBotsGraph` and `UpdateChainPayments` to `GraphStateActor` and drew `AgentBeamActor` with no retained address. At 86cdd7635 all three go to `AgentBeamActor` (`src/actors/graph_service_supervisor.rs:1829`, `:2045`, `:2057`), registered by `SetAgentBeamAddr` (`src/app_state.rs:814`), and `GraphStateActor` holds no bots graph (`src/actors/graph_state_actor.rs:961-963`).
+**Drift (Resolved in this restamp, 2026-11-02):** at 8692b12 this file routed `GetBotsGraphData`, `UpdateBotsGraph` and `UpdateChainPayments` to `GraphStateActor` and drew `AgentBeamActor` with no retained address. At 86cdd7635 all three go to `AgentBeamActor` (`src/actors/graph_service_supervisor.rs:1829`, `:2045`, `:2057`), registered by `SetAgentBeamAddr` (`src/app_state.rs:830`), and `GraphStateActor` holds no bots graph (`src/actors/graph_state_actor.rs:961-963`).

@@ -23,6 +23,7 @@ sources:
   - ../vowl-wasm/src/bindings/explorer.rs
   - ../vowl-wasm/docs/adr/ADR-001-shared-ontology-rendering-contract.md
 verified_commit: 0779174612a3942b15331356422f58bf8379912b
+frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/vowl-wasm`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 23 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 **Repair note — 2026-11-03:** selected counterexamples below have a [scoped successor verification](06-layout-and-release-repairs.md). Historical probe receipts retain their original revisions; source references were refreshed on 14 November 2026 after reviewing the plain-array loader, documentation and lint changes. The successor states the repaired contracts and acceptance boundaries.

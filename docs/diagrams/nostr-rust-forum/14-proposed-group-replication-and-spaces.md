@@ -9,7 +9,8 @@ sources:
   - ../nostr-rust-forum/docs/BASELINE-architecture.md
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/mesh.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/mod.rs
-verified_commit: {nostr-rust-forum: de31aaa6e6c6b672cc310a2659cf33fd4887602c}
+  - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/storage.rs
+verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
 ---
 
 ## For developers
@@ -24,11 +25,11 @@ The intended benefit is one membership decision governing a shared space across 
 
 ```mermaid
 flowchart TD
-    COHORT["PROPOSED: zone cohort authors membership<br/>BASELINE-architecture.md:393,394"] --> PROJECT["PROPOSED: route changes and project cohort<br/>BASELINE-architecture.md:394,395"]
-    STREAM["PROPOSED: standalone home admission stream<br/>BASELINE-architecture.md:396"] --> SIGN["PROPOSED: home signs 39002<br/>BASELINE-architecture.md:397"]
+    COHORT["PROPOSED: zone cohort authors membership<br/>BASELINE-architecture.md:414,415"] --> PROJECT["PROPOSED: route changes and project cohort<br/>BASELINE-architecture.md:415,416"]
+    STREAM["PROPOSED: standalone home admission stream<br/>BASELINE-architecture.md:417"] --> SIGN["PROPOSED: home signs 39002<br/>BASELINE-architecture.md:418"]
     PROJECT --> SIGN
-    LAG["PROPOSED: projection lag denies access<br/>BASELINE-architecture.md:395"] --> STOP["PROPOSED: stop signing stale projection<br/>BASELINE-architecture.md:414,415"]
-    BRIDGE["PROPOSED: bridge reads under scoped grant<br/>separate from membership<br/>BASELINE-architecture.md:398"]
+    LAG["PROPOSED: projection lag denies access<br/>BASELINE-architecture.md:416"] --> STOP["PROPOSED: stop signing stale projection<br/>BASELINE-architecture.md:435,436"]
+    BRIDGE["PROPOSED: bridge reads under scoped grant<br/>separate from membership<br/>BASELINE-architecture.md:419"]
     SIGN --> BRIDGE
 ```
 
@@ -38,24 +39,26 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    PIN["PROPOSED: operator-pinned home key<br/>BASELINE-architecture.md:401,402"] --> COPY["PROPOSED: store signed state verbatim<br/>BASELINE-architecture.md:405"]
-    COPY --> ORDER["PROPOSED: revision order and per-kind watermark<br/>BASELINE-architecture.md:405,406"]
-    ORDER --> FRESH["PROPOSED: lease freshness and 10-second rechecks<br/>BASELINE-architecture.md:408,409"]
-    FRESH --> DENY["PROPOSED: stale means deny and close sessions<br/>BASELINE-architecture.md:408,410"]
+    PIN["PROPOSED: operator-pinned home key<br/>BASELINE-architecture.md:422,423"] --> COPY["PROPOSED: store signed state verbatim<br/>BASELINE-architecture.md:426"]
+    COPY --> ORDER["PROPOSED: revision order and per-kind watermark<br/>BASELINE-architecture.md:426,427"]
+    ORDER --> FRESH["PROPOSED: lease freshness and 10-second rechecks<br/>BASELINE-architecture.md:429,430"]
+    FRESH --> DENY["PROPOSED: stale means deny and close sessions<br/>BASELINE-architecture.md:429,431"]
     GAP["CURRENT: outbound connector remains a trait<br/>mesh.rs:143"]
-    ALARM["CURRENT: alarm clears idle state<br/>relay_do/mod.rs:387,389,390"]
+    ALARM["CURRENT: alarm clears idle state<br/>relay_do/mod.rs:544,546,547"]
 ```
 
 **What it shows.** Authority, order, freshness and ongoing enforcement are separate requirements. **Why it is this way.** The current connector and alarm do not implement this chain. The voice bound is separately disputed by the preceding issuer audit and is not a guarantee of this diagram.
+
+**Drift:** the baseline's prerequisites still say both replaceable branches keep a late older row (`BASELINE-architecture.md:441`) and place the idle alarm at `relay_do/mod.rs:448` (`BASELINE-architecture.md:444`); the store now refuses a late older or same-second higher-id version for both branches (`storage.rs:59-74`, `storage.rs:38-54`), and the alarm is at `relay_do/mod.rs:544`. The `rev` ordering the proposal needs is still absent.
 
 ## NF-14.3 Proposed spatial descriptors do not themselves grant access
 
 ```mermaid
 flowchart TD
-    META["PROPOSED: home-signed 39000 descriptor<br/>BASELINE-architecture.md:426"] --> REFS["PROPOSED: closed content-reference set<br/>BASELINE-architecture.md:427,428"]
-    REFS --> PLACE["PROPOSED: consumer applies local placement<br/>BASELINE-architecture.md:429"]
-    CLAIM["PROPOSED: 30078 claim by member<br/>home key in namespace<br/>BASELINE-architecture.md:431,432"] --> DISPLAY["PROPOSED: advisory display state only<br/>BASELINE-architecture.md:431"]
-    VOICE["PROPOSED and DEFERRED: 30312 media publisher<br/>BASELINE-architecture.md:475"] --> URL["PROPOSED: configured SFU URL must match<br/>BASELINE-architecture.md:430"]
+    META["PROPOSED: home-signed 39000 descriptor<br/>BASELINE-architecture.md:447"] --> REFS["PROPOSED: closed content-reference set<br/>BASELINE-architecture.md:448,449"]
+    REFS --> PLACE["PROPOSED: consumer applies local placement<br/>BASELINE-architecture.md:450"]
+    CLAIM["PROPOSED: 30078 claim by member<br/>home key in namespace<br/>BASELINE-architecture.md:452,453"] --> DISPLAY["PROPOSED: advisory display state only<br/>BASELINE-architecture.md:452"]
+    VOICE["PROPOSED and DEFERRED: 30312 media publisher<br/>BASELINE-architecture.md:496"] --> URL["PROPOSED: configured SFU URL must match<br/>BASELINE-architecture.md:451"]
 ```
 
 **What it shows.** Layout, advisory claims and the deferred call publisher serve different purposes. **Why it is this way.** None supplies membership authority. The audit's encoded-dot example requires canonical path validation before the eventual descriptor fetcher is accepted.

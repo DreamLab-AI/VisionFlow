@@ -25,12 +25,12 @@ sources:
   - ../ontomark-obsidian/src/ingest-run.ts
   - ../ontomark-obsidian/src/endpoint.ts
   - ../ontomark-obsidian/src/jev-ingest.ts
-verified_commit: {ontomark-obsidian: e1f2e4c85fccb4587f96c07e4fca79014d5a7103}
+verified_commit: {ontomark-obsidian: e379f6b476243ac202d0c6d5c2b6774d35200679}
 ---
 
 ## For developers
 
-The Obsidian plugin is a separate engine consumer with its own repository revision. These panels describe plugin 0.6.0 (e1f2e4c; it adds Graph layout settings over vowl-wasm 0.4.0, see OO-03.3 and OO-04.5) and engine v0.9.0, adopted at 64bdc5b from ontomark source f9ba200 (`engine.json:3,6`); its new `review_binding` export is not called by the plugin. The 14 November source refresh reconciles per-block query channels, stable subscriptions, ingest cancellation and persisted-write reporting. Historical probe receipts remain bound to their original revisions. The [refresh audit](../../estate-review/2026-11-01-obsidian-refresh.md) binds five whole-ADR assessments, current engine execution and bounded lifecycle probes. The ADR ledger's metadata migration is not a revalidation of implementation or activation.
+The Obsidian plugin is a separate engine consumer with its own repository revision. These panels describe plugin 0.9.0 (e379f6b; the manifest and `package.json` move from 0.6.0 to 0.9.0, and 0.6.0 had added Graph layout settings over vowl-wasm 0.4.0, see OO-03.3 and OO-04.5) and the engine pin now at v0.16.0, source ca41ca9 (`engine.json:3,6`; it was v0.9.0 from ontomark source f9ba200, adopted at 64bdc5b, when these panels were stamped). The `src/` files these panels cite are unchanged between e1f2e4c and e379f6b, so every `src/` citation keeps its line; only the engine pin and provenance notes moved. The repository README records that plugin 0.9.0 as released still embeds engine 0.15.0 while `engine.json` pins 0.16.0, so the pin and the shipped engine differ; the engine's `review_binding` export is still not called by the plugin. The 14 November source refresh reconciles per-block query channels, stable subscriptions, ingest cancellation and persisted-write reporting. Historical probe receipts remain bound to their original revisions. The [refresh audit](../../estate-review/2026-11-01-obsidian-refresh.md) binds five whole-ADR assessments, current engine execution and bounded lifecycle probes. The ADR ledger's metadata migration is not a revalidation of implementation or activation.
 
 ## For the business
 

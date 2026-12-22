@@ -78,7 +78,7 @@ cbc47001 2026-10-08T18:14:45Z ci: avoid duplicate main-branch test gate
 bb6812ec 2026-10-08T18:06:07Z feat: surface Nostr chain tips with Git snapshots
 5578425a 2026-10-08T09:57:35Z fix(index): drop trailing full stop from hero tagline
 8c1a6f9e 2026-10-08T01:27:40Z dream-cycle: 2026-10-08-dreamlab-ai-website ledger row (ACCEPT)
-3baf2fa4 2026-10-07T11:34:38Z chore(scripts): delete the three dead seed scripts carrying a hard-coded admin key
+Credentials were found in a published history; see the private register detail.
 a93d6f61 2026-10-07T08:22:38+01:00 dream(ci-workflows): candidate for 2026-10-07-dreamlab-ai-website (#56)
 c169eeae 2026-10-07T01:24:59Z dream-cycle: 2026-10-07-dreamlab-ai-website ledger row (ACCEPT)
 ebaf16c0 2026-10-06T14:45:45+01:00 dream(operator-overlay): candidate for 2026-10-06-dreamlab-ai-website (#55)
