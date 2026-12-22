@@ -9,7 +9,18 @@ on:
       - 'scripts/harness-audit.sh'
       - 'scripts/generate-release-manifest.sh'
       - 'docs/releases/ecosystem-release.schema.json'
+      - 'scripts/check-ontomark-pins.cjs'
       - 'tests/gates/**'
+      # The gate-suites job runs every suite in run-all.sh, so
+      # it must re-run when any suite's input changes, not only the suite.
+      # tests/gates/workflow-paths.test.cjs asserts this for every workflow.
+      - 'scripts/**'
+      - 'docs/open-work/**'
+      - 'docs/adr/**'
+      - 'docs/diagrams/**'
+      - 'docs/estate-review/evidence/adr-inventory.json'
+      - 'tests/fixtures/**'
+      - '.github/workflows/**'
   push:
     branches: [main]
     paths:
@@ -19,7 +30,18 @@ on:
       - 'scripts/harness-audit.sh'
       - 'scripts/generate-release-manifest.sh'
       - 'docs/releases/ecosystem-release.schema.json'
+      - 'scripts/check-ontomark-pins.cjs'
       - 'tests/gates/**'
+      # The gate-suites job runs every suite in run-all.sh, so
+      # it must re-run when any suite's input changes, not only the suite.
+      # tests/gates/workflow-paths.test.cjs asserts this for every workflow.
+      - 'scripts/**'
+      - 'docs/open-work/**'
+      - 'docs/adr/**'
+      - 'docs/diagrams/**'
+      - 'docs/estate-review/evidence/adr-inventory.json'
+      - 'tests/fixtures/**'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
@@ -193,3 +215,42 @@ jobs:
 
       - name: Run every gate regression suite
         run: bash tests/gates/run-all.sh
+
+  # check-ontomark-pins.cjs is a LOCAL check: its full form needs
+  # every consumer checked out. This is the only form CI runs: it clones each
+  # consumer blobless over HTTPS without credentials, compares only the
+  # remote-default rows of docs/architecture/compatibility-matrix.md, and names
+  # every consumer it could not fetch (visionGraph is private) NOT CHECKED. It
+  # is not --strict, so NOT CHECKED alone does not fail the job; a disagreement,
+  # or no consumer read at all, does. It never writes the page.
+  ontomark-pins:
+    name: Ontomark consumer pins (public consumers, remote default branch)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Install Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+
+      - name: Compare the table with the public consumers' manifests
+        run: node scripts/check-ontomark-pins.cjs --clone-public "$RUNNER_TEMP/consumers"
+
+  # The open-work register's own gate, run directly (it also runs
+  # inside open-work.test.sh in gate-suites). A register edited without its
+  # views regenerated, or an empty register, fails here.
+  open-work:
+    name: Open-work register and generated views
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Register --check
+        run: cargo run --quiet --locked --manifest-path scripts/open-work/Cargo.toml -- docs/open-work --check

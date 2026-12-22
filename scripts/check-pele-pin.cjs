@@ -7,7 +7,7 @@
  * Usage: node scripts/check-pele-pin.cjs [--workspace <dir>] [--strict] [--reference <VERSION>]
  *
  *   --workspace  directory holding the sibling checkouts (default: parent of
- *                this repo, or $ESTATE_WORKSPACE)
+ *                this repo, or $ESTATE_WORKSPACE; /projects in a Stratum workspace)
  *   --reference  the reference VERSION file (default: scripts/vendor/pele/VERSION;
  *                its pele.js sits beside it). Used by the gate test's fixtures.
  *   --strict     a missing sibling checkout is an error (default: skipped, so
@@ -48,12 +48,10 @@ const fromVersionFile = file => {
 // Each surface: where it lives, and how to read the pin from it.
 const surfaces = [
   { name: 'VisionFlow scripts/vendor/pele/VERSION', file: refFile, local: true, read: fromVersionFile, vendored: path.join(path.dirname(refFile), 'pele.js') },
-  { name: 'agentbox lib/pele.nix', file: path.join(ws, 'project/agentbox/lib/pele.nix'), read: f => {
-      const t = read(f);
-      return { version: (/^\s*version\s*=\s*"([^"]+)"/m.exec(t) || [])[1],
-               integrity: (/^\s*hash\s*=\s*"(sha512-[^"]+)"/m.exec(t) || [])[1],
-               sha256: (/^\s*fileSha256\s*=\s*"([0-9a-f]{64})"/m.exec(t) || [])[1] };
-    } },
+  // Agentbox's lib/pele.nix and its vendored diagrams-as-code skill were surfaces
+  // until Agentbox was retired (December 2026); they carry no live pin and are
+  // not read. Stratum workspaces render through dreamlab-stratum's vendored copy.
+  { name: 'dreamlab-stratum clients/diagrams/vendor/pele/VERSION', file: path.join(ws, 'dreamlab-stratum/clients/diagrams/vendor/pele/VERSION'), read: fromVersionFile, vendored: path.join(ws, 'dreamlab-stratum/clients/diagrams/vendor/pele/pele.js') },
   { name: 'website package.json + lockfile', file: path.join(ws, 'dreamlab-ai-website/package.json'), read: f => {
       const pj = JSON.parse(read(f));
       const lockPath = path.join(path.dirname(f), 'package-lock.json');
@@ -62,7 +60,6 @@ const surfaces = [
       return { version: dep, integrity: lock && lock.integrity, lockVersion: lock && lock.version };
     } },
   { name: 'sealmap tools/vendor/pele/VERSION', file: path.join(ws, 'sealmap/tools/vendor/pele/VERSION'), read: fromVersionFile, vendored: path.join(ws, 'sealmap/tools/vendor/pele/pele.js') },
-  { name: 'agentbox skills/diagrams-as-code vendored Pele', file: path.join(ws, 'project/agentbox/skills/diagrams-as-code/scripts/vendor/pele/VERSION'), read: fromVersionFile, vendored: path.join(ws, 'project/agentbox/skills/diagrams-as-code/scripts/vendor/pele/pele.js') },
   // Quartz serves the dist/esm build, so there is no single pele.js to hash:
   // version and integrity must agree, and SHA256SUMS must match every served file.
   { name: 'visionGraph quartz static/pele (dist/esm)', file: path.join(ws, 'visionGraph/quartz/quartz/static/pele', 'VERSION_DIR'), resolveDir: true, read: fromVersionFile },

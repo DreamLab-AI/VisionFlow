@@ -1,0 +1,54 @@
+name: Scheduled citation resolution
+
+# The per-push gate (diagram-index.yml) cannot resolve a citation: a hosted
+# runner has none of the other repositories. It checks that
+# docs/diagrams/VERIFICATION.md matches the citations the topics make, and
+# nothing more. This job is the full resolution, run weekly and on request,
+# never on a push or a pull request:
+#
+#   scripts/diagram-fetch-stamped.cjs clones each cited repository blobless over
+#   HTTPS without credentials (visionGraph with the optional ESTATE_READ_TOKEN,
+#   the read-only secret estate-health.yml already uses; nothing new is needed),
+#   fetches only the cited files at the stamped commits, and runs the generator's
+#   --cite-check against those clones alone.
+#
+# A repository it cannot fetch (a private one, or a stamp that was never
+# pushed) is reported NOT VERIFIED by name, its citations count as unresolvable,
+# and the job is red. Green means every citation was resolved at its stamp by
+# this run. The job writes nothing back: VERIFICATION.md is the local run's
+# record, and this job does not change it.
+
+on:
+  schedule:
+    # Mondays 04:15 UTC, clear of the 02:30 estate-health collection.
+    - cron: '15 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diagram-citations-scheduled
+  cancel-in-progress: true
+
+jobs:
+  resolve:
+    name: Resolve every citation at its stamped commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      # Full history: topics stamp VisionFlow's own commits too.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+
+      - name: Fetch the stamped commits and resolve every citation
+        env:
+          ESTATE_READ_TOKEN: ${{ secrets.ESTATE_READ_TOKEN }}
+        run: node scripts/diagram-fetch-stamped.cjs --work "$RUNNER_TEMP/stamped" --summary "$GITHUB_STEP_SUMMARY"

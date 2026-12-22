@@ -121,6 +121,25 @@ check "dangling edge reported" "Dangling pairing edges" "$OUT"
 check "coverage is 0%"         "|     0 |   0.0% |" "$OUT"
 [[ $RC -eq 1 ]] && ok "exit 1 (coverage below target)" || bad "exit 1" "got $RC"
 
+# ── 8. A source declared retired is counted as retired ───────────────────
+# A control whose source belonged to a retired runtime (Agentbox) names a path
+# that no longer exists anywhere. It is neither unresolved (a broken claim) nor
+# planned (not yet built): it is counted on its own line, listed, kept out of
+# the backing denominator, and does not fail --strict-sources.
+echo
+echo "[8] a source declared retired is counted separately"
+mk "$TMP/retired" "agentbox:~/.claude/helpers/router.js" "VisionFlow:scripts/harness-audit.sh" "$ONE_PAIR" retired present
+OUT="$(bash "$AUDIT" --dir "$TMP/retired" --strict-sources 2>&1)"; RC=$?
+check "retired count is 1"            "retired (source belonged to a retired runtime) : 1" "$OUT"
+check "not counted unresolved"        "unresolved (declared present, path absent) : 0" "$OUT"
+check "not counted planned"           "planned (declared not yet built)           : 0" "$OUT"
+check "kept out of the denominator"   "backing = 1/1 = 100.0%" "$OUT"
+check "per-control figure"            "per-control: 1 resolved, 0 unresolved, 0 planned, 1 retired," "$OUT"
+check "listed explicitly"             "Retired (source belonged to a retired runtime)" "$OUT"
+[[ $RC -eq 0 ]] && ok "exit 0 under --strict-sources" || bad "exit 0 under --strict-sources" "got $RC"
+JSON="$(HARNESS_AUDIT_JSON=/dev/stdout bash "$AUDIT" --dir "$TMP/retired" --json 2>/dev/null | tail -n 1)"
+check "json carries the retired count" '"retired":1' "$JSON"
+
 # ── 7. The real templates still pass and carry no unresolved source ──────
 echo
 echo "[7] the committed templates pass with zero unresolved sources"

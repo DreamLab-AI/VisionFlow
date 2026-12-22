@@ -3,7 +3,14 @@
 //! The register (`register.jsonl`) is the one record of open, parked and
 //! recently closed work across the estate. Each line is one item with one
 //! canonical id. `seams.json` beside it defines the components and the seams
-//! (contracts between components) an item may be filed under.
+//! (contracts between components) an item may be filed under. A component
+//! listed under `retired` stays valid on items (their history must still
+//! resolve) and is labelled "(retired)" wherever a view names it.
+//!
+//! An item's `verified` record carries a date, who checked and how, and may
+//! carry `commit`, a map of component to the commit sha the check read. A live
+//! item checked more than 30 days before the register's newest check is listed
+//! on the front page as due a re-check; that is reported, never a failure.
 //!
 //! ```text
 //! open-work <dir>                 regenerate <dir>/README.md and <dir>/by-seam.md
@@ -38,6 +45,9 @@ const BLOCKERS: &[&str] = &[
     "stale",
     "untriaged",
 ];
+/// A live item whose check is older than this, counted back from the newest
+/// check anywhere in the register, is listed as due a re-check.
+const STALE_AFTER_DAYS: i64 = 30;
 /// Components whose live items make up the board written by `--board`.
 const BOARD_COMPONENTS: &[&str] = &["visionclaw", "agentbox"];
 
@@ -77,6 +87,30 @@ struct Seam {
     contract: String,
 }
 
+/// What `seams.json` defines: the components (some retired) and the seams.
+struct Schema {
+    components: Vec<String>,
+    retired: Vec<String>,
+    seams: Vec<Seam>,
+}
+
+impl Schema {
+    /// A component's name as views print it.
+    fn label(&self, c: &str) -> String {
+        if self.retired.iter().any(|r| r == c) {
+            format!("{c} (retired)")
+        } else {
+            c.to_string()
+        }
+    }
+    fn labels(&self, cs: &[String]) -> String {
+        cs.iter()
+            .map(|c| self.label(c))
+            .collect::<Vec<_>>()
+            .join(", ")
+    }
+}
+
 fn text(v: &Value, key: &str) -> String {
     v.get(key)
         .and_then(Value::as_str)
@@ -107,11 +141,88 @@ fn is_date(s: &str) -> bool {
             .all(|(i, c)| i == 4 || i == 7 || c.is_ascii_digit())
 }
 
-/// Reads `seams.json`: the allowed components and the seams in display order.
-fn load_seams(dir: &Path) -> Result<(Vec<String>, Vec<Seam>), String> {
+/// Days since 1970-01-01 of a valid `YYYY-MM-DD` proleptic Gregorian date.
+fn day_number(s: &str) -> Option<i64> {
+    if !is_date(s) {
+        return None;
+    }
+    let y: i64 = s[0..4].parse().ok()?;
+    let m: i64 = s[5..7].parse().ok()?;
+    let d: i64 = s[8..10].parse().ok()?;
+    let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+    let month_len = [
+        31,
+        if leap { 29 } else { 28 },
+        31,
+        30,
+        31,
+        30,
+        31,
+        31,
+        30,
+        31,
+        30,
+        31,
+    ];
+    if !(1..=12).contains(&m) || d < 1 || d > month_len[(m - 1) as usize] {
+        return None;
+    }
+    // Days from civil (H. Hinnant's algorithm), with March as the first month.
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let mp = (m + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    Some(era * 146_097 + doe - 719_468)
+}
+
+/// The `YYYY-MM-DD` date of a day number (the inverse of `day_number`).
+fn civil_date(z: i64) -> String {
+    let z = z + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    format!("{y:04}-{m:02}-{d:02}")
+}
+
+fn is_sha(s: &str) -> bool {
+    (7..=40).contains(&s.len())
+        && s.bytes()
+            .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
+}
+
+/// The newest check in the register: the date staleness is counted back from.
+/// Taken from the register, not the clock, so the generated views do not
+/// change by themselves from one day to the next.
+fn as_of(items: &[Item]) -> Option<&str> {
+    items.iter().map(|i| i.checked.as_str()).max()
+}
+
+/// Live items checked more than `STALE_AFTER_DAYS` before `as_of`, with their age in days.
+fn due_for_recheck<'a>(items: &'a [Item], as_of: &str) -> Vec<(&'a Item, i64)> {
+    let Some(now) = day_number(as_of) else {
+        return Vec::new();
+    };
+    items
+        .iter()
+        .filter(|i| i.live())
+        .filter_map(|i| day_number(&i.checked).map(|d| (i, now - d)))
+        .filter(|(_, age)| *age > STALE_AFTER_DAYS)
+        .collect()
+}
+
+/// Reads `seams.json`: the allowed components, the retired ones, and the seams in display order.
+fn load_seams(dir: &Path) -> Result<Schema, String> {
     let raw = fs::read_to_string(dir.join("seams.json")).map_err(|e| format!("seams.json: {e}"))?;
     let v: Value = serde_json::from_str(&raw).map_err(|e| format!("seams.json: {e}"))?;
     let components = list(&v, "components");
+    let retired = list(&v, "retired");
     let seams: Vec<Seam> = v
         .get("seams")
         .and_then(Value::as_array)
@@ -130,15 +241,35 @@ fn load_seams(dir: &Path) -> Result<(Vec<String>, Vec<Seam>), String> {
     if !seams.iter().any(|s| s.id == "none") {
         return Err("seams.json: a seam with id `none` is required".into());
     }
-    Ok((components, seams))
+    let mut problems = Vec::new();
+    for r in &retired {
+        if !components.contains(r) {
+            problems.push(format!("retired component `{r}` is not in `components`"));
+        }
+    }
+    for s in &seams {
+        for c in &s.between {
+            if !components.contains(c) {
+                problems.push(format!(
+                    "seam `{}` names component `{c}`, which is not in `components`",
+                    s.id
+                ));
+            }
+        }
+    }
+    if !problems.is_empty() {
+        return Err(format!("seams.json: {}", problems.join("; ")));
+    }
+    Ok(Schema {
+        components,
+        retired,
+        seams,
+    })
 }
 
 /// Reads and validates the register. Every problem is reported, not only the first.
-fn load_register(
-    dir: &Path,
-    components: &[String],
-    seams: &[Seam],
-) -> Result<Vec<Item>, Vec<String>> {
+fn load_register(dir: &Path, schema: &Schema) -> Result<Vec<Item>, Vec<String>> {
+    let (components, seams) = (&schema.components, &schema.seams);
     let raw = match fs::read_to_string(dir.join("register.jsonl")) {
         Ok(r) => r,
         Err(e) => return Err(vec![format!("register.jsonl: {e}")]),
@@ -230,6 +361,28 @@ fn load_register(
                 "{who}: verified.method is empty; say how the state is known"
             ));
         }
+        match verified.get("commit") {
+            None => {}
+            Some(Value::Object(map)) => {
+                for (repo, sha) in map {
+                    if !components.contains(repo) {
+                        errors.push(format!(
+                            "{who}: verified.commit names `{repo}`, which is not a component in seams.json"
+                        ));
+                    }
+                    match sha.as_str() {
+                        Some(s) if is_sha(s) => {}
+                        _ => errors.push(format!(
+                            "{who}: verified.commit[{repo}] `{}` is not a commit sha (7 to 40 lower-case hex digits)",
+                            sha.as_str().unwrap_or(&sha.to_string())
+                        )),
+                    }
+                }
+            }
+            Some(_) => errors.push(format!(
+                "{who}: verified.commit must be an object mapping a component to the commit sha the check read"
+            )),
+        }
         for name in std::iter::once(&item.id).chain(item.aliases.iter()) {
             if name.is_empty() {
                 continue;
@@ -252,6 +405,14 @@ fn load_register(
                 ));
             }
         }
+    }
+    // Views regenerated from nothing agree with nothing, so an empty register
+    // would otherwise pass as clean. It is the estate's one record of open work.
+    if items.is_empty() && errors.is_empty() {
+        errors.push(
+            "register.jsonl holds no items: an empty register is refused, not read as no open work"
+                .into(),
+        );
     }
     if errors.is_empty() {
         Ok(items)
@@ -298,7 +459,7 @@ fn blocker_label(b: &str) -> &str {
 
 const GENERATED: &str = "<!-- Generated by scripts/open-work from register.jsonl. Do not edit: change the register and regenerate. -->";
 
-fn live_table(out: &mut String, items: &[&Item], with_seam: bool) {
+fn live_table(out: &mut String, items: &[&Item], with_seam: bool, schema: &Schema) {
     let seam_head = if with_seam { " Seam |" } else { "" };
     let seam_rule = if with_seam { "---|" } else { "" };
     let _ = writeln!(
@@ -317,7 +478,7 @@ fn live_table(out: &mut String, items: &[&Item], with_seam: bool) {
             "| {} | {} |{seam} {} | {} | {} | {} |",
             id_cell(i),
             cell(&i.title),
-            i.components.join(", "),
+            schema.labels(&i.components),
             i.blocker,
             state_cell(i),
             i.checked
@@ -326,7 +487,7 @@ fn live_table(out: &mut String, items: &[&Item], with_seam: bool) {
     out.push('\n');
 }
 
-fn unverified_table(out: &mut String, items: &[&Item]) {
+fn unverified_table(out: &mut String, items: &[&Item], schema: &Schema) {
     let _ = writeln!(out, "| Id | Item | Components | Kind | Last recorded |");
     let _ = writeln!(out, "|---|---|---|---|---|");
     for i in items {
@@ -335,7 +496,7 @@ fn unverified_table(out: &mut String, items: &[&Item]) {
             "| {} | {} | {} | {} | {} |",
             id_cell(i),
             cell(&i.title),
-            i.components.join(", "),
+            schema.labels(&i.components),
             i.kind,
             i.checked
         );
@@ -343,24 +504,28 @@ fn unverified_table(out: &mut String, items: &[&Item]) {
     out.push('\n');
 }
 
-fn readme(items: &[Item], components: &[String], seams: &[Seam]) -> String {
+fn readme(items: &[Item], schema: &Schema) -> String {
+    let (components, seams) = (&schema.components, &schema.seams);
     let mut o = String::new();
     let count = |f: &dyn Fn(&Item) -> bool| items.iter().filter(|i| f(i)).count();
     let live = count(&|i| i.live());
     let unverified = count(&|i| i.status == "unverified");
     let parked = count(&|i| i.status == "parked");
     let closed = count(&|i| i.closed());
+    let newest = as_of(items).unwrap_or("");
+    let due = due_for_recheck(items, newest);
     let _ = writeln!(o, "{GENERATED}\n\n# Open work across the estate\n");
     let _ = writeln!(o, "One register for every open, parked and recently closed item in the estate. It replaces the to-do board, the audit findings index, the duplicate-implementations report and the open rows of the gap and park registers as the place where status is kept. Each item has one id; ids it carried in the older lists are kept as aliases.\n");
     let _ = writeln!(o, "Items are filed by **seam**: the contract between components that would have to hold, or be tested, for the item to close. An item that concerns one component alone is filed as inside that component. The seams are defined in [seams.json](seams.json) and listed in [by seam](by-seam.md).\n");
     let _ = writeln!(o, "## How to use this\n");
     let _ = writeln!(o, "- **To see what needs a decision,** read the next section. Answer in a pull request or in a session; an agent records the answer in the register.");
-    let _ = writeln!(o, "- **To change an item,** edit its line in [register.jsonl](register.jsonl) and run `cargo run --locked --offline --manifest-path scripts/open-work/Cargo.toml -- docs/open-work`. A fix updates its item in the same pull request.");
+    let _ = writeln!(o, "- **To change an item,** edit its line in [register.jsonl](register.jsonl) and run `cargo run --locked --manifest-path scripts/open-work/Cargo.toml -- docs/open-work`. A fix updates its item in the same pull request.");
     let _ = writeln!(o, "- **To add an item,** append a line. The gate refuses an id or alias used twice, a seam or component not in seams.json, and a state with no date or method.");
     let _ = writeln!(o, "- **Do not edit this page or [by seam](by-seam.md).** They are generated, and the gate fails when they differ from the register.\n");
     let _ = writeln!(o, "## Counts\n");
     let _ = writeln!(o, "| State | Items | Meaning |\n|---|---|---|");
     let _ = writeln!(o, "| Live | {live} | Open, or fixed on a branch that is not merged, as established by a check on the date shown |");
+    let _ = writeln!(o, "| Live, due a re-check | {} | Live items last checked more than {STALE_AFTER_DAYS} days before the register's newest check ({newest}). Included in Live |", due.len());
     let _ = writeln!(o, "| Unverified | {unverified} | Recorded as open in an older list and not re-checked since. Not known to be open |");
     let _ = writeln!(
         o,
@@ -369,14 +534,39 @@ fn readme(items: &[Item], components: &[String], seams: &[Seam]) -> String {
     let _ = writeln!(o, "| Closed | {closed} | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |\n");
 
     let owner: Vec<&Item> = items.iter().filter(|i| i.waits_on_owner()).collect();
+    // One queue, not one table per blocker: an act that fixes something live
+    // today has to be able to come before a decision. The order is the
+    // register's line order, so whoever keeps the register sets it.
+    let decisions = owner
+        .iter()
+        .filter(|i| i.blocker == "owner-decision")
+        .count();
     let _ = writeln!(o, "## Waiting on the owner ({})\n", owner.len());
-    for b in ["owner-decision", "owner-act"] {
-        let rows: Vec<&Item> = owner.iter().copied().filter(|i| i.blocker == b).collect();
-        if rows.is_empty() {
-            continue;
+    if !owner.is_empty() {
+        let _ = writeln!(o, "One queue, in the order to take it: {decisions} decisions and {} acts. The order is the order of the lines in the register; the \"Blocked by\" column says whether each row is a decision or an act.\n", owner.len() - decisions);
+        live_table(&mut o, &owner, true, schema);
+    }
+
+    let _ = writeln!(o, "## Due a re-check ({})\n", due.len());
+    if due.is_empty() {
+        let _ = writeln!(o, "None. Every live item was checked within {STALE_AFTER_DAYS} days of the register's newest check ({newest}).\n");
+    } else {
+        let _ = writeln!(o, "Live items whose last check is more than {STALE_AFTER_DAYS} days older than the register's newest check ({newest}). Their state is probably still right, but nobody has looked recently: re-check each against its repository and update its `verified` record. This list never fails the gate.\n");
+        let _ = writeln!(
+            o,
+            "| Id | Item | Components | Checked | Days before {newest} |\n|---|---|---|---|---|"
+        );
+        for (i, age) in &due {
+            let _ = writeln!(
+                o,
+                "| {} | {} | {} | {} | {age} |",
+                id_cell(i),
+                cell(&i.title),
+                schema.labels(&i.components),
+                i.checked
+            );
         }
-        let _ = writeln!(o, "### {} ({})\n", blocker_label(b), rows.len());
-        live_table(&mut o, &rows, true);
+        o.push('\n');
     }
 
     let _ = writeln!(o, "## By seam\n");
@@ -390,7 +580,7 @@ fn readme(items: &[Item], components: &[String], seams: &[Seam]) -> String {
         let between = if s.between.is_empty() {
             "one component".to_string()
         } else {
-            s.between.join(", ")
+            schema.labels(&s.between)
         };
         let _ = writeln!(
             o,
@@ -410,7 +600,7 @@ fn readme(items: &[Item], components: &[String], seams: &[Seam]) -> String {
         let inside = count(&|i| has(i) && i.live() && i.seam == "none");
         let u = count(&|i| has(i) && i.status == "unverified");
         if on + inside + u > 0 {
-            let _ = writeln!(o, "| {c} | {on} | {inside} | {u} |");
+            let _ = writeln!(o, "| {} | {on} | {inside} | {u} |", schema.label(c));
         }
     }
     let _ = writeln!(o, "\n## Live work by what blocks it\n");
@@ -434,7 +624,7 @@ fn readme(items: &[Item], components: &[String], seams: &[Seam]) -> String {
                 "| {} | {} | {} | {} |",
                 id_cell(i),
                 cell(&i.title),
-                i.components.join(", "),
+                schema.labels(&i.components),
                 i.checked
             );
         }
@@ -442,7 +632,8 @@ fn readme(items: &[Item], components: &[String], seams: &[Seam]) -> String {
     o
 }
 
-fn by_seam(items: &[Item], components: &[String], seams: &[Seam]) -> String {
+fn by_seam(items: &[Item], schema: &Schema) -> String {
+    let (components, seams) = (&schema.components, &schema.seams);
     let mut o = String::new();
     let _ = writeln!(o, "{GENERATED}\n\n# Open work by seam\n");
     let _ = writeln!(o, "A seam is a contract between components. Each section states the contract, then lists the live items filed under it, then the items an older list recorded as open that nobody has re-checked. Counts and the owner's decision queue are on the [front page](README.md).\n");
@@ -458,7 +649,7 @@ fn by_seam(items: &[Item], components: &[String], seams: &[Seam]) -> String {
         let _ = writeln!(o, "<a id=\"{}\"></a>\n\n## {}\n", s.id, s.title);
         let _ = writeln!(o, "{}\n", s.contract);
         if !s.between.is_empty() {
-            let _ = writeln!(o, "Between: {}.\n", s.between.join(", "));
+            let _ = writeln!(o, "Between: {}.\n", schema.labels(&s.between));
         }
         let _ = writeln!(
             o,
@@ -470,11 +661,11 @@ fn by_seam(items: &[Item], components: &[String], seams: &[Seam]) -> String {
         if s.id != "none" {
             if !live.is_empty() {
                 let _ = writeln!(o, "### Live\n");
-                live_table(&mut o, &live, false);
+                live_table(&mut o, &live, false, schema);
             }
             if !unverified.is_empty() {
                 let _ = writeln!(o, "### Recorded as open, not re-checked\n");
-                unverified_table(&mut o, &unverified);
+                unverified_table(&mut o, &unverified, schema);
             }
             continue;
         }
@@ -492,20 +683,20 @@ fn by_seam(items: &[Item], components: &[String], seams: &[Seam]) -> String {
             if l.is_empty() && u.is_empty() {
                 continue;
             }
-            let _ = writeln!(o, "### {c}\n");
+            let _ = writeln!(o, "### {}\n", schema.label(c));
             if !l.is_empty() {
-                live_table(&mut o, &l, false);
+                live_table(&mut o, &l, false, schema);
             }
             if !u.is_empty() {
                 let _ = writeln!(o, "Recorded as open, not re-checked:\n");
-                unverified_table(&mut o, &u);
+                unverified_table(&mut o, &u, schema);
             }
         }
     }
     o
 }
 
-fn board(items: &[Item]) -> String {
+fn board(items: &[Item], schema: &Schema) -> String {
     let mut o = String::new();
     let rows: Vec<&Item> = items
         .iter()
@@ -536,7 +727,7 @@ fn board(items: &[Item]) -> String {
             continue;
         }
         let _ = writeln!(o, "## {} ({})\n", blocker_label(b), group.len());
-        live_table(&mut o, &group, true);
+        live_table(&mut o, &group, true, schema);
     }
     o
 }
@@ -572,19 +763,19 @@ fn run(args: &[String]) -> Result<String, Vec<String>> {
     let dir =
         dir.ok_or_else(|| vec!["usage: open-work <dir> [--check] [--board <file>]".to_string()])?;
     let dir = Path::new(&dir);
-    let (components, seams) = load_seams(dir).map_err(|e| vec![e])?;
-    let items = load_register(dir, &components, &seams)?;
+    let schema = load_seams(dir).map_err(|e| vec![e])?;
+    let items = load_register(dir, &schema)?;
     let mut errors = Vec::new();
     for (name, content) in [
-        ("README.md", readme(&items, &components, &seams)),
-        ("by-seam.md", by_seam(&items, &components, &seams)),
+        ("README.md", readme(&items, &schema)),
+        ("by-seam.md", by_seam(&items, &schema)),
     ] {
         if let Err(e) = emit(&dir.join(name), &content, check) {
             errors.push(e);
         }
     }
     if let Some(p) = board_path {
-        if let Err(e) = emit(Path::new(&p), &board(&items), check) {
+        if let Err(e) = emit(Path::new(&p), &board(&items, &schema), check) {
             errors.push(e);
         }
     }
@@ -592,10 +783,20 @@ fn run(args: &[String]) -> Result<String, Vec<String>> {
         return Err(errors);
     }
     let live = items.iter().filter(|i| i.live()).count();
+    // The views count staleness from the register's newest check so that they
+    // are reproducible; the clock is consulted only for this advisory line.
+    let today = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| civil_date((d.as_secs() / 86_400) as i64))
+        .unwrap_or_default();
+    let late = due_for_recheck(&items, &today).len();
+    if late > 0 {
+        eprintln!("open-work: note: {late} live item(s) were last checked more than {STALE_AFTER_DAYS} days before today ({today}); see \"Due a re-check\" on the front page");
+    }
     Ok(format!(
         "open-work: {} items, {live} live, {} seams, {}",
         items.len(),
-        seams.len(),
+        schema.seams.len(),
         if check {
             "views up to date"
         } else {
@@ -645,8 +846,8 @@ mod tests {
 
     fn problems(register: &str) -> Vec<String> {
         let d = dir_with(register);
-        let (c, s) = load_seams(&d).unwrap();
-        load_register(&d, &c, &s).err().unwrap_or_default()
+        let schema = load_seams(&d).unwrap();
+        load_register(&d, &schema).err().unwrap_or_default()
     }
 
     #[test]
@@ -724,14 +925,150 @@ mod tests {
         );
     }
 
+    const SEAMS_RETIRED: &str = r#"{"components":["a","b","old"],"retired":["old"],"seams":[{"id":"wire","title":"Wire","between":["a","old"],"contract":"A and the old one agree."},{"id":"none","title":"Inside","between":[],"contract":"One component."}]}"#;
+
+    fn schema_problem(seams: &str) -> String {
+        let d = dir_with("");
+        fs::write(d.join("seams.json"), seams).unwrap();
+        load_seams(&d).err().unwrap_or_default()
+    }
+
+    #[test]
+    fn a_retired_component_stays_valid_and_is_labelled() {
+        let d = dir_with(&format!(
+            "{}\n",
+            line("X-1", "").replace(r#"["a"]"#, r#"["old"]"#)
+        ));
+        fs::write(d.join("seams.json"), SEAMS_RETIRED).unwrap();
+        let schema = load_seams(&d).unwrap();
+        let items = load_register(&d, &schema).unwrap();
+        let page = readme(&items, &schema);
+        assert!(page.contains("| old (retired) |"), "{page}");
+        assert!(page.contains("a, old (retired)"), "{page}");
+        let seam_page = by_seam(&items, &schema);
+        assert!(
+            seam_page.contains("Between: a, old (retired)."),
+            "{seam_page}"
+        );
+    }
+
+    #[test]
+    fn a_retired_component_must_be_defined() {
+        let e = schema_problem(&SEAMS.replace(r#""seams""#, r#""retired":["gone"],"seams""#));
+        assert!(e.contains("retired component `gone`"), "{e}");
+    }
+
+    #[test]
+    fn a_seam_between_an_undefined_component_is_refused() {
+        let e =
+            schema_problem(&SEAMS.replace(r#"["a","b"],"contract""#, r#"["a","zz"],"contract""#));
+        assert!(e.contains("seam `wire` names component `zz`"), "{e}");
+    }
+
+    #[test]
+    fn verified_commit_is_an_optional_map_of_repository_to_sha() {
+        let with = |commit: &str| {
+            line("X-1", "").replace(
+                r#""method":"checked"}"#,
+                &format!(r#""method":"checked","commit":{commit}}}"#),
+            )
+        };
+        assert!(problems(&format!(
+            "{}\n",
+            with(r#"{"a":"0123abc","b":"0123456789abcdef0123456789abcdef01234567"}"#)
+        ))
+        .is_empty());
+        let p = problems(&format!("{}\n", with(r#""0123abc""#)));
+        assert!(
+            p.iter()
+                .any(|e| e.contains("verified.commit must be an object")),
+            "{p:?}"
+        );
+        let p = problems(&format!("{}\n", with(r#"{"zz":"0123abc"}"#)));
+        assert!(
+            p.iter().any(|e| e.contains("verified.commit names `zz`")),
+            "{p:?}"
+        );
+        let p = problems(&format!("{}\n", with(r#"{"a":"main"}"#)));
+        assert!(
+            p.iter()
+                .any(|e| e.contains("verified.commit[a] `main` is not a commit sha")),
+            "{p:?}"
+        );
+    }
+
+    #[test]
+    fn day_numbers_follow_the_calendar() {
+        assert_eq!(day_number("1970-01-01"), Some(0));
+        assert_eq!(
+            day_number("2026-12-20").unwrap() - day_number("2026-11-20").unwrap(),
+            30
+        );
+        assert_eq!(
+            day_number("2024-03-01").unwrap() - day_number("2024-02-28").unwrap(),
+            2
+        );
+        assert_eq!(day_number("2026-02-30"), None);
+        assert_eq!(civil_date(day_number("2026-12-20").unwrap()), "2026-12-20");
+    }
+
+    #[test]
+    fn a_live_item_checked_over_thirty_days_before_the_newest_check_is_due() {
+        let old = line("X-1", "");
+        let edge = line("X-2", "").replace("2026-11-15", "2026-11-20");
+        let newest = line("X-3", "").replace("2026-11-15", "2026-12-20");
+        let closed = line("X-4", "")
+            .replace(r#""status":"open""#, r#""status":"fixed""#)
+            .replace("2026-11-15", "2026-01-01");
+        let d = dir_with(&format!("{old}\n{edge}\n{newest}\n{closed}\n"));
+        let schema = load_seams(&d).unwrap();
+        let items = load_register(&d, &schema).unwrap();
+        let page = readme(&items, &schema);
+        assert!(page.contains("## Due a re-check (1)"), "{page}");
+        assert!(page.contains("| Live, due a re-check | 1 |"), "{page}");
+        assert!(page.contains("| X-1 | t | a | 2026-11-15 | 35 |"), "{page}");
+        assert!(
+            !page.contains("| X-2 | t | a | 2026-11-20 |"),
+            "exactly 30 days is not due: {page}"
+        );
+        let arg = vec![d.to_string_lossy().to_string()];
+        run(&arg).unwrap();
+        let mut checked = arg.clone();
+        checked.push("--check".into());
+        assert!(
+            run(&checked).is_ok(),
+            "an item due a re-check must not fail the gate"
+        );
+    }
+
     #[test]
     fn unverified_items_are_not_counted_as_live() {
         let u = line("X-2", "").replace(r#""status":"open""#, r#""status":"unverified""#);
         let d = dir_with(&format!("{}\n{u}\n", line("X-1", "")));
-        let (c, s) = load_seams(&d).unwrap();
-        let items = load_register(&d, &c, &s).unwrap();
-        let page = readme(&items, &c, &s);
+        let schema = load_seams(&d).unwrap();
+        let items = load_register(&d, &schema).unwrap();
+        let page = readme(&items, &schema);
         assert!(page.contains("| Live | 1 |"), "{page}");
         assert!(page.contains("| Unverified | 1 |"), "{page}");
+    }
+
+    #[test]
+    fn the_owner_queue_is_one_table_in_register_order_acts_and_decisions_mixed() {
+        let act = line("X-1", "").replace("engineering", "owner-act");
+        let decision = line("X-2", "").replace("engineering", "owner-decision");
+        let act2 = line("X-3", "").replace("engineering", "owner-act");
+        let other = line("X-4", "");
+        let d = dir_with(&format!("{act}\n{decision}\n{act2}\n{other}\n"));
+        let schema = load_seams(&d).unwrap();
+        let items = load_register(&d, &schema).unwrap();
+        let page = readme(&items, &schema);
+        assert!(page.contains("## Waiting on the owner (3)"), "{page}");
+        assert!(page.contains("1 decisions and 2 acts"), "{page}");
+        let queue = &page[page.find("## Waiting on the owner").unwrap()
+            ..page.find("## Due a re-check").unwrap()];
+        let at = |id: &str| queue.find(&format!("| {id} |")).unwrap();
+        assert!(at("X-1") < at("X-2") && at("X-2") < at("X-3"), "{queue}");
+        assert!(!queue.contains("| X-4 |"), "{queue}");
+        assert_eq!(queue.matches("| Id | Item |").count(), 1, "{queue}");
     }
 }

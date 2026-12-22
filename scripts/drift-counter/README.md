@@ -14,23 +14,36 @@ disagrees, or when a second distinct figure appears at a policed site.
 
 | Axis | Source of truth | Exposed by | State |
 |---|---|---|---|
-| `skills` | `scripts/skill-count-check.js` (`.count`) — invoked | agentbox | enforced |
-| `mcp-ontology-tools` | `mcp/servers/ontology-bridge.js` `TOOLS` array length | agentbox | enforced |
+| `skills` | `scripts/skill-count-check.js` (`.count`) at the pin, frozen | agentbox (retired) | enforced |
+| `mcp-ontology-tools` | `mcp/servers/ontology-bridge.js` `TOOLS` array length at the pin, frozen | agentbox (retired) | enforced |
 | `ontology-classes` | Oxigraph `owl:Class` count / committed count file | VisionClaw | unavailable this wave (partial-source) |
 | `roster` | forum `agent_registry` | nostr-rust-forum | planned |
+
+## Agentbox is retired: the truth is frozen
+
+Agentbox, the source of the `skills` and `mcp-ontology-tools` axes, was retired
+and its repository made private on 19 December 2026, so no runner can check it
+out and the gate had fallen back to report-only. Its counts at the pinned
+revision (`allowlist.json` `source_pin.revision`) cannot change, so they are
+recorded in `source_pin.frozen_truth` (skills 130, mcp-ontology-tools 12,
+re-derived on 2026-12-20) and the counter enforces against that record with no
+checkout. `DRIFT_AGENTBOX_DIR`, when set to a checkout at the pin, re-derives the
+counts and fails if they disagree with the record. The policed sites describe
+Agentbox as it was: a site rewritten to describe Stratum leaves the allowlist in
+the same commit.
 
 ## Run
 
 ```sh
-DRIFT_AGENTBOX_DIR=/path/to/agentbox node scripts/drift-counter/drift-counter.mjs
+node scripts/drift-counter/drift-counter.mjs
+DRIFT_AGENTBOX_DIR=/path/to/agentbox-at-pin node scripts/drift-counter/drift-counter.mjs   # re-derive the frozen counts
 node scripts/drift-counter/drift-counter.mjs --json     # machine output
 node scripts/drift-counter/drift-counter.mjs --quiet    # exit code only
 node scripts/drift-counter/drift-counter.mjs --strict   # unavailable axis fails too
 ```
 
-Exit `1` on any drift on an enforced axis; exit `0` otherwise. In CI, agentbox is
-checked out beside the canon and `DRIFT_AGENTBOX_DIR` points at it (see
-`.github/workflows/drift-counter.yml`).
+Exit `1` on any drift on an enforced axis, or when a supplied checkout disagrees
+with the frozen record; exit `0` otherwise. CI needs no sibling checkout.
 
 ## Design: allowlist-anchored, not a blind grep
 

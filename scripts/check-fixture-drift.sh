@@ -129,8 +129,8 @@ fi
 
 # --- Build canonical checksum index ---
 # Map: relative_path -> sha256
-declare -A CANONICAL_SUMS
-declare -a CANONICAL_FILES
+declare -A CANONICAL_SUMS=()
+declare -a CANONICAL_FILES=()
 
 while IFS= read -r -d '' file; do
     rel="${file#"$CANONICAL_DIR/"}"

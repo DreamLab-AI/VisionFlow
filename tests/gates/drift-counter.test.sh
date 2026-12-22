@@ -12,6 +12,11 @@
 # a settable truth (DRIFT_VISIONCLAW_CLASS_COUNT), so they assert the mechanism
 # rather than today's figures.
 #
+# Agentbox, the source of two axes, was retired and made private in December
+# 2026. Its counts at the pinned revision are recorded in allowlist.json, so
+# the gate (and section 7 here) needs no sibling checkout; sections 6 and 7b
+# prove a supplied checkout must agree with that record.
+#
 #   bash tests/gates/drift-counter.test.sh
 
 set -uo pipefail
@@ -142,66 +147,102 @@ check "warned, not failed" "source pin  : WARN" "$OUT"
 check "gate still passes"  "RESULT: PASS" "$OUT"
 [[ $RC -eq 0 ]] && ok "exit 0 with explicit override" || bad "exit 0 with override" "got $RC"
 
-# ── 6. The committed allowlist is green and reads every policed site ─────
+# ── 6. Frozen truth: the retired sibling's counts, recorded at the pin ───
+# Agentbox is retired and private, so no runner can check it out. Its counts at
+# the pinned revision cannot change, so allowlist.json records them
+# (source_pin.frozen_truth) and the gate enforces against that record with no
+# checkout at all. A checkout, when one is supplied, must agree with the record.
+FAKE_AB2="$SCRATCH/agentbox-two-tools"
+mkdir -p "$FAKE_AB2/mcp/servers"
+printf 'const TOOLS = [\n  {\n    name: "a",\n  },\n  {\n    name: "b",\n  },\n];\n' > "$FAKE_AB2/mcp/servers/ontology-bridge.js"
+git -C "$FAKE_AB2" init -q
+git -C "$FAKE_AB2" add -A
+git -C "$FAKE_AB2" -c user.name=test -c user.email=test@example.invalid commit -q -m fixture
+FAKE_AB2_REV="$(git -C "$FAKE_AB2" rev-parse HEAD)"
+mk_frozen() {
+  local frozen="$1"
+  cat > "$AL" <<JSON
+{
+  "truth_as_of": "test",
+  "source_pin": { "repository": "DreamLab-AI/agentbox", "revision": "$FAKE_AB2_REV", "frozen_truth": { "mcp-ontology-tools": $frozen } },
+  "axes": {
+    "mcp-ontology-tools": {
+      "label": "test tools",
+      "denominator": { "counts": "test tools" },
+      "source": { "kind": "js-array-length", "file": "mcp/servers/ontology-bridge.js", "array": "TOOLS" },
+      "match": "sites",
+      "sites": [ { "file": "$REL", "pattern": "(\\\\d+) test tools" } ]
+    }
+  }
+}
+JSON
+}
 echo
-echo "[6] the committed allowlist passes with no unreadable policed site"
-# This section needs the REAL agentbox checkout at allowlist.json .source_pin.
-#   - CI sets DRIFT_AGENTBOX_DIR to it, and this test then uses it unchanged.
-#   - Locally, with DRIFT_AGENTBOX_DIR unset, the test builds the pinned
-#     revision itself: `git clone --shared` from a local agentbox repository
-#     into $SCRATCH (the source is only read; --shared borrows its objects and
-#     writes nothing to it), checked out detached at the pin. Candidates, first
-#     that holds the pinned commit wins: $DRIFT_AGENTBOX_SOURCE, then the
-#     sibling ../agentbox, then /home/devuser/workspace/project/agentbox. (A
-#     worktree under wt/ has a different ../ from the primary checkout, hence
-#     the explicit override and the absolute estate path.)
-#   - If no local repository holds the pinned commit the section is SKIPPED, with
-#     a visible SKIP line and a skip count in the summary; it is never a pass. A
-#     skip is refused when CI is set, so CI cannot lose this check silently.
+echo "[6] a frozen truth is enforced with no sibling checkout"
+echo "The bridge has 2 test tools." > "$ABS"
+mk_frozen 2
+OUT="$(env -u DRIFT_AGENTBOX_DIR DRIFT_ALLOWLIST="$AL" node "$COUNTER" 2>&1)"; RC=$?
+check "pin reported frozen" "source pin  : FROZEN" "$OUT"
+check "axis enforced from the record" "[ENFORCED]    mcp-ontology-tools = 2" "$OUT"
+[[ $RC -eq 0 ]] && ok "exit 0" || bad "exit 0" "got $RC"
+echo "The bridge has 3 test tools." > "$ABS"
+OUT="$(env -u DRIFT_AGENTBOX_DIR DRIFT_ALLOWLIST="$AL" node "$COUNTER" 2>&1)"; RC=$?
+check "a figure off the frozen truth is drift" "states 3, truth 2" "$OUT"
+[[ $RC -eq 1 ]] && ok "exit 1 on drift against a frozen truth" || bad "exit 1" "got $RC"
+
+echo
+echo "[6b] a checkout at the pin must agree with the frozen record"
+echo "The bridge has 2 test tools." > "$ABS"
+OUT="$(DRIFT_AGENTBOX_DIR="$FAKE_AB2" DRIFT_ALLOWLIST="$AL" node "$COUNTER" 2>&1)"; RC=$?
+check "re-derived and confirmed" "frozen record confirmed" "$OUT"
+[[ $RC -eq 0 ]] && ok "exit 0 when the checkout agrees" || bad "exit 0" "got $RC"
+mk_frozen 3
+OUT="$(DRIFT_AGENTBOX_DIR="$FAKE_AB2" DRIFT_ALLOWLIST="$AL" node "$COUNTER" 2>&1)"; RC=$?
+check "a disagreeing record is named" "frozen record says 3" "$OUT"
+[[ $RC -eq 1 ]] && ok "exit 1 when the record and the checkout disagree" || bad "exit 1" "got $RC"
+
+# ── 7. The committed allowlist is green and reads every policed site ─────
+# No sibling checkout is needed: the skills and mcp-ontology-tools axes are
+# enforced against the truth recorded at allowlist.json .source_pin. Where a
+# local repository holds the pinned commit, the record is also re-derived from
+# it (a `git clone --shared` into $SCRATCH; the source is only read).
+echo
+echo "[7] the committed allowlist passes with no unreadable policed site"
+OUT="$(env -u DRIFT_AGENTBOX_DIR node "$COUNTER" 2>&1)"; RC=$?
+check "reports PASS"        "RESULT: PASS" "$OUT"
+nocheck "no file-missing"   "file-missing" "$OUT"
+nocheck "no site-missing"   "site-missing" "$OUT"
+check "pin is the frozen record" "source pin  : FROZEN" "$OUT"
+check "archived ADR-002 site is read" "docs/archive/adr/ADR-002-ecosystem-alignment-governance.md" "$OUT"
+check "unavailable axis states its exit condition" "resolves when:" "$OUT"
+[[ $RC -eq 0 ]] && ok "exit 0" || bad "exit 0" "got $RC"
+
 PINNED_REV="$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).source_pin.revision)' "$REPO_ROOT/scripts/drift-counter/allowlist.json")"
-SKIP=0
-skip() { SKIP=$((SKIP+1)); printf '  SKIP %s\n     %s\n' "$1" "${2:-}"; }
-SECTION6_ENV=()
-if [[ -z "${DRIFT_AGENTBOX_DIR:-}" ]]; then
-  PINNED_AB=""
-  for cand in "${DRIFT_AGENTBOX_SOURCE:-}" "$REPO_ROOT/../agentbox" "$REPO_ROOT/../project/agentbox"; do
-    [[ -n "$cand" && -d "$cand" ]] || continue
-    git -C "$cand" cat-file -e "${PINNED_REV}^{commit}" 2>/dev/null || continue
-    CLONE="$SCRATCH/pinned-agentbox"
-    if git clone -q --shared --no-checkout "$cand" "$CLONE" 2>/dev/null \
-       && git -C "$CLONE" -c advice.detachedHead=false checkout -q --detach "$PINNED_REV" 2>/dev/null; then
-      PINNED_AB="$CLONE"; echo "  note: using agentbox @ ${PINNED_REV:0:12} cloned (shared, read-only) from $cand"; break
-    fi
-    rm -rf "$CLONE"
-  done
-  if [[ -n "$PINNED_AB" ]]; then
-    SECTION6_ENV=(env "DRIFT_AGENTBOX_DIR=$PINNED_AB")
+PINNED_AB=""
+for cand in "${DRIFT_AGENTBOX_SOURCE:-}" "$REPO_ROOT/../agentbox" "$REPO_ROOT/../project/agentbox" "/projects/AR-AI-Knowledge-Graph/agentbox"; do
+  [[ -n "$cand" && -d "$cand" ]] || continue
+  git -C "$cand" cat-file -e "${PINNED_REV}^{commit}" 2>/dev/null || continue
+  CLONE="$SCRATCH/pinned-agentbox"
+  if git clone -q --shared --no-checkout "$cand" "$CLONE" 2>/dev/null \
+     && git -C "$CLONE" -c advice.detachedHead=false checkout -q --detach "$PINNED_REV" 2>/dev/null; then
+    PINNED_AB="$CLONE"; break
   fi
-fi
-if [[ -z "${DRIFT_AGENTBOX_DIR:-}" && ${#SECTION6_ENV[@]} -eq 0 ]]; then
-  if [[ -n "${CI:-}" ]]; then
-    bad "[6] pinned agentbox checkout" "CI is set but DRIFT_AGENTBOX_DIR is not: refusing to skip"
-  else
-    skip "[6] committed allowlist against the pinned agentbox" "no local agentbox repository holds ${PINNED_REV:0:12}; set DRIFT_AGENTBOX_DIR to a checkout at that commit (or DRIFT_AGENTBOX_SOURCE to a repository containing it). NOT a pass."
-  fi
-else
-  OUT="$("${SECTION6_ENV[@]}" node "$COUNTER" 2>&1)"; RC=$?
-  check "reports PASS"        "RESULT: PASS" "$OUT"
-  nocheck "no file-missing"   "file-missing" "$OUT"
-  nocheck "no site-missing"   "site-missing" "$OUT"
-  check "pin verified"        "source pin  : OK" "$OUT"
-  check "archived ADR-002 site is read" "docs/archive/adr/ADR-002-ecosystem-alignment-governance.md" "$OUT"
-  check "unavailable axis states its exit condition" "resolves when:" "$OUT"
+  rm -rf "$CLONE"
+done
+echo
+echo "[7b] the committed frozen record matches agentbox at the pin, where a copy exists"
+if [[ -n "$PINNED_AB" ]]; then
+  OUT="$(DRIFT_AGENTBOX_DIR="$PINNED_AB" node "$COUNTER" 2>&1)"; RC=$?
+  check "skills record confirmed" "skills = 130" "$OUT"
+  check "record confirmed" "frozen record confirmed" "$OUT"
   [[ $RC -eq 0 ]] && ok "exit 0" || bad "exit 0" "got $RC"
+else
+  echo "  note: no local repository holds ${PINNED_REV:0:12}; the record was not re-derived (optional: Agentbox is private)"
 fi
 
 # ── summary ──────────────────────────────────────────────────────────────
 echo
 echo "=================================="
-echo "passed: $PASS   failed: $FAIL   skipped: $SKIP"
-if [[ $FAIL -eq 0 && $SKIP -gt 0 ]]; then
-  # Honest locally: nothing failed, but the suite did not run in full.
-  echo "DRIFT-COUNTER-TESTS-INCOMPLETE ($SKIP skipped: see SKIP lines above)"; exit 0
-fi
+echo "passed: $PASS   failed: $FAIL"
 [[ $FAIL -eq 0 ]] && { echo "DRIFT-COUNTER-TESTS-OK"; exit 0; }
 echo "DRIFT-COUNTER-TESTS-FAIL"; exit 1

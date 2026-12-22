@@ -3,6 +3,13 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const out = process.argv[2] || 'docs/estate-review/evidence/execution-2026-09-07/browser-journeys';
+// The candidate is the locally served website/dist. Its Agentbox-era default
+// (http://agentbox:8108/) no longer exists, so it must be named.
+const candidateUrl = process.env.ESTATE_CANDIDATE_URL;
+if (!candidateUrl) {
+  console.error('set ESTATE_CANDIDATE_URL to the locally served website/dist (for example http://localhost:8108/); there is no default host');
+  process.exit(2);
+}
 mkdirSync(out, { recursive: true });
 const ip = execFileSync('python3', ['-c', 'import socket;print(socket.gethostbyname("browsercontainer"))'], {encoding:'utf8'}).trim();
 const host = `${ip}:9223`;
@@ -15,7 +22,7 @@ class Session {
   async evaluate(expression) {const r=await this.send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value;}
 }
 const surfaces=[
- ['candidate','http://agentbox:8108/',true],
+ ['candidate',candidateUrl,true],
  ['canon','https://www.visionflow.info/',true],
  ['explorer',process.env.ESTATE_EXPLORER_URL||'https://narrativegoldmine.com/',false],
  ['notes','https://narrativegoldmine.com/notes/',false],

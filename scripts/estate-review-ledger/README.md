@@ -5,7 +5,7 @@ This private Rust CLI inventories an explicit repository scope and reconciles ma
 Run from the VisionFlow checkout, replacing the first two paths for another workspace:
 
 ```sh
-cargo run --locked --offline --manifest-path scripts/estate-review-ledger/Cargo.toml -- \
+cargo run --locked --manifest-path scripts/estate-review-ledger/Cargo.toml -- \
   /home/devuser/workspace /home/devuser/workspace/VisionFlow \
   docs/estate-review/completion/scope.json \
   docs/estate-review/completion/claims.json \
@@ -37,8 +37,8 @@ Hashes bind the human assertion to artefacts. They do not independently prove th
 
 ```sh
 cargo fmt --manifest-path scripts/estate-review-ledger/Cargo.toml --check
-cargo test --locked --offline --manifest-path scripts/estate-review-ledger/Cargo.toml
-cargo clippy --locked --offline --manifest-path scripts/estate-review-ledger/Cargo.toml --all-targets -- -D warnings
+cargo test --locked --manifest-path scripts/estate-review-ledger/Cargo.toml
+cargo clippy --locked --manifest-path scripts/estate-review-ledger/Cargo.toml --all-targets -- -D warnings
 ```
 
 Nine tests cover Markdown examples and heading identity, path boundaries, discovery/classification, a SHA256 published vector, and an isolated Git fixture. That fixture checks omitted unrelated/nested repositories, retained missing scope, partial panel credit, unknown panel refusal, changed-report/source invalidation and unmatched-claim refusal. No production checkout is modified by tests.

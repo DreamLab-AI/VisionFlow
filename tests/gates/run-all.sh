@@ -21,6 +21,7 @@ SUITES=(
   "release-manifest.test.sh"
   "website-assets.test.sh"
   "diagram-index.test.cjs"
+  "diagram-fetch-stamped.test.cjs"
   "diagram-convention.test.cjs"
   "augmentation-citations.test.cjs"
   "estate-health-ci.test.mjs"
@@ -28,8 +29,13 @@ SUITES=(
   "dream-evaluator-exit.test.sh"
   "adr-evidence-field.test.sh"
   "adr-ratchet-evidence.test.sh"
+  "adr-checker-pin.test.sh"
+  "adr-ledger-canonical.test.cjs"
   "pele-pin.test.sh"
+  "ontomark-pins.test.sh"
   "open-work.test.sh"
+  "workflow-paths.test.cjs"
+  "absent-input.test.sh"
 )
 
 FAILED=()

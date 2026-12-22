@@ -31,6 +31,13 @@
 # and excluded from the backing denominator rather than being counted as
 # failures. --strict-sources turns unverifiable and unresolved into exit 1.
 #
+# A control's `source_status` is "present" (the default: resolved against the
+# checkouts), "planned" (declared not yet built) or "retired" (the source
+# belonged to a runtime the estate has retired, such as Agentbox, and no longer
+# exists anywhere). Retired sources are counted on their own line, listed, and
+# kept out of the backing denominator like unverifiable ones; they are not
+# resolved, so they never count as unresolved and never fail --strict-sources.
+#
 # Exit codes:
 #   0  Pairing coverage >= TARGET_RATIO (default 80%) and, under
 #      --strict-sources, every declared-present source resolved
@@ -64,11 +71,17 @@ JSON_OUT=false
 # comma-separated NAME=PATH list. A substrate with no resolvable root is
 # reported as unverifiable, never as a silent pass.
 WORKSPACE_ROOT="${WORKSPACE_ROOT:-$(cd "$REPO_ROOT/.." && pwd)}"
+# VisionClaw is `project` in the old sibling layout and AR-AI-Knowledge-Graph in
+# a Stratum workspace (/projects); Agentbox (retired) sits inside it in both.
+VISIONCLAW_ROOT="$WORKSPACE_ROOT/project"
+if [[ ! -d "$VISIONCLAW_ROOT" && -d "$WORKSPACE_ROOT/AR-AI-Knowledge-Graph" ]]; then
+  VISIONCLAW_ROOT="$WORKSPACE_ROOT/AR-AI-Knowledge-Graph"
+fi
 declare -A SUBSTRATE_ROOT=(
   [VisionFlow]="$REPO_ROOT"
   [visionflow]="$REPO_ROOT"
-  [visionclaw]="$WORKSPACE_ROOT/project"
-  [agentbox]="$WORKSPACE_ROOT/project/agentbox"
+  [visionclaw]="$VISIONCLAW_ROOT"
+  [agentbox]="$VISIONCLAW_ROOT/agentbox"
   [solid-pod-rs]="$WORKSPACE_ROOT/solid-pod-rs"
   [nostr-rust-forum]="$WORKSPACE_ROOT/nostr-rust-forum"
   [ruvector]="$WORKSPACE_ROOT/ruvector"
@@ -119,6 +132,20 @@ if [[ ${#TEMPLATES[@]} -eq 0 ]]; then
   echo "ERROR: No JSON templates found in $TEMPLATE_DIR" >&2
   exit 1
 fi
+
+# A template that cannot be read, or is not JSON, contributes nothing to the
+# counts; skipped silently it let a run score 100% on the templates it could
+# read (r5 sweep, 2026-12-21). Refuse the run instead.
+for t in "${TEMPLATES[@]}"; do
+  if [[ ! -r "$t" ]]; then
+    echo "ERROR: template is not readable: $t" >&2
+    exit 1
+  fi
+  if ! jq empty "$t" >/dev/null 2>&1; then
+    echo "ERROR: template is not valid JSON: $t" >&2
+    exit 1
+  fi
+done
 
 # ── source resolution ───────────────────────────────────────────────────
 # A source is "SUBSTRATE:LOCATOR". The locator may carry an #anchor fragment,
@@ -210,11 +237,12 @@ DANGLING_EDGES=()
 
 # Distinct-source accounting, keyed by the source string itself so that two
 # controls naming one file are one source, not two.
-declare -A SOURCE_STATE=()      # source -> resolved|unresolved|descriptor|unverifiable|planned
+declare -A SOURCE_STATE=()      # source -> resolved|unresolved|descriptor|unverifiable|planned|retired
 declare -A SOURCE_OWNERS=()     # source -> "[topology] kind id; ..."
 declare -A RESOLVE_CACHE=()
 
 CTRL_PLANNED=0
+CTRL_RETIRED=0
 CTRL_RESOLVED=0
 CTRL_UNRESOLVED=0
 CTRL_DESCRIPTOR=0
@@ -304,6 +332,8 @@ for tpl in "${TEMPLATES[@]}"; do
     local_state=""
     if [[ "$status" == "planned" ]]; then
       local_state="planned"
+    elif [[ "$status" == "retired" ]]; then
+      local_state="retired"
     else
       if [[ -z "${RESOLVE_CACHE[$src]:-}" ]]; then
         RESOLVE_CACHE["$src"]="$(resolve_source "$src")"
@@ -314,6 +344,7 @@ for tpl in "${TEMPLATES[@]}"; do
 
     case "$local_state" in
       planned)      CTRL_PLANNED=$((CTRL_PLANNED+1)) ;;
+      retired)      CTRL_RETIRED=$((CTRL_RETIRED+1)) ;;
       resolved)     CTRL_RESOLVED=$((CTRL_RESOLVED+1)) ;;
       unresolved)   CTRL_UNRESOLVED=$((CTRL_UNRESOLVED+1)) ;;
       descriptor)   CTRL_DESCRIPTOR=$((CTRL_DESCRIPTOR+1)) ;;
@@ -376,13 +407,14 @@ if [[ ${#DANGLING_EDGES[@]} -gt 0 ]]; then
 fi
 
 # ── source backing (distinct sources) ───────────────────────────────────
-SRC_RESOLVED=0; SRC_UNRESOLVED=0; SRC_PLANNED=0; SRC_DESCRIPTOR=0; SRC_UNVERIFIABLE=0
-UNRESOLVED_LIST=(); PLANNED_LIST=(); DESCRIPTOR_LIST=(); UNVERIFIABLE_LIST=()
+SRC_RESOLVED=0; SRC_UNRESOLVED=0; SRC_PLANNED=0; SRC_RETIRED=0; SRC_DESCRIPTOR=0; SRC_UNVERIFIABLE=0
+UNRESOLVED_LIST=(); PLANNED_LIST=(); RETIRED_LIST=(); DESCRIPTOR_LIST=(); UNVERIFIABLE_LIST=()
 for src in "${!SOURCE_STATE[@]}"; do
   case "${SOURCE_STATE[$src]}" in
     resolved)     SRC_RESOLVED=$((SRC_RESOLVED+1)) ;;
     unresolved)   SRC_UNRESOLVED=$((SRC_UNRESOLVED+1));   UNRESOLVED_LIST+=("$src  <- ${SOURCE_OWNERS[$src]}") ;;
     planned)      SRC_PLANNED=$((SRC_PLANNED+1));         PLANNED_LIST+=("$src  <- ${SOURCE_OWNERS[$src]}") ;;
+    retired)      SRC_RETIRED=$((SRC_RETIRED+1));         RETIRED_LIST+=("$src  <- ${SOURCE_OWNERS[$src]}") ;;
     descriptor)   SRC_DESCRIPTOR=$((SRC_DESCRIPTOR+1));   DESCRIPTOR_LIST+=("$src  <- ${SOURCE_OWNERS[$src]}") ;;
     unverifiable) SRC_UNVERIFIABLE=$((SRC_UNVERIFIABLE+1)); UNVERIFIABLE_LIST+=("$src  <- ${SOURCE_OWNERS[$src]}") ;;
   esac
@@ -391,9 +423,11 @@ TOTAL_SOURCES=${#SOURCE_STATE[@]}
 
 # Denominator excludes substrates that are not checked out (nothing can be
 # resolved about them here) — the partial-source failure mode, reported, not
-# hidden. Descriptors stay IN the denominator: they are declared as sources and
-# a filesystem check genuinely cannot back them.
-BACKABLE=$(( TOTAL_SOURCES - SRC_UNVERIFIABLE ))
+# hidden. Retired sources are excluded for the same reason: they are declared
+# gone, so there is nothing left to resolve. Descriptors stay IN the
+# denominator: they are declared as sources and a filesystem check genuinely
+# cannot back them.
+BACKABLE=$(( TOTAL_SOURCES - SRC_UNVERIFIABLE - SRC_RETIRED ))
 if [[ $BACKABLE -gt 0 ]]; then
   BACKED_PCT=$(awk "BEGIN { printf \"%.1f\", ($SRC_RESOLVED / $BACKABLE) * 100 }")
 else
@@ -405,12 +439,13 @@ printf "  distinct sources declared : %d  (across %d controls)\n" "$TOTAL_SOURCE
 printf "  resolved (source-backed)  : %d\n" "$SRC_RESOLVED"
 printf "  unresolved (declared present, path absent) : %d\n" "$SRC_UNRESOLVED"
 printf "  planned (declared not yet built)           : %d\n" "$SRC_PLANNED"
+printf "  retired (source belonged to a retired runtime) : %d\n" "$SRC_RETIRED"
 printf "  descriptor (not a filesystem path)         : %d\n" "$SRC_DESCRIPTOR"
 printf "  unverifiable (substrate not checked out)   : %d\n" "$SRC_UNVERIFIABLE"
 printf "  backing = %d/%d = %s%% of resolvable sources\n" \
   "$SRC_RESOLVED" "$BACKABLE" "$BACKED_PCT"
-printf "  per-control: %d resolved, %d unresolved, %d planned, %d descriptor, %d unverifiable\n" \
-  "$CTRL_RESOLVED" "$CTRL_UNRESOLVED" "$CTRL_PLANNED" "$CTRL_DESCRIPTOR" "$CTRL_UNVERIFIABLE"
+printf "  per-control: %d resolved, %d unresolved, %d planned, %d retired, %d descriptor, %d unverifiable\n" \
+  "$CTRL_RESOLVED" "$CTRL_UNRESOLVED" "$CTRL_PLANNED" "$CTRL_RETIRED" "$CTRL_DESCRIPTOR" "$CTRL_UNVERIFIABLE"
 
 emit_list() {
   local title="$1"; shift
@@ -420,6 +455,7 @@ emit_list() {
 }
 emit_list "UNRESOLVED — declared present but the path does not exist" "${UNRESOLVED_LIST[@]+"${UNRESOLVED_LIST[@]}"}"
 emit_list "Planned (source not yet resolvable)"                       "${PLANNED_LIST[@]+"${PLANNED_LIST[@]}"}"
+emit_list "Retired (source belonged to a retired runtime)"            "${RETIRED_LIST[@]+"${RETIRED_LIST[@]}"}"
 emit_list "Descriptor (no filesystem artefact to check)"              "${DESCRIPTOR_LIST[@]+"${DESCRIPTOR_LIST[@]}"}"
 emit_list "Unverifiable (substrate checkout absent)"                  "${UNVERIFIABLE_LIST[@]+"${UNVERIFIABLE_LIST[@]}"}"
 
@@ -453,9 +489,9 @@ if [[ "$JSON_OUT" == true ]]; then
       '{guides:$g,sensors:$s,paired_controls:$pc,distinct_edges:$e,duplicate_edges:$dup,dangling_edges:$dang,coverage_pct:($cov|tonumber)}')" \
     --argjson backing "$(jq -nc \
       --argjson t "$TOTAL_SOURCES" --argjson r "$SRC_RESOLVED" --argjson u "$SRC_UNRESOLVED" \
-      --argjson p "$SRC_PLANNED" --argjson d "$SRC_DESCRIPTOR" --argjson v "$SRC_UNVERIFIABLE" \
+      --argjson p "$SRC_PLANNED" --argjson x "$SRC_RETIRED" --argjson d "$SRC_DESCRIPTOR" --argjson v "$SRC_UNVERIFIABLE" \
       --arg pct "$BACKED_PCT" \
-      '{distinct_sources:$t,resolved:$r,unresolved:$u,planned:$p,descriptor:$d,unverifiable:$v,backed_pct:($pct|tonumber)}')" \
+      '{distinct_sources:$t,resolved:$r,unresolved:$u,planned:$p,retired:$x,descriptor:$d,unverifiable:$v,backed_pct:($pct|tonumber)}')" \
     --argjson ok "$([[ $FAIL -eq 0 ]] && echo true || echo false)" \
     '{ok:$ok,templates:$rows,totals:$totals,source_backing:$backing}' \
     > "${HARNESS_AUDIT_JSON:-/dev/stdout}"

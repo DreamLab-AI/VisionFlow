@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # ADR-2020: check-pele-pin.cjs passes on agreement, fails on drift, and --strict fails on a missing sibling.
+# Agentbox (retired December 2026) is no longer a surface; dreamlab-stratum's vendored copy is.
 set -uo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 chk="$root/scripts/check-pele-pin.cjs"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 fails=0
 expect() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1 (exit $2, want $3)"; fails=$((fails+1)); fi; }
-d="$tmp/project/agentbox/skills/diagrams-as-code/scripts/vendor/pele"; mkdir -p "$d"
+d="$tmp/dreamlab-stratum/clients/diagrams/vendor/pele"; mkdir -p "$d"
 cp "$root/scripts/vendor/pele/VERSION" "$root/scripts/vendor/pele/pele.js" "$d/"
 node "$chk" --workspace "$tmp" >/dev/null 2>&1; expect "agreeing sibling passes (others skipped)" $? 0
 node "$chk" --workspace "$tmp" --strict >/dev/null 2>&1; expect "--strict fails on absent siblings" $? 1
@@ -32,16 +33,20 @@ esm_sums_sha256 $(sha "$q/static/pele/1.2.3/SHA256SUMS")
 EOT
   cp "$ref/VERSION" "$q/static/pele/1.2.3/VERSION"
   echo 'const PELE_VERSION = "1.2.3";' > "$q/components/scripts/mermaid.inline.ts"
-  mkdir -p "$w/project/agentbox/lib" "$w/dreamlab-ai-website"
-  printf 'version = "1.2.3";\nhash = "sha512-AAAA";\nfileSha256 = "%s";\n' "$(sha "$ref/pele.js")" > "$w/project/agentbox/lib/pele.nix"
+  mkdir -p "$w/dreamlab-stratum/clients/diagrams/vendor/pele" "$w/dreamlab-ai-website"
+  cp "$ref/VERSION" "$ref/pele.js" "$w/dreamlab-stratum/clients/diagrams/vendor/pele/"
   echo '{"dependencies":{"pele":"1.2.3"}}' > "$w/dreamlab-ai-website/package.json"
   echo '{"packages":{"node_modules/pele":{"version":"1.2.3","integrity":"sha512-AAAA"}}}' > "$w/dreamlab-ai-website/package-lock.json"
 }
 run() { node "$chk" --workspace "$w" --reference "$ref/VERSION" >"$tmp/out" 2>&1; echo $?; }
 n=0
 fixture;                                                                   expect "synthetic fixture agrees" "$(run)" 0
-fixture; sed -i 's/fileSha256 = "[0-9a-f]*"/fileSha256 = "'$(printf 0%.0s {1..64})'"/' "$w/project/agentbox/lib/pele.nix"; expect "pele.nix fileSha256 drift fails" "$(run)" 1
-fixture; sed -i 's/version = "1.2.3"/version = "1.2.4"/' "$w/project/agentbox/lib/pele.nix"; expect "pele.nix version drift fails" "$(run)" 1
+# Agentbox is retired: its surfaces are no longer read, so a stale copy there
+# must not fail (or count towards) the check.
+fixture; mkdir -p "$w/project/agentbox/lib"; printf 'version = "0.0.1";\n' > "$w/project/agentbox/lib/pele.nix"; expect "a stale retired Agentbox pele.nix is ignored" "$(run)" 0
+grep -q "agentbox" "$tmp/out"; expect "no Agentbox surface is listed" $? 1
+fixture; sed -i 's/^sha256 .*/sha256   '$(printf 0%.0s {1..64})'/' "$w/dreamlab-stratum/clients/diagrams/vendor/pele/VERSION"; expect "dreamlab-stratum sha256 drift fails" "$(run)" 1
+fixture; echo "// tampered" >> "$w/dreamlab-stratum/clients/diagrams/vendor/pele/pele.js"; expect "dreamlab-stratum vendored pele.js tamper fails" "$(run)" 1
 fixture; sed -i 's/AAAA/BBBB/' "$w/dreamlab-ai-website/package-lock.json"; expect "lockfile integrity drift fails" "$(run)" 1
 fixture; echo tampered > "$q/static/pele/1.2.3/chunks/a.js";               expect "tampered Quartz chunk fails" "$(run)" 1
 fixture; rm "$q/static/pele/1.2.3/SHA256SUMS";                             expect "missing SHA256SUMS fails without a stack trace" "$(run)" 1

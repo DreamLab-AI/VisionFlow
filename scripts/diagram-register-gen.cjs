@@ -30,6 +30,7 @@ const { execFileSync } = require('node:child_process');
 const TITLES = { visionclaw: 'VisionClaw' };
 const KINDS = ['Tension', 'Debt', 'Drift', 'Open', 'Invariant'];
 const MARKER = /^\*\*(Tension|Debt|Drift|Open|Invariant)(?: \(([^)]*(?:\([^)]*\)[^)]*)*)\))?:\*\*\s*(.*)$/;
+const BANNER = /^> \*\*Superseded\*\* by ([A-Z]{2,4}-\d{2,3}\.\d+) at /;
 const TOPIC = /\/\d\d-[^/]*\.md$/;
 
 function usage(msg) {
@@ -81,19 +82,28 @@ function generate({ root, area, rev }) {
   const { files, read } = source(root, area, rev);
   const out = Object.fromEntries(KINDS.map((k) => [k, []]));
   let parallel = 0;
+  let frozen = 0;
   for (const f of files) {
     const txt = read(f);
     const id = (txt.match(/^id:\s*(\S+)/m) || [])[1];
+    // The successor named by the banner of the panel being read, or null. A marker
+    // in a frozen panel was true at that panel's stamp; say so beside it, because
+    // the register is read as a list of what holds now.
+    let successor = null;
     txt.split('\n').forEach((line, i) => {
+      if (line.startsWith('## ')) successor = null;
+      const b = line.match(BANNER);
+      if (b) successor = b[1];
       const m = line.match(MARKER);
       if (!m) return;
+      if (successor) frozen++;
       const [, kind, qualifier, rest] = m;
       if (qualifier && /\bparallel\b/.test(qualifier)) parallel++;
-      out[kind].push(`- ${id}:${i + 1} ${qualifier ? `(${qualifier}) ` : ''}${rest}`);
+      out[kind].push(`- ${id}:${i + 1} ${successor ? `[frozen panel, see ${successor}] ` : ''}${qualifier ? `(${qualifier}) ` : ''}${rest}`);
     });
   }
   const totals = KINDS.map((k) => `${k} ${out[k].length}`).join(', ');
-  let s = `# ${TITLES[area]} register\n\nGenerated from the register markers in docs/diagrams/${area}/*.md.\n\nTotals: ${totals}; ${parallel} tagged parallel.\n`;
+  let s = `# ${TITLES[area]} register\n\nGenerated from the register markers in docs/diagrams/${area}/*.md.\n\nTotals: ${totals}; ${parallel} tagged parallel${frozen ? `; ${frozen} in frozen panels` : ''}.\n`;
   for (const k of KINDS) s += `\n## ${k}\n\n${out[k].join('\n')}\n`;
   return s;
 }

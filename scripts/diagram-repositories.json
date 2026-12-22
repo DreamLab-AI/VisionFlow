@@ -1,0 +1,30 @@
+{
+  "_doc": "Where each repository the diagram topics cite is published, by the repository key scripts/diagram-index-gen.cjs uses (REPO_PREFIXES). Read only by scripts/diagram-fetch-stamped.cjs, the scheduled citation job, which fetches each one anonymously over HTTPS at the commits the topics stamp. 'token' names an environment variable that, when set, is sent as a read credential for that repository alone (the optional ESTATE_READ_TOKEN secret already used by estate-health.yml, scoped to jjohare/visionGraph). A repository that cannot be fetched, or lacks a stamped commit, is reported NOT VERIFIED; nothing here asserts that a repository is public. VisionFlow is not listed: the job reads it from its own checkout.",
+  "repositories": {
+    "agentbox": { "github": "DreamLab-AI/agentbox" },
+    "codescape": { "github": "DreamLab-AI/codescape" },
+    "diagram-ir": { "github": "DreamLab-AI/diagram-ir" },
+    "dream-engine": { "github": "DreamLab-AI/dream-engine" },
+    "dream-machine": { "github": "DreamLab-AI/dream-machine" },
+    "dreamlab-ai-website": { "github": "DreamLab-AI/dreamlab-ai-website" },
+    "knowledgegraph": { "github": "DreamLab-AI/knowledgeGraph" },
+    "loom": { "github": "DreamLab-AI/loom" },
+    "nostr-rust-forum": { "github": "DreamLab-AI/nostr-rust-forum" },
+    "ontomark": { "github": "DreamLab-AI/ontomark" },
+    "ontomark-obsidian": { "github": "DreamLab-AI/ontomark-obsidian" },
+    "prose-sanitiser": { "github": "DreamLab-AI/prose-sanitiser" },
+    "sealmap": { "github": "DreamLab-AI/sealmap" },
+    "sidestr-rs": { "github": "DreamLab-AI/sidestr-rs" },
+    "solid-pod-rs": { "github": "DreamLab-AI/solid-pod-rs" },
+    "stratum": { "github": "DreamLab-AI/stratum" },
+    "thg-world-record-attempt": { "github": "DreamLab-AI/THG-world-record-attempt" },
+    "unmute": { "github": "kyutai-labs/unmute" },
+    "visionclaw": { "github": "DreamLab-AI/VisionClaw" },
+    "visioncraft": { "github": "DreamLab-AI/visioncraft" },
+    "visiongraph": { "github": "jjohare/visionGraph", "token": "ESTATE_READ_TOKEN" },
+    "visiontouch-rs": { "github": "DreamLab-AI/visiontouch-rs" },
+    "vitrine-object-sidecar": { "github": "DreamLab-AI/vitrine-object-sidecar" },
+    "vowl-wasm": { "github": "DreamLab-AI/vowl-wasm" },
+    "wasmvowl": { "github": "DreamLab-AI/WasmVOWL" }
+  }
+}
