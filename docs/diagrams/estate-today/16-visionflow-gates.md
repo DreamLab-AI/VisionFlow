@@ -30,7 +30,7 @@ sources:
   - scripts/generate-release-manifest.sh
   - scripts/mesh-smoke-preflight.sh
   - docs/architecture/compatibility-matrix.md
-verified_commit: {visionflow: 2b912db}
+verified_commit: {visionflow: 37c338a}
 ---
 
 These panels replace older ones in which several gates checked out Agentbox. None does now.

@@ -59,7 +59,7 @@ sources:
   - ../dreamlab-ai-website/forum-config/deploy/search-worker.wrangler.toml
   - ../dreamlab-ai-website/.github/workflows/workers-deploy.yml
   - ../dreamlab-ai-website/.github/workflows/deploy.yml
-verified_commit: {stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9, visionflow: b192b4d170df1405b4a8b96c80dc0786ef125f0c}
+verified_commit: {stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
 ---
 ## ES-16.1 Substrate map — the repositories the estate topology draws today
 ```mermaid
@@ -252,7 +252,7 @@ flowchart TB
 
 ## ES-16.7 The forum on Cloudflare Workers — kit workers, DreamLab overrides and who deploys them
 
-> **Superseded** by ET-15.1 at 275c02b (frozen at b192b4d170df).
+> **Superseded** by ET-15.1 at 275c02b (frozen at 3eb8575c485e).
 
 ```mermaid
 flowchart LR

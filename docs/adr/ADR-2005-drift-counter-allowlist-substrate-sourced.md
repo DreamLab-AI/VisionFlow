@@ -151,4 +151,4 @@ Governed paths changed: `scripts/drift-counter/allowlist.json`,
 
 ## Correction note — 2026-12-21
 
-The decision above says CI fetches its truth sources by checking out Agentbox beside the canon. Agentbox is private and retired, and no workflow checks it out any more (`244224c`). The Agentbox figures are frozen in `scripts/drift-counter/allowlist.json` (`source_pin.frozen_truth`) at their pin, and CI compares canon with those. Do not restore the checkout.
+The decision above says CI fetches its truth sources by checking out Agentbox beside the canon. Agentbox is private and retired, and no workflow checks it out any more (`37c338a`). The Agentbox figures are frozen in `scripts/drift-counter/allowlist.json` (`source_pin.frozen_truth`) at their pin, and CI compares canon with those. Do not restore the checkout.

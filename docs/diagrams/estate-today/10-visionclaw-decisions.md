@@ -20,7 +20,7 @@ sources:
   - ../project/src/adapters/sqlite_enrichment_repository.rs
   - ../project/src/services/role_store.rs
   - ../project/src/handlers/ontology_derived_handler.rs
-verified_commit: {visionflow: 2b912db, visionclaw: 57e2960d6}
+verified_commit: {visionflow: 37c338a, visionclaw: 57e2960d6}
 ---
 
 These panels replace the older VisionClaw decision and elevation panels. They describe the review branch, which is not merged. The states themselves are in [the life of a decision](02-the-life-of-a-decision.md).

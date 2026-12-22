@@ -86,7 +86,7 @@ classDiagram
 ```
 
 ## ES-05.6 Mutation-owner acknowledgement and replay refusal
-> **Superseded** by ES-23.9 at b192b4d (frozen at 59b1aca).
+> **Superseded** by ES-23.9 at 3eb8575 (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     participant Bridge as broker-bridge.js:435 decide route
@@ -111,7 +111,7 @@ sequenceDiagram
 ```
 
 ## ES-05.7 Governed ontology elevation — dry-run gate, then federated over Nostr
-> **Superseded** by ES-23.9 at b192b4d (frozen at 59b1aca).
+> **Superseded** by ES-23.9 at 3eb8575 (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -180,7 +180,7 @@ stateDiagram-v2
 ```
 
 ## ES-05.9 Mandate and receipt — the durable authority artefacts
-> **Superseded** by ES-23.9 at b192b4d (frozen at 59b1aca).
+> **Superseded** by ES-23.9 at 3eb8575 (frozen at 59b1aca).
 ```mermaid
 sequenceDiagram
     autonumber
@@ -237,7 +237,7 @@ flowchart TB
 ```
 
 ## ES-05.11 Journal coverage is route-specific
-> **Superseded** by ES-23.9 at b192b4d (frozen at 59b1aca).
+> **Superseded** by ES-23.9 at 3eb8575 (frozen at 59b1aca).
 
 ```mermaid
 flowchart LR
@@ -254,7 +254,7 @@ flowchart LR
 Grounded in Agentbox `management-api/lib/action-plane.js`, `routes/tasks.js` and, since ADR-2071 Phase 1, `routes/exec-record.js`; broader governance routes retain their individual contracts. A working task-spawn journal does not establish complete mediation of shell commands or nightly egress. See [audit](../../estate-review/2026-09-07-agentbox-audit.md).
 
 ## ES-05.12 The augmentation conditions — one canon decision landing in four repositories
-> **Superseded** by ES-23.6 at b192b4d (frozen at 59b1aca).
+> **Superseded** by ES-23.6 at 3eb8575 (frozen at 59b1aca).
 ```mermaid
 flowchart TB
     CANON["THE SOURCE — VisionFlow canon adopts the six augmentation<br/>conditions as the audit lens for every surface where a human<br/>decides on an agent's behalf<br/>docs/adr/ADR-2010-augmentation-conditions-are-the-canon-audit-lens.md:26"]
@@ -328,7 +328,7 @@ sequenceDiagram
 ```
 
 ## ES-05.14 Where each record of the loop stands on 2 October, and the correlation fix that let a UI decision land
-> **Superseded** by ES-23.6 at b192b4d (frozen at 4a73a7a).
+> **Superseded** by ES-23.6 at 3eb8575 (frozen at 4a73a7a).
 
 **What it shows.** The governance loop's records by activation state at the stamped revisions, and the
 forum relay defect that sat between the human's decision and every downstream receipt: until `a5b809e`
@@ -406,7 +406,7 @@ flowchart TB
 **Drift (resolved 2026-10-03, Q15):** the relay allowlist used to call `b4165401…` the visionclaw-server governance publisher; it now records it as the operator's NIP-07 signer for 31403 decisions, with visionclaw-server signing 31402 as the house key (`../project/agentbox/agentbox.toml:160`). Resolved in the manifest's wording only; the verifier set is unchanged.
 
 ## ES-05.16 The dream engine's two human gates after the extraction
-> **Superseded** by ES-23.9 at b192b4d (frozen at 59b1aca).
+> **Superseded** by ES-23.9 at 3eb8575 (frozen at 59b1aca).
 
 ```mermaid
 flowchart TB

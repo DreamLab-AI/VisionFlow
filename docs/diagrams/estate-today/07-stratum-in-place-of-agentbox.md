@@ -21,7 +21,7 @@ sources:
   - ../stratum/crates/stratum-controller/src/api/installations/sidecar.rs
   - ../stratum/docs/guides/team-memory.md
   - ../stratum/docs/design/agentbox-retirement.md
-verified_commit: {visionflow: 2b912db, stratum: e4a13e0}
+verified_commit: {visionflow: 37c338a, stratum: e4a13e0}
 ---
 
 Agentbox was one container that held the agents, their credentials, the tools and the data. Stratum divides that authority: no single process holds the keys, the network and the agent's shell together. Stratum is pre-release software (0.1.0-alpha.30). Its repository says what has been run on a host and what has not. Which Agentbox part went where, and which has no successor, is in [Agentbox to Stratum](../agentbox-to-stratum.md).

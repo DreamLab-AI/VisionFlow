@@ -16,7 +16,7 @@ sources:
   - ../ontomark/crates/ontomark-cli/src/main.rs
   - ../project/crates/vault/src/main.rs
   - ../project/crates/vault/src/build/mod.rs
-verified_commit: {visionflow: 2b912db, ontomark: f91dcad, visionclaw: 57e2960d6, loom: d2312dc}
+verified_commit: {visionflow: 37c338a, ontomark: f91dcad, visionclaw: 57e2960d6, loom: d2312dc}
 ---
 
 These panels replace the older ontomark panels that showed a text redactor. They describe ontomark's review branch, not the released v0.16.0, which still masks private names in prose. That branch's history is still being prepared for publication, so the stamp above is the last published commit and the tables were checked against the branch by file and symbol. The publishing pipeline around it is in [publishing the corpus](05-publishing-the-corpus.md).

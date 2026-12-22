@@ -20,7 +20,7 @@ sources:
   - ../project/client/src/services/passkeyService.ts
   - ../project/src/services/headset_signer.rs
   - ../project/src/utils/nip98.rs
-verified_commit: {visionflow: 2b912db, visionclaw: 57e2960d6, nostr-rust-forum: 6ca6ce7b, stratum: e4a13e0, solid-pod-rs: 9c5391a}
+verified_commit: {visionflow: 37c338a, visionclaw: 57e2960d6, nostr-rust-forum: 6ca6ce7b, stratum: e4a13e0, solid-pod-rs: 9c5391a}
 ---
 
 A person holds one Nostr key, and each service recognises it by checking a signature. This is one key with a sign-in at each origin. It is not single sign-on: no service passes a session to another.

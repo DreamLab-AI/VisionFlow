@@ -38,7 +38,7 @@ sources:
   - scripts/lib/diagram-convention.cjs
   - scripts/lib/diagram-repo-roots.cjs
   - tests/gates/diagram-register.test.cjs
-verified_commit: b192b4d170df1405b4a8b96c80dc0786ef125f0c
+verified_commit: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab
 ---
 
 ## VF-06.1 Two diagram pipelines, one repository — what each owns
@@ -379,7 +379,7 @@ sequenceDiagram
 
 ## VF-06.12 diagram-index.yml — six steps, and what a hosted runner cannot see
 
-> **Superseded** by ET-16.6 at 2b912db (frozen at b192b4d170df).
+> **Superseded** by ET-16.6 at 37c338a (frozen at 3eb8575c485e).
 
 ```mermaid
 sequenceDiagram
@@ -555,7 +555,7 @@ flowchart TB
 - VF-06.12's `writeIndexes` participant now cites the function itself (`scripts/diagram-index-gen.cjs:799` at this stamp), not a comment inside it.
 - VF-06.12's hosted-runner invariant had cited the `setup-node` line. It now cites the comment block that states the decision (`.github/workflows/diagram-index.yml:40-53`).
 
-## VF-06.16 Pipeline B at b192b4d — the repair convention, the VisionClaw register generator, the repository locator and the partial-record refusal
+## VF-06.16 Pipeline B at 3eb8575 — the repair convention, the VisionClaw register generator, the repository locator and the partial-record refusal
 ```mermaid
 flowchart TB
     MAIN["diagram-index-gen.cjs main IIFE<br/>diagram-index-gen.cjs:1039"]
@@ -576,5 +576,5 @@ flowchart TB
     CHK -.- D2
 ```
 
-- **What it shows:** what pipeline B gained by b192b4d, superseding the frozen VF-06.1 overview: the repair-convention pass inside the index generator, the repository locator and partial-record refusal that let the generator run in the /projects workspace, and a committed generator for the VisionClaw register, which before PR #43 had no generator in the repository (`tests/gates/diagram-register.test.cjs:4-5`).
+- **What it shows:** what pipeline B gained by 3eb8575, superseding the frozen VF-06.1 overview: the repair-convention pass inside the index generator, the repository locator and partial-record refusal that let the generator run in the /projects workspace, and a committed generator for the VisionClaw register, which before PR #43 had no generator in the repository (`tests/gates/diagram-register.test.cjs:4-5`).
 - **Why it is this way:** PR #43 (72b18a2) committed the register generator; the convention arrived with ecbfedb; the locator and the partial-record rule arrived after e2ba627, so that a degraded local run reads as degraded rather than as a corpus defect (`scripts/diagram-index-gen.cjs:1085-1088`). The rest of VF-06.1 (pipeline A, the unwired scripts, the Pele invariants) holds at this stamp.

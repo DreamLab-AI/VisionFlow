@@ -22,7 +22,7 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/decision_gate.rs
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/decision_records.rs
   - ../nostr-rust-forum/crates/nostr-bbs-core/src/kanban.rs
-verified_commit: {visionflow: 2b912db, nostr-rust-forum: 6ca6ce7b}
+verified_commit: {visionflow: 37c338a, nostr-rust-forum: 6ca6ce7b}
 ---
 
 These panels replace older relay panels. The governance checks themselves are in [the forum's governance ingress](03-forum-governance-ingress.md). They describe the forum's default branch, which is not deployed.

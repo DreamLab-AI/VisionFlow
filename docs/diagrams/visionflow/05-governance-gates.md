@@ -49,7 +49,7 @@ verified_commit: e2ba627abfae72facd0bfb343a8ff80c567e9e81
 
 ## VF-05.1 Gate route table — trigger, script, verdict, blocking
 
-> **Superseded** by ET-16.4 at 2b912db (frozen at e2ba627abfae).
+> **Superseded** by ET-16.4 at 37c338a (frozen at e2ba627abfae).
 
 ```mermaid
 flowchart TB
@@ -103,7 +103,7 @@ flowchart TB
 
 ## VF-05.2 drift-counter — axis truth query and the sibling source pin
 
-> **Superseded** by ET-16.2 at 2b912db (frozen at e2ba627abfae).
+> **Superseded** by ET-16.2 at 37c338a (frozen at e2ba627abfae).
 
 ```mermaid
 sequenceDiagram
@@ -146,7 +146,7 @@ sequenceDiagram
 
 ## VF-05.3 What an allowlist entry actually does — policing, not suppressing
 
-> **Superseded** by ET-16.2 at 2b912db (frozen at e2ba627abfae).
+> **Superseded** by ET-16.2 at 37c338a (frozen at e2ba627abfae).
 
 ```mermaid
 flowchart TB
@@ -189,7 +189,7 @@ flowchart TB
 
 ## VF-05.4 drift-counter verdict — per-axis states and the fail-open rule
 
-> **Superseded** by ET-16.2 at 2b912db (frozen at e2ba627abfae).
+> **Superseded** by ET-16.2 at 37c338a (frozen at e2ba627abfae).
 
 ```mermaid
 stateDiagram-v2
@@ -294,7 +294,7 @@ sequenceDiagram
 
 ## VF-05.6 check-fixture-drift.sh — checksum comparison and its stale default
 
-> **Superseded** by ET-16.5 at 2b912db (frozen at e2ba627abfae).
+> **Superseded** by ET-16.5 at 37c338a (frozen at e2ba627abfae).
 
 ```mermaid
 flowchart TB
@@ -335,7 +335,7 @@ flowchart TB
 
 ## VF-05.7 harness-fitness-gates.yml — four independent jobs, four verdicts
 
-> **Superseded** by ET-16.4 at 2b912db (frozen at e2ba627abfae).
+> **Superseded** by ET-16.4 at 37c338a (frozen at e2ba627abfae).
 
 ```mermaid
 flowchart LR
@@ -378,7 +378,7 @@ flowchart LR
 
 ## VF-05.8 harness-audit.sh — the three defects the counting rules close
 
-> **Superseded** by ET-16.4 at 2b912db (frozen at e2ba627abfae).
+> **Superseded** by ET-16.4 at 37c338a (frozen at e2ba627abfae).
 
 ```mermaid
 sequenceDiagram
@@ -459,7 +459,7 @@ flowchart TB
 
 ## VF-05.11 tests/gates — proving each gate can still fail
 
-> **Superseded** by ET-16.4 at 2b912db (frozen at e2ba627abfae).
+> **Superseded** by ET-16.4 at 37c338a (frozen at e2ba627abfae).
 
 ```mermaid
 flowchart TB
@@ -613,7 +613,7 @@ flowchart TB
 
 ## VF-05.14 Gate route table, continued — the diagram index gate and the ADR ledger gate
 
-> **Superseded** by ET-16.3 at 2b912db (frozen at e2ba627abfae).
+> **Superseded** by ET-16.3 at 37c338a (frozen at e2ba627abfae).
 
 ```mermaid
 flowchart TB

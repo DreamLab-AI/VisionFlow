@@ -17,7 +17,7 @@ sources:
   - ../nostr-rust-forum/docs/security/known-findings.md
   - ../nostr-rust-forum/contracts/governance/v1/README.md
   - ../nostr-rust-forum/docs/adr/ADR-2024-escalation-panels-are-bound-to-agents-by-the-operator.md
-verified_commit: {visionflow: 2b912db, nostr-rust-forum: 6ca6ce7b}
+verified_commit: {visionflow: 37c338a, nostr-rust-forum: 6ca6ce7b}
 ---
 
 These panels replace older forum panels on versions, the client's sign-in checks, and a continuous-integration job that needed the Agentbox repository.

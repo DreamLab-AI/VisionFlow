@@ -62,7 +62,7 @@ frozen: "2026-12-20. Estate topology was drawn around Agentbox's compose overlay
 verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, agentbox: 06c2f701130aa94edf24a20f9f86de2131a0bcf4, visionflow: 3ae784ed0b547b562e1f94d017996f8ad197f5cb}
 ---
 ## ES-01.1 Substrate map — the VisionClaw checkout's neighbourhood, not the whole estate
-> **Superseded** by ES-16.1 at b192b4d (frozen at 4900ec6).
+> **Superseded** by ES-16.1 at 3eb8575 (frozen at 4900ec6).
 
 ```mermaid
 flowchart TB
@@ -284,7 +284,7 @@ flowchart LR
 **Open:** Isaac Sim (ADR-2149) is `proposed`, `partial`, `staged`: the overlay exists but publishes no port and is gated by environment variables, not by the manifest (`../project/agentbox/docs/adr/ADR-2149-isaac-sim-sidecar.md:5-7,37`).
 
 ## ES-01.6 Repositories on disk — what is a checkout, what is a stub, what is external
-> **Superseded** by ES-16.9 at b192b4d (frozen at 4900ec6).
+> **Superseded** by ES-16.9 at 3eb8575 (frozen at 4900ec6).
 
 ```mermaid
 flowchart TB

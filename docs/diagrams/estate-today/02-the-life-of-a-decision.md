@@ -10,7 +10,7 @@ sources:
   - ../project/src/actors/case_application.rs
   - ../project/src/actors/elevation_actor.rs
   - ../project/src/services/acsp/client.rs
-verified_commit: {visionflow: 2b912db, visionclaw: 57e2960d6}
+verified_commit: {visionflow: 37c338a, visionclaw: 57e2960d6}
 ---
 
 The table drawn here is `TRANSITIONS` in VisionClaw's enrichment store. Every write of a case's state goes through it, and a move that is not in the table is refused. It is on the review branch `fix/golden-thread-2026-12-20`, not on VisionClaw's default branch, and has been exercised by tests only.

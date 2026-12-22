@@ -203,7 +203,7 @@ Current governed paths: `scripts/generate-release-manifest.sh`,
 
 ## Frontmatter note — 2026-12-21
 
-The estate's canonical checker (`scripts/adr-index-gen.js`) reads only inline lists, so the block-style `verified_paths` above was not read as a list and the record's staleness gate never ran. The same four paths are now written inline, and `verified_commit` is written in full (`4b8cb48` is `4b8cb48c430815e8e70f7d462b8d2df5bc1f5619`, the only match in this repository). None of the four paths has changed since that commit (`git log 4b8cb48..54d8ab3 -- <paths>` is empty), so the verification it records still stands. No status changed and the text above is unchanged.
+The estate's canonical checker (`scripts/adr-index-gen.js`) reads only inline lists, so the block-style `verified_paths` above was not read as a list and the record's staleness gate never ran. The same four paths are now written inline, and `verified_commit` is written in full (`4b8cb48` is `4b8cb48c430815e8e70f7d462b8d2df5bc1f5619`, the only match in this repository). None of the four paths has changed since that commit (`git log 4b8cb48..37c338a -- <paths>` is empty), so the verification it records still stands. No status changed and the text above is unchanged.
 
 ## Correction note — 2026-12-21
 

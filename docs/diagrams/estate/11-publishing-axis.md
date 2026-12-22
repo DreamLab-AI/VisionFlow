@@ -28,12 +28,12 @@ sources:
   - ../WasmVOWL/.github/workflows/ci.yml
   - ../ontomark/packages/graph/package.json
   - website/static/data/estate-health.json
-verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, knowledgegraph: e7120119a6538363b4516c14df4499dfc12097f4, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, visionflow: b192b4d170df1405b4a8b96c80dc0786ef125f0c, visiongraph: 29d6a86dcda466977aeeb3d4faefaeba5f387c0a, vowl-wasm: 0779174612a3942b15331356422f58bf8379912b, wasmvowl: 2bb54b3ee2dc3a7eda34b60d9f08fdb0fb535aab, ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55}
+verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, knowledgegraph: e7120119a6538363b4516c14df4499dfc12097f4, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, visiongraph: 29d6a86dcda466977aeeb3d4faefaeba5f387c0a, vowl-wasm: 0779174612a3942b15331356422f58bf8379912b, wasmvowl: 2bb54b3ee2dc3a7eda34b60d9f08fdb0fb535aab, ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55}
 ---
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 ## ES-11.1 The publishing axis — six cross-repo edges, each previously drawn from one side only
 
-> **Superseded** by ET-05.1 at f91dcad (frozen at b192b4d170df).
+> **Superseded** by ET-05.1 at f91dcad (frozen at 3eb8575c485e).
 
 ```mermaid
 flowchart TB
@@ -81,7 +81,7 @@ flowchart TB
 
 ## ES-11.2 Edge 11 - visionGraph publishes into another org's repo, now via a pinned ontomark release, a certificate re-check and Quartz notes
 
-> **Superseded** by ET-05.1 at f91dcad (frozen at b192b4d170df).
+> **Superseded** by ET-05.1 at f91dcad (frozen at 3eb8575c485e).
 
 ```mermaid
 sequenceDiagram
@@ -211,12 +211,12 @@ flowchart TB
     ROW["roster row for WasmVOWL, no ci_by_design since 5da3567 (PR #44)<br/>roster.json:15"]
     RULE["exempt only when the row declares ci_by_design, otherwise none or the real verdict<br/>estate-health.mjs:591-593"]
     CI["WasmVOWL CI on master: lint, type-check, test and build in modern/,<br/>plus root build-surface guards, ../WasmVOWL/.github/workflows/ci.yml:8-12, :22-45, :47-56"]
-    SNAP["the committed snapshot, generated 2026-12-20 (estate-health.json:3),<br/>reads WasmVOWL CI green at head 53b8446, estate-health.json:542 and :548,<br/>and counts no repository exempt, estate-health.json:14"]
+    SNAP["the committed snapshot, generated 2026-12-22 (estate-health.json:3),<br/>reads WasmVOWL CI green at head 53b8446, estate-health.json:538 and :544,<br/>and counts no repository exempt, estate-health.json:15"]
     ROW --> RULE --> CI
     RULE -.-> SNAP
     AREAS["VF-03.1 also called loom and ontomark-obsidian arealess:<br/>both have areas since 2026-11-23, see LM-01, OO-01 and ES-11.5"]
     ROW -.- AREAS
 ```
 
-- **What it shows:** successor to VF-03.1 and ES-90.3. WasmVOWL is no longer a frozen shell: it runs CI on master (wasmvowl 2bb54b3) and the roster has dropped its exemption, and the committed snapshot of 2026-12-20 reports its real verdict, green.
+- **What it shows:** successor to VF-03.1 and ES-90.3. WasmVOWL is no longer a frozen shell: it runs CI on master (wasmvowl 2bb54b3) and the roster has dropped its exemption, and the committed snapshot of 2026-12-22 reports its real verdict, green.
 - **Why it is this way:** WasmVOWL PR #2 added the workflow and PR #3 moved the demo onto NggExplorer through ontomark-graph 0.4.0 (ES-11.3); VisionFlow PR #44 then removed the exemption.

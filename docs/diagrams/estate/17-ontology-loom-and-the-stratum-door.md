@@ -35,7 +35,7 @@ sources:
   - ../loom/deploy/loom-generation-reload.service
   - ../project/docker-compose.unified.yml
   - ../project/loom/README.md
-verified_commit: {stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9, visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, visionflow: b192b4d170df1405b4a8b96c80dc0786ef125f0c}
+verified_commit: {stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9, visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
 ---
 ## ES-17.1 Topology — the Loom is reached through the Stratum gateway, not through an Agentbox gateway
 ```mermaid

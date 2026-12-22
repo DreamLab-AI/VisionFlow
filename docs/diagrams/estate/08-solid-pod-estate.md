@@ -57,7 +57,7 @@ sources:
   - ../stratum/crates/stratum-store/src/membership.rs
   - ../nostr-rust-forum/crates/nostr-bbs-pod-worker/src/lib.rs
   - ../nostr-rust-forum/crates/nostr-bbs-pod-worker/wrangler.toml
-verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, solid-pod-rs: abfe2a257976f80015d944931f31dd3cd3136942, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, visionflow: b192b4d170df1405b4a8b96c80dc0786ef125f0c, stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, solid-pod-rs: abfe2a257976f80015d944931f31dd3cd3136942, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---

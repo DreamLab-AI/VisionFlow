@@ -65,13 +65,13 @@ sources:
   - ../stratum/docs/crates/stratum-hub.md
   - ../stratum/docs/design/agentbox-retirement.md
   - docs/diagrams/agentbox-to-stratum.md
-verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, visionflow: b192b4d170df1405b4a8b96c80dc0786ef125f0c, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
 ## ES-10.1 Three named profiles — exact flag set per profile vs the fail-closed code default
 
-> **Superseded** by ET-11.2 at 57e2960 (frozen at b192b4d170df).
+> **Superseded** by ET-11.2 at 57e2960 (frozen at 3eb8575c485e).
 
 ```mermaid
 flowchart TB

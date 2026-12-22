@@ -26,7 +26,7 @@ sources:
   - ../project/src/services/acsp/key_file.rs
   - ../project/src/services/nostr_bridge.rs
   - ../project/src/uri/mod.rs
-verified_commit: {visionflow: 2b912db, visionclaw: 57e2960d6}
+verified_commit: {visionflow: 37c338a, visionclaw: 57e2960d6}
 ---
 
 These panels replace older ones that showed two sign-in paths, Editor as the default role, and Agentbox as the default agent host. They describe the review branch.

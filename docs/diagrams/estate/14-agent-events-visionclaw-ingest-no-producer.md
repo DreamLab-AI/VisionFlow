@@ -41,7 +41,7 @@ sources:
   - ../project/src/actors/agent_monitor_actor.rs
   - ../project/src/services/briefing_service.rs
   - docs/diagrams/agentbox-to-stratum.md
-verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, visionflow: b192b4d170df1405b4a8b96c80dc0786ef125f0c}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
 ---
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 ## ES-14.1 Ingest with no producer — /wss/agent-events auth, envelope validation and hub publish
@@ -318,7 +318,7 @@ sequenceDiagram
 
 ## ES-14.7 LEGACY — bots_client :9500 state-snapshot poll (JSON-RPC over raw TCP)
 
-> **Superseded** by ET-11.3 at 57e2960 (frozen at b192b4d170df).
+> **Superseded** by ET-11.3 at 57e2960 (frozen at 3eb8575c485e).
 
 ```mermaid
 sequenceDiagram
@@ -368,7 +368,7 @@ sequenceDiagram
 
 ## ES-14.8 LEGACY — multi-MCP agent discovery, concurrent fan-out poll, run only while a /multi-mcp/ws socket is attached
 
-> **Superseded** by ET-11.3 at 57e2960 (frozen at b192b4d170df).
+> **Superseded** by ET-11.3 at 57e2960 (frozen at 3eb8575c485e).
 
 ```mermaid
 sequenceDiagram
@@ -410,7 +410,7 @@ sequenceDiagram
 
 ## ES-14.9 VisionClaw still calls a management API that Stratum does not offer
 
-> **Superseded** by ET-11.3 at 57e2960 (frozen at b192b4d170df).
+> **Superseded** by ET-11.3 at 57e2960 (frozen at 3eb8575c485e).
 
 ```mermaid
 sequenceDiagram

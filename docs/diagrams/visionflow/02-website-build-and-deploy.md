@@ -196,7 +196,7 @@ erDiagram
 
 ## VF-02.6 deploy.yml — the publication gate graph
 
-> **Superseded** by ET-16.1 at 2b912db (frozen at e2ba627abfae).
+> **Superseded** by ET-16.1 at 37c338a (frozen at e2ba627abfae).
 
 ```mermaid
 flowchart TB
@@ -232,7 +232,7 @@ flowchart TB
 
 ## VF-02.7 Why every gate still greps a sentinel - and what the exit code now adds
 
-> **Superseded** by ET-16.1 at 2b912db (frozen at e2ba627abfae).
+> **Superseded** by ET-16.1 at 37c338a (frozen at e2ba627abfae).
 
 ```mermaid
 sequenceDiagram
@@ -263,7 +263,7 @@ sequenceDiagram
 
 ## VF-02.8 The drift counter's two modes — reported vs enforced
 
-> **Superseded** by ET-16.1 at 2b912db (frozen at e2ba627abfae).
+> **Superseded** by ET-16.1 at 37c338a (frozen at e2ba627abfae).
 
 ```mermaid
 stateDiagram-v2
@@ -296,7 +296,7 @@ stateDiagram-v2
 
 ## VF-02.9 The local verify chain — npm scripts and what each one proves
 
-> **Superseded** by ET-16.1 at 2b912db (frozen at e2ba627abfae).
+> **Superseded** by ET-16.1 at 37c338a (frozen at e2ba627abfae).
 
 ```mermaid
 flowchart LR

@@ -20,7 +20,7 @@ sources:
   - ../stratum/crates/stratum-federation/src/client.rs
   - docs/adr/ADR-2012-sidestr-settlement-is-ecosystem-canon.md
   - docs/diagrams/agentbox-to-stratum.md
-verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, stratum: 1cef32058feffe5a6c69add38b68809b861247d9, visionflow: b192b4d170df1405b4a8b96c80dc0786ef125f0c}
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, stratum: 1cef32058feffe5a6c69add38b68809b861247d9, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
 ---
 ## ES-15.1 VisionClaw urn:visionclaw grammar at a33927b — 7 kinds plus DID, no agent kind
 ```mermaid

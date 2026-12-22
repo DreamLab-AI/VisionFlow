@@ -64,7 +64,7 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/crypto.rs
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs
   - ../nostr-rust-forum/crates/nostr-bbs-pod-worker/src/auth.rs
-verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, visionflow: b192b4d170df1405b4a8b96c80dc0786ef125f0c}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
@@ -357,7 +357,7 @@ flowchart TB
 
 ## ES-04.8 verification mesh now — who signs, who verifies whom (VisionClaw, Stratum, forum)
 
-> **Superseded** by ET-11.3 at 57e2960 (frozen at b192b4d170df).
+> **Superseded** by ET-11.3 at 57e2960 (frozen at 3eb8575c485e).
 
 ```mermaid
 flowchart TB
@@ -499,7 +499,7 @@ sequenceDiagram
 
 ## ES-04.11 Key custody now — where every signing key lives
 
-> **Superseded** by ET-11.5 at 57e2960 (frozen at b192b4d170df).
+> **Superseded** by ET-11.5 at 57e2960 (frozen at 3eb8575c485e).
 
 ```mermaid
 flowchart TB

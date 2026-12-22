@@ -122,7 +122,7 @@ flowchart TB
 
 ## VF-04.4 Each evaluator's pass and fail contract — the sentinel is the verdict
 
-> **Superseded** by ET-16.1 at 2b912db (frozen at e2ba627abfae).
+> **Superseded** by ET-16.1 at 37c338a (frozen at e2ba627abfae).
 
 ```mermaid
 flowchart LR
@@ -296,7 +296,7 @@ stateDiagram-v2
 
 ## VF-04.10 Where the dream evaluators and the publication gates meet
 
-> **Superseded** by ET-16.1 at 2b912db (frozen at e2ba627abfae).
+> **Superseded** by ET-16.1 at 37c338a (frozen at e2ba627abfae).
 
 ```mermaid
 flowchart LR

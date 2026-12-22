@@ -33,7 +33,7 @@ sources:
   - docs/architecture/compatibility-matrix.md
   - docs/architecture/repository-map.md
   - .gitignore
-verified_commit: b192b4d170df1405b4a8b96c80dc0786ef125f0c
+verified_commit: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab
 ---
 
 ## VF-07.1 Artefact map — what produces each output and where it lands

@@ -39,12 +39,12 @@ sources:
   - ../nostr-rust-forum/docs/adr/ADR-2011-operator-task-properties-set-the-escalation-boundary.md
   - ../stratum/docs/design/knowledge-and-history.md
   - ../stratum/docs/design/PRD.md
-verified_commit: {visionflow: b192b4d170df1405b4a8b96c80dc0786ef125f0c, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, stratum: 1cef32058feffe5a6c69add38b68809b861247d9}
+verified_commit: {visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, stratum: 1cef32058feffe5a6c69add38b68809b861247d9}
 ---
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 ## ES-23.1 The rule, and the three ways a shared fact changes today
 
-> **Superseded** by ET-01.4 at 57e2960 (frozen at b192b4d170df).
+> **Superseded** by ET-01.4 at 57e2960 (frozen at 3eb8575c485e).
 
 ```mermaid
 flowchart TB
@@ -70,7 +70,7 @@ flowchart TB
 
 ## ES-23.2 Path A — the forum-signed elevation, request to applied change
 
-> **Superseded** by ET-01.1 at 57e2960 (frozen at b192b4d170df).
+> **Superseded** by ET-01.1 at 57e2960 (frozen at 3eb8575c485e).
 
 ```mermaid
 sequenceDiagram
@@ -107,7 +107,7 @@ sequenceDiagram
 
 ## ES-23.3 Paths B and C, decisions taken over REST
 
-> **Superseded** by ET-01.4 at 57e2960 (frozen at b192b4d170df).
+> **Superseded** by ET-01.4 at 57e2960 (frozen at 3eb8575c485e).
 
 ```mermaid
 sequenceDiagram
@@ -137,7 +137,7 @@ sequenceDiagram
 
 ## ES-23.4 The rationale gate, on the VisionClaw core and on the relay
 
-> **Superseded** by ET-03.1 at 6ca6ce7 (frozen at b192b4d170df).
+> **Superseded** by ET-03.1 at 6ca6ce7 (frozen at 3eb8575c485e).
 
 ```mermaid
 sequenceDiagram
@@ -168,7 +168,7 @@ sequenceDiagram
 
 ## ES-23.5 Who signs which governance kind now
 
-> **Superseded** by ET-01.2 at 57e2960 (frozen at b192b4d170df).
+> **Superseded** by ET-01.2 at 57e2960 (frozen at 3eb8575c485e).
 
 ```mermaid
 flowchart TB
@@ -215,7 +215,7 @@ flowchart TB
 
 ## ES-23.7 Delivery — storage, projection and expiry are separate receipts
 
-> **Superseded** by ET-03.1 at 6ca6ce7 (frozen at b192b4d170df).
+> **Superseded** by ET-03.1 at 6ca6ce7 (frozen at 3eb8575c485e).
 
 ```mermaid
 flowchart TD
@@ -236,7 +236,7 @@ flowchart TD
 
 ## ES-23.8 Restart: pending cases and the decision subscription
 
-> **Superseded** by ET-02.3 at 57e2960 (frozen at b192b4d170df).
+> **Superseded** by ET-02.3 at 57e2960 (frozen at 3eb8575c485e).
 
 ```mermaid
 sequenceDiagram

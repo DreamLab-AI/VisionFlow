@@ -11,7 +11,7 @@ sources:
   - ../solid-pod-rs/crates/solid-pod-rs-server/src/main.rs
   - ../stratum/crates/stratum-pod-launch/src/lib.rs
   - ../stratum/deploy/Dockerfile
-verified_commit: {visionflow: 2b912db, solid-pod-rs: 9c5391a, stratum: e4a13e0}
+verified_commit: {visionflow: 37c338a, solid-pod-rs: 9c5391a, stratum: e4a13e0}
 ---
 
 A NIP-98 event authorises one HTTP request. The guard remembers each accepted event id until the event can no longer be admitted and refuses a second sighting. It is merged to solid-pod-rs's default branch and **not yet released**: Stratum pins the released server `0.5.0-alpha.28`, which has the older single store. A release and Stratum's new pin are in progress.

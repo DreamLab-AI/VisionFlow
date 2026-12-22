@@ -68,7 +68,7 @@ sources:
   - docs/engineering/README.md
   - docs/engineering/ADR-004-harness-engineering-framework.md
   - docs/engineering/ADR-005-mandate-at-grant-governance.md
-verified_commit: b192b4d170df1405b4a8b96c80dc0786ef125f0c
+verified_commit: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab
 ---
 
 ## VF-01.2 Document taxonomy — which class a file belongs to, and who owns its truth
@@ -227,7 +227,7 @@ flowchart TB
 
 ## VF-01.8 The adr-index.yml gate — four steps: format, ratchet, canonical-checker pin, drift
 
-> **Superseded** by ET-16.3 at 2b912db (frozen at b192b4d170df).
+> **Superseded** by ET-16.3 at 37c338a (frozen at 3eb8575c485e).
 
 ```mermaid
 sequenceDiagram
@@ -344,7 +344,7 @@ flowchart LR
 
 ## VF-01.12 Known divergences the BASELINE itself records — the canon's own defect list
 
-> **Superseded** by ET-16.7 at 2b912db (frozen at b192b4d170df).
+> **Superseded** by ET-16.7 at 37c338a (frozen at 3eb8575c485e).
 
 ```mermaid
 flowchart TB
@@ -532,7 +532,7 @@ flowchart TB
 
 ## VF-01.17 The canon after the runtime move — purpose, ADR-2026 and the records that now say Stratum
 
-> **Superseded** by ET-16.3 at 2b912db (frozen at b192b4d170df).
+> **Superseded** by ET-16.3 at 37c338a (frozen at 3eb8575c485e).
 
 ```mermaid
 flowchart TB
@@ -569,5 +569,5 @@ flowchart TB
     COMPAT -.- O2
 ```
 
-- **What it shows:** the records added or rewritten between e2ba627 and b192b4d, extending the frozen VF-01.2 taxonomy, which predates ADR-2026 and `docs/purpose.md`: a purpose page, a current-focus page, a pointer roadmap, the runtime-change record and the pages it forced to say Stratum.
+- **What it shows:** the records added or rewritten between e2ba627 and 3eb8575, extending the frozen VF-01.2 taxonomy, which predates ADR-2026 and `docs/purpose.md`: a purpose page, a current-focus page, a pointer roadmap, the runtime-change record and the pages it forced to say Stratum.
 - **Why it is this way:** the owner moved the estate to Stratum in December 2026 and ADR-2026 writes the move down; the earlier phased roadmap, the ecosystem map and the Agentbox-era status words could not be read as present-tense claims, so each was rewritten or marked as history rather than silently edited.

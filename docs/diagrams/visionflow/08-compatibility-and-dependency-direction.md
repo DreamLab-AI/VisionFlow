@@ -33,7 +33,7 @@ sources:
   - docs/adr/ADR-2007-estate-closeout-evidence-roadmap.md
   - docs/BASELINE-visionflow.md
   - ./README.md
-verified_commit: {visionflow: b192b4d170df1405b4a8b96c80dc0786ef125f0c, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, nostr-rust-forum: 4a73a7a94bfb4d92fea03f04926cccd38c14e9af}
+verified_commit: {visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, nostr-rust-forum: 4a73a7a94bfb4d92fea03f04926cccd38c14e9af}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
@@ -42,7 +42,7 @@ Source reconciliation: 2026-09-07. These panels follow the current sections of t
 
 ## VF-08.1 Dependency direction without a fictional complete mesh
 
-> **Superseded** by VF-08.12 at b192b4d (frozen at e2ba627).
+> **Superseded** by VF-08.12 at 3eb8575 (frozen at e2ba627).
 
 ```mermaid
 flowchart TB
@@ -190,9 +190,9 @@ flowchart TB
 - VF-08.1's map invariant cited a matrix sentence that says nothing about `verified_commit`. It now cites the checker that enforces the form (`scripts/diagram-index-gen.cjs:215-225`).
 - VF-08.2's Multikey node cited the key-handling line. It now cites the lines that say the Multikey is offered alongside the unchanged DID (`../project/agentbox/management-api/lib/agent-identity.js:22-25`).
 
-## VF-08.12 Dependency direction at b192b4d — Stratum is the runtime, Agentbox is history
+## VF-08.12 Dependency direction at 3eb8575 — Stratum is the runtime, Agentbox is history
 
-> **Superseded** by ET-16.7 at 2b912db (frozen at b192b4d170df).
+> **Superseded** by ET-16.7 at 37c338a (frozen at 3eb8575c485e).
 
 ```mermaid
 flowchart TB
@@ -226,4 +226,4 @@ flowchart TB
 
 **Drift cleared since VF-08.1:** the frozen panel recorded that the repository map listed Stratum yet still drew agentbox as the sovereign agent runtime with no Stratum node; the map reviewed on 2026-12-20 now draws Stratum as the runtime and Agentbox as retired (`docs/architecture/repository-map.md:36`, `docs/architecture/repository-map.md:98`). The Agentbox seams in VF-08.2 to VF-08.11 stay read at agentbox `59b1aca` and are history, not current wiring.
 
-**INVARIANT: `verified_commit` is a `{repo: sha}` map, not one sha, for any topic whose `sources:` span more than one repo (`scripts/diagram-index-gen.cjs:270-280`).** A missing repository pin falls back to working-tree bytes, which the checker counts as unverified (`scripts/diagram-index-gen.cjs:695`) and strict mode rejects as a warning (`scripts/diagram-index-gen.cjs:1097`). Since b192b4d the generator also resolves each sibling repository through its locator and reports absent ones by name (VF-06.8), so a topic read on a machine without Agentbox or the forum now says so rather than silently reading less.
+**INVARIANT: `verified_commit` is a `{repo: sha}` map, not one sha, for any topic whose `sources:` span more than one repo (`scripts/diagram-index-gen.cjs:270-280`).** A missing repository pin falls back to working-tree bytes, which the checker counts as unverified (`scripts/diagram-index-gen.cjs:695`) and strict mode rejects as a warning (`scripts/diagram-index-gen.cjs:1097`). Since 3eb8575 the generator also resolves each sibling repository through its locator and reports absent ones by name (VF-06.8), so a topic read on a machine without Agentbox or the forum now says so rather than silently reading less.

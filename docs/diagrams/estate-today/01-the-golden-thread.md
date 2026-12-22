@@ -27,7 +27,7 @@ sources:
   - ../loom/crates/loom-facade/src/routes/decision_event.rs
   - ../ontomark/crates/ontomark-compile/src/write/proposal.rs
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/lib.rs
-verified_commit: {visionflow: 2b912db, visionclaw: 57e2960d6, nostr-rust-forum: 6ca6ce7b, loom: d2312dc, ontomark: f91dcad}
+verified_commit: {visionflow: 37c338a, visionclaw: 57e2960d6, nostr-rust-forum: 6ca6ce7b, loom: d2312dc, ontomark: f91dcad}
 ---
 
 The rule this topic draws is the one in the [README](../../../README.md): a shared fact changes only when an applied change cites a human-signed decision bound to an agent-signed proposal, and the forum's governance contract is the one definition of those events. The README calls it a design intent, not yet an enforced invariant, and that is still so.

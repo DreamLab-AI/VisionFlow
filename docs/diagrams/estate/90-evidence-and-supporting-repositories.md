@@ -31,7 +31,7 @@ sources:
   - ../diagram-ir/Cargo.toml
   - ../loom/Cargo.toml
   - docs/estate-review/2026-09-07-estate-audit.md
-verified_commit: {visionflow: b192b4d170df1405b4a8b96c80dc0786ef125f0c, agentbox: 1ea5494a1a9eca5e8da62a3f7db7354970b1c0f2, dream-engine: f438e031fbb5792274fb5f0dd73075ff771c0123, wasmvowl: af25086a605482c8234580ccd1062cf506e0b181, loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9, dream-machine: b77093e564ef689923fb523b0e0b18d2bb4a21a4, prose-sanitiser: 0e2641a7030de880371d4bfb904af323688f8fbb, diagram-ir: d0b6ba40c46d6a283ba2b4b33da0b3526db327dc}
+verified_commit: {visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, agentbox: 1ea5494a1a9eca5e8da62a3f7db7354970b1c0f2, dream-engine: f438e031fbb5792274fb5f0dd73075ff771c0123, wasmvowl: af25086a605482c8234580ccd1062cf506e0b181, loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9, dream-machine: b77093e564ef689923fb523b0e0b18d2bb4a21a4, prose-sanitiser: 0e2641a7030de880371d4bfb904af323688f8fbb, diagram-ir: d0b6ba40c46d6a283ba2b4b33da0b3526db327dc}
 frozen_repositories: [wasmvowl]
 frozen_repositories_note: "2026-12-21. This topic cites WasmVOWL only in ES-90.3, a frozen panel (superseded by ES-11.6), so what it says of WasmVOWL is a record at its stamp (wasmvowl af25086). At the tip (53b8446) useWasmSimulation.ts lays out through the ontomark-graph driver instead of loadOntology with graph JSON; ES-11.6 is the maintained view. The rest of the topic is maintained."
 ---
@@ -83,7 +83,7 @@ sequenceDiagram
 
 ## ES-90.3 WasmVOWL demo is a separate consumer from the published engine
 
-> **Superseded** by ES-11.6 at 2bb54b3 (frozen at b192b4d170df).
+> **Superseded** by ES-11.6 at 2bb54b3 (frozen at 3eb8575c485e).
 
 ```mermaid
 sequenceDiagram
@@ -102,7 +102,7 @@ sequenceDiagram
 
 ## ES-90.4 Tool packages and sensing remain distinct acceptance surfaces
 
-> **Superseded** by ET-17.2 at d2312dc (frozen at b192b4d170df).
+> **Superseded** by ET-17.2 at d2312dc (frozen at 3eb8575c485e).
 
 ```mermaid
 flowchart TB

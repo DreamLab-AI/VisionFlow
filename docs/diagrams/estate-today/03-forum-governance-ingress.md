@@ -20,7 +20,7 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/storage.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/governance_evidence.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/moderation.rs
-verified_commit: {visionflow: 2b912db, nostr-rust-forum: 6ca6ce7b}
+verified_commit: {visionflow: 37c338a, nostr-rust-forum: 6ca6ce7b}
 ---
 
 On the forum's default branch the relay checks a governance event completely before it stores it, and its `OK true` means stored and projected into the case tables. The deployed relay still has the older order (store, answer, project afterwards), because the workers have not been deployed since the merge. The new order has been tested against a local SQLite harness; it has not run on Cloudflare D1.

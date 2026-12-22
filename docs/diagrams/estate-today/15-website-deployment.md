@@ -19,7 +19,7 @@ sources:
   - ../dreamlab-ai-website/docs/deployment/README.md
   - ../nostr-rust-forum/crates/nostr-bbs-poker-citizen/src/table.rs
   - ../dreamlab-ai-website/forum-config/dreamlab.toml
-verified_commit: {visionflow: 2b912db, dreamlab-ai-website: 275c02bf, nostr-rust-forum: 6ca6ce7b}
+verified_commit: {visionflow: 37c338a, dreamlab-ai-website: 275c02bf, nostr-rust-forum: 6ca6ce7b}
 ---
 
 These panels replace older website panels that said the relay was deployed by hand and that operator scripts defaulted to Agentbox paths. They describe the default branch.

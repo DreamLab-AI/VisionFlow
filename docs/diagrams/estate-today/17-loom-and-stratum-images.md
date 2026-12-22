@@ -14,7 +14,7 @@ sources:
   - ../loom/legacy/README.md
   - ../stratum/deploy/Dockerfile
   - ../stratum/deploy/solid-pod-rs-server.sha256
-verified_commit: {visionflow: 2b912db, loom: d2312dc, stratum: e4a13e0}
+verified_commit: {visionflow: 37c338a, loom: d2312dc, stratum: e4a13e0}
 ---
 
 These panels replace older Loom panels and one on Stratum's image builds.

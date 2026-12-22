@@ -18,7 +18,7 @@ Regenerate with `node scripts/diagram-index-gen.cjs docs/diagrams --check --drif
 - **178** topics measured in every repository they cite (207 frozen topics skipped; 21 frozen part(s) of listed topics, status `frozen-part`, not measured)
 - **0** listed topics cite a repository that could not be measured (repository absent, no default branch, stamp missing, …): their commit counts are not counts
 - **143** have at least one commit touching a cited file since their stamp
-- **43** have at least one cited line range that has since changed
+- **44** have at least one cited line range that has since changed
 - **118** have at least one unchanged cited range that has moved to other line numbers
 - **0** could not be measured in any repository (see the status column)
 
@@ -39,10 +39,10 @@ Regenerate with `node scripts/diagram-index-gen.cjs docs/diagrams --check --drif
 | ontomark-obsidian | origin/main | e379f6b47624 | 2026-12-18 |
 | prose-sanitiser | origin/main | 251e15bd2614 | 2026-12-08 |
 | solid-pod-rs | origin/main | 9c5391a1b4b3 | 2026-12-21 |
-| stratum | origin/main | fd3e4276aa03 | 2026-12-22 |
+| stratum | origin/main | bb4bec94722c | 2026-12-22 |
 | unmute | origin/main | e348e567c702 | 2026-09-09 |
 | visionclaw | fix/golden-thread-2026-12-20 | 57e2960d6711 | 2026-12-21 |
-| visionflow | HEAD | ee765c695584 | 2026-12-22 |
+| visionflow | 37c338aa53788097ed539ea7527c255006164f09 | 37c338aa5378 | 2026-12-22 |
 | visiongraph | fix/estate-audit-2026-12-20 | ab6ca7295168 | 2026-12-22 |
 | vowl-wasm | origin/main | 0779174612a3 | 2026-11-23 |
 | wasmvowl | origin/master | 53b8446ad8cd | 2026-11-24 |
@@ -94,53 +94,64 @@ Columns: commits touching cited files since the stamp; cited line ranges changed
 | Topic | Repository | Commits | Ranges changed | Ranges moved | Files changed / deleted | Stamp → tip |
 |---|---|---|---|---|---|---|
 | [ES-23](estate/23-governed-change-across-the-estate.md) | visionclaw | 54 | 0 of 1 | 0 | 12 / 0 | 3105227a63 → 57e2960d67 (stamp not on tip) |
-| [ES-23](estate/23-governed-change-across-the-estate.md) | visionflow | 43 | 1 of 9 | 0 | 5 / 0 | b192b4d170 → ee765c6955 |
 | [ES-23](estate/23-governed-change-across-the-estate.md) | nostr-rust-forum | 31 | 0 of 4 | 1 | 7 / 0 | 9b551c1d44 → 6ca6ce7bdf |
-| [ES-23](estate/23-governed-change-across-the-estate.md) | stratum | 0 | 0 of 2 | 0 | 0 / 0 | 1cef32058f → fd3e4276aa |
-| [ES-16](estate/16-estate-topology-stratum.md) | stratum | 22 | 0 of 112 | 8 | 8 / 0 | 76de8fc0bb → fd3e4276aa |
+| [ES-23](estate/23-governed-change-across-the-estate.md) | visionflow | 3 | 1 of 9 | 0 | 5 / 0 | 3eb8575c48 → 37c338aa53 |
+| [ES-23](estate/23-governed-change-across-the-estate.md) | stratum | 0 | 0 of 2 | 0 | 0 / 0 | 1cef32058f → bb4bec9472 |
+| [ES-17](estate/17-ontology-loom-and-the-stratum-door.md) | stratum | 25 | 5 of 23 | 13 | 4 / 0 | 76de8fc0bb → bb4bec9472 |
+| [ES-17](estate/17-ontology-loom-and-the-stratum-door.md) | loom | 15 | 1 of 76 | 15 | 8 / 0 | 7350f79ca6 → 4f83f31918 |
+| [ES-17](estate/17-ontology-loom-and-the-stratum-door.md) | visionflow | 1 | 0 of 2 | 0 | 1 / 0 | 3eb8575c48 → 37c338aa53 |
+| [ES-17](estate/17-ontology-loom-and-the-stratum-door.md) | visionclaw | 0 | 0 of 7 | 0 | 0 / 0 | a33927b16f → 57e2960d67 |
+| [ES-16](estate/16-estate-topology-stratum.md) | stratum | 23 | 0 of 112 | 8 | 8 / 0 | 76de8fc0bb → bb4bec9472 |
 | [ES-16](estate/16-estate-topology-stratum.md) | dreamlab-ai-website | 7 | 0 of 2 | 2 | 4 / 0 | 46730393c5 → 275c02bf69 |
-| [ES-16](estate/16-estate-topology-stratum.md) | visionflow | 5 | 1 of 43 | 0 | 2 / 0 | b192b4d170 → ee765c6955 |
 | [ES-16](estate/16-estate-topology-stratum.md) | loom | 4 | 0 of 8 | 1 | 2 / 0 | 7350f79ca6 → 4f83f31918 |
 | [ES-16](estate/16-estate-topology-stratum.md) | nostr-rust-forum | 3 | 0 of 0 | 0 | 1 / 0 | 9b551c1d44 → 6ca6ce7bdf |
+| [ES-16](estate/16-estate-topology-stratum.md) | visionflow | 2 | 1 of 43 | 0 | 2 / 0 | 3eb8575c48 → 37c338aa53 |
 | [ES-16](estate/16-estate-topology-stratum.md) | visionclaw | 0 | 0 of 39 | 0 | 0 / 0 | a33927b16f → 57e2960d67 |
-| [ES-17](estate/17-ontology-loom-and-the-stratum-door.md) | stratum | 20 | 4 of 23 | 14 | 4 / 0 | 76de8fc0bb → fd3e4276aa |
-| [ES-17](estate/17-ontology-loom-and-the-stratum-door.md) | loom | 15 | 1 of 76 | 15 | 8 / 0 | 7350f79ca6 → 4f83f31918 |
-| [ES-17](estate/17-ontology-loom-and-the-stratum-door.md) | visionflow | 1 | 0 of 2 | 0 | 1 / 0 | b192b4d170 → ee765c6955 |
-| [ES-17](estate/17-ontology-loom-and-the-stratum-door.md) | visionclaw | 0 | 0 of 7 | 0 | 0 / 0 | a33927b16f → 57e2960d67 |
 | [ES-08](estate/08-solid-pod-estate.md) | solid-pod-rs | 21 | 0 of 0 | 0 | 1 / 0 | abfe2a2579 → 9c5391a1b4 |
 | [ES-08](estate/08-solid-pod-estate.md) | visionclaw | 9 | 0 of 125 | 4 | 5 / 0 | 3105227a63 → 57e2960d67 (stamp not on tip) |
-| [ES-08](estate/08-solid-pod-estate.md) | stratum | 1 | 0 of 30 | 0 | 1 / 0 | 76de8fc0bb → fd3e4276aa |
-| [ES-08](estate/08-solid-pod-estate.md) | visionflow | 1 | 0 of 7 | 0 | 1 / 0 | b192b4d170 → ee765c6955 |
+| [ES-08](estate/08-solid-pod-estate.md) | stratum | 2 | 1 of 30 | 0 | 2 / 0 | 76de8fc0bb → bb4bec9472 |
+| [ES-08](estate/08-solid-pod-estate.md) | visionflow | 1 | 0 of 7 | 0 | 1 / 0 | 3eb8575c48 → 37c338aa53 |
 | [ES-08](estate/08-solid-pod-estate.md) | agentbox | — | — | — | — | frozen-part (59b1aca1cc) |
 | [ES-08](estate/08-solid-pod-estate.md) | nostr-rust-forum | 0 | 0 of 7 | 0 | 0 / 0 | 9b551c1d44 → 6ca6ce7bdf |
 | [ES-10](estate/10-deployment-and-security-profiles.md) | visionclaw | 18 | 0 of 60 | 15 | 12 / 0 | a33927b16f → 57e2960d67 |
-| [ES-10](estate/10-deployment-and-security-profiles.md) | stratum | 11 | 0 of 23 | 9 | 5 / 0 | 76de8fc0bb → fd3e4276aa |
-| [ES-10](estate/10-deployment-and-security-profiles.md) | visionflow | 1 | 0 of 2 | 0 | 1 / 0 | b192b4d170 → ee765c6955 |
+| [ES-10](estate/10-deployment-and-security-profiles.md) | stratum | 12 | 0 of 23 | 9 | 5 / 0 | 76de8fc0bb → bb4bec9472 |
+| [ES-10](estate/10-deployment-and-security-profiles.md) | visionflow | 1 | 0 of 2 | 0 | 1 / 0 | 3eb8575c48 → 37c338aa53 |
 | [ES-10](estate/10-deployment-and-security-profiles.md) | agentbox | — | — | — | — | frozen-part (59b1aca1cc) |
 | [ES-15](estate/15-federation-contract-visionclaw-forum-stratum.md) | nostr-rust-forum | 14 | 0 of 2 | 0 | 1 / 0 | 9b551c1d44 → 6ca6ce7bdf |
 | [ES-15](estate/15-federation-contract-visionclaw-forum-stratum.md) | visionclaw | 2 | 0 of 46 | 2 | 1 / 0 | a33927b16f → 57e2960d67 |
-| [ES-15](estate/15-federation-contract-visionclaw-forum-stratum.md) | visionflow | 1 | 0 of 3 | 0 | 1 / 0 | b192b4d170 → ee765c6955 |
-| [ES-15](estate/15-federation-contract-visionclaw-forum-stratum.md) | stratum | 0 | 0 of 2 | 0 | 0 / 0 | 1cef32058f → fd3e4276aa |
+| [ES-15](estate/15-federation-contract-visionclaw-forum-stratum.md) | visionflow | 1 | 0 of 3 | 0 | 1 / 0 | 3eb8575c48 → 37c338aa53 |
+| [ES-15](estate/15-federation-contract-visionclaw-forum-stratum.md) | stratum | 0 | 0 of 2 | 0 | 0 / 0 | 1cef32058f → bb4bec9472 |
+| [ES-04](estate/04-identity-mesh-did-nostr.md) | stratum | 8 | 0 of 46 | 3 | 6 / 0 | 76de8fc0bb → bb4bec9472 |
+| [ES-04](estate/04-identity-mesh-did-nostr.md) | visionclaw | 5 | 0 of 20 | 0 | 6 / 0 | 3105227a63 → 57e2960d67 (stamp not on tip) |
+| [ES-04](estate/04-identity-mesh-did-nostr.md) | nostr-rust-forum | 1 | 0 of 2 | 0 | 1 / 0 | 9b551c1d44 → 6ca6ce7bdf |
+| [ES-04](estate/04-identity-mesh-did-nostr.md) | visionflow | 1 | 0 of 3 | 0 | 1 / 0 | 3eb8575c48 → 37c338aa53 |
+| [ES-04](estate/04-identity-mesh-did-nostr.md) | agentbox | — | — | — | — | frozen-part (59b1aca1cc) |
+| [ES-09](estate/09-build-deploy-and-ci-estate.md) | visionclaw | 12 | 0 of 275 | 1 | 4 / 0 | a33927b16f → 57e2960d67 |
+| [ES-09](estate/09-build-deploy-and-ci-estate.md) | visionflow | 1 | 0 of 1 | 0 | 1 / 0 | 3eb8575c48 → 37c338aa53 |
+| [ES-09](estate/09-build-deploy-and-ci-estate.md) | agentbox | — | — | — | — | frozen-part (59b1aca1cc) |
 | [ES-11](estate/11-publishing-axis.md) | visiongraph | 7 | 0 of 3 | 1 | 1 / 0 | 29d6a86dcd → ab6ca72951 |
 | [ES-11](estate/11-publishing-axis.md) | visionclaw | 4 | 0 of 0 | 0 | 2 / 0 | 3105227a63 → 57e2960d67 (stamp not on tip) |
-| [ES-11](estate/11-publishing-axis.md) | visionflow | 2 | 1 of 23 | 2 | 1 / 0 | b192b4d170 → ee765c6955 |
 | [ES-11](estate/11-publishing-axis.md) | dreamlab-ai-website | 2 | 0 of 10 | 0 | 2 / 0 | 46730393c5 → 275c02bf69 |
 | [ES-11](estate/11-publishing-axis.md) | knowledgegraph | 0 | 0 of 0 | 0 | 0 / 0 | e7120119a6 → e7120119a6 |
 | [ES-11](estate/11-publishing-axis.md) | ontomark | 0 | 0 of 1 | 0 | 0 / 0 | f91dcad33d → f91dcad33d |
+| [ES-11](estate/11-publishing-axis.md) | visionflow | 0 | 0 of 23 | 0 | 0 / 0 | 3eb8575c48 → 37c338aa53 |
 | [ES-11](estate/11-publishing-axis.md) | vowl-wasm | 0 | 0 of 1 | 0 | 0 / 0 | 0779174612 → 0779174612 |
 | [ES-11](estate/11-publishing-axis.md) | wasmvowl | 0 | 0 of 5 | 0 | 0 / 0 | 2bb54b3ee2 → 53b8446ad8 |
-| [ES-04](estate/04-identity-mesh-did-nostr.md) | stratum | 8 | 0 of 46 | 3 | 6 / 0 | 76de8fc0bb → fd3e4276aa |
-| [ES-04](estate/04-identity-mesh-did-nostr.md) | visionclaw | 5 | 0 of 20 | 0 | 6 / 0 | 3105227a63 → 57e2960d67 (stamp not on tip) |
-| [ES-04](estate/04-identity-mesh-did-nostr.md) | nostr-rust-forum | 1 | 0 of 2 | 0 | 1 / 0 | 9b551c1d44 → 6ca6ce7bdf |
-| [ES-04](estate/04-identity-mesh-did-nostr.md) | visionflow | 1 | 0 of 3 | 0 | 1 / 0 | b192b4d170 → ee765c6955 |
-| [ES-04](estate/04-identity-mesh-did-nostr.md) | agentbox | — | — | — | — | frozen-part (59b1aca1cc) |
-| [ES-09](estate/09-build-deploy-and-ci-estate.md) | visionclaw | 12 | 0 of 275 | 1 | 4 / 0 | a33927b16f → 57e2960d67 |
-| [ES-09](estate/09-build-deploy-and-ci-estate.md) | visionflow | 1 | 0 of 1 | 0 | 1 / 0 | b192b4d170 → ee765c6955 |
-| [ES-09](estate/09-build-deploy-and-ci-estate.md) | agentbox | — | — | — | — | frozen-part (59b1aca1cc) |
 | [ES-14](estate/14-agent-events-visionclaw-ingest-no-producer.md) | visionclaw | 9 | 0 of 67 | 2 | 10 / 0 | 3105227a63 → 57e2960d67 (stamp not on tip) |
-| [ES-14](estate/14-agent-events-visionclaw-ingest-no-producer.md) | visionflow | 1 | 0 of 2 | 0 | 1 / 0 | b192b4d170 → ee765c6955 |
+| [ES-14](estate/14-agent-events-visionclaw-ingest-no-producer.md) | visionflow | 1 | 0 of 2 | 0 | 1 / 0 | 3eb8575c48 → 37c338aa53 |
 | [ES-14](estate/14-agent-events-visionclaw-ingest-no-producer.md) | agentbox | 0 | 0 of 0 | 0 | 0 / 0 | 59b1aca1cc → 23997e038a |
-| [ES-90](estate/90-evidence-and-supporting-repositories.md) | visionflow | 8 | 1 of 17 | 8 | 3 / 0 | b192b4d170 → ee765c6955 |
+| [ES-07](estate/07-memory-and-embedding-estate.md) | visionclaw | 5 | 0 of 9 | 0 | 3 / 0 | 3105227a63 → 57e2960d67 (stamp not on tip) |
+| [ES-07](estate/07-memory-and-embedding-estate.md) | stratum | 3 | 0 of 43 | 24 | 2 / 0 | 1cef32058f → bb4bec9472 |
+| [ES-07](estate/07-memory-and-embedding-estate.md) | visionflow | 1 | 0 of 2 | 0 | 1 / 0 | 3eb8575c48 → 37c338aa53 |
+| [ES-07](estate/07-memory-and-embedding-estate.md) | agentbox | — | — | — | — | frozen-part (59b1aca1cc) |
+| [ES-21](estate/21-stratum-build-images-and-ci.md) | stratum | 7 | 2 of 53 | 14 | 6 / 0 | 76de8fc0bb → bb4bec9472 |
+| [ES-21](estate/21-stratum-build-images-and-ci.md) | visionflow | 1 | 0 of 4 | 0 | 1 / 0 | 3eb8575c48 → 37c338aa53 |
+| [ES-21](estate/21-stratum-build-images-and-ci.md) | visionclaw | 0 | 0 of 7 | 0 | 0 / 0 | a33927b16f → 57e2960d67 |
+| [ES-12](estate/12-loom-evaluation-and-preregistration.md) | stratum | 4 | 0 of 3 | 2 | 1 / 0 | 1cef32058f → bb4bec9472 |
+| [ES-12](estate/12-loom-evaluation-and-preregistration.md) | loom | 3 | 0 of 63 | 4 | 1 / 0 | 7350f79ca6 → 4f83f31918 |
+| [ES-12](estate/12-loom-evaluation-and-preregistration.md) | visionflow | 1 | 0 of 1 | 0 | 1 / 0 | 3eb8575c48 → 37c338aa53 |
+| [ES-12](estate/12-loom-evaluation-and-preregistration.md) | agentbox | — | — | — | — | frozen-part (720e0d8965) |
+| [ES-90](estate/90-evidence-and-supporting-repositories.md) | visionflow | 2 | 1 of 17 | 8 | 3 / 0 | 3eb8575c48 → 37c338aa53 |
 | [ES-90](estate/90-evidence-and-supporting-repositories.md) | loom | 1 | 0 of 0 | 0 | 1 / 0 | 7350f79ca6 → 4f83f31918 |
 | [ES-90](estate/90-evidence-and-supporting-repositories.md) | agentbox | 0 | 0 of 0 | 0 | 0 / 0 | 1ea5494a1a → 23997e038a |
 | [ES-90](estate/90-evidence-and-supporting-repositories.md) | diagram-ir | 0 | 0 of 0 | 0 | 0 / 0 | d0b6ba40c4 → d0b6ba40c4 |
@@ -148,24 +159,13 @@ Columns: commits touching cited files since the stamp; cited line ranges changed
 | [ES-90](estate/90-evidence-and-supporting-repositories.md) | dream-machine | 0 | 0 of 17 | 0 | 0 / 0 | b77093e564 → b77093e564 |
 | [ES-90](estate/90-evidence-and-supporting-repositories.md) | prose-sanitiser | 0 | 0 of 0 | 0 | 0 / 0 | 0e2641a703 → 251e15bd26 |
 | [ES-90](estate/90-evidence-and-supporting-repositories.md) | wasmvowl | — | — | — | — | frozen-part (af25086a60) |
-| [ES-07](estate/07-memory-and-embedding-estate.md) | visionclaw | 5 | 0 of 9 | 0 | 3 / 0 | 3105227a63 → 57e2960d67 (stamp not on tip) |
-| [ES-07](estate/07-memory-and-embedding-estate.md) | stratum | 3 | 0 of 43 | 24 | 2 / 0 | 1cef32058f → fd3e4276aa |
-| [ES-07](estate/07-memory-and-embedding-estate.md) | visionflow | 1 | 0 of 2 | 0 | 1 / 0 | b192b4d170 → ee765c6955 |
-| [ES-07](estate/07-memory-and-embedding-estate.md) | agentbox | — | — | — | — | frozen-part (59b1aca1cc) |
-| [ES-12](estate/12-loom-evaluation-and-preregistration.md) | loom | 3 | 0 of 63 | 4 | 1 / 0 | 7350f79ca6 → 4f83f31918 |
-| [ES-12](estate/12-loom-evaluation-and-preregistration.md) | stratum | 3 | 0 of 3 | 2 | 1 / 0 | 1cef32058f → fd3e4276aa |
-| [ES-12](estate/12-loom-evaluation-and-preregistration.md) | visionflow | 1 | 0 of 1 | 0 | 1 / 0 | b192b4d170 → ee765c6955 |
-| [ES-12](estate/12-loom-evaluation-and-preregistration.md) | agentbox | — | — | — | — | frozen-part (720e0d8965) |
-| [ES-21](estate/21-stratum-build-images-and-ci.md) | stratum | 6 | 0 of 53 | 14 | 6 / 0 | 76de8fc0bb → fd3e4276aa |
-| [ES-21](estate/21-stratum-build-images-and-ci.md) | visionflow | 1 | 0 of 4 | 0 | 1 / 0 | b192b4d170 → ee765c6955 |
-| [ES-21](estate/21-stratum-build-images-and-ci.md) | visionclaw | 0 | 0 of 7 | 0 | 0 / 0 | a33927b16f → 57e2960d67 |
 
 ### estate-today
 
 | Topic | Repository | Commits | Ranges changed | Ranges moved | Files changed / deleted | Stamp → tip |
 |---|---|---|---|---|---|---|
 | [ET-17](estate-today/17-loom-and-stratum-images.md) | loom | 13 | 0 of 0 | 0 | 0 / 0 | d2312dc → 4f83f31918 (stamp not on tip) |
-| [ET-17](estate-today/17-loom-and-stratum-images.md) | stratum | 0 | 0 of 0 | 0 | 0 / 0 | e4a13e0 → fd3e4276aa |
+| [ET-17](estate-today/17-loom-and-stratum-images.md) | stratum | 1 | 0 of 0 | 0 | 2 / 0 | e4a13e0 → bb4bec9472 |
 | [ET-01](estate-today/01-the-golden-thread.md) | loom | 11 | 0 of 0 | 0 | 0 / 0 | d2312dc → 4f83f31918 (stamp not on tip) |
 | [ET-01](estate-today/01-the-golden-thread.md) | nostr-rust-forum | 0 | 0 of 0 | 0 | 0 / 0 | 6ca6ce7b → 6ca6ce7bdf |
 | [ET-01](estate-today/01-the-golden-thread.md) | ontomark | 0 | 0 of 0 | 0 | 0 / 0 | f91dcad → f91dcad33d |
@@ -174,27 +174,26 @@ Columns: commits touching cited files since the stamp; cited line ranges changed
 | [ET-09](estate-today/09-shared-test-corpora.md) | dreamlab-ai-website | 0 | 0 of 0 | 0 | 0 / 0 | 275c02bf → 275c02bf69 |
 | [ET-09](estate-today/09-shared-test-corpora.md) | nostr-rust-forum | 0 | 0 of 0 | 0 | 0 / 0 | 6ca6ce7b → 6ca6ce7bdf |
 | [ET-09](estate-today/09-shared-test-corpora.md) | solid-pod-rs | 0 | 0 of 0 | 0 | 0 / 0 | 9c5391a → 9c5391a1b4 |
-| [ET-09](estate-today/09-shared-test-corpora.md) | stratum | 0 | 0 of 0 | 0 | 0 / 0 | e4a13e0 → fd3e4276aa |
+| [ET-09](estate-today/09-shared-test-corpora.md) | stratum | 0 | 0 of 0 | 0 | 0 / 0 | e4a13e0 → bb4bec9472 |
 | [ET-09](estate-today/09-shared-test-corpora.md) | visionclaw | 0 | 0 of 0 | 0 | 0 / 0 | 57e2960d6 → 57e2960d67 |
-| [ET-07](estate-today/07-stratum-in-place-of-agentbox.md) | stratum | 3 | 0 of 0 | 0 | 3 / 0 | e4a13e0 → fd3e4276aa |
 | [ET-08](estate-today/08-pins-and-release-order.md) | loom | 3 | 0 of 0 | 0 | 0 / 0 | d2312dc → 4f83f31918 (stamp not on tip) |
+| [ET-08](estate-today/08-pins-and-release-order.md) | stratum | 1 | 0 of 0 | 0 | 2 / 0 | e4a13e0 → bb4bec9472 |
 | [ET-08](estate-today/08-pins-and-release-order.md) | dreamlab-ai-website | 0 | 0 of 0 | 0 | 0 / 0 | 275c02bf → 275c02bf69 |
 | [ET-08](estate-today/08-pins-and-release-order.md) | nostr-rust-forum | 0 | 0 of 0 | 0 | 0 / 0 | 6ca6ce7b → 6ca6ce7bdf |
-| [ET-08](estate-today/08-pins-and-release-order.md) | stratum | 0 | 0 of 0 | 0 | 0 / 0 | e4a13e0 → fd3e4276aa |
 | [ET-08](estate-today/08-pins-and-release-order.md) | visionclaw | 0 | 0 of 0 | 0 | 0 / 0 | 57e2960d6 → 57e2960d67 |
-| [ET-16](estate-today/16-visionflow-gates.md) | visionflow | 3 | 0 of 0 | 0 | 5 / 0 | 2b912db → ee765c6955 |
+| [ET-07](estate-today/07-stratum-in-place-of-agentbox.md) | stratum | 3 | 0 of 0 | 0 | 3 / 0 | e4a13e0 → bb4bec9472 |
+| [ET-04](estate-today/04-nip98-replay-guard.md) | stratum | 1 | 0 of 0 | 0 | 1 / 0 | e4a13e0 → bb4bec9472 |
+| [ET-04](estate-today/04-nip98-replay-guard.md) | solid-pod-rs | 0 | 0 of 0 | 0 | 0 / 0 | 9c5391a → 9c5391a1b4 |
 | [ET-14](estate-today/14-ontomark-build.md) | loom | 1 | 0 of 0 | 0 | 0 / 0 | d2312dc → 4f83f31918 (stamp not on tip) |
 | [ET-14](estate-today/14-ontomark-build.md) | ontomark | 0 | 0 of 0 | 0 | 0 / 0 | f91dcad → f91dcad33d |
 | [ET-14](estate-today/14-ontomark-build.md) | visionclaw | 0 | 0 of 0 | 0 | 0 / 0 | 57e2960d6 → 57e2960d67 |
 | [ET-02](estate-today/02-the-life-of-a-decision.md) | visionclaw | 0 | 0 of 0 | 0 | 0 / 0 | 57e2960d6 → 57e2960d67 |
 | [ET-03](estate-today/03-forum-governance-ingress.md) | nostr-rust-forum | 0 | 0 of 0 | 0 | 0 / 0 | 6ca6ce7b → 6ca6ce7bdf |
-| [ET-04](estate-today/04-nip98-replay-guard.md) | solid-pod-rs | 0 | 0 of 0 | 0 | 0 / 0 | 9c5391a → 9c5391a1b4 |
-| [ET-04](estate-today/04-nip98-replay-guard.md) | stratum | 0 | 0 of 0 | 0 | 0 / 0 | e4a13e0 → fd3e4276aa |
 | [ET-05](estate-today/05-publishing-the-corpus.md) | knowledgegraph | 0 | 0 of 0 | 0 | 0 / 0 | e7120119a6 → e7120119a6 |
 | [ET-05](estate-today/05-publishing-the-corpus.md) | ontomark | 0 | 0 of 0 | 0 | 0 / 0 | f91dcad → f91dcad33d |
 | [ET-06](estate-today/06-one-key.md) | nostr-rust-forum | 0 | 0 of 0 | 0 | 0 / 0 | 6ca6ce7b → 6ca6ce7bdf |
 | [ET-06](estate-today/06-one-key.md) | solid-pod-rs | 0 | 0 of 0 | 0 | 0 / 0 | 9c5391a → 9c5391a1b4 |
-| [ET-06](estate-today/06-one-key.md) | stratum | 0 | 0 of 0 | 0 | 0 / 0 | e4a13e0 → fd3e4276aa |
+| [ET-06](estate-today/06-one-key.md) | stratum | 0 | 0 of 0 | 0 | 0 / 0 | e4a13e0 → bb4bec9472 |
 | [ET-06](estate-today/06-one-key.md) | visionclaw | 0 | 0 of 0 | 0 | 0 / 0 | 57e2960d6 → 57e2960d67 |
 | [ET-10](estate-today/10-visionclaw-decisions.md) | visionclaw | 0 | 0 of 0 | 0 | 0 / 0 | 57e2960d6 → 57e2960d67 |
 | [ET-11](estate-today/11-visionclaw-access.md) | visionclaw | 0 | 0 of 0 | 0 | 0 / 0 | 57e2960d6 → 57e2960d67 |
@@ -202,6 +201,7 @@ Columns: commits touching cited files since the stamp; cited line ranges changed
 | [ET-13](estate-today/13-forum-crates-and-clients.md) | nostr-rust-forum | 0 | 0 of 0 | 0 | 0 / 0 | 6ca6ce7b → 6ca6ce7bdf |
 | [ET-15](estate-today/15-website-deployment.md) | dreamlab-ai-website | 0 | 0 of 0 | 0 | 0 / 0 | 275c02bf → 275c02bf69 |
 | [ET-15](estate-today/15-website-deployment.md) | nostr-rust-forum | 0 | 0 of 0 | 0 | 0 / 0 | 6ca6ce7b → 6ca6ce7bdf |
+| [ET-16](estate-today/16-visionflow-gates.md) | visionflow | 0 | 0 of 0 | 0 | 0 / 0 | 37c338a → 37c338aa53 |
 
 ### loom
 
@@ -263,19 +263,19 @@ Columns: commits touching cited files since the stamp; cited line ranges changed
 |---|---|---|---|---|---|---|
 | [OM-05](ontomark/05-cli-commands-vault-selector-and-exit-codes.md) | visiongraph | 7 | 0 of 0 | 0 | 1 / 0 | 29d6a86dcd → ab6ca72951 |
 | [OM-05](ontomark/05-cli-commands-vault-selector-and-exit-codes.md) | visionclaw | 6 | 0 of 0 | 0 | 1 / 0 | 3105227a63 → 57e2960d67 (stamp not on tip) |
-| [OM-05](ontomark/05-cli-commands-vault-selector-and-exit-codes.md) | visionflow | 1 | 0 of 0 | 0 | 1 / 0 | 3ae784ed0b → ee765c6955 |
+| [OM-05](ontomark/05-cli-commands-vault-selector-and-exit-codes.md) | visionflow | 1 | 0 of 0 | 0 | 1 / 0 | 3ae784ed0b → 37c338aa53 |
 | [OM-05](ontomark/05-cli-commands-vault-selector-and-exit-codes.md) | ontomark | 0 | 0 of 37 | 0 | 0 / 0 | f91dcad33d → f91dcad33d |
 | [OM-00](ontomark/00-anomaly-register-and-reconciliation.md) | visionclaw | 10 | 0 of 1 | 1 | 6 / 0 | 3105227a63 → 57e2960d67 (stamp not on tip) |
-| [OM-00](ontomark/00-anomaly-register-and-reconciliation.md) | visionflow | 1 | 0 of 3 | 0 | 1 / 0 | fdeab5dc36 → ee765c6955 |
+| [OM-00](ontomark/00-anomaly-register-and-reconciliation.md) | visionflow | 1 | 0 of 3 | 0 | 1 / 0 | fdeab5dc36 → 37c338aa53 |
 | [OM-00](ontomark/00-anomaly-register-and-reconciliation.md) | agentbox | — | — | — | — | frozen-part (3a2c597640) |
 | [OM-00](ontomark/00-anomaly-register-and-reconciliation.md) | ontomark | 0 | 0 of 166 | 0 | 0 / 0 | f91dcad33d → f91dcad33d |
 | [OM-06](ontomark/06-machine-scope-and-ingest-contract.md) | loom | 2 | 0 of 0 | 0 | 2 / 0 | 355946dd2d → 4f83f31918 |
-| [OM-06](ontomark/06-machine-scope-and-ingest-contract.md) | visionflow | 1 | 0 of 0 | 0 | 1 / 0 | 3ae784ed0b → ee765c6955 |
+| [OM-06](ontomark/06-machine-scope-and-ingest-contract.md) | visionflow | 1 | 0 of 0 | 0 | 1 / 0 | 3ae784ed0b → 37c338aa53 |
 | [OM-06](ontomark/06-machine-scope-and-ingest-contract.md) | agentbox | — | — | — | — | frozen-part (59b1aca1cc) |
 | [OM-06](ontomark/06-machine-scope-and-ingest-contract.md) | ontomark | 0 | 0 of 34 | 0 | 0 / 0 | f91dcad33d → f91dcad33d |
-| [OM-03](ontomark/03-build-run-gates-staging-and-generation.md) | visionflow | 1 | 0 of 0 | 0 | 1 / 0 | fdeab5dc36 → ee765c6955 |
+| [OM-03](ontomark/03-build-run-gates-staging-and-generation.md) | visionflow | 1 | 0 of 0 | 0 | 1 / 0 | fdeab5dc36 → 37c338aa53 |
 | [OM-03](ontomark/03-build-run-gates-staging-and-generation.md) | ontomark | 0 | 0 of 42 | 0 | 0 / 0 | f91dcad33d → f91dcad33d |
-| [OM-04](ontomark/04-emitters-turtle-indexes-tiers-and-contract-c3.md) | visionflow | 1 | 0 of 4 | 0 | 1 / 0 | fdeab5dc36 → ee765c6955 |
+| [OM-04](ontomark/04-emitters-turtle-indexes-tiers-and-contract-c3.md) | visionflow | 1 | 0 of 4 | 0 | 1 / 0 | fdeab5dc36 → 37c338aa53 |
 | [OM-04](ontomark/04-emitters-turtle-indexes-tiers-and-contract-c3.md) | ontomark | 0 | 0 of 159 | 0 | 0 / 0 | f91dcad33d → f91dcad33d |
 | [OM-01](ontomark/01-input-layer-vault-pages-and-gates.md) | ontomark | 0 | 0 of 76 | 0 | 0 / 0 | f91dcad33d → f91dcad33d |
 | [OM-02](ontomark/02-ir-corpus-projection-and-redaction.md) | ontomark | 0 | 0 of 23 | 0 | 0 / 0 | f91dcad33d → f91dcad33d |
@@ -376,18 +376,18 @@ Columns: commits touching cited files since the stamp; cited line ranges changed
 
 | Topic | Repository | Commits | Ranges changed | Ranges moved | Files changed / deleted | Stamp → tip |
 |---|---|---|---|---|---|---|
-| [VF-05](visionflow/05-governance-gates.md) | visionflow | 27 | 1 of 70 | 33 | 22 / 0 | e2ba627abf → ee765c6955 |
-| [VF-06](visionflow/06-diagram-tooling.md) | visionflow | 23 | 7 of 166 | 52 | 10 / 0 | b192b4d170 → ee765c6955 |
-| [VF-01](visionflow/01-repo-composition-and-canon.md) | visionflow | 23 | 4 of 132 | 26 | 24 / 0 | b192b4d170 → ee765c6955 |
-| [VF-02](visionflow/02-website-build-and-deploy.md) | visionflow | 21 | 0 of 103 | 6 | 10 / 0 | e2ba627abf → ee765c6955 |
-| [VF-08](visionflow/08-compatibility-and-dependency-direction.md) | visionflow | 15 | 0 of 5 | 1 | 8 / 0 | b192b4d170 → ee765c6955 |
 | [VF-08](visionflow/08-compatibility-and-dependency-direction.md) | visionclaw | 6 | 0 of 4 | 0 | 1 / 0 | 3105227a63 → 57e2960d67 (stamp not on tip) |
+| [VF-08](visionflow/08-compatibility-and-dependency-direction.md) | visionflow | 3 | 0 of 5 | 1 | 8 / 0 | 3eb8575c48 → 37c338aa53 |
 | [VF-08](visionflow/08-compatibility-and-dependency-direction.md) | agentbox | — | — | — | — | frozen-part (59b1aca1cc) |
 | [VF-08](visionflow/08-compatibility-and-dependency-direction.md) | nostr-rust-forum | 0 | 0 of 2 | 0 | 0 / 0 | 4a73a7a94b → 6ca6ce7bdf |
-| [VF-03](visionflow/03-estate-health.md) | visionflow | 18 | 2 of 129 | 19 | 8 / 0 | e2ba627abf → ee765c6955 |
-| [VF-04](visionflow/04-dream-cycle-integration.md) | visionflow | 11 | 1 of 76 | 3 | 5 / 0 | e2ba627abf → ee765c6955 |
+| [VF-03](visionflow/03-estate-health.md) | visionflow | 6 | 6 of 129 | 17 | 8 / 0 | e2ba627abf → 37c338aa53 |
+| [VF-02](visionflow/02-website-build-and-deploy.md) | visionflow | 5 | 0 of 103 | 6 | 10 / 0 | e2ba627abf → 37c338aa53 |
+| [VF-01](visionflow/01-repo-composition-and-canon.md) | visionflow | 4 | 4 of 132 | 26 | 24 / 0 | 3eb8575c48 → 37c338aa53 |
+| [VF-04](visionflow/04-dream-cycle-integration.md) | visionflow | 4 | 1 of 76 | 3 | 5 / 0 | e2ba627abf → 37c338aa53 |
 | [VF-04](visionflow/04-dream-cycle-integration.md) | agentbox | 0 | 0 of 0 | 0 | 0 / 0 | 59b1aca1cc → 23997e038a |
-| [VF-07](visionflow/07-pitch-presentation-reports.md) | visionflow | 8 | 0 of 127 | 2 | 5 / 0 | b192b4d170 → ee765c6955 |
+| [VF-05](visionflow/05-governance-gates.md) | visionflow | 3 | 1 of 70 | 33 | 22 / 0 | e2ba627abf → 37c338aa53 |
+| [VF-06](visionflow/06-diagram-tooling.md) | visionflow | 2 | 7 of 166 | 52 | 10 / 0 | 3eb8575c48 → 37c338aa53 |
+| [VF-07](visionflow/07-pitch-presentation-reports.md) | visionflow | 2 | 0 of 127 | 2 | 5 / 0 | 3eb8575c48 → 37c338aa53 |
 
 ### visiongraph
 

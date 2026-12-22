@@ -19,7 +19,7 @@ sources:
   - ../project/.gitmodules
   - ../project/docker-compose.unified.yml
   - docs/diagrams/agentbox-to-stratum.md
-verified_commit: {stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, visionflow: b192b4d170df1405b4a8b96c80dc0786ef125f0c}
+verified_commit: {stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
 ---
 ## ES-21.1 Stratum node images — one digest-pinned Dockerfile with a target per daemon
 ```mermaid
@@ -53,7 +53,7 @@ flowchart TB
 
 ## ES-21.2 Stratum workspace images — slim, harnesses and workhorse, each with its own floating apt step
 
-> **Superseded** by ET-17.3 at e4a13e0 (frozen at b192b4d170df).
+> **Superseded** by ET-17.3 at e4a13e0 (frozen at 3eb8575c485e).
 
 ```mermaid
 flowchart LR

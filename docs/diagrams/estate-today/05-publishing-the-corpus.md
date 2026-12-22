@@ -11,7 +11,7 @@ sources:
   - ../ontomark/crates/ontomark-compile/src/build/mod.rs
   - ../ontomark/crates/ontomark-compile/src/check/v3/state.rs
   - ../knowledgeGraph/CNAME
-verified_commit: {visionflow: 2b912db, ontomark: f91dcad, knowledgegraph: e7120119a653}
+verified_commit: {visionflow: 37c338a, ontomark: f91dcad, knowledgegraph: e7120119a653}
 ---
 
 The corpus lives in a private repository. Its publish workflow turns the public pages into the site at narrativegoldmine.com. This topic describes the review branches of the corpus repository and of ontomark, and names the workflow's steps rather than its files because the repository is private. ontomark's branch is not published yet, so its stamp above is the last published commit and the tables were checked against the branch by file and symbol.

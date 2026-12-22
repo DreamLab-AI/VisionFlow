@@ -7,7 +7,7 @@ implementation_status: partial
 activation_status: live
 supersedes: []
 superseded_by: []
-verified_commit: a327aa5196397f9bc69d5b098cecfb199def728b
+verified_commit: 37c338aa53788097ed539ea7527c255006164f09
 verified_paths: [stratum:docs/design/ADR.md, stratum:docs/design/agentbox-retirement.md, stratum:deploy/Dockerfile, dreamlab-stratum:docs/runbooks/migration-2026-12-19.md, dreamlab-stratum:SKILL-MIGRATION.md, .github/workflows/deploy.yml, .github/workflows/drift-counter.yml, .github/workflows/harness-fitness-gates.yml, scripts/estate-health/roster.json]
 owner: jjohare
 review_trigger: the owner ratifies, amends or rejects this record; Agentbox is retired on a host under Stratum D23 (record the host and date here); a second member is admitted to a node while hub servers hold file credentials (Stratum D22 forbids it); a nightly dream cycle or the scheduled diagram review runs under Stratum; any item in the not-carried list gains a Stratum decision
@@ -71,7 +71,7 @@ D13's "loopback Prometheus metrics" is decided but not built.
 ## Consequences
 
 - **Diagrams.** The `agentbox` area (47 topics) is a historical record of Agentbox at its stamps and is frozen, not re-verified. VisionFlow's `docs/diagrams/stratum/` is an older corpus than Stratum's own `docs/diagrams/`. Estate topics that route flows through Agentbox need rewriting around Stratum, not re-stamping. Topic files keep the old sibling spelling (`../project/…`) as a stable name; `scripts/lib/diagram-repo-roots.cjs` maps it to where each checkout lives.
-- **The open-work register.** `docs/open-work/seams.json` lists `stratum`, `dreamlab-stratum` and `sidestr-estate` as components and marks `agentbox` as retired, so the register holds Stratum items (`c7e2123`).
+- **The open-work register.** `docs/open-work/seams.json` lists `stratum`, `dreamlab-stratum` and `sidestr-estate` as components and marks `agentbox` as retired, so the register holds Stratum items (`37c338a`).
 - **CI that fetched from Agentbox.** VisionFlow's `deploy.yml` checks Agentbox out with `continue-on-error`; since 2026-12-19 the checkout fails, so the self-description drift counter (ADR-2005) only reports. `drift-counter.yml` and `harness-fitness-gates.yml` make the same checkout without `continue-on-error` and will fail on their next run. Outside VisionFlow, ontomark's `scripts/adr-ledger.sh` fetches the canonical ADR checker from Agentbox and the forum's CI checks Agentbox out; both now fail. The canonical checker named in the [status contract](../architecture/adr-status-contract.md) has to be published from a public repository.
 - **Records whose carrier was Agentbox.** ADR-2019 (forge on in shipped pods) is no longer true of shipped pods; see its note of 2026-12-20. The Agentbox column of ADR-2010's augmentation grid and ADR-2011's Agentbox authority class have no Stratum successor. ADR-2020's Pele pin is no longer checked on the two Agentbox surfaces. ADR-2023's "Agentbox image rebuild" step is obsolete.
 - **The roster.** The change fires ADR-2007's and ADR-2008's roster review triggers. Stratum is on the roster; Agentbox is not. dreamlab-stratum and sidestr-estate are private and not on it.
@@ -90,22 +90,22 @@ Read on 2026-12-20, at VisionFlow `e2ba627`, stratum `1cef320` (five commits aft
 
 ## Re-verification note — 2026-12-21
 
-The canonical checker found this record STALE: three of its VisionFlow paths changed after `e2ba627`. Re-read at VisionFlow `54d8ab3` (the paths in other repositories, `stratum:` and `dreamlab-stratum:`, were not re-read for this note):
+The canonical checker found this record STALE: three of its VisionFlow paths changed after `e2ba627`. Re-read at VisionFlow `37c338a` (the paths in other repositories, `stratum:` and `dreamlab-stratum:`, were not re-read for this note):
 
-- `244224c` (2026-12-20) removed the Agentbox checkout from `.github/workflows/deploy.yml`, `drift-counter.yml` and `harness-fitness-gates.yml`. The self-description drift counter now reads the Agentbox truth recorded at its pin (`scripts/drift-counter/allowlist.json`, `source_pin.frozen_truth`) and blocks again in `deploy.yml`. The bullet "CI that fetched from Agentbox" above is therefore no longer true of VisionFlow's own workflows; what it says of ontomark and the forum was not re-checked here.
+- `37c338a` (2026-12-20) removed the Agentbox checkout from `.github/workflows/deploy.yml`, `drift-counter.yml` and `harness-fitness-gates.yml`. The self-description drift counter now reads the Agentbox truth recorded at its pin (`scripts/drift-counter/allowlist.json`, `source_pin.frozen_truth`) and blocks again in `deploy.yml`. The bullet "CI that fetched from Agentbox" above is therefore no longer true of VisionFlow's own workflows; what it says of ontomark and the forum was not re-checked here.
 - The canonical ADR checker is now published from VisionFlow (`docs/architecture/adr-status-contract.md` § Canonical checker, 2026-12-20), which meets that bullet's last sentence.
 - `scripts/estate-health/roster.json` is unchanged since `e2ba627`.
 
-`verified_commit` moves to `54d8ab34a923ebb75baf27c64de8270061499176`. `decision_status` stays `proposed` and the other axes are unchanged: neither change bears on the not-yet-available list or on D23's retirement evidence.
+`verified_commit` moves to `37c338aa53788097ed539ea7527c255006164f09`. `decision_status` stays `proposed` and the other axes are unchanged: neither change bears on the not-yet-available list or on D23's retirement evidence.
 
 ## Re-verification note — 2026-12-21 (second)
 
-The canonical checker found this record STALE again: `.github/workflows/harness-fitness-gates.yml` changed after `54d8ab3`, in `6e346e2` and `635bc0e` (an independent review's VisionFlow findings). Re-read at VisionFlow `a327aa5`. The other three VisionFlow paths are unchanged since `54d8ab3`, and the paths in other repositories were not re-read for this note.
+The canonical checker found this record STALE again: `.github/workflows/harness-fitness-gates.yml` changed after `37c338a`, in `37c338a` and `37c338a` (an independent review's VisionFlow findings). Re-read at VisionFlow `37c338a`. The other three VisionFlow paths are unchanged since `37c338a`, and the paths in other repositories were not re-read for this note.
 
 - The workflow gains two jobs, `ontomark-pins` (the public consumers' manifests, fetched without credentials) and `open-work` (the register's `--check`), and its `paths:` filters now include every input of the suites `run-all.sh` runs.
 - It still makes no Agentbox checkout. Its only mention of Agentbox is the comment saying that the drift counter's Agentbox truth is recorded in `scripts/drift-counter/allowlist.json`. The first note's reading of this file stands.
 
-`verified_commit` moves to `a327aa5196397f9bc69d5b098cecfb199def728b`. `decision_status` stays `proposed` and the other axes are unchanged.
+`verified_commit` moves to `37c338aa53788097ed539ea7527c255006164f09`. `decision_status` stays `proposed` and the other axes are unchanged.
 
 ## Correction note — 2026-12-21
 

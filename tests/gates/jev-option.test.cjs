@@ -242,7 +242,7 @@ const FB_NAMES = ['flag off', 'flag on, no endpoint', 'transport error', 'timeou
     const oldDG = path.join(tmp, 'olddg', 'scripts', 'diagram-index-gen.cjs'); fs.mkdirSync(path.dirname(oldDG), { recursive: true }); fs.writeFileSync(oldDG, dgSrc);
     const refT = mkTree('dg-ref'); const ref = sh(oldDG, [refT.root, '--check', '--cite-check']); const refFiles = tree(refT.root);
     // VERIFICATION.md's format changed after the base commit (21 December,
-    // 70682c1: a dated summary and per-topic citation digests), so it alone is
+    // 37c338a: a dated summary and per-topic citation digests), so it alone is
     // compared with today's generator run with the option off; stdout, exit and
     // every other file are still compared with the pre-change script.
     const offT = mkTree('dg-off'); sh(DG, [offT.root, '--check', '--cite-check'], { AGENTBOX_SYSTEM_ONE_BACKEND_LOCAL: '1' }); const offRecord = tree(offT.root)['VERIFICATION.md'];

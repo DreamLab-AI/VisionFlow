@@ -19,7 +19,7 @@ sources:
   - ../dreamlab-ai-website/.github/workflows/workers-deploy.yml
   - ../stratum/deploy/Dockerfile
   - ../stratum/deploy/solid-pod-rs-server.sha256
-verified_commit: {visionflow: 2b912db, visionclaw: 57e2960d6, nostr-rust-forum: 6ca6ce7b, loom: d2312dc, dreamlab-ai-website: 275c02bf, stratum: e4a13e0}
+verified_commit: {visionflow: 37c338a, visionclaw: 57e2960d6, nostr-rust-forum: 6ca6ce7b, loom: d2312dc, dreamlab-ai-website: 275c02bf, stratum: e4a13e0}
 ---
 
 Each repository names the exact version of what it uses, so nothing in the estate moves until somebody moves a pin. The versions here are those on 21 December 2026: the default branches of the forum, website, Stratum and solid-pod-rs, and the review branches of the others.

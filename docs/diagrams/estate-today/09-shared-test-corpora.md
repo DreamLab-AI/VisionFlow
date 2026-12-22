@@ -19,7 +19,7 @@ sources:
   - ../project/crates/vault-core/tests/visibility_rule.rs
   - ../project/src/services/acsp/events.rs
   - ../loom/crates/loom-facade/tests/ontomark_adversarial_bundle.rs
-verified_commit: {visionflow: 2b912db, visionclaw: 57e2960d6, nostr-rust-forum: 6ca6ce7b, loom: d2312dc, dreamlab-ai-website: 275c02bf, stratum: e4a13e0, solid-pod-rs: 9c5391a}
+verified_commit: {visionflow: 37c338a, visionclaw: 57e2960d6, nostr-rust-forum: 6ca6ce7b, loom: d2312dc, dreamlab-ai-website: 275c02bf, stratum: e4a13e0, solid-pod-rs: 9c5391a}
 ---
 
 When two repositories implement the same rule, one of them owns a file of worked cases and the others run it. A copy is vendored with its digest, so a consumer does not follow the owner until somebody takes the new copy.
