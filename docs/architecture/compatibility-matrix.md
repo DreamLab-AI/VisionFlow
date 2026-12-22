@@ -5,6 +5,18 @@
 **Status:** Current source comparison; deployed compatibility not certified
 **Reviewed:** 2026-09-07. Earlier 2026-05/07 snapshots remain below as historical evidence.
 
+## Agentbox columns frozen; Stratum not yet graded (2026-12-20)
+
+Stratum replaced Agentbox as the estate's agent runtime in December 2026, and the Agentbox repository is private ([ADR-2026](../adr/ADR-2026-agentbox-to-stratum.md)). Every Agentbox statement on this page, including the `agentbox` column of the augmentation-conditions grid, is history: true of Agentbox at the revision it cites, and not of any runtime the estate now ships. They are kept unedited because their citations are checked at those revisions (`scripts/check-augmentation-citations.cjs` fixes the grid to the forum, Agentbox and VisionClaw columns).
+
+Stratum has not been graded against this page. Facts established so far, at stratum `1cef320`:
+
+- **Pod.** Stratum builds `solid-pod-rs-server` from its crates.io release at a pinned version with default features (`deploy/Dockerfile:33-36,200-213`). The server's default feature set is empty, so a Stratum pod has no forge or mirror (ADR-2019, note of 2026-12-20). The pod row's "Agentbox selects a supervised native server" describes the retired runtime.
+- **Identity and door.** Stratum's door is NIP-98 with a canonical-origin check and no bearer routes (Stratum D02, D04).
+- **Human-decision surfaces.** Agentbox's `authority_class`, authority journal and receipt publisher, which carry the Agentbox half of ADR-2010's grid and ADR-2011's boundary, have no Stratum counterpart in Stratum's code; they appear only in its archived Agentbox inventory (`docs/design/archive/inventory.md`). Stratum's decline recorder (`stratum-floor`) is built but has not been run on a host.
+
+A Stratum grading needs a reading of Stratum's source against each row; until then, read Stratum's own `docs/status.md` and decision register for what it provides.
+
 The current view follows the [estate audit](../estate-review/2026-09-07-estate-audit.md), [VisionClaw audit](../estate-review/2026-09-07-visionclaw-audit.md), [Agentbox audit](../estate-review/2026-09-07-agentbox-audit.md) and [federation audit](../estate-review/2026-09-07-federation-audit.md). Working-tree source, declared configuration and a running deployment are separate evidence states. No earlier completion percentage, fixture result or tool count becomes a current result merely by appearing in this file.
 
 ## Current compatibility — 2026-09-07

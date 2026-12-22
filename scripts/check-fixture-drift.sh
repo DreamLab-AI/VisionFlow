@@ -2,8 +2,8 @@
 # check-fixture-drift.sh — Detect drift between canonical VisionClaw protocol
 # fixtures and copies in consuming repos across the VisionFlow ecosystem.
 #
-# Canonical source: VisionClaw monorepo docs/specs/fixtures/
-# Consumers: agentbox, solid-pod-rs, nostr-rust-forum, VisionFlow (future)
+# Canonical source: VisionClaw monorepo tests/fixtures/ (docs/specs/fixtures/ until 2026-06-29)
+# Consumers: solid-pod-rs, nostr-rust-forum, VisionFlow (future); agentbox until its retirement in December 2026
 #
 # Exit codes:
 #   0  All fixture copies match canonical checksums
@@ -79,9 +79,11 @@ done
 # Try well-known locations in order
 if [[ -z "$CANONICAL_DIR" ]]; then
     for candidate in \
-        "/home/devuser/workspace/project/docs/specs/fixtures" \
-        "${WORKSPACE:-}/project/docs/specs/fixtures" \
-        "$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null)/../project/docs/specs/fixtures" \
+        "${WORKSPACE:-}/project/tests/fixtures" \
+        "${WORKSPACE:-}/AR-AI-Knowledge-Graph/tests/fixtures" \
+        "$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null)/../project/tests/fixtures" \
+        "$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null)/../AR-AI-Knowledge-Graph/tests/fixtures" \
+        "/projects/AR-AI-Knowledge-Graph/tests/fixtures" \
     ; do
         if [[ -d "$candidate" ]]; then
             CANONICAL_DIR="$(cd "$candidate" && pwd)"
@@ -96,13 +98,20 @@ if [[ -z "$CANONICAL_DIR" || ! -d "$CANONICAL_DIR" ]]; then
     exit 2
 fi
 
-# --- Workspace root (used for display labels) ---
-WORKSPACE_ROOT="${WORKSPACE:-/home/devuser/workspace}"
+# --- Workspace root (sibling checkouts; also used for display labels) ---
+# $WORKSPACE, else /projects (a Stratum workspace), else the directory holding
+# this checkout (the old sibling layout).
+if [[ -n "${WORKSPACE:-}" ]]; then
+    WORKSPACE_ROOT="$WORKSPACE"
+elif [[ -d /projects ]]; then
+    WORKSPACE_ROOT=/projects
+else
+    WORKSPACE_ROOT="$(cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)/.." && pwd)"
+fi
 
 # --- Default repo paths if none given ---
 if [[ ${#REPO_PATHS[@]} -eq 0 ]]; then
     for repo in \
-        "$WORKSPACE_ROOT/project/agentbox/tests/contract/upstream_vectors" \
         "$WORKSPACE_ROOT/solid-pod-rs/crates/solid-pod-rs-nostr/tests/fixtures" \
         "$WORKSPACE_ROOT/solid-pod-rs/crates/solid-pod-rs-didkey/tests/fixtures" \
         "$WORKSPACE_ROOT/nostr-rust-forum/tests/fixtures" \

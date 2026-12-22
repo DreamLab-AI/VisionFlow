@@ -2,7 +2,7 @@
 
 VisionFlow is the coordination architecture spanning the DreamLab repositories. Start here for the local, repo-owned documentation entry points.
 
-Back to the [top-level README](../README.md) for the ecosystem overview, quickstart, and dated status ledger.
+Back to the [top-level README](../README.md) for the ecosystem overview, quickstart, and dated status ledger. Why the estate exists is stated once, in the owner's words, in [purpose](purpose.md); what is open now is in [current focus](current-focus.md). Agents run in [Stratum](https://github.com/DreamLab-AI/stratum) workspaces since December 2026; Agentbox, the earlier runtime, is retired and private ([ADR-2026](adr/ADR-2026-agentbox-to-stratum.md)).
 
 **Architecture ground truth (consolidated 2026-08-31):** the living baseline for what this repo is and runs is [`BASELINE-visionflow.md`](BASELINE-visionflow.md); new decisions go in the [`adr/`](adr/) ledger. The legacy ADR-001..007 corpus is archived (read-only) under [`archive/adr/`](archive/adr/README.md) — cite it for history, never as current authority.
 
@@ -15,9 +15,9 @@ Back to the [top-level README](../README.md) for the ecosystem overview, quickst
 | [Ecosystem Alignment PRD](PRD-ecosystem-alignment.md) | Requirements for compatibility, maturity, ownership, fixture, and release-readiness work |
 | [Ecosystem Alignment ADR-002](archive/adr/ADR-002-ecosystem-alignment-governance.md) _(archived)_ | Decision record for cross-repo alignment governance and maturity vocabulary |
 | [Ecosystem Alignment DDD](DDD-ecosystem-alignment-context.md) | Bounded context, aggregates, invariants, and language for ecosystem alignment |
-| [Ecosystem Map](ecosystem-map.md) | Docs and spot-check synthesis of the sibling repositories, system flows, and gap register |
+| [Ecosystem Map](ecosystem-map.md) _(history)_ | The May to July 2026 synthesis of the sibling repositories, read from an Agentbox container; superseded by the repository map |
 | [Diagrams as code](diagrams/README.md) | Estate-wide, citation-verified Mermaid coverage of all ten repositories (VF/VC/AB/SP/NF/DW/VW/KG/VG/SR/ES areas), with a generated coverage index |
-| [Repository Map](architecture/repository-map.md) | Local path and role map for the federated repositories |
+| [Repository Map](architecture/repository-map.md) | Every estate repository: GitHub identity, visibility, role, and how checkouts are laid out in a Stratum workspace |
 | [Compatibility Matrix](architecture/compatibility-matrix.md) | Current identity, mesh, pod, governance, deployment, and tests/ops posture |
 | [Status Reconciliation](architecture/status-reconciliation.md) | Current reading of older PRD/ADR claims versus implementation status |
 | [Pod Tier Matrix](architecture/pod-tier-matrix.md) | Capability comparison across Cloudflare Workers, embedded, native, and git-capable pod tiers |
@@ -25,7 +25,7 @@ Back to the [top-level README](../README.md) for the ecosystem overview, quickst
 | [Mesh Smoke Test](protocol/mesh-smoke-test.md) | End-to-end governance proof path and current blockers |
 | [Release Manifests](releases/README.md) | Machine-readable manifest process for coordinated ecosystem releases |
 | [Licensing](architecture/licensing.md) | Licence boundaries across the ecosystem |
-| [Roadmap](roadmap.md) | Phased roadmap from docs honesty to mesh proof and operations |
+| [Roadmap](roadmap.md) | A pointer: there is no plan of record; open work is in the register |
 | [Business roadmap](business/roadmap-2026-11-to-2028-04.md) | 18-month DreamLab roadmap (Nov 2026 – Apr 2028): closed-loop operations, offer and assurance; not adopted (ADR-2021, rejected 2026-11-16) |
 | [Judgment Broker PRD](PRD-judgment-broker.md) | Distributed decision loop between agents and humans across the Nostr relay mesh |
 | [Judgment Broker ADR-003](archive/adr/ADR-003-judgment-broker-distributed-architecture.md) _(archived)_ | Architecture decision: broker is distributed by design across 4 substrates |

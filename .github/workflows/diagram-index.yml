@@ -74,7 +74,9 @@ jobs:
 
       # Asserts the local --strict-citations run was actually done against the
       # revisions the tree declares now, and that citation-allowlist.json is well
-      # formed and names real topics. Needs no sibling checkouts.
+      # formed and names real topics. Needs no sibling checkouts. A record written
+      # with --partial-verification (a run that could not reach every repository)
+      # is refused here, so a degraded local run can never read as fresh.
       - name: Verification report is fresh, allowlist is well formed
         run: node scripts/diagram-index-gen.cjs docs/diagrams --check --no-source-paths --check-verification
 

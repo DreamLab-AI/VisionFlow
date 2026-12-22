@@ -1,5 +1,7 @@
 # VisionFlow Ecosystem Map
 
+> **History, not a current map (marked 20 December 2026).** This page describes the estate as it stood between May and July 2026, read from an Agentbox container: its paths (`/home/devuser/workspace`, `../project`, `../project/agentbox`) and every flow that begins "an agent in agentbox" belong to that runtime. Agentbox was replaced by [Stratum](https://github.com/DreamLab-AI/stratum) as the agent runtime in December 2026 and its repository is now private ([ADR-2026](adr/ADR-2026-agentbox-to-stratum.md)). The figures below, including the skill and tool counts, are dated statements, not current ones. For repositories, roles and locations read the [repository map](architecture/repository-map.md); for what is open, the [open-work register](open-work/README.md); for why the estate exists, the [purpose](purpose.md). The page stays at this path because CI's drift counter and a diagram topic cite it.
+
 **Status:** Docs plus targeted code/manifest spot-checks, updated with runtime research 2026-05-22; three provenance loops runtime-verified 2026-05-30 and **merged to VisionClaw main** (see Recently Resolved). Register reconciled against code 2026-07-03.
 **Date:** 2026-05-22, register reconciled 2026-07-03
 **Scope:** Repositories mounted under `/home/devuser/workspace`

@@ -229,6 +229,115 @@ try {
     }
   }
 
+  // ── where sibling repositories are checked out ─────────────────────────────
+  // Topics spell a path into another repository as a sibling (`../project/…`).
+  // The old layout puts that sibling beside VisionFlow; a Stratum workspace keeps
+  // checkouts under /projects, with VisionClaw as AR-AI-Knowledge-Graph. Both
+  // must verify the same citation, spelt the same way.
+  {
+    const { createRepoLocator } = require('../../scripts/lib/diagram-repo-roots.cjs');
+    const prefixes = [
+      { key: 'agentbox', prefix: '../project/agentbox/' },
+      { key: 'codescape', prefix: '../codescape/' },
+      { key: 'visionclaw', prefix: '../project/' },
+      { key: 'visionflow', prefix: '' },
+    ];
+    const has = (...dirs) => (p) => dirs.includes(p);
+    let loc = createRepoLocator({ repoRoot: '/w/wt/VF', prefixes, env: {}, exists: has('/projects/AR-AI-Knowledge-Graph') });
+    assert.equal(loc.physical('../project/src/a.rs'), '/projects/AR-AI-Knowledge-Graph/src/a.rs', '/projects is auto-detected when the sibling is absent');
+    assert.equal(loc.physical('../project/agentbox/x.nix'), '/projects/AR-AI-Knowledge-Graph/agentbox/x.nix', 'a nested repository follows its parent');
+    assert.equal(loc.physical('docs/a.md'), '/w/wt/VF/docs/a.md', 'a VisionFlow path is untouched');
+    loc = createRepoLocator({ repoRoot: '/w/wt/VF', prefixes, env: {}, exists: has('/w/wt/project', '/projects/AR-AI-Knowledge-Graph') });
+    assert.equal(loc.physical('../project/src/a.rs'), '/w/wt/project/src/a.rs', 'the sibling layout wins when it is present');
+    loc = createRepoLocator({ repoRoot: '/w/wt/VF', prefixes, env: { DIAGRAM_REPO_ROOT: '/ws' }, exists: has('/projects/AR-AI-Knowledge-Graph') });
+    assert.equal(loc.sibling('project').present, false, 'DIAGRAM_REPO_ROOT replaces the /projects auto-detection');
+    loc = createRepoLocator({ repoRoot: '/w/wt/VF', prefixes, env: { DIAGRAM_REPO_ROOTS: 'agentbox=/old/agentbox, project=/vc' }, exists: has('/vc', '/old/agentbox') });
+    assert.equal(loc.physical('../project/agentbox/x.nix'), '/old/agentbox/x.nix', 'a key pair overrides a nested repository');
+    assert.equal(loc.physical('../project/src/a.rs'), '/vc/src/a.rs', 'a sibling pair overrides the layout');
+    loc = createRepoLocator({ repoRoot: '/w/wt/VF', prefixes, env: {}, exists: has('/projects/AR-AI-Knowledge-Graph/codescape') });
+    assert.equal(loc.physical('../codescape/src/x.rs'), '/projects/AR-AI-Knowledge-Graph/codescape/src/x.rs', 'codescape is found as VisionClaw\'s submodule');
+    assert.throws(() => createRepoLocator({ repoRoot: '/w/wt/VF', prefixes, env: { DIAGRAM_REPO_ROOTS: 'projcet=/vc' } }), /neither a sibling name/, 'a mistyped name is refused');
+    assert.throws(() => createRepoLocator({ repoRoot: '/w/wt/VF', prefixes, env: { DIAGRAM_REPO_ROOTS: 'project' } }), /not a name=path pair/);
+
+    const lbase = fs.mkdtempSync(path.join(os.tmpdir(), 'visionflow-diagram-layout-'));
+    try {
+      const commitRepo = (dir) => {
+        fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+        fs.writeFileSync(path.join(dir, 'src/lib.rs'), 'pub fn a() {}\npub fn b() {}\n');
+        const g = (...args) => { const r = spawnSync('git', ['-C', dir, ...args], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
+        g('init', '-q'); g('add', '.');
+        g('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'reference bytes');
+        return g('rev-parse', 'HEAD');
+      };
+      const writeTopic = (vf, sha) => {
+        const dir = path.join(vf, 'docs/diagrams/visionclaw');
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, '01-layout.md'), `---\nid: VC-01\ntitle: Layout\narea: visionclaw\ngoverning: []\nadrs: []\nsources: [../project/src/lib.rs]\nverified_commit: ${sha}\n---\n## VC-01.1 Shape\n\x60\x60\x60mermaid\nflowchart TB\n    A["lib.rs:2"] --> B["Evidence"]\n\x60\x60\x60\n`);
+        return path.join(vf, 'docs/diagrams');
+      };
+      const clean = { ...process.env };
+      delete clean.DIAGRAM_REPO_ROOT; delete clean.DIAGRAM_REPO_ROOTS;
+      const lrun = (dir, env, ...flags) => spawnSync(process.execPath, ['scripts/diagram-index-gen.cjs', dir, '--check', ...flags], { encoding: 'utf8', env: { ...clean, ...env } });
+      const empty = path.join(lbase, 'empty');
+      fs.mkdirSync(empty);
+
+      // Old layout: VisionClaw checked out as `project` beside VisionFlow.
+      const oldSha = commitRepo(path.join(lbase, 'old/project'));
+      const oldRoot = writeTopic(path.join(lbase, 'old/VisionFlow'), oldSha);
+      const old = lrun(oldRoot, {}, '--strict-citations');
+      assert.equal(old.status, 0, 'the sibling layout must keep working unchanged: ' + old.stdout + old.stderr);
+      assert.ok(/citations: 1 verified at the declared revision, 0 unverified/.test(old.stdout), 'the sibling citation must be verified at its revision: ' + old.stdout);
+      assert.ok(/visionclaw: .*old\/project \(sibling\)/.test(old.stdout), 'the run must say where it found the repository: ' + old.stdout);
+
+      // Stratum layout: checkouts under one root, VisionClaw renamed, nothing beside VisionFlow.
+      const ws = path.join(lbase, 'projects');
+      const newSha = commitRepo(path.join(ws, 'AR-AI-Knowledge-Graph'));
+      const newRoot = writeTopic(path.join(lbase, 'wt/VisionFlow-task'), newSha);
+      const viaRoot = lrun(newRoot, { DIAGRAM_REPO_ROOT: ws }, '--strict-citations');
+      assert.equal(viaRoot.status, 0, 'a workspace root with the VisionClaw alias must verify: ' + viaRoot.stdout + viaRoot.stderr);
+      assert.ok(/citations: 1 verified/.test(viaRoot.stdout));
+      assert.ok(/visionclaw: .*AR-AI-Knowledge-Graph \(DIAGRAM_REPO_ROOT, as AR-AI-Knowledge-Graph\)/.test(viaRoot.stdout), 'the alias used must be named: ' + viaRoot.stdout);
+      const viaPair = lrun(newRoot, { DIAGRAM_REPO_ROOT: empty, DIAGRAM_REPO_ROOTS: `project=${path.join(ws, 'AR-AI-Knowledge-Graph')}` }, '--strict-citations');
+      assert.equal(viaPair.status, 0, 'an explicit name=path pair must verify: ' + viaPair.stdout + viaPair.stderr);
+      const viaKey = lrun(newRoot, { DIAGRAM_REPO_ROOT: empty, DIAGRAM_REPO_ROOTS: `visionclaw=${path.join(ws, 'AR-AI-Knowledge-Graph')}` }, '--strict-citations');
+      assert.equal(viaKey.status, 0, 'a repository key may stand for its sibling name: ' + viaKey.stdout + viaKey.stderr);
+      const nowhere = lrun(newRoot, { DIAGRAM_REPO_ROOT: empty });
+      assert.equal(nowhere.status, 1, 'a repository found nowhere must still fail the existence check');
+      assert.ok(/source path does not exist: \.\.\/project\/src\/lib\.rs/.test(nowhere.stderr), 'the path keeps its corpus spelling: ' + nowhere.stderr);
+      const typo = lrun(newRoot, { DIAGRAM_REPO_ROOTS: 'projcet=/nowhere' });
+      assert.equal(typo.status, 2, 'a malformed DIAGRAM_REPO_ROOTS is a usage error');
+
+      // ── a partial checkout must not rewrite VERIFICATION.md ───────────────
+      // An advisory --cite-check on a machine missing a repository used to
+      // rewrite the record with degraded counts, and --check-verification still
+      // called it fresh. A run that cannot reach every declared repository now
+      // refuses to write it, unless a partial record is asked for by name, and
+      // such a record says so and can never pass the freshness gate.
+      const vfile = path.join(newRoot, 'VERIFICATION.md');
+      const sentinel = 'committed record, must survive a partial run\n';
+      fs.writeFileSync(vfile, sentinel);
+      const partial = lrun(newRoot, { DIAGRAM_REPO_ROOT: empty }, '--cite-check');
+      assert.equal(fs.readFileSync(vfile, 'utf8'), sentinel, 'a run missing a repository must not rewrite VERIFICATION.md');
+      assert.ok(/VERIFICATION\.md not written: 1 declared repository absent: visionclaw \(1 topic\)/.test(partial.stdout), 'the refusal must name the absent repository: ' + partial.stdout);
+      assert.ok(/--partial-verification/.test(partial.stdout), 'the refusal must name the flag that records a partial run');
+      assert.equal(lrun(newRoot, { DIAGRAM_REPO_ROOT: empty }, '--partial-verification').status, 2, '--partial-verification without a citation run is a usage error');
+      const recorded = lrun(newRoot, { DIAGRAM_REPO_ROOT: empty }, '--cite-check', '--partial-verification');
+      assert.ok(/wrote VERIFICATION\.md \(PARTIAL: 1 repository absent\)/.test(recorded.stdout), 'an intended partial record is written and labelled: ' + recorded.stdout);
+      const partText = fs.readFileSync(vfile, 'utf8');
+      assert.ok(/<!-- partial-record: visionclaw -->/.test(partText), 'the record must carry a machine-readable partial marker');
+      assert.ok(/\*\*This is a partial record\.\*\*/.test(partText) && /\| visionclaw \| `\.\.\/project\/` \| 1 \|/.test(partText), 'the record must say it is partial and list what was absent: ' + partText);
+      const partFresh = lrun(newRoot, {}, '--no-source-paths', '--check-verification');
+      assert.equal(partFresh.status, 1, 'the freshness gate must refuse a partial record');
+      assert.ok(/VERIFICATION\.md is a partial record \(absent: visionclaw\)/.test(partFresh.stderr), 'the refusal must say why: ' + partFresh.stderr);
+      const whole = lrun(newRoot, { DIAGRAM_REPO_ROOT: ws }, '--cite-check');
+      assert.ok(/wrote VERIFICATION\.md$/m.test(whole.stdout), 'a complete run writes a complete record: ' + whole.stdout);
+      assert.ok(!/partial-record/.test(fs.readFileSync(vfile, 'utf8')), 'a complete record carries no partial marker');
+      assert.equal(lrun(newRoot, {}, '--no-source-paths', '--check-verification').status, 0, 'a complete record is fresh');
+    } finally {
+      fs.rmSync(lbase, { recursive: true, force: true });
+    }
+  }
+
   console.log('DIAGRAM-INDEX-TEST-OK');
 } finally {
   fs.rmSync(base, { recursive: true, force: true });

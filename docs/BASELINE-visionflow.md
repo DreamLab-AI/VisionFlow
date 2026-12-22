@@ -43,7 +43,8 @@ Single source of truth for what the VisionFlow repository **is** and **runs** at
 this commit. VisionFlow is not an application: it is the **ecosystem canon** — the
 coordination and governance layer over the DreamLab repositories (VisionClaw,
 agentbox, solid-pod-rs, nostr-rust-forum, loom, knowledgeGraph,
-dreamlab-ai-website and sidestr-rs) — plus one shipped
+dreamlab-ai-website and sidestr-rs; since December 2026 Stratum has replaced agentbox
+as the agent runtime, see ADR-2026) — plus one shipped
 artefact of its own, the `visionflow.info` **marketing website**. This document
 fixes the two things that actually exist here in present tense, with `file:line`
 citations, so that the legacy ADR-001..007 prose (now archived) is read as
@@ -79,8 +80,11 @@ release or raise a maturity claim.
 
 Everything else in the tree (`pitch/`, `presentation/`, `website/`,
 `the-bubble-is-the-architecture*.md`) is content that these two surfaces publish.
-There is **no server runtime, no database, and no Rust code in this repository**
-(`find` for `Cargo.toml`/`*.rs`/`*.wasm` returns nothing at `c205575`).
+There is **no server runtime and no database in this repository**. It holds no
+Rust code that ships: the only Rust is two maintenance tools, `scripts/open-work`
+and `scripts/estate-review-ledger` (each a Cargo crate, linted by
+`.github/workflows/rust-lint.yml`). At `c205575` a `find` for
+`Cargo.toml`/`*.rs`/`*.wasm` returned nothing; that is no longer true.
 
 ### The website is pure static HTML/CSS/JS — no WASM
 
@@ -149,22 +153,23 @@ sockets, restorable EVM histories and Hitch channel state machines.
 
 Deployment remains separate. EVM is an unpublished overlay inside a sidestr chain,
 not an external EVM rail. Hitch is a Lightning-shaped kernel that does not speak to Lightning
-peers and still needs a host. Agentbox continues to produce `sidestr:dreamlab` with upstream
-JavaScript, and the estate chain has activated none of pools, markets, EVM or Hitch. The Dell
+peers and still needs a host. Since 2026-12-19 the private sidestr-estate repository, not Agentbox, operates
+`sidestr:dreamlab` with the pinned upstream JavaScript producer, and the estate chain has activated none of pools, markets, EVM or Hitch. The Dell
 BLAKE2b pair is parent-node staging only. [ADR-2012](adr/ADR-2012-sidestr-settlement-is-ecosystem-canon.md)
 therefore remains `proposed / partial / inactive`.
 
 ### The estate snapshot is collected nightly by CI and read offline by the dream cycle
 
 `scripts/estate-health.mjs` is a zero-dependency Node collector. In `collect` mode it
-queries the fourteen repositories listed in `scripts/estate-health/roster.json` — each
+queries the repositories listed in `scripts/estate-health/roster.json` — each
 one's default-branch CI state, open PRs, latest release, head commit and Pages status —
 together with the six public surfaces and the crates.io and npm entries, and writes one
 snapshot, `website/static/data/estate-health.json`, against schema id
 `visionflow.estate-health/1`.
 
-- **Collection belongs to CI, at 02:30 UTC.** `.github/workflows/estate-health.yml` runs
-  `collect` on a `30 2 * * *` cron (plus `workflow_dispatch`), commits the snapshot as
+- **Collection belongs to CI, on a 02:30 UTC schedule.** `.github/workflows/estate-health.yml` runs
+  `collect` on a `30 2 * * *` cron (GitHub starts it late: the runs of 16 to 20 December
+  2026 started between 08:13 and 13:37 UTC) (plus `workflow_dispatch`), commits the snapshot as
   `estate-health[bot]` when it changed, and then **explicitly dispatches** `deploy.yml`:
   a push made with `GITHUB_TOKEN` fires no `on: push` trigger, so the deploy does not
   start itself. The snapshot reaches the site through the ordinary publication gates of
@@ -179,7 +184,9 @@ snapshot, `website/static/data/estate-health.json`, against schema id
   mode is offline: it reads the committed snapshot and prints one verdict line,
   `ESTATE-HEALTH-OK`, `ESTATE-HEALTH-STALE` when `generated_at` is older than 36 hours,
   or `ESTATE-HEALTH-RED`, exiting 0 on the first and 1 on the others. The HP annexe the
-  cycle runs on holds no credentials, and the matching `extraDisciplines` entry
+  cycle ran on under Agentbox held no credentials (the last VisionFlow dream night in
+  `dream-cycle/LEDGER.md` is 2026-11-15, and no host for the cycle is documented under
+  Stratum), and the matching `extraDisciplines` entry
   (`estate-health-is-read-not-collected`) binds a dream night to reading that snapshot —
   never re-collecting one, adding a token, or editing it by hand.
 - **One roster entry is unreadable.** `visionGraph` is owned by `jjohare`, so the
@@ -325,7 +332,8 @@ Decisions of record:
    collects one, acquires a token, or edits the snapshot by hand. The annexe staying
    credential-free is what this protects (ADR-2008).
 8. **One corpus, one build, one gate.** The canonical vault is
-   `/home/devuser/workspace/visionGraph` (`knowledge/` + `working/`) and no second copy
+   the visionGraph repository (`jjohare/visionGraph`, `knowledge/` + `working/`; mounted
+   at `/projects/visionGraph` in a Stratum workspace) and no second copy
    of the corpus exists in the estate. Ontology lives in **frontmatter only** — no
    `json-ld` fences, no `key:: value` lines, no `{{embed}}` — governed by a versioned
    `ontology/vocabulary.yaml`, with the JSON-LD context and the inferred closure as build
@@ -367,7 +375,7 @@ authored authority. The proposal includes estate consumer consolidation and
 reversible migration, with OCR and non-Markdown ingestion out of scope.
 These records are proposed, unimplemented and inactive; they do not supersede
 the accepted corpus baseline. See the
-[investigation and delivery gates](../../visionGraph/planning/ontology-workspace/README.md).
+investigation and delivery gates in visionGraph (private) at `planning/ontology-workspace/README.md`.
 
 ## Supporting haptic input study (2026-10-17)
 
@@ -388,7 +396,8 @@ sourced from the solid-pod-rs checklist script. The current figure is 99.2% stri
 solid-pod-rs release. [ADR-2019](adr/ADR-2019-forge-and-mirror-on-in-shipped-pods.md)
 supersedes ADR-2018's default-off clause: shipped agentbox pods run the forge and the
 mirror, inert until configured, while open edit, mainnet and any external follow list
-stay opt-in. Both records are accepted, partial and inactive.
+stay opt-in. Both records are accepted, partial and inactive. Pods now ship from
+Stratum, which builds the pod server without the forge (ADR-2019, note of 2026-12-20).
 
 ## Rejected: closed-loop operations and 18-month roadmap (2026-10-30, ruled 2026-11-16)
 
@@ -432,7 +441,8 @@ The corpus header moves to vocabulary v2 with a generated, closed JSON-LD contex
 (`context/v2.jsonld`, also served at `ns/v2.jsonld`). `context/v1` keeps its exact
 bytes, and no page needed a retrofit. VisionClaw's frontmatter writer no longer
 drops `verified`, `sources` or `generated.process`. Going live needs an ontomark
-release, a bump to the publisher pin and an agentbox image rebuild.
+release and a bump to the publisher pin (the agentbox image rebuild this once also
+needed no longer applies: see ADR-2026).
 
 ## Temporal knowledge contract (2026-11-03)
 
@@ -459,6 +469,17 @@ implemented, makes the corpus sync honour a page's authored clock (`corrected` a
 `withdrawn` close recorded time; merges and renames record no close). v2 goes live
 only after the operator's offline refit of the deployed store passes its verify
 step.
+
+## Agent runtime: Stratum replaces Agentbox (proposed 2026-12-20)
+
+[ADR-2026](adr/ADR-2026-agentbox-to-stratum.md) records a change the owner has already
+made: agents run in [Stratum](https://github.com/DreamLab-AI/stratum) workspaces, and
+Agentbox is retired as the runtime, private since 2026-12-19 and kept only for jobs not
+yet moved. The record awaits the owner's ratification (proposed, partial, live). Where
+this baseline describes Agentbox as a governed repository, a producer or a host, read
+it as history. The record lists what Stratum does not carry, what it has not yet
+answered, and what a Stratum workspace does not yet provide (among them the nightly
+dream cycle and the scheduled diagram review).
 
 ## Proposed estate closeout extension (2026-09-04)
 

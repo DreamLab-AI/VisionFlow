@@ -174,23 +174,14 @@ jobs:
   # suites it aggregates (augmentation-citations, website-assets,
   # estate-health-ci among them) never ran in CI. This job runs the aggregate
   # as the single entry point; it mirrors the CI-like layout used to verify it
-  # (no sibling checkouts beside the canon, agentbox at the drift-counter pin).
+  # (no sibling checkouts beside the canon; the drift counter's agentbox truth is
+  # recorded in scripts/drift-counter/allowlist.json, Agentbox being private).
   gate-suites:
     name: All governance-gate regression suites
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-
-      # The drift-counter suite reads its count sources from agentbox. Keep
-      # `ref` equal to scripts/drift-counter/allowlist.json .source_pin.revision
-      # and to the ref in drift-counter.yml.
-      - name: Check out agentbox (count sources, pinned)
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          repository: DreamLab-AI/agentbox
-          ref: b859b37d2ffb74c08cfbb9aa9ad7e1cc61d6b188
-          path: _agentbox
 
       - name: Install jq
         run: sudo apt-get update -qq && sudo apt-get install -y -qq jq
@@ -200,16 +191,5 @@ jobs:
         with:
           node-version: '22'
 
-      # open-work.test.sh builds scripts/open-work with `cargo build --locked
-      # --offline` so a developer machine never reaches for the network. A fresh
-      # runner has an empty cargo registry, so offline resolution fails with
-      # "no matching package named `serde_json` found" (red on every push since
-      # the suite was added). Populate the registry here, from the lockfile, while
-      # the runner still has network.
-      - name: Fetch open-work crate sources (the suite builds with --offline)
-        run: cargo fetch --locked --manifest-path scripts/open-work/Cargo.toml
-
       - name: Run every gate regression suite
-        env:
-          DRIFT_AGENTBOX_DIR: ${{ github.workspace }}/_agentbox
         run: bash tests/gates/run-all.sh

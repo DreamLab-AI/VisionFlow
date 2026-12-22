@@ -1,13 +1,15 @@
 ---
 title: Current focus
 status: live
-date: 2026-11-16
+date: 2026-12-20
 type: reference
 ---
 
 # Current focus
 
-The one page to start from when the question is "what is open, and where is it written down?".
+The one page to start from when the question is "what is open, and where is it written down?". For why the estate exists, read [purpose](purpose.md), the owner's own statement; judge open work against it, not against a commercial plan.
+
+Since December 2026 agents work in [Stratum](https://github.com/DreamLab-AI/stratum) workspaces; Agentbox, the earlier runtime, is retired and private ([ADR-2026](adr/ADR-2026-agentbox-to-stratum.md)). Pages below dated before that describe Agentbox-era workflows.
 
 ## What is open
 
@@ -19,9 +21,7 @@ The register replaced five separate lists on 16 November 2026. They are frozen a
 |---|---|
 | [Front page](open-work/README.md) | Counts, the owner's decision queue, totals by seam, by component and by blocker |
 | [By seam](open-work/by-seam.md) | Every item under its seam, live items first, then items recorded as open that nobody has re-checked |
-| [Rebuild notes, 16 November](open-work/rebuild-notes-2026-11-16.md) | The review branches, now merged: what each needs rebuilt, set or run to take effect |
-| [Branch and worktree ledger, 17 November](open-work/branches-2026-11-17.md) | What is merged, the two held commits, older unmerged branches, stashes and worktrees |
-| [VisionClaw and agentbox board](https://github.com/DreamLab-AI/VisionClaw/blob/main/docs/TODO-unified.md) | The register's live items for those two components, generated into the VisionClaw repository at the path people already use |
+| [VisionClaw board](https://github.com/DreamLab-AI/VisionClaw/blob/main/docs/TODO-unified.md) | The register's live items for VisionClaw, generated into the VisionClaw repository at the path people already use. The generator still also selects Agentbox items; the register has no Stratum component yet (ADR-2026, Consequences) |
 | [Diagram index](diagrams/README.md) and [VisionClaw diagram register](diagrams/REGISTER-visionclaw.md) | Tensions, debt and drift recorded while cataloguing the code. These describe the code as read; an item becomes work only when it is added to the open-work register |
 
 Two words the register uses carefully. **Live** means a check on the date shown found the item open, or fixed on a branch that is not merged. **Unverified** means an older list recorded it as open and nobody has looked since; it is not known to be open.
@@ -36,6 +36,8 @@ Every record here is finished. None is updated.
 
 | Where | What it is |
 |---|---|
+| [Rebuild notes, 16 November](open-work/rebuild-notes-2026-11-16.md) | The review branches of mid-November and what each then needed rebuilt in the Agentbox container, whose paths do not exist in a Stratum workspace |
+| [Branch and worktree ledger, 17 November](open-work/branches-2026-11-17.md) | Merged and held branches, stashes and worktrees as they stood in the Agentbox container on 17 November |
 | [Archived board](https://github.com/DreamLab-AI/VisionClaw/blob/main/docs/archive/TODO-unified-2026-09-07-to-2026-11-15.md) | Every dated reconciliation of the to-do board from 7 September to 15 November 2026, with the definition of each row id |
 | [Audit findings index](estate-review/archive/2026-11/2026-11-02-findings-index.md) | The 1 to 3 November audit programme's 173 findings as first recorded |
 | [Duplicate implementations](estate-review/archive/2026-11/2026-11-01-parallel-implementations.md) | The 1 November report of 134 places the estate implements one thing more than once |
