@@ -100,7 +100,7 @@ The canonical checker found this record STALE: three of its VisionFlow paths cha
 
 ## Re-verification note — 2026-12-21 (second)
 
-The canonical checker found this record STALE again: `.github/workflows/harness-fitness-gates.yml` changed after `37c338a`, in `37c338a` and `37c338a` (an independent review's VisionFlow findings). Re-read at VisionFlow `37c338a`. The other three VisionFlow paths are unchanged since `37c338a`, and the paths in other repositories were not re-read for this note.
+`.github/workflows/harness-fitness-gates.yml` changed again after the first note, to answer an independent review's findings. Both rounds are published as one commit, `37c338a`, and the file was re-read there. The other three VisionFlow paths did not change in the second round, and the paths in other repositories were not re-read for this note.
 
 - The workflow gains two jobs, `ontomark-pins` (the public consumers' manifests, fetched without credentials) and `open-work` (the register's `--check`), and its `paths:` filters now include every input of the suites `run-all.sh` runs.
 - It still makes no Agentbox checkout. Its only mention of Agentbox is the comment saying that the drift counter's Agentbox truth is recorded in `scripts/drift-counter/allowlist.json`. The first note's reading of this file stands.

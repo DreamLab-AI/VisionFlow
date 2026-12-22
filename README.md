@@ -67,7 +67,7 @@ Arrows describe ownership and intended data flow; they do not certify that every
 3. An agent proposes a change with `vault propose`, which signs a request and posts it to the forum. A person signs a decision there; a proposal is not an accepted fact.
 4. `vault apply` checks that decision, asks the forum whether it still stands, writes the page and cites both events in it. `vault verify` checks a page's stamp afterwards. VisionClaw applies its own graph cases as pull requests by the same rule.
 
-`vault propose` is on VisionClaw's default branch. The forum's part of steps 3 and 4 is merged but its relay and auth workers are not deployed from it; VisionClaw's part is on a review branch, not merged. None of it has been run against the live forum. The [golden thread](docs/diagrams/estate-today/01-the-golden-thread.md) shows each step, who signs it, and what is built.
+`vault propose` is on VisionClaw's default branch. The forum's part of steps 3 and 4 is merged and deployed; VisionClaw's part is merged but not yet running. None of it has been run against the live forum. The [golden thread](docs/diagrams/estate-today/01-the-golden-thread.md) shows each step, who signs it, and what is built.
 
 Read the [sovereign corpus contracts](docs/engineering/sovereign-corpus-contracts.md), [identity spine](docs/protocol/identity-spine.md) and [mesh smoke-test procedure](docs/protocol/mesh-smoke-test.md) for the integration requirements. These boundaries matter for research corpora, engineering handover, organisational knowledge and immersive teaching alike.
 

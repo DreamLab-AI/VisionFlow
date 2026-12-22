@@ -24,21 +24,17 @@ The current view follows the [estate audit](../estate-review/2026-09-07-estate-a
 Which ontomark release each consumer builds against. ontomark is the estate's one ontology producer, and a consumer on an old release reads bundles under older rules (register rows ESTATE-ONTOMARK-CONSUMER-MATRIX and ONTOMARK-RELEASE-AND-PINS). Moving a pin is the consumer's change; releasing ontomark is the owner's.
 
 <!-- BEGIN GENERATED ONTOMARK CONSUMERS -->
-Written on 2026-12-21. Consumers read on that date: VisionClaw, loom, visionGraph, stratum, dream-engine, ontomark-obsidian. Every consumer was read. This is a local check: CI runs only `--remote-only --clone-public`, which compares the remote-default rows of the consumers it can fetch without credentials and reports the rest NOT CHECKED.
+Written on 2026-12-22. Consumers read on that date: VisionClaw, loom, stratum, dream-engine, ontomark-obsidian. Not read on that date, rows carried over from an earlier run and not re-checked: visionGraph. This is a local check: CI runs only `--remote-only --clone-public`, which compares the remote-default rows of the consumers it can fetch without credentials and reports the rest NOT CHECKED.
 
 Generated from each consumer's committed manifests and lock files (`git show <ref>:<path>`, never the working tree), at its remote default branch and at each of tonight's local branches that exists. Regenerate with `node scripts/check-ontomark-pins.cjs --write --workspace /projects` (add a `--workspace` for each other directory holding checkouts); `node scripts/check-ontomark-pins.cjs` fails while this table and a present consumer's manifests disagree. A consumer absent from the machine keeps its rows.
 
 | Consumer | Ref | Declared pins (files) | Cargo.lock resolves |
 |---|---|---|---|
-| VisionClaw | remote default dreamlab-github/main | `ontomark-compile 0.6.3` (Cargo.toml, crates/vault/Cargo.toml)<br>`ontomark-parse 0.1.4` (crates/vault-core/Cargo.toml) | ontomark-compile 0.6.3, ontomark-ngg1 0.1.0, ontomark-parse 0.1.4 |
-| VisionClaw | local main | `ontomark-compile 0.6.3` (Cargo.toml, crates/vault/Cargo.toml)<br>`ontomark-parse 0.1.4` (crates/vault-core/Cargo.toml) | ontomark-compile 0.6.3, ontomark-ngg1 0.1.0, ontomark-parse 0.1.4 |
-| VisionClaw | local fix/golden-thread-2026-12-20 | `ontomark-compile 0.6.3` (Cargo.toml, crates/vault/Cargo.toml)<br>`ontomark-parse 0.1.4` (crates/vault-core/Cargo.toml) | ontomark-compile 0.6.3, ontomark-ngg1 0.1.0, ontomark-parse 0.1.4 |
-| loom | remote default origin/main | `ontomark-compile 0.9.0` (Cargo.toml)<br>`ontomark-parse 0.1.4` (Cargo.toml) | ontomark-compile 0.9.0, ontomark-ngg1 0.1.0, ontomark-parse 0.1.4 |
-| loom | local fix/estate-audit-2026-12-20 | `ontomark-compile 0.16.0` (Cargo.toml)<br>`ontomark-parse 0.1.5` (Cargo.toml)<br>`ontomark-profile-estate =0.16.0` (crates/loom-facade/Cargo.toml) | ontomark-compile 0.16.0, ontomark-ngg1 0.1.0, ontomark-parse 0.1.4, ontomark-parse 0.1.5, ontomark-profile-estate 0.16.0, ontomark-reason 0.1.2 |
+| VisionClaw | remote default origin/main | `ontomark-compile 0.6.3` (Cargo.toml, crates/vault/Cargo.toml)<br>`ontomark-parse 0.1.4` (crates/vault/Cargo.toml)<br>`ontomark-parse 0.1.5` (crates/vault-core/Cargo.toml) | ontomark-compile 0.6.3, ontomark-ngg1 0.1.0, ontomark-parse 0.1.5 |
+| loom | remote default origin/main | `ontomark-compile 0.16.0` (Cargo.toml)<br>`ontomark-parse 0.1.5` (Cargo.toml)<br>`ontomark-profile-estate =0.16.0` (crates/loom-facade/Cargo.toml) | ontomark-compile 0.16.0, ontomark-ngg1 0.1.0, ontomark-parse 0.1.4, ontomark-parse 0.1.5, ontomark-profile-estate 0.16.0, ontomark-reason 0.1.2 |
 | visionGraph | remote default origin/main | `@dreamlab-ai/ontomark-graph 0.2.0` (publishing-tools/WasmVOWL/modern/package.json)<br>`ONTOMARK_RELEASE_TAG v0.16.0` (.github/workflows/publish.yml) | — |
 | visionGraph | local fix/estate-audit-2026-12-20 | `@dreamlab-ai/ontomark-graph 0.2.0` (publishing-tools/WasmVOWL/modern/package.json)<br>`ONTOMARK_RELEASE_TAG v0.16.0` (.github/workflows/publish.yml) | — |
 | stratum | remote default origin/main | `ontomark CLI, no version named` (deploy/workhorse/tools.toml) | — |
-| stratum | local fix/estate-audit-2026-12-20 | `ontomark CLI, no version named` (deploy/workhorse/tools.toml) | — |
 | dream-engine | remote default origin/main | `ontomark-compile 0.8.0` (crates/dream-core/Cargo.toml) | ontomark-compile 0.8.0, ontomark-ngg1 0.1.0, ontomark-parse 0.1.3 |
 | ontomark-obsidian | remote default origin/main | `@dreamlab-ai/ontomark-graph 0.4.0` (package.json)<br>`ontomark engine v0.16.0` (engine.json) | — |
 <!-- END GENERATED ONTOMARK CONSUMERS -->

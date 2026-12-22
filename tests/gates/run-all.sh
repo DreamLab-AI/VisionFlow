@@ -38,6 +38,17 @@ SUITES=(
   "absent-input.test.sh"
 )
 
+# adr-ledger-canonical.test.cjs resolves each record's verified_commit, so it
+# needs the history, and actions/checkout fetches one commit by default. HEAD is
+# named because a pull request's merge commit is on no branch: a plain
+# --unshallow would leave its parents missing.
+if [[ "$(git -C "$HERE" rev-parse --is-shallow-repository)" == "true" ]]; then
+  echo "run-all: shallow clone; fetching the history the ledger suite reads"
+  if ! git -C "$HERE" fetch --quiet --unshallow origin "$(git -C "$HERE" rev-parse HEAD)"; then
+    echo "run-all: the history could not be fetched; the ledger suite will fail"
+  fi
+fi
+
 FAILED=()
 for suite in "${SUITES[@]}"; do
   printf '\n\n########## %s ##########\n' "$suite"
