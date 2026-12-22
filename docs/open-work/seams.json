@@ -17,7 +17,17 @@
     "visiontouch-rs",
     "wasmvowl",
     "visionflow",
-    "estate"
+    "estate",
+    "stratum",
+    "dreamlab-stratum",
+    "sidestr-estate",
+    "podkey",
+    "prose-sanitiser",
+    "diagram-ir",
+    "vowl-wasm"
+  ],
+  "retired": [
+    "agentbox"
   ],
   "seams": [
     {
@@ -25,7 +35,7 @@
       "title": "Who decided",
       "between": [
         "nostr-rust-forum",
-        "agentbox",
+        "stratum",
         "visionclaw"
       ],
       "contract": "A change to shared knowledge is applied only when it cites a decision signed by a human's key and bound to the proposal it answers. Covers decide routes, attribution of approvals, write-back and receipts."
@@ -35,7 +45,7 @@
       "title": "Governance events",
       "between": [
         "nostr-rust-forum",
-        "agentbox",
+        "stratum",
         "visionclaw"
       ],
       "contract": "The shape of governance events (kinds 31400 to 31405): panel definitions, proposals, decisions, updates and retirements. The forum's core crate is the one definition; every other component builds and reads events that match it."
@@ -44,10 +54,10 @@
       "id": "agent-control-api",
       "title": "Agent control and activity",
       "between": [
-        "agentbox",
+        "stratum",
         "visionclaw"
       ],
-      "contract": "How VisionClaw sees and directs agents: the management API (tasks, status), the agent-event feed into VisionClaw's ingest, and the credentials those calls carry."
+      "contract": "How VisionClaw and members' tools see and direct agents: on a Stratum node, the controller and session API reached through the gate with NIP-98 signed requests, the agent-event feed into VisionClaw's ingest, and the credentials those calls carry. Until December 2026 Agentbox's management API played this part."
     },
     {
       "id": "identity",
@@ -55,9 +65,10 @@
       "between": [
         "nostr-rust-forum",
         "solid-pod-rs",
-        "agentbox",
+        "stratum",
         "visionclaw",
-        "dreamlab-ai-website"
+        "dreamlab-ai-website",
+        "podkey"
       ],
       "contract": "How a caller proves who they are across components: NIP-98 request signing, did:nostr, NIP-05, WebID, OIDC and DPoP, passkeys, session tokens, and the roles that follow from an identity."
     },
@@ -65,7 +76,8 @@
       "id": "key-custody",
       "title": "Keys and secrets",
       "between": [
-        "agentbox",
+        "stratum",
+        "dreamlab-stratum",
         "nostr-rust-forum",
         "dreamlab-ai-website",
         "visionclaw"
@@ -78,7 +90,7 @@
       "between": [
         "nostr-rust-forum",
         "dreamlab-ai-website",
-        "agentbox"
+        "stratum"
       ],
       "contract": "Zone membership, encryption of zone and inbox messages, key grants and their ledger, and the relay rules that admit or refuse an author."
     },
@@ -88,21 +100,31 @@
       "between": [
         "solid-pod-rs",
         "visionclaw",
-        "agentbox",
+        "stratum",
         "nostr-rust-forum",
         "dreamlab-ai-website"
       ],
       "contract": "The pod server as others consume it: the storage and access-control interface, the forge and mirror, the crate version each consumer pins, and parity with the reference implementation where a consumer depends on it."
     },
     {
+      "id": "member-pods",
+      "title": "Pods as Stratum ships them",
+      "between": [
+        "stratum",
+        "solid-pod-rs",
+        "dreamlab-stratum"
+      ],
+      "contract": "The pod server as a Stratum node runs it for members: the pinned solid-pod-rs-server version and its sha256, the features it is built with, the environment Stratum sets (such as JSS_PUBLIC_BASE_URL) and the headers Stratum's gate adds to pod responses. A pod-api finding that is open in the library may be closed, or still open, on a Stratum node; items filed here say which."
+    },
+    {
       "id": "payments",
       "title": "Value transfer",
       "between": [
         "sidestr-rs",
+        "sidestr-estate",
         "solid-pod-rs",
         "nostr-rust-forum",
-        "visionclaw",
-        "agentbox"
+        "visionclaw"
       ],
       "contract": "Anything that moves or records value: pay routes, the teller and credit ledger, settlement chains and their followers, faucets, wallets and the approval thresholds on them."
     },
@@ -114,7 +136,7 @@
         "ontomark",
         "loom",
         "visionclaw",
-        "agentbox"
+        "stratum"
       ],
       "contract": "How the ontology travels: authored pages, the build that turns them into published artefacts, the Loom's served closure and its promotion, and what VisionClaw and agents read. Includes versioned context files and the parsers on each side."
     },
@@ -124,7 +146,7 @@
       "between": [
         "visionclaw",
         "codescape",
-        "agentbox"
+        "stratum"
       ],
       "contract": "The shared room: presence and roster messages, the XR client and its wire protocol, Codescape as VisionClaw mounts it, and voice into the room."
     },
@@ -132,10 +154,10 @@
       "id": "memory",
       "title": "Shared memory",
       "between": [
-        "agentbox",
+        "stratum",
         "visionclaw"
       ],
-      "contract": "The memory store agents and services share: its interface, embedding pipeline, namespaces and who may read or write."
+      "contract": "The memory agents and services share: on a Stratum node the governed pool (one writer, member stores, tenant recall), its interface, embedding pipeline and namespaces, and who may read or write."
     },
     {
       "id": "release-pins",
@@ -150,10 +172,22 @@
       "title": "The nightly cycle across repositories",
       "between": [
         "dream-engine",
-        "agentbox",
+        "stratum",
+        "dreamlab-stratum",
         "visionflow"
       ],
-      "contract": "The autonomous nightly run as it touches other repositories: what it reads to judge health, what it may change and merge, and the ledgers it writes."
+      "contract": "The autonomous nightly run as it touches other repositories: what it reads to judge health, what it may change and merge, and the ledgers it writes. Under Stratum it is to be a bounded job (D22) registered through dreamlab-stratum's dream roster; it ran inside Agentbox until December 2026."
+    },
+    {
+      "id": "agentbox-retirement",
+      "title": "Retiring Agentbox",
+      "between": [
+        "agentbox",
+        "stratum",
+        "dreamlab-stratum",
+        "sidestr-estate"
+      ],
+      "contract": "Moving what Agentbox did to its successors and retiring it: Stratum's AB01 to AB08 cutover checks (D22, D23), the capabilities transferred to dreamlab-stratum and sidestr-estate, and anything still reaching for the now-private Agentbox repository. An item here closes when its successor works or the capability is dropped on record."
     },
     {
       "id": "none",

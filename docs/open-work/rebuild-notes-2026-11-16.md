@@ -1,11 +1,13 @@
 ---
 title: Rebuild notes for the unmerged branches of 15 and 16 November 2026
-status: live
+status: history
 date: 2026-11-16
 type: reference
 ---
 
 # Rebuild notes: unmerged branches of 15 and 16 November 2026
+
+> **History (marked 20 December 2026).** A dated record of the Agentbox-container workflow; its paths (`~/workspace/…`, `project/agentbox`) do not exist in a Stratum workspace. Current open work is in the [register](README.md).
 
 Seventeen branches hold finished work that is committed locally and not merged, pushed or running. This page says, for each, what it changes when it lands and what has to be rebuilt, set or run for the change to take effect. Item status is kept in the [open-work register](README.md); this page is the landing order and the rebuild steps.
 

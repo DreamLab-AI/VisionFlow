@@ -1,7 +1,7 @@
 ---
 title: Current focus
 status: live
-date: 2026-12-20
+date: 2026-12-21
 type: reference
 ---
 
@@ -19,16 +19,22 @@ The register replaced five separate lists on 16 November 2026. They are frozen a
 
 | View | What it is |
 |---|---|
-| [Front page](open-work/README.md) | Counts, the owner's decision queue, totals by seam, by component and by blocker |
+| [Front page](open-work/README.md) | Counts, the owner's queue (one list, in the order to take it: first which branches still have to be merged and pushed, then what unblocks most), totals by seam, by component and by blocker |
 | [By seam](open-work/by-seam.md) | Every item under its seam, live items first, then items recorded as open that nobody has re-checked |
-| [VisionClaw board](https://github.com/DreamLab-AI/VisionClaw/blob/main/docs/TODO-unified.md) | The register's live items for VisionClaw, generated into the VisionClaw repository at the path people already use. The generator still also selects Agentbox items; the register has no Stratum component yet (ADR-2026, Consequences) |
+| [Audit branches, 20 December](open-work/branches-2026-12-20.md) | The branches from the December audit, per repository, on the evening of 21 December: what is merged (Stratum, dreamlab-stratum, solid-pod-rs, the website, the forum), what is not, what each needs to take effect, and the order |
+| [Independent reviews, 21 December](open-work/review-2026-12-21.md) | The independent reviews of those branches: what each read, its verdict, what followed, which last rounds no review has read, and what the rounds show |
+| [VisionClaw board](https://github.com/DreamLab-AI/VisionClaw/blob/main/docs/TODO-unified.md) | The register's live items for VisionClaw, generated into the VisionClaw repository at the path people already use. The generator still selects VisionClaw and Agentbox items only; Stratum and dreamlab-stratum are register components since 20 December, but their items are not on this board |
 | [Diagram index](diagrams/README.md) and [VisionClaw diagram register](diagrams/REGISTER-visionclaw.md) | Tensions, debt and drift recorded while cataloguing the code. These describe the code as read; an item becomes work only when it is added to the open-work register |
 
 Two words the register uses carefully. **Live** means a check on the date shown found the item open, or fixed on a branch that is not merged. **Unverified** means an older list recorded it as open and nobody has looked since; it is not known to be open.
 
+## What a green CI run means
+
+[Gates](engineering/gates.md) lists every gate in this repository: what it guards, what it needs present, what it does when that is absent, and whether CI runs it with those inputs. Several gates are local only. The citation gate is one of them: CI checks that `docs/diagrams/VERIFICATION.md` matches the citations, and does not re-resolve them.
+
 ## How shared knowledge changes
 
-The intended rule: a shared fact changes only when an applied change cites a human-signed decision bound to an agent-signed proposal, and the forum's governance contract is the one definition of those events. The [README](../README.md) states it. It is a design intent, not yet an enforced invariant: some paths record a decision without a human signature. The items that close that gap are under [Who decided](open-work/by-seam.md#decision-attribution) and [Governance events](open-work/by-seam.md#governance-events).
+The intended rule: a shared fact changes only when an applied change cites a human-signed decision bound to an agent-signed proposal, and the forum's governance contract is the one definition of those events. The [README](../README.md) states it. It is a design intent, not yet an enforced invariant: some paths record a decision without a human signature. On 20 December the owner also allowed agent-only sign-off while the estate is in development, as a standing exception with an exit condition (register item `ESTATE-H-0664`). The items that close that gap are under [Who decided](open-work/by-seam.md#decision-attribution) and [Governance events](open-work/by-seam.md#governance-events).
 
 ## What is history
 
