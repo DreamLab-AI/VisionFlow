@@ -1,17 +1,17 @@
 {
   "schema": "visionflow.estate-health/1",
-  "generated_at": "2026-12-22T09:17:13.616Z",
+  "generated_at": "2026-12-23T08:56:07.991Z",
   "generator": {
-    "revision": "7113eddd53ed59b5e1a627db7dce5c715f8a2b03",
-    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/51020060542",
+    "revision": "df464894964f79f92871b7bb24fe7ea8eea09895",
+    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/51291785182",
     "collector": "scripts/estate-health.mjs"
   },
   "summary": {
     "repos": 21,
-    "green": 15,
-    "red": 3,
+    "green": 14,
+    "red": 5,
     "amber": 0,
-    "none": 1,
+    "none": 0,
     "exempt": 0,
     "unreadable": 2,
     "open_prs": 30,
@@ -30,11 +30,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "7113eddd53ed59b5e1a627db7dce5c715f8a2b03",
-        "short": "7113edd",
-        "date": "2026-12-21T09:18:25Z",
-        "message": "chore(estate-health): nightly snapshot 2026-12-21 — 14/21 green",
-        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/7113eddd53ed59b5e1a627db7dce5c715f8a2b03"
+        "sha": "df464894964f79f92871b7bb24fe7ea8eea09895",
+        "short": "df46489",
+        "date": "2026-12-23T08:19:24Z",
+        "message": "Merge pull request #50 from DreamLab-AI/docs/register-2026-12-23",
+        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/df464894964f79f92871b7bb24fe7ea8eea09895"
       },
       "ci": {
         "state": "green",
@@ -43,43 +43,57 @@
             "workflow": "ADR frontmatter gate",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/45689391886",
-            "updated_at": "2026-11-25T19:52:24Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/51054407738",
+            "updated_at": "2026-12-22T12:13:09Z"
           },
           {
             "workflow": "Copyright Source Guard",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/50549987909",
-            "updated_at": "2026-12-19T22:49:55Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/51285122199",
+            "updated_at": "2026-12-23T08:19:57Z"
           },
           {
             "workflow": "Deploy to GitHub Pages",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/50768391079",
-            "updated_at": "2026-12-21T09:20:23Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/51285122216",
+            "updated_at": "2026-12-23T08:20:10Z"
           },
           {
             "workflow": "Diagrams-as-code index gate",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/48991245111",
-            "updated_at": "2026-12-12T15:25:13Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/51054407609",
+            "updated_at": "2026-12-22T12:13:17Z"
+          },
+          {
+            "workflow": "Fixture Drift Check",
+            "conclusion": "success",
+            "status": "completed",
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/51054407894",
+            "updated_at": "2026-12-22T12:13:13Z"
           },
           {
             "workflow": "Harness Fitness Gates",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/47710335334",
-            "updated_at": "2026-12-06T22:29:36Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/51285122206",
+            "updated_at": "2026-12-23T08:20:29Z"
           },
           {
             "workflow": "Nightly estate health",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/50768231457",
-            "updated_at": "2026-12-21T09:18:33Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/51020060542",
+            "updated_at": "2026-12-22T09:17:21Z"
+          },
+          {
+            "workflow": "Rust tool lint",
+            "conclusion": "success",
+            "status": "completed",
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/51285122235",
+            "updated_at": "2026-12-23T08:19:54Z"
           }
         ]
       },
@@ -106,14 +120,14 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "3105227a63aa4f6ce8226af5844e504ad4e14bb1",
-        "short": "3105227",
-        "date": "2026-12-19T22:50:33Z",
-        "message": "Point Agentbox links at Stratum now that Agentbox is private",
-        "url": "https://github.com/DreamLab-AI/VisionClaw/commit/3105227a63aa4f6ce8226af5844e504ad4e14bb1"
+        "sha": "de04d1590b104b869fe50745ec879b707c9e2348",
+        "short": "de04d15",
+        "date": "2026-12-22T12:13:07Z",
+        "message": "Merge pull request #62 from DreamLab-AI/docs/work-board-2026-12-22",
+        "url": "https://github.com/DreamLab-AI/VisionClaw/commit/de04d1590b104b869fe50745ec879b707c9e2348"
       },
       "ci": {
-        "state": "none",
+        "state": "red",
         "runs": [
           {
             "workflow": "CI",
@@ -126,8 +140,8 @@
             "workflow": "Documentation Quality CI",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionClaw/actions/runs/42383925141",
-            "updated_at": "2026-11-07T15:00:25Z"
+            "url": "https://github.com/DreamLab-AI/VisionClaw/actions/runs/51280830626",
+            "updated_at": "2026-12-23T07:59:13Z"
           },
           {
             "workflow": "Ontology Federation CI/CD",
@@ -145,7 +159,7 @@
           }
         ]
       },
-      "open_prs": 6,
+      "open_prs": 7,
       "open_issues": 1,
       "release": null,
       "pages": {
@@ -153,9 +167,7 @@
         "status": null,
         "build_type": "workflow"
       },
-      "notes": [
-        "no qualifying run on HEAD 3105227; the latest runs are on older commits (d2780e2, 7d80fe6, 8537435) and were red, reported none"
-      ]
+      "notes": []
     },
     {
       "name": "solid-pod-rs",
@@ -168,11 +180,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "d4c9cced8be8894ecf7db0753fb83d131d15c54f",
-        "short": "d4c9cce",
-        "date": "2026-12-22T05:35:36Z",
-        "message": "Merge pull request #31 from DreamLab-AI/docs/alpha29-corrections",
-        "url": "https://github.com/DreamLab-AI/solid-pod-rs/commit/d4c9cced8be8894ecf7db0753fb83d131d15c54f"
+        "sha": "b10bca43f2f87c4a06254f0da3f979521c39c6c7",
+        "short": "b10bca4",
+        "date": "2026-12-22T12:50:43Z",
+        "message": "Merge pull request #34 from DreamLab-AI/release/0.5.0-alpha.30",
+        "url": "https://github.com/DreamLab-AI/solid-pod-rs/commit/b10bca43f2f87c4a06254f0da3f979521c39c6c7"
       },
       "ci": {
         "state": "red",
@@ -188,13 +200,13 @@
             "workflow": "CI",
             "conclusion": "failure",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/solid-pod-rs/actions/runs/50982361733",
-            "updated_at": "2026-12-22T05:52:53Z"
+            "url": "https://github.com/DreamLab-AI/solid-pod-rs/actions/runs/51061915293",
+            "updated_at": "2026-12-22T13:10:55Z"
           }
         ]
       },
-      "open_prs": 3,
-      "open_issues": 1,
+      "open_prs": 1,
+      "open_issues": 3,
       "release": null,
       "pages": null,
       "notes": []
@@ -210,11 +222,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "5b63396a7d856273baf97167be0df64a76115c85",
-        "short": "5b63396",
-        "date": "2026-12-22T08:58:10Z",
-        "message": "Merge pull request #208 from DreamLab-AI/fix/member-experience-2026-12-21",
-        "url": "https://github.com/DreamLab-AI/nostr-rust-forum/commit/5b63396a7d856273baf97167be0df64a76115c85"
+        "sha": "51542a7373ea3f59575872cd3514a6bc21b86c86",
+        "short": "51542a7",
+        "date": "2026-12-23T08:45:59Z",
+        "message": "Merge pull request #240 from DreamLab-AI/fix/coverage-child-exit-2026-12-23",
+        "url": "https://github.com/DreamLab-AI/nostr-rust-forum/commit/51542a7373ea3f59575872cd3514a6bc21b86c86"
       },
       "ci": {
         "state": "green",
@@ -223,26 +235,26 @@
             "workflow": "ADR ledger",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/51014995097",
-            "updated_at": "2026-12-22T08:50:40Z"
+            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/51279814766",
+            "updated_at": "2026-12-23T07:49:44Z"
           },
           {
             "workflow": "CI",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/51016451175",
-            "updated_at": "2026-12-22T09:03:53Z"
+            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/51290019976",
+            "updated_at": "2026-12-23T08:53:37Z"
           },
           {
             "workflow": "Security Audit",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/51014995220",
-            "updated_at": "2026-12-22T08:50:48Z"
+            "url": "https://github.com/DreamLab-AI/nostr-rust-forum/actions/runs/51259591060",
+            "updated_at": "2026-12-23T05:48:49Z"
           }
         ]
       },
-      "open_prs": 5,
+      "open_prs": 7,
       "open_issues": 4,
       "release": null,
       "pages": {
@@ -316,7 +328,7 @@
           }
         ]
       },
-      "open_prs": 0,
+      "open_prs": 1,
       "open_issues": 2,
       "release": {
         "tag": "sealed-search-model-v1",
@@ -341,11 +353,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "a5413c1ea342e051be0390e23993b95fd117c1b4",
-        "short": "a5413c1",
-        "date": "2026-12-22T07:31:52Z",
-        "message": "Merge pull request #12 from DreamLab-AI/publish/estate-audit-squashed",
-        "url": "https://github.com/DreamLab-AI/loom/commit/a5413c1ea342e051be0390e23993b95fd117c1b4"
+        "sha": "b7034f64016bff91c4e3e527d4913d5cf877a308",
+        "short": "b7034f6",
+        "date": "2026-12-22T16:24:56Z",
+        "message": "Merge pull request #13 from DreamLab-AI/fix/ledger-followups-2026-12-22",
+        "url": "https://github.com/DreamLab-AI/loom/commit/b7034f64016bff91c4e3e527d4913d5cf877a308"
       },
       "ci": {
         "state": "green",
@@ -354,12 +366,12 @@
             "workflow": "Rust contracts",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/loom/actions/runs/51001054178",
-            "updated_at": "2026-12-22T07:36:28Z"
+            "url": "https://github.com/DreamLab-AI/loom/actions/runs/51108963901",
+            "updated_at": "2026-12-22T16:29:22Z"
           }
         ]
       },
-      "open_prs": 2,
+      "open_prs": 1,
       "open_issues": 0,
       "release": null,
       "pages": null,
@@ -456,11 +468,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "4ef433f5ad519db463c4a1979bfde99b90a84724",
-        "short": "4ef433f",
-        "date": "2026-12-22T05:04:15Z",
-        "message": "Merge pull request #11 from DreamLab-AI/publish/estate-audit-squashed",
-        "url": "https://github.com/DreamLab-AI/ontomark/commit/4ef433f5ad519db463c4a1979bfde99b90a84724"
+        "sha": "27d7b70786c1a1f130638531f775fc02ebecde24",
+        "short": "27d7b70",
+        "date": "2026-12-23T05:43:22Z",
+        "message": "Merge pull request #17 from DreamLab-AI/fix/last-scan-edge-tests",
+        "url": "https://github.com/DreamLab-AI/ontomark/commit/27d7b70786c1a1f130638531f775fc02ebecde24"
       },
       "ci": {
         "state": "green",
@@ -469,8 +481,8 @@
             "workflow": "ci",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/ontomark/actions/runs/50977566169",
-            "updated_at": "2026-12-22T05:19:10Z"
+            "url": "https://github.com/DreamLab-AI/ontomark/actions/runs/51258829851",
+            "updated_at": "2026-12-23T06:00:58Z"
           }
         ]
       },
@@ -887,25 +899,25 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "15298374821f0b0463291e9ea751ebf621f8fee9",
-        "short": "1529837",
-        "date": "2026-12-22T06:38:24Z",
-        "message": "Merge pull request #196 from DreamLab-AI/chore/solid-pod-rs-alpha29",
-        "url": "https://github.com/DreamLab-AI/stratum/commit/15298374821f0b0463291e9ea751ebf621f8fee9"
+        "sha": "f2db122c7e9307be15941ac18feee3e649123207",
+        "short": "f2db122",
+        "date": "2026-12-23T05:15:53Z",
+        "message": "Merge pull request #202 from DreamLab-AI/fix/responder-visible-text-2026-12-23",
+        "url": "https://github.com/DreamLab-AI/stratum/commit/f2db122c7e9307be15941ac18feee3e649123207"
       },
       "ci": {
-        "state": "green",
+        "state": "red",
         "runs": [
           {
             "workflow": "ci",
-            "conclusion": "success",
+            "conclusion": "failure",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/stratum/actions/runs/50992181965",
-            "updated_at": "2026-12-22T07:25:21Z"
+            "url": "https://github.com/DreamLab-AI/stratum/actions/runs/51254540854",
+            "updated_at": "2026-12-23T05:59:18Z"
           }
         ]
       },
-      "open_prs": 4,
+      "open_prs": 3,
       "open_issues": 5,
       "release": null,
       "pages": null,
@@ -919,7 +931,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 493,
+      "latency_ms": 350,
       "note": null
     },
     {
@@ -928,7 +940,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 228,
+      "latency_ms": 239,
       "note": null
     },
     {
@@ -937,7 +949,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/ld+json",
-      "latency_ms": 233,
+      "latency_ms": 235,
       "note": null
     },
     {
@@ -946,7 +958,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/json; charset=utf-8",
-      "latency_ms": 222,
+      "latency_ms": 244,
       "note": "classes=9900 pages=9898 nodes=9900"
     },
     {
@@ -955,7 +967,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 490,
+      "latency_ms": 395,
       "note": null
     },
     {
@@ -964,7 +976,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/octet-stream",
-      "latency_ms": 343,
+      "latency_ms": 305,
       "note": null
     }
   ],
@@ -996,24 +1008,24 @@
     {
       "registry": "crates.io",
       "name": "solid-pod-rs",
-      "version": "0.5.0-alpha.29",
-      "published_at": "2026-12-22T02:45:19.284683Z",
+      "version": "0.5.0-alpha.30",
+      "published_at": "2026-12-22T12:59:06.978891Z",
       "url": "https://crates.io/crates/solid-pod-rs",
       "note": null
     },
     {
       "registry": "crates.io",
       "name": "solid-pod-rs-server",
-      "version": "0.5.0-alpha.29",
-      "published_at": "2026-12-22T02:48:53.960967Z",
+      "version": "0.5.0-alpha.30",
+      "published_at": "2026-12-22T13:01:38.078147Z",
       "url": "https://crates.io/crates/solid-pod-rs-server",
       "note": null
     },
     {
       "registry": "crates.io",
       "name": "nostr-bbs-core",
-      "version": "1.0.0-beta.25",
-      "published_at": "2026-12-22T08:23:27.745638Z",
+      "version": "1.0.0-beta.26",
+      "published_at": "2026-12-22T13:42:18.621717Z",
       "url": "https://crates.io/crates/nostr-bbs-core",
       "note": null
     },
