@@ -26,7 +26,7 @@ precisely because it drifted from the code; see
 
 The [estate status/evidence contract](../architecture/adr-status-contract.md) defines the independent decision, implementation and activation axes and distinguishes lineage from supersession (2026-09-07).
 
-_25 record(s). Regenerate with_ `node scripts/adr-index-gen.cjs docs/adr`.
+_26 record(s). Regenerate with_ `node scripts/adr-index-gen.cjs docs/adr`.
 
 | ID | Title | Date | Decision | Impl | Activation | Supersedes | Superseded by | Owner | Repo |
 |----|-------|------|----------|------|------------|------------|---------------|-------|------|
@@ -55,3 +55,4 @@ _25 record(s). Regenerate with_ `node scripts/adr-index-gen.cjs docs/adr`.
 | [ADR-2023](ADR-2023-adapt-nvidia-auto-ontology.md) | Adapt three ideas from NVIDIA auto-ontology — field-level certification, question coverage grading and per-question benchmark directions — and upgrade the corpus header to carry them | 2026-11-04 | accepted | complete | staged | — | — | jjohare | visionflow |
 | [ADR-2024](ADR-2024-provenance-and-certification-freshness.md) | Separate provenance roles and bind certification to reviewed content | 2026-11-15 | accepted | partial | staged | — | — | jjohare | visionflow |
 | [ADR-2026](ADR-2026-agentbox-to-stratum.md) | Stratum replaces Agentbox as the estate's agent runtime; Agentbox is retired, private and kept only for jobs not yet moved | 2026-12-20 | proposed | partial | live | — | — | jjohare | visionflow |
+| [ADR-2028](ADR-2028-federated-cyber-response-platform.md) | Pilot a federated, certified-only cyber-response platform as a Stratum sidecar plugin | 2026-12-23 | proposed | none | inactive | — | — | jjohare | visionflow |
