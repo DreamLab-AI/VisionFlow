@@ -523,7 +523,8 @@ fn readme(items: &[Item], schema: &Schema) -> String {
     let _ = writeln!(o, "- **To see what needs a decision,** read the next section. Answer in a pull request or in a session; an agent records the answer in the register.");
     let _ = writeln!(o, "- **To change an item,** edit its line in [register.jsonl](register.jsonl) and run `cargo run --locked --manifest-path scripts/open-work/Cargo.toml -- docs/open-work`. A fix updates its item in the same pull request.");
     let _ = writeln!(o, "- **To add an item,** append a line. The gate refuses an id or alias used twice, a seam or component not in seams.json, and a state with no date or method.");
-    let _ = writeln!(o, "- **Do not edit this page or [by seam](by-seam.md).** They are generated, and the gate fails when they differ from the register.\n");
+    let _ = writeln!(o, "- **Do not edit this page or [by seam](by-seam.md).** They are generated, and the gate fails when they differ from the register.");
+    let _ = writeln!(o, "- **A row closed as `fixed` is merged.** Whether the fix is released or running is tracked by one open row for each release, tag or restart, not by reopening each finding. A row updated from 23 December 2026 on stays open, blocked by `deployment`, while its fix is merged but not running; that includes a row whose details are held outside this register. Rows closed before then stay closed.\n");
     let _ = writeln!(o, "## Counts\n");
     let _ = writeln!(o, "| State | Items | Meaning |\n|---|---|---|");
     let _ = writeln!(o, "| Live | {live} | Open, or fixed on a branch that is not merged, as established by a check on the date shown |");

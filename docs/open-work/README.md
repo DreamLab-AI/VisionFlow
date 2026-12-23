@@ -12,20 +12,21 @@ Items are filed by **seam**: the contract between components that would have to 
 - **To change an item,** edit its line in [register.jsonl](register.jsonl) and run `cargo run --locked --manifest-path scripts/open-work/Cargo.toml -- docs/open-work`. A fix updates its item in the same pull request.
 - **To add an item,** append a line. The gate refuses an id or alias used twice, a seam or component not in seams.json, and a state with no date or method.
 - **Do not edit this page or [by seam](by-seam.md).** They are generated, and the gate fails when they differ from the register.
+- **A row closed as `fixed` is merged.** Whether the fix is released or running is tracked by one open row for each release, tag or restart, not by reopening each finding. A row updated from 23 December 2026 on stays open, blocked by `deployment`, while its fix is merged but not running; that includes a row whose details are held outside this register. Rows closed before then stay closed.
 
 ## Counts
 
 | State | Items | Meaning |
 |---|---|---|
-| Live | 432 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
+| Live | 434 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
 | Live, due a re-check | 0 | Live items last checked more than 30 days before the register's newest check (2026-12-23). Included in Live |
 | Unverified | 1 | Recorded as open in an older list and not re-checked since. Not known to be open |
 | Parked | 31 | Deliberately set aside with a re-open trigger |
 | Closed | 541 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
 
-## Waiting on the owner (132)
+## Waiting on the owner (133)
 
-One queue, in the order to take it: 101 decisions and 31 acts. The order is the order of the lines in the register; the "Blocked by" column says whether each row is a decision or an act.
+One queue, in the order to take it: 102 decisions and 31 acts. The order is the order of the lines in the register; the "Blocked by" column says whether each row is a decision or an act.
 
 | Id | Item | Seam | Components | Blocked by | State | Checked |
 |---|---|---|---|---|---|---|
@@ -114,7 +115,7 @@ One queue, in the order to take it: 101 decisions and 31 acts. The order is the 
 | WEB-VERSION-TEXT-STALE | Owner act: correct the website's version text (stale alpha.28, beta.22, ontomark v0.15.0 and others, listed by the audit) in files that carry someone's uncommitted edits | none | dreamlab-ai-website | owner-act | open | 2026-12-20 |
 | G-23 | `ESTATE_READ_TOKEN` read on visionGraph, or mark it exempt | none | visionflow, visiongraph | owner-act | open | 2026-12-20 |
 | ESTATE-H-0664 | STANDING EXCEPTION, keep in view: a sign-off setting used only while the estate is in development (owner, 2026-12-20); end it before production | decision-attribution | visionclaw, nostr-rust-forum, stratum | owner-act | open | 2026-12-21 |
-| KIT-RELEASE-FOR-AGENT-COLUMNS | Owner act (forum): cut the next kit release after 1.0.0-beta.26, which carries the ADR-2035 agent-column contract, and deploy it in the order the runbook gives; then move the consumers' pins | release-pins | nostr-rust-forum, estate | owner-act | open | 2026-12-23 |
+| KIT-RELEASE-FOR-AGENT-COLUMNS | Cut the next kit release (after 1.0.0-beta.26), to carry the ADR-2035 contract | release-pins | nostr-rust-forum, estate | owner-act | open | 2026-12-23 |
 | VC-H-0800 | VisionClaw: the default role in the compose files | identity | visionclaw | owner-decision | open | 2026-12-22 |
 | VF-CITATIONS-SCHEDULED-NOT-VERIFIED | VisionFlow diagrams: the scheduled citation resolution cannot fetch four of the 26 cited repositories at their stamps (Agentbox, visionGraph and visiontouch-rs are private; VisionClaw stamp a33927b16 is not on GitHub), so it reports CITATIONS-SCHEDULED-INCOMPLETE | none | visionflow | owner-act | open | 2026-12-21 |
 | ONTOMARK-H-0812 | Owner decision (ontomark and visionGraph): commit a list of retired pages so references to them are cleaned (recommended), or not | ontology-pipeline | ontomark, visiongraph | owner-decision | open | 2026-12-21 |
@@ -161,6 +162,7 @@ One queue, in the order to take it: 101 decisions and 31 acts. The order is the 
 | WEB-KIT-PIN-BETA26 | Owner act (website): merge pull request 187, which pins forum kit 1.0.0-beta.26, and deploy it in the order the runbook gives; first say whether a nightly search-index job runs anywhere | release-pins | dreamlab-ai-website, nostr-rust-forum | owner-act | open | 2026-12-23 |
 | STRATUM-D31-RULING | Owner decision: Stratum D31 (opt-in speech for signed-in sessions), built on main after alpha.30, off by default and never ruled on: accept it for the next release, or not. Rule it together with D30 | none | stratum | owner-decision | open | 2026-12-22 |
 | FORUM-MAIN-BRANCH-RULES | Owner act (forum): give `main` a branch rule that requires the `CI required` job | none | nostr-rust-forum | owner-act | open | 2026-12-23 |
+| VC-DEPENDABOT-GROUPING | Owner decision (VisionClaw): group Dependabot's security updates per ecosystem and move version updates from weekly to monthly, or leave them as they are | none | visionclaw | owner-decision | open | 2026-12-23 |
 
 ## Due a re-check (0)
 
@@ -185,7 +187,7 @@ None. Every live item was checked within 30 days of the register's newest check 
 | [Versions and pins across repositories](by-seam.md#release-pins) | estate | 27 | 0 |
 | [The nightly cycle across repositories](by-seam.md#nightly-cycle) | dream-engine, stratum, dreamlab-stratum, visionflow | 3 | 0 |
 | [Retiring Agentbox](by-seam.md#agentbox-retirement) | agentbox (retired), stratum, dreamlab-stratum, sidestr-estate | 27 | 0 |
-| [Inside one component](by-seam.md#none) | one component | 143 | 0 |
+| [Inside one component](by-seam.md#none) | one component | 145 | 0 |
 
 ## By component
 
@@ -193,13 +195,13 @@ An item that touches two components is counted under both.
 
 | Component | Live, on a seam | Live, inside the component | Unverified |
 |---|---|---|---|
-| visionclaw | 109 | 53 | 1 |
+| visionclaw | 109 | 54 | 1 |
 | agentbox (retired) | 14 | 0 | 1 |
 | nostr-rust-forum | 96 | 24 | 0 |
 | dreamlab-ai-website | 18 | 9 | 0 |
 | solid-pod-rs | 42 | 5 | 0 |
 | sidestr-rs | 5 | 2 | 0 |
-| loom | 18 | 7 | 0 |
+| loom | 18 | 8 | 0 |
 | ontomark | 37 | 4 | 0 |
 | visiongraph | 27 | 5 | 0 |
 | knowledgegraph | 2 | 0 | 0 |
@@ -221,10 +223,10 @@ An item that touches two components is counted under both.
 
 | Blocked by | Items |
 |---|---|
-| Waiting on an owner decision | 101 |
+| Waiting on an owner decision | 102 |
 | Waiting on an owner act | 31 |
 | Ordinary engineering: can start now | 168 |
-| Needs a live deployment | 30 |
+| Needs a live deployment | 31 |
 | Needs a device | 4 |
 | Waiting on an external party | 3 |
 | Not yet triaged | 95 |

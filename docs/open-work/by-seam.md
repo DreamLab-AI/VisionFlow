@@ -450,7 +450,7 @@ Between: estate.
 | EST-09 (also XR-13) | `adr-index-gen` exists as six or seven diverged forks outside agentbox's sha-pinned consumer mechanism | estate | untriaged | open | 2026-12-21 |
 | XR-06 | The upstream Nostr fixture corpus is copied into four repositories | visionclaw, solid-pod-rs, nostr-rust-forum | untriaged | open | 2026-12-21 |
 | SOLID-POD-RS-RELEASE-PIN | Live step: at the next Stratum release, deploy the node and pod images together, with solid-pod-rs 0.5.0-alpha.30 (pinned in code) | solid-pod-rs, stratum | deployment | open | 2026-12-22 |
-| KIT-RELEASE-FOR-AGENT-COLUMNS | Owner act (forum): cut the next kit release after 1.0.0-beta.26, which carries the ADR-2035 agent-column contract, and deploy it in the order the runbook gives; then move the consumers' pins | nostr-rust-forum, estate | owner-act | open | 2026-12-23 |
+| KIT-RELEASE-FOR-AGENT-COLUMNS | Cut the next kit release (after 1.0.0-beta.26), to carry the ADR-2035 contract | nostr-rust-forum, estate | owner-act | open | 2026-12-23 |
 | STRATUM-ONTOMARK-015-BUNDLED | Stratum: workspaces ship the ontomark CLI 0.15.0 while the corpus is pinned to 0.16.0; `deploy/workhorse/tools.toml` names no version | stratum, ontomark | engineering | open | 2026-12-20 |
 | ESTATE-ONTOMARK-CONSUMER-MATRIX | Estate: ontomark consumers' pins have drifted (VisionClaw 0.6.3; the Loom 0.16.0; visionGraph 0.16); a consumer compatibility check now exists on ontomark's branch (8761388) | estate, ontomark, visionclaw, loom | engineering | open | 2026-12-22 |
 | ESTATE-ADR-HEADERS-CONTRADICT | Estate: 17 of the 30 decision records the census read in depth contradict their header or the code (VisionClaw 2037-2039, 2103, 2111, 2116, 2219, 2143; forum 2010, 2014, 2027; VisionFlow 2015, 2022, 2024; OM-005; Loom 135, 142) | estate | engineering | open | 2026-12-21 |
@@ -530,7 +530,7 @@ Between: agentbox (retired), stratum, dreamlab-stratum, sidestr-estate.
 
 The item concerns one component's own behaviour and no contract with another. Fixing it changes nothing a neighbour depends on.
 
-143 live, 0 unverified, 215 closed.
+145 live, 0 unverified, 215 closed.
 
 ### visionclaw
 
@@ -589,6 +589,7 @@ The item concerns one component's own behaviour and no contract with another. Fi
 | VC-H-0633 | Owner act (VisionClaw): apply or decline the prepared launch, compose, proxy and environment patches | visionclaw | owner-act | open | 2026-12-22 |
 | VC-ACTIONS-NOT-RUNNING | Owner act (VisionClaw): get hosted CI running on the repository again, or say that a full local run and an independent review are enough to merge there | visionclaw | owner-act | open | 2026-12-23 |
 | VC-BUILD-WITHOUT-PODS-BROKEN | VisionClaw: the server does not build without the pod feature (`ontology_pull.rs`) | visionclaw | engineering | open | 2026-12-22 |
+| VC-DEPENDABOT-GROUPING | Owner decision (VisionClaw): group Dependabot's security updates per ecosystem and move version updates from weekly to monthly, or leave them as they are | visionclaw | owner-decision | open | 2026-12-23 |
 
 ### nostr-rust-forum
 
@@ -658,6 +659,7 @@ The item concerns one component's own behaviour and no contract with another. Fi
 | COV-B-F8 | the corpus and the model Dockerfile still name Qwen3.8-27B | loom | untriaged | open | 2026-12-21 |
 | COV-B-F10 | stale default paths | loom | untriaged | open | 2026-12-21 |
 | LOOM-ADR-135-136-REMAINING | Owner decision (Loom): ADR-135 decisions 1 to 3 and 6, and ADR-136 decisions 3, 4, 7 and 8, were never ruled. Rule them, or split the records so the built parts stop reading as expired proposals | loom | owner-decision | open | 2026-12-21 |
+| LOOM-DEPLOY-MAIN | Live step (Loom): deploy its `main`, which carries the merged fixes since the last deployment | loom | deployment | open | 2026-12-23 |
 
 ### ontomark
 
