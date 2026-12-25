@@ -284,7 +284,7 @@ For a visual check, open an SVG from `rendered/` in a browser. Hero images regen
 ## Diagram index
 
 <!-- BEGIN GENERATED DIAGRAM INDEX -->
-_385 topic files, 2924 diagrams. Regenerate with_ `node scripts/diagram-index-gen.cjs docs/diagrams`.
+_385 topic files, 2926 diagrams. Regenerate with_ `node scripts/diagram-index-gen.cjs docs/diagrams`.
 
 ### visionflow
 
@@ -787,7 +787,7 @@ _385 topic files, 2924 diagrams. Regenerate with_ `node scripts/diagram-index-ge
 | ET-02 | [The life of a decision in VisionClaw, from its transition table](estate-today/02-the-life-of-a-decision.md) | 3 | stateDiagram-v2, flowchart, sequenceDiagram | [README.md](../../README.md) | visionclaw:ADR-2110 |
 | ET-03 | [How the forum relay admits a governance event, and when one has taken effect](estate-today/03-forum-governance-ingress.md) | 3 | flowchart, sequenceDiagram | [README.md](../../README.md) | nostr-rust-forum:ADR-2010, nostr-rust-forum:ADR-2011 |
 | ET-04 | [The NIP-98 replay guard in solid-pod-rs](estate-today/04-nip98-replay-guard.md) | 3 | flowchart, sequenceDiagram | [README.md](../../README.md) | solid-pod-rs:ADR-2006 |
-| ET-05 | [Publishing the corpus, and what stops a publication](estate-today/05-publishing-the-corpus.md) | 2 | flowchart | [sovereign-corpus-contracts.md](../../docs/engineering/sovereign-corpus-contracts.md) |  |
+| ET-05 | [Publishing the corpus, and what stops a publication](estate-today/05-publishing-the-corpus.md) | 4 | flowchart, sequenceDiagram | [sovereign-corpus-contracts.md](../../docs/engineering/sovereign-corpus-contracts.md) |  |
 | ET-06 | [One Nostr key across the forum, pods, Stratum, VisionClaw and the headset](estate-today/06-one-key.md) | 2 | flowchart | [identity-spine.md](../../docs/protocol/identity-spine.md) | visionflow:ADR-2026 |
 | ET-07 | [The Stratum topology that replaced Agentbox](estate-today/07-stratum-in-place-of-agentbox.md) | 4 | flowchart, sequenceDiagram | [ADR-2026-agentbox-to-stratum.md](../../docs/adr/ADR-2026-agentbox-to-stratum.md), [agentbox-to-stratum.md](../../docs/diagrams/agentbox-to-stratum.md) | visionflow:ADR-2026 |
 | ET-08 | [Which release each repository pins, and the order a release must travel](estate-today/08-pins-and-release-order.md) | 2 | flowchart | [compatibility-matrix.md](../../docs/architecture/compatibility-matrix.md) |  |

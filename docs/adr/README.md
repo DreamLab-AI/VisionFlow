@@ -26,7 +26,7 @@ precisely because it drifted from the code; see
 
 The [estate status/evidence contract](../architecture/adr-status-contract.md) defines the independent decision, implementation and activation axes and distinguishes lineage from supersession (2026-09-07).
 
-_26 record(s). Regenerate with_ `node scripts/adr-index-gen.cjs docs/adr`.
+_27 record(s). Regenerate with_ `node scripts/adr-index-gen.cjs docs/adr`.
 
 | ID | Title | Date | Decision | Impl | Activation | Supersedes | Superseded by | Owner | Repo |
 |----|-------|------|----------|------|------------|------------|---------------|-------|------|
@@ -56,3 +56,4 @@ _26 record(s). Regenerate with_ `node scripts/adr-index-gen.cjs docs/adr`.
 | [ADR-2024](ADR-2024-provenance-and-certification-freshness.md) | Separate provenance roles and bind certification to reviewed content | 2026-11-15 | accepted | partial | staged | — | — | jjohare | visionflow |
 | [ADR-2026](ADR-2026-agentbox-to-stratum.md) | Stratum replaces Agentbox as the estate's agent runtime; Agentbox is retired, private and kept only for jobs not yet moved | 2026-12-20 | proposed | partial | live | — | — | jjohare | visionflow |
 | [ADR-2028](ADR-2028-federated-cyber-response-platform.md) | Pilot a federated, certified-only cyber-response platform as a Stratum sidecar plugin | 2026-12-23 | proposed | none | inactive | — | — | jjohare | visionflow |
+| [ADR-2029](ADR-2029-review-mapping-evidence.md) | Review ontology mappings separately from proof replay | 2026-12-25 | proposed | none | inactive | — | — | jjohare | visionflow |

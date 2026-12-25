@@ -66,3 +66,7 @@ In the per-repository diagrams, a panel marked **Superseded** is history and lin
 | Other ways a fact can change | They exist, and are drawn in [the golden thread](diagrams/estate-today/01-the-golden-thread.md) |
 | Open work | The [register](open-work/README.md); [current focus](current-focus.md) explains it |
 | Who owns each repository's role and visibility | The [repository map](architecture/repository-map.md) |
+
+### Checking a classification after a conversion
+
+[ET-05.3–4](diagrams/estate-today/05-publishing-the-corpus.md#et-053-why-a-classification-follows) follows one subclass answer from its premises to the checker. Its second panel explains why preserving a rule after matching names can still break a lookup. [Proposed ADR-2029](adr/ADR-2029-review-mapping-evidence.md) records the four offline controls and who would review a mapping.

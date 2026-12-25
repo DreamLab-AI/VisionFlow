@@ -84,3 +84,44 @@ ontomark v0.16.0, the pinned release, works differently: it masks private names 
 | One cleaning step | `ontomark:crates/ontomark-compile/src/build/redact.rs` | `clean_page` |
 | The marker left in place of a link | `ontomark:crates/ontomark-compile/src/build/redact.rs` | `(private link)` |
 | Warning to the author | `ontomark:crates/ontomark-compile/src/check/private_names.rs` | `PRIVATE_NAME_IN_PUBLIC_TEXT` |
+
+## ET-05.3 Why a classification follows
+
+```mermaid
+sequenceDiagram
+    participant P as Public snapshot
+    participant O as Ontomark
+    participant C as Independent checker
+    participant R as Reader
+    P->>O: HotDrink subclasses Drink and Drink subclasses Product
+    O->>C: Two assertions and one ordered rdfs11 step
+    alt Both premises present
+        C-->>R: HotDrink subclasses Product under these premises
+    else Missing or out of order
+        C-->>R: Reject this proof
+    end
+    Note over C,R: A rejected proof leaves other possible proofs open
+```
+
+Offline illustration added on 25 December 2026. The producer writes asserted and derived rows separately. To reproduce a selected answer, retain the assertions used by its steps and the earlier steps they cite. Comparing the assertion digest alone would miss a different selection of steps.
+
+## ET-05.4 How a converter can mislead a reviewer
+
+```mermaid
+flowchart TD
+    A["Original and converted files"] --> B["Compare exact IRIs and both RDFS closures"]
+    B --> C{"Named consequences changed?"}
+    C -->|No| D["Check whether support or source bytes changed"]
+    C -->|Yes| E["Report losses and additions separately"]
+    A --> F["Offline experiment with aligned names"]
+    F --> G{"Did the alignment cross namespaces?"}
+    G -->|Yes| H["Inspect mapping assumptions"]
+    G -->|No| I["Inspect supported rules and counterexamples"]
+    D --> J["Review scope and exclusions"]
+    E --> J
+    H --> J
+    I --> J
+    J --> K["No automatic write or release"]
+```
+
+In the separate 25 December 2026 comparison, Ontomark’s consequence_delta compares named statements. It excludes blank-node statements from comparison. The aligned comparison is an experiment under [proposed ADR-2029](../../adr/ADR-2029-review-mapping-evidence.md). A local name can survive a namespace change. An aligned comparison can then preserve a rule while the consumer that addresses the old IRI loses its answer.
