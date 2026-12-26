@@ -18,11 +18,11 @@ Items are filed by **seam**: the contract between components that would have to 
 
 | State | Items | Meaning |
 |---|---|---|
-| Live | 494 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
+| Live | 495 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
 | Live, due a re-check | 0 | Live items last checked more than 30 days before the register's newest check (2026-12-26). Included in Live |
 | Unverified | 1 | Recorded as open in an older list and not re-checked since. Not known to be open |
 | Parked | 31 | Deliberately set aside with a re-open trigger |
-| Closed | 552 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
+| Closed | 551 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
 
 ## Waiting on the owner (144)
 
@@ -115,7 +115,7 @@ One queue, in the order to take it: 111 decisions and 33 acts. The order is the 
 | WEB-VERSION-TEXT-STALE | Owner act: correct the website's version text (stale alpha.28, beta.22, ontomark v0.15.0 and others, listed by the audit) in files that carry someone's uncommitted edits | none | dreamlab-ai-website | owner-act | open | 2026-12-20 |
 | G-23 | `ESTATE_READ_TOKEN` read on visionGraph, or mark it exempt | none | visionflow, visiongraph | owner-act | open | 2026-12-20 |
 | ESTATE-H-0664 | STANDING EXCEPTION, keep in view: a sign-off setting used only while the estate is in development (owner, 2026-12-20); end it before production | decision-attribution | visionclaw, nostr-rust-forum, stratum | owner-act | open | 2026-12-21 |
-| EST-03 | Legacy MAD relay supervision is still mounted: `/ws/mcp-relay` has no client, and the health check runs docker exec against `multi-agent-container` on every call | agent-control-api | visionclaw | owner-decision | open | 2026-12-26 |
+| EST-03 | Owner decision (VisionClaw): withdraw the relay socket `/ws/mcp-relay`, which is still mounted and has no client (recommended) | agent-control-api | visionclaw | owner-decision | open | 2026-12-26 |
 | KIT-RELEASE-FOR-AGENT-COLUMNS | Cut the next kit release (after 1.0.0-beta.26), to carry the ADR-2035 contract | release-pins | nostr-rust-forum, estate | owner-act | open | 2026-12-23 |
 | VC-H-0800 | VisionClaw: the default role in the compose files | identity | visionclaw | owner-decision | open | 2026-12-22 |
 | VF-CITATIONS-SCHEDULED-NOT-VERIFIED | VisionFlow diagrams: the scheduled citation resolution cannot fetch four of the 26 cited repositories at their stamps (Agentbox, visionGraph and visiontouch-rs are private; VisionClaw stamp a33927b16 is not on GitHub), so it reports CITATIONS-SCHEDULED-INCOMPLETE | none | visionflow | owner-act | open | 2026-12-21 |
@@ -198,7 +198,7 @@ None. Every live item was checked within 30 days of the register's newest check 
 | [Versions and pins across repositories](by-seam.md#release-pins) | estate | 27 | 0 |
 | [The nightly cycle across repositories](by-seam.md#nightly-cycle) | dream-engine, stratum, dreamlab-stratum, visionflow | 3 | 0 |
 | [Retiring Agentbox](by-seam.md#agentbox-retirement) | agentbox (retired), stratum, dreamlab-stratum, sidestr-estate | 28 | 0 |
-| [Inside one component](by-seam.md#none) | one component | 185 | 0 |
+| [Inside one component](by-seam.md#none) | one component | 186 | 0 |
 
 ## By component
 
@@ -206,7 +206,7 @@ An item that touches two components is counted under both.
 
 | Component | Live, on a seam | Live, inside the component | Unverified |
 |---|---|---|---|
-| visionclaw | 128 | 93 | 1 |
+| visionclaw | 128 | 94 | 1 |
 | agentbox (retired) | 15 | 0 | 1 |
 | nostr-rust-forum | 96 | 24 | 0 |
 | dreamlab-ai-website | 18 | 9 | 0 |
@@ -236,7 +236,7 @@ An item that touches two components is counted under both.
 |---|---|
 | Waiting on an owner decision | 111 |
 | Waiting on an owner act | 33 |
-| Ordinary engineering: can start now | 197 |
+| Ordinary engineering: can start now | 198 |
 | Needs a live deployment | 70 |
 | Needs a device | 4 |
 | Waiting on an external party | 4 |

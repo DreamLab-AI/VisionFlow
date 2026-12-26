@@ -132,7 +132,7 @@ Between: stratum, visionclaw.
 | CONTRACTS-F18 | The legacy :9500 MCP-TCP poll has no producer in any pinned repository | visionclaw | untriaged | open | 2026-12-21 |
 | VCS-01 (also EST-01) | Four MCP TCP client stacks talk to `:9500` | visionclaw | untriaged | open | 2026-12-26 |
 | EST-02 | Three independent `:9500` agent-state pollers (graph supervisor, multi-MCP cache and websocket, per-request analytics) poll a producer agentbox no longer serves at HEAD | visionclaw | untriaged | open | 2026-12-21 |
-| EST-03 | Legacy MAD relay supervision is still mounted: `/ws/mcp-relay` has no client, and the health check runs docker exec against `multi-agent-container` on every call | visionclaw | owner-decision | open | 2026-12-26 |
+| EST-03 | Owner decision (VisionClaw): withdraw the relay socket `/ws/mcp-relay`, which is still mounted and has no client (recommended) | visionclaw | owner-decision | open | 2026-12-26 |
 | VC-ADR-2142-SUPERSEDES-2020 | Owner decision: does VisionClaw ADR-2142 replace ADR-2020 on agent presence? Nothing calls the older path (recommended: yes) | visionclaw | owner-decision | open | 2026-12-21 |
 | STRATUM-H-0823 | Owner act (Stratum): rebuild `stratum-gateway` from 87630a90 or later and restart it on every node that serves a tool route | stratum | owner-act | open | 2026-12-22 |
 | STRATUM-TOOL-CLASSES-ENFORCE | Stratum: ship tool classes in `report` mode for one release, then enforce by default | stratum | engineering | open | 2026-12-22 |
@@ -550,7 +550,7 @@ Between: agentbox (retired), stratum, dreamlab-stratum, sidestr-estate.
 
 The item concerns one component's own behaviour and no contract with another. Fixing it changes nothing a neighbour depends on.
 
-185 live, 0 unverified, 223 closed.
+186 live, 0 unverified, 222 closed.
 
 ### visionclaw
 
@@ -574,6 +574,7 @@ The item concerns one component's own behaviour and no contract with another. Fi
 | VCG-01 | Two REST routes compute SSSP | visionclaw | deployment | open | 2026-12-26 |
 | VCG-04 | Five actors handle `TriggerStressMajorization` | visionclaw | deployment | open | 2026-12-26 |
 | VCG-10 | `build.rs` and `ptx_loader.rs` keep drifted PTX search lists, and both call the real production directory "legacy" | visionclaw | untriaged | open | 2026-12-26 |
+| VCG-05 | Two DAG depth computations feed two DAG force terms, and choose their links by different rules | visionclaw | engineering | open | 2026-12-26 |
 | VCG-07 | The client binary position-write path survives but is dead | visionclaw | deployment | open | 2026-12-26 |
 | VCG-06 | A second client `MessageType` enum has no importer | visionclaw | deployment | open | 2026-12-26 |
 | VCX-07 | The XR signer hand-serialises NIP-01/NIP-98 events and hand-rolls base64 | visionclaw | untriaged | open | 2026-12-26 |
