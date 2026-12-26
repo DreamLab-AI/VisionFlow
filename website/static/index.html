@@ -246,6 +246,7 @@
 
       <p class="section-lead" style="margin-top:1rem">Three layers, kept distinct. The <strong>ontology</strong> is the formal vocabulary: the classes, typed properties and rules that define what can be said. The published corpus at narrativegoldmine.com is that ontology in readable form. It is pure TBox, every page a class, with zero individuals by design. The <strong>knowledge graph</strong> is the ontology populated with live instances at runtime: VisionClaw’s running graph, agents’ working graphs, and the personal graphs written into Solid pods. The <strong>grounding layer</strong>, the Ontology Loom, serves the checked graph into a model’s context at query time, so answers restate verified facts rather than guesses. A machine check keeps it honest at two points. The pipeline’s EL-profile reasoner gates the published closure at build. A Whelk EL++ reasoner classifies the shared runtime graph and rejects contradictions before they enter it. When these pages say “reasoned”, they mean machine-checked, not an LLM thinking hard.</p>
 
+      <a class="research-index" href="#owned-edits">How could teams share a small model and still withdraw their own contributions? &darr;</a>
       <div class="evolution-track">
         <div class="evo-step">
           <div class="evo-dot"></div>
@@ -922,39 +923,69 @@
     </div>
   </section>
 
-  <!-- Ontology Evidence -->
-  <section id="loom" data-title="Ontology Loom" class="section section-figure">
+  <!-- Research -->
+  <section id="loom" data-title="Research &amp; Ontology Loom" class="section section-figure">
     <div class="container reveal">
-      <span class="section-tag">Grounding &amp; Serving Node</span>
-      <h2>The Ontology Loom: measured grounding behind a model-swappable fa&ccedil;ade</h2>
-      <p>The <a href="https://github.com/DreamLab-AI/loom" target="_blank" rel="noopener" style="color:var(--gold)">Ontology Loom</a> selects corpus material for model context and reports the generation and policy under which that material was served. The measured grounding results apply to the identified datasets, models and prompts used in that evaluation. The input-exposure control demonstrates why high recall alone does not establish reasoning beyond facts already shown to a model, or the absence of it. See the <a href="https://github.com/DreamLab-AI/loom/blob/main/docs/research/README.md" target="_blank" rel="noopener" style="color:var(--gold)">current research index</a> for the manuscript, controls and limits. No content-specificity or universal model-performance claim follows from the older headline score. Corpus consistency checks and answer-quality evaluation are separate.</p>
+      <span class="section-tag">VisionFlow research &middot; 2022–2026</span>
+      <h2>Loom raised recall from 26.5% to about 92%</h2>
+      <p class="section-lead">Across ten models, supplying context from the Ontology Loom more than tripled mean target-name recall on a mostly synthetic benchmark. <em>The Copy Ceiling</em> is part of a multi-year investigation into how people share creative work, trace the sources of AI answers and govern changes to models.</p>
 
-      <p class="section-lead" style="margin-top:1.5rem">A held-out graph-derived benchmark, reported in the Loom&rsquo;s research record (<em>The Copy Ceiling</em>, v9.2, September 2026) across <strong>ten models</strong>, with an input-exposure control:</p>
-
-      <div class="competitive-table-wrap" tabindex="0" aria-label="Ontology Loom grounded recall across ten models, with a copy-baseline control">
+      <a class="research-index" href="https://arxiv.org/abs/2609.24885">Read The Copy Ceiling on arXiv &rarr;</a>
+      <h3 class="research-heading">How we measured the gain</h3>
+      <p class="section-lead">We asked ten models questions about a mostly synthetic collection. We counted how often the expected name appeared in each answer. Then we tried a simple control. What score would we get by copying everything the Loom supplied?</p>
+      <div class="competitive-table-wrap" tabindex="0" aria-label="Target-name recall in The Copy Ceiling">
         <table class="competitive-table">
-          <thead>
-            <tr><th>Grounding mode</th><th>Recall</th><th>What it shows</th></tr>
-          </thead>
+          <thead><tr><th>Method</th><th>Names recovered</th></tr></thead>
           <tbody>
-            <tr><td>Unaided: no grounding</td><td>0.26</td><td>Mean over ten models on synthetic-corpus recall: near random</td></tr>
-            <tr class="row-highlight"><td><strong>Grounded: scaffold served by the Loom</strong></td><td><strong>0.92</strong></td><td style="color:var(--gold)">Facts placed in context are recalled, roughly 3.5&times; the unaided score</td></tr>
-            <tr><td>Gain over a verbatim copy of the shown context</td><td>&minus;0.067 to &minus;0.022</td><td style="color:var(--cyan)">Never positive: the score measures delivery of facts already shown to the model</td></tr>
-            <tr><td>Recovery beyond what was shown</td><td>3 of 11,360</td><td>Observations across the same 1,136 target instances. This neither establishes reasoning beyond exposure nor its absence</td></tr>
+            <tr><td>Models answering unaided</td><td>26.5%</td></tr>
+            <tr class="row-highlight"><td>Models given context by the Loom</td><td>About 92%</td></tr>
+            <tr><td>Copying the supplied text verbatim</td><td>96.4%</td></tr>
           </tbody>
         </table>
       </div>
+      <p class="section-lead">The copy score shows that the supplied text already contained most of the names. Recall measures how often those names reached the answer. It cannot tell us whether the model reasoned or whether the answer was useful.</p>
+      <p class="section-lead">When researchers rephrased questions using different words from the ones in the graph, the share of target names in the supplied text fell from 96.4% to 32.8%. That gives us a practical test for the Loom. Can people find the same facts in their own words?</p>
+      <h3 class="research-heading" id="owned-edits">A shared model with rules each team can take back</h3>
+      <p class="section-lead">Loom controls what an agent reads. Our weight-space programming research asks a related question for the collaboration harness. When several teams use one small model, who controls what it learns?</p>
+      <p class="section-lead">Imagine two engineering teams using the same inspection rule. One team’s measurements justify a tighter tolerance for its own parts. Could it apply that exception without sharing its inspection records, then withdraw it without changing the other team’s results?</p>
+      <div class="owned-study">
+        <p>In <em>Owned Edits</em>, we compiled a shared decision rule into a small ReLU network. Each participant used local evidence to propose a scoped edit. A reviewer could reconstruct it from its declaration. Reserving separate units for each participant allowed exact withdrawal without affecting other participants’ decisions. The study used synthetic data.</p>
+      </div>
+      <a class="research-index" href="https://arxiv.org/abs/2611.15917">Read Owned Edits to a Shared Decision Rule on arXiv &rarr;</a>
 
-      <p class="section-lead" style="margin-top:1.5rem"><strong>Grounding delivers facts, and the control says no more than that.</strong> A bare model near random on the corpus recalls at 0.92 once the scaffold is served, but a verbatim copy of the same context scores as well, so the result measures delivery, not reasoning beyond what was injected. The model is a swappable URL by design, so the delivery sits in the fa&ccedil;ade and not in any one model. No rule for choosing between tool traversal and static injection is established. (Injecting on weak matches causes interference, a known effect in the retrieval literature. The Loom gates for it, below.)</p>
-      <h3 style="margin-top:3rem;font-size:1.6rem;color:var(--gold)">The Loom turns that result into infrastructure</h3>
-      <p class="section-lead">The <a href="https://github.com/DreamLab-AI/loom" target="_blank" rel="noopener" style="color:var(--gold)">Ontology Loom</a> is the node that serves this grounding as infrastructure. It <strong>consumes the corpus generations</strong> that <a href="https://github.com/DreamLab-AI/knowledgeGraph" target="_blank" rel="noopener" style="color:var(--gold)">knowledgeGraph</a> publishes, weaves them into a reasoned ontology it holds as canonical, and <strong>serves that grounding</strong> to any LLM behind a stable, OpenAI-compatible façade. The model is a URL. It is Qwen4-35B-A3B at the time of writing and can be swapped for whatever benchmarks best next, with zero consumer change. VisionClaw supplies the GPU engine and the OWL 2 EL reasoner. knowledgeGraph builds the corpus, and the Loom serves the grounding.</p>
+      <h3 class="research-heading">The wider research programme</h3>
+      <a class="research-index" href="https://arxiv.org/search/cs?searchtype=author&amp;query=O%27Hare,+J+J">Browse John J. O’Hare’s computer science preprints on arXiv &rarr;</a>
+      <ol class="research-track">
+        <li>
+          <small>2022 – June 2026</small>
+          <h3>Who owns creative work?</h3>
+          <p>How do people share digital objects, earn a living and keep control of their work as AI enters the studio?</p>
+          <a href="https://arxiv.org/abs/2207.09460">Convergence and Disruption in Digital Society</a>
+          <a href="https://arxiv.org/abs/2606.26114">Dream Machine</a>
+        </li>
+        <li>
+          <small>September 2026 · Loom</small>
+          <h3>Where did the answer come from?</h3>
+          <p>If the model saw the right name in its reading material, what does repeating it tell us?</p>
+          <a href="https://arxiv.org/abs/2609.24885">The Copy Ceiling</a>
+        </li>
+        <li>
+          <small>November – December 2026</small>
+          <h3>Who changed the model?</h3>
+          <p>How can teams withdraw a private change, detect hidden behaviour and check the history of a model file?</p>
+          <a href="https://arxiv.org/abs/2611.15917">Owned Edits to a Shared Decision Rule</a>
+          <a href="https://arxiv.org/abs/2612.07314">Watching the Forward Pass</a>
+          <a href="https://arxiv.org/abs/2612.08178">Governing Model Weight Files</a>
+        </li>
+      </ol>
+
+      <h3 class="research-heading">How the Ontology Loom supplies context</h3>
+      <p class="section-lead">The Loom verifies and loads a published Ontomark bundle, then selects relevant material for a question. Each result identifies the collection version and the policy used to select it.</p>
 
       <div class="identity-callout">
         <code>model = a URL behind a stable fa&ccedil;ade &middot; swap without consumer change</code>
         <p>Model identity is carried <em>in the results</em>, never in the endpoint. A consumer (an agent, a workflow, any OpenAI-compatible client) asks the same fa&ccedil;ade the same way whether a local GPU model or a cloud model answers. A Stratum workspace reaches the Loom&rsquo;s corpus tools through the model gateway&rsquo;s MCP route, granted per member and metered, so grounding is uniform across the harness without wiring an ontology into each agent.</p>
       </div>
-
-      <p class="section-lead" style="margin-top:2rem">Beyond the benchmark, the node has hardened into infrastructure:</p>
 
       <div class="gap-cards">
         <div class="glass-card gap-card">
@@ -971,9 +1002,7 @@
         </div>
       </div>
 
-      <div class="callout" style="margin-top:2rem">
-        <p><strong>What the numbers measure.</strong> The recall figures are domain-specific factual recall on a <em>mostly synthetic</em> corpus, and the copy-baseline control above is how to read them: they show facts being delivered, not reasoning beyond what was shown. The corpus is a testbed for the pipeline and its grounding. The rest runs in the deployed node: the model-swap seam works across two very different models behind one fa&ccedil;ade, the read-truth store and confidence-aware injection are live, and governed elevation publishes into the served generation. Repo: <a href="https://github.com/DreamLab-AI/loom" target="_blank" rel="noopener" style="color:var(--gold)">github.com/DreamLab-AI/loom</a>.</p>
-      </div>
+      <a class="research-index" href="https://github.com/DreamLab-AI/loom">Explore the Ontology Loom source code on GitHub &rarr;</a>
     </div>
   </section>
 
