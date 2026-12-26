@@ -815,7 +815,7 @@ The item concerns one component's own behaviour and no contract with another. Fi
 | STRATUM-CACHE-EXPIRY-ENV-I-UNTESTED-IN-IMAGE | Stratum: the /cache/tmp expiry's env -i launch (start_cache_tmp_expiry, fixed PATH /usr/local/bin:/usr/bin:/bin) is tested by the host test script only, not inside the real workspace image, where the tools it needs must be on that PATH | stratum | deployment | open | 2026-12-21 |
 | STRATUM-D09-LOCAL-ONLY | Owner decision: build Stratum's local-only profile, or withdraw the claim? (D09) (recommended: withdraw it until a node hosts more than one member) | stratum | owner-decision | open | 2026-12-21 |
 | STRATUM-D31-RULING | Owner decision: Stratum D31 (opt-in speech for signed-in sessions), built on main after alpha.30, off by default and never ruled on: accept it for the next release, or not. Rule it together with D30 | stratum | owner-decision | open | 2026-12-22 |
-| STRATUM-LOOM-RELOAD-COPY | Stratum: the Loom reload script copies more than ordinary files | stratum, loom | deployment | open | 2026-12-26 |
+| STRATUM-LOOM-RELOAD-COPY | Stratum: the installed Loom reload script copies more than ordinary files; the merged one does not | stratum, loom | deployment | open | 2026-12-26 |
 
 ### dreamlab-stratum
 
