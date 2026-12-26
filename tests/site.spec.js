@@ -232,3 +232,26 @@ test('@perf media bytes fetched during load stay within the media cap', async ({
   const mediaBytes = [...received.values()].reduce((total, bytes) => total + bytes, 0);
   expect(mediaBytes, `media bytes read during load: ${mediaBytes}`).toBeLessThanOrEqual(MEDIA_BYTES_CAP);
 });
+
+test('knowledge flow separates reading, review and application in both modes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#knowledge-flow');
+  const flow = page.locator('.knowledge-flow');
+  await expect(flow.locator('.kf-read li')).toHaveCount(4);
+  await expect(flow.locator('.kf-tech').first()).toBeVisible();
+  await expect(flow.getByRole('status')).toContainText('Source updated');
+  await flow.getByLabel('Declined').check();
+  await expect(flow.locator('.kf-decline')).toBeVisible();
+  await expect(flow.locator('.kf-merge')).toBeHidden();
+  const narrow = page.viewportSize().width <= 768;
+  await page.locator(narrow ? '#m-reading' : '#reading-switch [data-plain="true"]').click();
+  await expect(flow.locator('.kf-plain').first()).toBeVisible();
+  await expect(flow.getByLabel('Declined')).toBeChecked();
+  await flow.getByLabel('Approved with a conflict').check();
+  await expect(flow.locator('.kf-conflict')).toBeVisible();
+  await expect(flow.locator('.kf-decline')).toBeHidden();
+  expect(await flow.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await expect(page.locator('.community-note')).toContainText('250,000 posts');
+  await expect(page.locator(".peer-map figcaption .rl-face-plain")).toHaveCount(3);
+  await expect(page.locator(".peer-map .peer-count")).toContainText("One joining");
+});
