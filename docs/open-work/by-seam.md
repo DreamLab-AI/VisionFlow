@@ -12,7 +12,7 @@ A change to shared knowledge is applied only when it cites a decision signed by 
 
 Between: nostr-rust-forum, stratum, visionclaw.
 
-30 live, 0 unverified, 31 closed.
+35 live, 0 unverified, 31 closed.
 
 ### Live
 
@@ -48,6 +48,11 @@ Between: nostr-rust-forum, stratum, visionclaw.
 | VC-H-0397 | VisionClaw ADR-2234: second round of `vault apply` follow-ups | visionclaw | engineering | open | 2026-12-22 |
 | VC-ELEVATION-DRAFT-STAMP | VisionClaw: elevation drafts carry the agent's own signature as a proposal, so that they pass the vocabulary 3 check | visionclaw, ontomark | engineering | open | 2026-12-22 |
 | LOOM-LEDGER-REVIEW-NOTES | Loom: small notes from the last review of the decision ledger (pull request 13) | loom | engineering | open | 2026-12-22 |
+| VC-PROPOSAL-SIGNATURE-DEFAULT | Owner decision (VisionClaw): what applies when the setting for signed proposals is missing (recommended: signatures are required) | visionclaw | owner-decision | open | 2026-12-26 |
+| VC-HEADSET-DECIDE-SCOPE | VisionClaw: a paired headset cannot sign off a proposal with its own key unless that key is an admin or power user (ADR-2233) | visionclaw | engineering | open | 2026-12-26 |
+| VC-TRACE-APPROVER-LABEL | VisionClaw: the provenance trace leaves out who approved and whether a human signed; the stored rows have both (ADR-2233) | visionclaw | engineering | open | 2026-12-26 |
+| VC-PROMOTE-WITHOUT-RATIONALE | VisionClaw: an approval worded "promote" is not asked for a rationale on a high-risk case, as other approvals are (ADR-2110) | visionclaw | engineering | open | 2026-12-26 |
+| VC-ROSTER-GENERATOR-KIND | VisionClaw vault: a program filed under nobody counts as human if the roster says so (ADR-2221) | visionclaw | engineering | open | 2026-12-26 |
 
 <a id="governance-events"></a>
 
@@ -128,7 +133,7 @@ Between: stratum, visionclaw.
 | CONTRACTS-F18 | The legacy :9500 MCP-TCP poll has no producer in any pinned repository | visionclaw | untriaged | open | 2026-12-21 |
 | VCS-01 (also EST-01) | Four MCP TCP client stacks talk to `:9500` | visionclaw | untriaged | open | 2026-12-21 |
 | EST-02 | Three independent `:9500` agent-state pollers (graph supervisor, multi-MCP cache and websocket, per-request analytics) poll a producer agentbox no longer serves at HEAD | visionclaw | untriaged | open | 2026-12-21 |
-| EST-03 | Legacy MAD relay supervision is still mounted: `/ws/mcp-relay` has no client, and the health check runs docker exec against `multi-agent-container` on every call | visionclaw | untriaged | open | 2026-12-21 |
+| EST-03 | Legacy MAD relay supervision is still mounted: `/ws/mcp-relay` has no client, and the health check runs docker exec against `multi-agent-container` on every call | visionclaw | untriaged | open | 2026-12-26 |
 | VC-ADR-2142-SUPERSEDES-2020 | Owner decision: does VisionClaw ADR-2142 replace ADR-2020 on agent presence? Nothing calls the older path (recommended: yes) | visionclaw | owner-decision | open | 2026-12-21 |
 | STRATUM-H-0823 | Owner act (Stratum): rebuild `stratum-gateway` from 87630a90 or later and restart it on every node that serves a tool route | stratum | owner-act | open | 2026-12-22 |
 | STRATUM-TOOL-CLASSES-ENFORCE | Stratum: ship tool classes in `report` mode for one release, then enforce by default | stratum | engineering | open | 2026-12-22 |
@@ -147,7 +152,7 @@ How a caller proves who they are across components: NIP-98 request signing, did:
 
 Between: nostr-rust-forum, solid-pod-rs, stratum, visionclaw, dreamlab-ai-website, podkey.
 
-21 live, 0 unverified, 52 closed.
+25 live, 0 unverified, 52 closed.
 
 ### Live
 
@@ -174,6 +179,10 @@ Between: nostr-rust-forum, solid-pod-rs, stratum, visionclaw, dreamlab-ai-websit
 | FORUM-SUPPORT-ACCOUNT-SIGNER | Owner decision (forum ADR-2053): accept the agent signer, now built, then install the support assistant's key in it yourself; or post its drafted replies yourself | nostr-rust-forum, estate | owner-decision | open | 2026-12-22 |
 | FORUM-PR-236 | forum: work in progress on when the client asks a browser extension (pull request 236) | nostr-rust-forum | engineering | fixed on an unmerged branch: nostr-rust-forum pull request 236 (af4e6713) | 2026-12-23 |
 | FORUM-EXTENSION-REQUESTS | forum: further work in progress on when the client asks a browser extension | nostr-rust-forum | engineering | open | 2026-12-23 |
+| VC-HEADSET-KEY-PERSON | Owner decision (VisionClaw): how a headset's own key is tied to the person who wears it, so that both have one name and one role | visionclaw | owner-decision | open | 2026-12-26 |
+| VC-DEV-OWNER-KEY-SETTING | Owner act (VisionClaw): name an owner or power user in the development settings (`RBAC_OWNER_PUBKEY` or `POWER_USER_PUBKEYS`) | visionclaw | owner-act | open | 2026-12-26 |
+| VC-HEADSET-KEY-FALLBACK | VisionClaw headset: without a key of its own it tries the development sign-in, which release builds refuse, instead of saying so (ADR-2242) | visionclaw | engineering | open | 2026-12-26 |
+| VC-DEV-SOCKET-IDENTITY | VisionClaw development builds: the sockets and REST do not agree on the identity a development sign-in gets (ADR-2012) | visionclaw | engineering | open | 2026-12-26 |
 
 <a id="key-custody"></a>
 
@@ -243,7 +252,7 @@ The pod server as others consume it: the storage and access-control interface, t
 
 Between: solid-pod-rs, visionclaw, stratum, nostr-rust-forum, dreamlab-ai-website.
 
-29 live, 0 unverified, 35 closed.
+31 live, 0 unverified, 35 closed.
 
 ### Live
 
@@ -267,8 +276,8 @@ Between: solid-pod-rs, visionclaw, stratum, nostr-rust-forum, dreamlab-ai-websit
 | SP-H-0538 | solid-pod-rs: guidance for operators behind a proxy | solid-pod-rs | deployment | open | 2026-12-21 |
 | FORUM-H-0790 | forum ADR-2009: access rules for one class of file | nostr-rust-forum | engineering | open | 2026-12-21 |
 | SP-H-0119 | solid-pod-rs: which base address access rules use on writes | solid-pod-rs | engineering | open | 2026-12-21 |
-| VC-POD-INIT-NIP98-401 | VisionClaw: `POST /api/solid/pods/init-nip98` answers 401 to every signed caller | visionclaw | engineering | fixed on an unmerged branch: VisionClaw fix/socket-followups-2026-12-22 (485348ba3), pull request 63 | 2026-12-22 |
-| VC-POD-NOTIFICATIONS-PROTOCOL | VisionClaw: browser pod notifications connect but deliver nothing, because client and server speak different protocols | visionclaw | engineering | fixed on an unmerged branch: VisionClaw fix/socket-followups-2026-12-22 (485348ba3), pull request 63 | 2026-12-22 |
+| VC-POD-INIT-NIP98-401 | VisionClaw: `POST /api/solid/pods/init-nip98` answers 401 to every signed caller | visionclaw | deployment | open | 2026-12-26 |
+| VC-POD-NOTIFICATIONS-PROTOCOL | VisionClaw: browser pod notifications connect but deliver nothing, because client and server speak different protocols | visionclaw | deployment | open | 2026-12-26 |
 | FORUM-POD-WORKER-EPUB-CHECK | Owner act (forum), after the pod worker is deployed: upload a small EPUB and check two hours later that it is still there | nostr-rust-forum | owner-act | open | 2026-12-22 |
 | SP-H-0821 | solid-pod-rs: pull request 32, released; what is left is to run it | solid-pod-rs | deployment | open | 2026-12-22 |
 | SP-H-0637 | solid-pod-rs: what a signed copy request covers | solid-pod-rs | deployment | open | 2026-12-22 |
@@ -278,6 +287,8 @@ Between: solid-pod-rs, visionclaw, stratum, nostr-rust-forum, dreamlab-ai-websit
 | VC-ROOT-ACCESS-RULE-REPORT | VisionClaw: small improvements to what the `root-access-rule` command reports | visionclaw | engineering | open | 2026-12-22 |
 | FORUM-PR-231 | forum: pod worker response headers hardened (pull request 231) | nostr-rust-forum | engineering | fixed on an unmerged branch: nostr-rust-forum pull request 231 | 2026-12-23 |
 | FORUM-PR-232 | forum: pod worker follow-up (pull request 232) | nostr-rust-forum | engineering | fixed on an unmerged branch: nostr-rust-forum pull request 232 | 2026-12-23 |
+| VC-POD-PROXY-PORT | Owner decision (VisionClaw): let the proxy pass the host with its port to the pod routes, as `/api/` already does (recommended), or leave it | visionclaw | owner-decision | open | 2026-12-26 |
+| VC-POD-DELETE-CONTROLS | Owner decision (VisionClaw): remove "Delete pod" and the pod browser's "Delete" for a file, neither of which works (recommended), or make them work | visionclaw | owner-decision | open | 2026-12-26 |
 
 <a id="member-pods"></a>
 
@@ -287,7 +298,7 @@ The pod server as a Stratum node runs it for members: the pinned solid-pod-rs-se
 
 Between: stratum, solid-pod-rs, dreamlab-stratum.
 
-3 live, 0 unverified, 3 closed.
+4 live, 0 unverified, 3 closed.
 
 ### Live
 
@@ -296,6 +307,7 @@ Between: stratum, solid-pod-rs, dreamlab-stratum.
 | STRATUM-H-0909 | Stratum: operator steps that go with its solid-pod-rs pin | stratum, solid-pod-rs | engineering | open | 2026-12-21 |
 | STRATUM-H-0624 | Owner act: cut a Stratum release and bring the node and pod images up together | stratum, solid-pod-rs | owner-act | open | 2026-12-22 |
 | STRATUM-PODS-FORGE | Owner decision: should Stratum pods run the forge and mirror? (VisionFlow ADR-2019) (recommended: no, keep it parked) | stratum, visionflow, solid-pod-rs | owner-decision | open | 2026-12-21 |
+| VC-POD-VIEWS-DOUBLE-FOLDER | Owner decision (VisionClaw): leave saved views in the folder that names the member twice (recommended), or correct the address and move what is stored | visionclaw | owner-decision | open | 2026-12-26 |
 
 <a id="payments"></a>
 
@@ -334,7 +346,7 @@ How the ontology travels: authored pages, the build that turns them into publish
 
 Between: visiongraph, ontomark, loom, visionclaw, stratum.
 
-39 live, 0 unverified, 41 closed.
+47 live, 0 unverified, 41 closed.
 
 ### Live
 
@@ -379,6 +391,14 @@ Between: visiongraph, ontomark, loom, visionclaw, stratum.
 | VC-ONTOMARK-FIXTURE-BEHIND | VisionClaw: the vendored ontomark adversarial fixture is behind ontomark's main | visionclaw, ontomark | engineering | open | 2026-12-22 |
 | ONTOMARK-PR-13 | ontomark: follow-ups to the private-name check, for 0.17.0 (pull requests 13 to 17, merged) | ontomark | deployment | open | 2026-12-23 |
 | ONTOMARK-PR-18 | ontomark: follow-up to the last scan for private names, after the 0.17.0 tag (pull request 18) | ontomark | engineering | fixed on an unmerged branch: ontomark pull request 18 (95c2699f) | 2026-12-23 |
+| VC-DIRECT-QUERY-ACCESS | Owner decision (VisionClaw): who may run direct ontology queries. On hold; nothing changes until it is answered | visionclaw | owner-decision | open | 2026-12-26 |
+| VC-CLASS-COUNT-SCOPE | Owner decision (VisionClaw): keep the ontology class count the same for every caller (recommended), or count what the caller may see | visionclaw | owner-decision | open | 2026-12-26 |
+| VC-READ-ANSWERS-UNLABELLED | VisionClaw: two ontology answers for agents lack the basis of parent classes and the open-world label (ADR-2127) | visionclaw | engineering | open | 2026-12-26 |
+| VC-PUBLISH-CREDENTIAL-SCAN | VisionClaw vault: the search for credentials before publishing does not cover every part of a page (ADR-2113). To do first of the findings of 26 December | visionclaw | engineering | open | 2026-12-26 |
+| VC-VAULT-RULES-NOT-ENFORCED | VisionClaw vault: rules that the corpus format decides and the tool does not enforce, among them required keys, old markers, maturity and reverse links (ADR-2112, ADR-2113, ADR-2126) | visionclaw | engineering | open | 2026-12-26 |
+| VC-DEFINED-CLASSES-NOT-INFERRED | VisionClaw: what follows from a defined class does not reach the inferred links (ADR-2124) | visionclaw | engineering | open | 2026-12-26 |
+| VC-ONTOLOGY-VERSION-NOT-COMPARED | VisionClaw: nothing compares the ontology version loaded here with the Loom's, and the status route does not name it (ADR-2128) | visionclaw, loom | engineering | open | 2026-12-26 |
+| VC-PROPOSE-BEHIND-GATE | VisionClaw: the retired proposal route tells callers that their credentials are at fault before it says that it is gone (ADR-2116) | visionclaw | engineering | open | 2026-12-26 |
 
 <a id="xr-presence"></a>
 
@@ -388,7 +408,7 @@ The shared room: presence and roster messages, the XR client and its wire protoc
 
 Between: visionclaw, codescape, stratum.
 
-6 live, 0 unverified, 1 closed.
+7 live, 0 unverified, 1 closed.
 
 ### Live
 
@@ -396,10 +416,11 @@ Between: visionclaw, codescape, stratum.
 |---|---|---|---|---|---|
 | L-5 (also N-4) | Headset acceptance, keystore, voice/XR receipts | visionclaw | device | open | 2026-12-22 |
 | ER-13 | Gaze binding premise re-test on Godot 4.8 | visionclaw | device | open | 2026-12-22 |
-| VCG-09 | The opcode 0x43 broadcast envelope is hand-coded in `presence_actor` and mirrored by hand in xr-client, outside the presence crate, with no shared codec or fixture | visionclaw | untriaged | open | 2026-12-21 |
+| VCG-09 | The opcode 0x43 broadcast envelope is hand-coded in `presence_actor` and mirrored by hand in xr-client, outside the presence crate, with no shared codec or fixture | visionclaw | deployment | open | 2026-12-26 |
 | VCX-03 | codescape: identity check on the presence wire | visionclaw, codescape | untriaged | open | 2026-12-21 |
 | VCX-10 | There are two pocket-tts clients, VisionClaw `SpeechService` and codescape `TtsClient` | visionclaw, codescape | untriaged | open | 2026-12-21 |
-| VCX-11 | Browser `LiveKitVoiceService` has no importer, and `livekit-client` is not a dependency | visionclaw | untriaged | open | 2026-12-21 |
+| VCX-11 | Browser `LiveKitVoiceService` has no importer, and `livekit-client` is not a dependency | visionclaw | deployment | open | 2026-12-26 |
+| VC-HEADSET-OFF-KEEPS-HOLD | VisionClaw headset: taking it off does not end a hold on a node, and presses that come too early are ignored without a word (ADR-2172, ADR-2263) | visionclaw | engineering | open | 2026-12-26 |
 
 <a id="memory"></a>
 
@@ -409,7 +430,7 @@ The memory agents and services share: on a Stratum node the governed pool (one w
 
 Between: stratum, visionclaw.
 
-6 live, 0 unverified, 10 closed.
+7 live, 0 unverified, 10 closed.
 
 ### Live
 
@@ -421,6 +442,7 @@ Between: stratum, visionclaw.
 | DS-MEMORY-INDEX-REBUILD | dreamlab-stratum: the shared memory pool has no index-rebuild tool or read-only role setup since the move from Agentbox | dreamlab-stratum | engineering | open | 2026-12-21 |
 | STRATUM-D26-PURGED-MEMORY | Owner decision: what happens to a purged member's memory? (Stratum D26) (recommended: accept the draft, and tell the member plainly what is kept) | stratum | owner-decision | open | 2026-12-21 |
 | STRATUM-MEMORY-SCREENING | Owner decision: should stored memory be screened for personal details? (Agentbox ADR-2005) (recommended: yes for shared memory; leave a member's private memory alone) | stratum, dreamlab-stratum | owner-decision | open | 2026-12-21 |
+| VC-MEMORY-CLOUD-JOURNALS | Owner decision (VisionClaw): show journal entries in the memory cloud to admins and power users, as now, or leave them out | visionclaw | owner-decision | open | 2026-12-26 |
 
 <a id="release-pins"></a>
 
@@ -490,7 +512,7 @@ Moving what Agentbox did to its successors and retiring it: Stratum's AB01 to AB
 
 Between: agentbox (retired), stratum, dreamlab-stratum, sidestr-estate.
 
-27 live, 0 unverified, 9 closed.
+28 live, 0 unverified, 9 closed.
 
 ### Live
 
@@ -523,6 +545,7 @@ Between: agentbox (retired), stratum, dreamlab-stratum, sidestr-estate.
 | STRATUM-AGENTBOX-HOSTS-STOPPED | Owner decision: has Agentbox been stopped on every host, and will you keep an encrypted archive? (Stratum D23) (recommended: confirm for each host and record the result privately) | stratum, agentbox (retired) | owner-decision | open | 2026-12-22 |
 | STRATUM-SKILL-PROMPTS-LOCAL | Owner decision: may skill-routing prompts leave the network? (Agentbox ADR-2090) (recommended: no, and say so in Stratum) | stratum, agentbox (retired) | owner-decision | open | 2026-12-21 |
 | WEB-NIGHTLY-JOBS-HOME | Owner decision: where should the website's nightly search and monitor checks run? (website ADR-2010) (recommended: as a Stratum job, or mark them stopped) | dreamlab-ai-website, stratum | owner-decision | open | 2026-12-21 |
+| AGENTBOX-DECISION-TOOL-REMOVAL | Owner decision (Agentbox, retired): remove the decision tool that is registered without its server part, and the poster to a route VisionClaw no longer has | agentbox (retired) | owner-decision | open | 2026-12-26 |
 
 <a id="none"></a>
 
@@ -530,7 +553,7 @@ Between: agentbox (retired), stratum, dreamlab-stratum, sidestr-estate.
 
 The item concerns one component's own behaviour and no contract with another. Fixing it changes nothing a neighbour depends on.
 
-145 live, 0 unverified, 215 closed.
+190 live, 0 unverified, 217 closed.
 
 ### visionclaw
 
@@ -542,36 +565,36 @@ The item concerns one component's own behaviour and no contract with another. Fi
 | L-3 | Live step: a clamp-fire receipt from the running VisionClaw | visionclaw | deployment | open | 2026-12-22 |
 | L-4 | Live step: a failure-path telemetry receipt from the running VisionClaw | visionclaw | deployment | open | 2026-12-22 |
 | CY-C | Bring-up runbook for a clean machine (was: fresh-host runbook and Trust letter) | visionclaw, stratum | engineering | open | 2026-12-22 |
-| W3-09 | A layout reset is undone by the next physics change, because the reset updates SQLite and the GPU but not the settings actor; and when the GPU refuses a physics update the actor already holds the new value while SQLite d | visionclaw | untriaged | open | 2026-12-21 |
+| W3-09 | A layout reset is undone by the next physics change, because the reset updates SQLite and the GPU but not the settings actor; and when the GPU refuses a physics update the actor already holds the new value while SQLite d | visionclaw | untriaged | open | 2026-12-26 |
 | W3-10 | The ADR-2049 production Dockerfile stage pipes the build into `tail` without pipefail, so a dependency that stops compiling cannot fail the stage; NVCC_CCBIN and CUDAHOSTCXX are missing from the build-input environment l | visionclaw | untriaged | open | 2026-12-20 |
 | W3-11 | docs/BASELINE-architecture.md still routes positions through PhysicsOrchestratorActor; a types.rs comment calls the visibility filter off by default when it is on; an exported event-coordination function has no callers. | visionclaw | untriaged | open | 2026-12-21 |
-| VCS-07 | `/api/physics/*` drives a private `PhysicsOrchestratorActor` with `gpu_compute_addr=None` and returns success while nothing reaches the device | visionclaw | untriaged | open | 2026-12-21 |
+| VCS-07 | `/api/physics/*` drives a private `PhysicsOrchestratorActor` with `gpu_compute_addr=None` and returns success while nothing reaches the device | visionclaw | deployment | open | 2026-12-26 |
 | VCS-13 | `ElevationActor` and `DecisionElevationActor` carry copied PR-poll loops | visionclaw | untriaged | open | 2026-12-21 |
-| VCS-05 | The 9-file `settings_handler` module and the YAML `UserSettings` store compile but are dead | visionclaw | untriaged | open | 2026-12-21 |
-| VCS-06 | The stored user filter round-trips over REST and over WS `filter_update`, but `AuthenticateClient` only logs "using defaults", even though the repository is already injected | visionclaw | untriaged | open | 2026-12-21 |
-| VCS-12 | `github::pr::PullRequestAPI` is dead | visionclaw | untriaged | open | 2026-12-21 |
-| VCS-08 | The legacy `PhysicsSimulator` port, `PhysicsOrchestratorAdapter` and CQRS directives are compiled and unit-tested but unwired beside `PhysicsService`. | visionclaw | untriaged | open | 2026-12-21 |
-| VCS-04 | `MultiMcpVisualizationActor`, 922 lines, is exported but never started. | visionclaw | untriaged | open | 2026-12-20 |
-| VCG-08 | When the GPU manager is missing or returns an error, the live clustering route silently serves CPU spectral, k-means or Louvain results | visionclaw | untriaged | open | 2026-12-21 |
-| VCG-01 | Two REST routes compute SSSP | visionclaw | untriaged | open | 2026-12-21 |
-| VCG-04 | Five actors handle `TriggerStressMajorization` | visionclaw | untriaged | open | 2026-12-21 |
-| VCG-10 | `build.rs` and `ptx_loader.rs` keep drifted PTX search lists, and both call the real production directory "legacy" | visionclaw | untriaged | open | 2026-12-21 |
-| VCG-05 | Two DAG depth computations with opposite parent direction and different depth rules feed two DAG force terms in one step | visionclaw | untriaged | open | 2026-12-21 |
-| VCG-07 | The client binary position-write path survives but is dead | visionclaw | untriaged | open | 2026-12-21 |
-| VCG-06 | A second client `MessageType` enum has no importer | visionclaw | untriaged | open | 2026-12-21 |
-| VCX-07 | The XR signer hand-serialises NIP-01/NIP-98 events and hand-rolls base64 | visionclaw | untriaged | open | 2026-12-21 |
-| VCX-08 | The `(id*83)%360` community hue is inlined six times | visionclaw | untriaged | open | 2026-12-21 |
-| VCX-14 | The web client runs fetch-based `UnifiedApiClient`, axios with a global NIP-98 interceptor mutated at module load, and ad-hoc fetch | visionclaw | untriaged | open | 2026-12-21 |
-| VCX-15 | The client pin sets (worker `pinnedNodeIds`, XR `_pinned`) have no writer | visionclaw | untriaged | open | 2026-12-21 |
+| VCS-05 | The 9-file `settings_handler` module and the YAML `UserSettings` store compile but are dead | visionclaw | untriaged | open | 2026-12-26 |
+| VCS-06 | The stored user filter round-trips over REST and over WS `filter_update`, but `AuthenticateClient` only logs "using defaults", even though the repository is already injected | visionclaw | untriaged | open | 2026-12-26 |
+| VCS-12 | `github::pr::PullRequestAPI` is dead | visionclaw | untriaged | open | 2026-12-26 |
+| VCS-08 | The legacy `PhysicsSimulator` port, `PhysicsOrchestratorAdapter` and CQRS directives are compiled and unit-tested but unwired beside `PhysicsService`. | visionclaw | deployment | open | 2026-12-26 |
+| VCS-04 | `MultiMcpVisualizationActor`, 922 lines, is exported but never started. | visionclaw | deployment | open | 2026-12-26 |
+| VCG-08 | When the GPU manager is missing or returns an error, the live clustering route silently serves CPU spectral, k-means or Louvain results | visionclaw | deployment | open | 2026-12-26 |
+| VCG-01 | Two REST routes compute SSSP | visionclaw | untriaged | open | 2026-12-26 |
+| VCG-04 | Five actors handle `TriggerStressMajorization` | visionclaw | deployment | open | 2026-12-26 |
+| VCG-10 | `build.rs` and `ptx_loader.rs` keep drifted PTX search lists, and both call the real production directory "legacy" | visionclaw | untriaged | open | 2026-12-26 |
+| VCG-05 | Two DAG depth computations with opposite parent direction and different depth rules feed two DAG force terms in one step | visionclaw | untriaged | open | 2026-12-26 |
+| VCG-07 | The client binary position-write path survives but is dead | visionclaw | deployment | open | 2026-12-26 |
+| VCG-06 | A second client `MessageType` enum has no importer | visionclaw | deployment | open | 2026-12-26 |
+| VCX-07 | The XR signer hand-serialises NIP-01/NIP-98 events and hand-rolls base64 | visionclaw | untriaged | open | 2026-12-26 |
+| VCX-08 | The `(id*83)%360` community hue is inlined six times | visionclaw | untriaged | open | 2026-12-26 |
+| VCX-14 | The web client runs fetch-based `UnifiedApiClient`, axios with a global NIP-98 interceptor mutated at module load, and ad-hoc fetch | visionclaw | deployment | open | 2026-12-26 |
+| VCX-15 | The client pin sets (worker `pinnedNodeIds`, XR `_pinned`) have no writer | visionclaw | untriaged | open | 2026-12-26 |
 | VCX-16 | XR `settings_sync.rs` ports the desktop `settingsUpdated` and `nodeFilter` rules with no shared fixture | visionclaw | untriaged | open | 2026-12-21 |
 | VCX-02 | VisionClaw: the headset client's sign-in | visionclaw | untriaged | open | 2026-12-20 |
-| VCX-05 | The legacy agent position/state codec in `BinaryWebSocketProtocol` has only test callers, and `flushPositionUpdates` always returns null | visionclaw | untriaged | open | 2026-12-21 |
-| VCX-06 | XR `ingest_frame` is a dead second ingest wrapper without the freshness gate or ack | visionclaw | untriaged | open | 2026-12-20 |
+| VCX-05 | The legacy agent position/state codec in `BinaryWebSocketProtocol` has only test callers, and `flushPositionUpdates` always returns null | visionclaw | deployment | open | 2026-12-26 |
+| VCX-06 | XR `ingest_frame` is a dead second ingest wrapper without the freshness gate or ack | visionclaw | deployment | open | 2026-12-26 |
 | VCX-09 | GDScript keeps hand copies of Rust constants (status, beam and role colours, query K) | visionclaw | untriaged | open | 2026-12-20 |
-| VCX-12 | `ApplicationModeProvider` is mounted with a resize listener and has zero consumers | visionclaw | untriaged | open | 2026-12-21 |
-| ONT-13 | `OWLParser` is test-only | visionclaw | untriaged | open | 2026-12-21 |
+| VCX-12 | `ApplicationModeProvider` is mounted with a resize listener and has zero consumers | visionclaw | deployment | open | 2026-12-26 |
+| ONT-13 | `OWLParser` is test-only | visionclaw | untriaged | open | 2026-12-26 |
 | EST-06 | VisionClaw workspace crates mint `urn:visionclaw:*` outside `src/uri` | visionclaw | untriaged | open | 2026-12-21 |
-| EST-11 | `Dockerfile.unified AS production` is an orphaned second production recipe, never selected by compose, and the root `nginx.conf` is unreferenced. | visionclaw | untriaged | open | 2026-12-21 |
+| EST-11 | `Dockerfile.unified AS production` is an orphaned second production recipe, never selected by compose, and the root `nginx.conf` is unreferenced. | visionclaw | untriaged | open | 2026-12-26 |
 | C4 | ShareOrchestratorActor executor: a ShareTransitionPlan is produced for an approved contributor-mesh share but nothing executes it | visionclaw | untriaged | open | 2026-12-21 |
 | VC-NOSTR-KEYS-REDIS-ORDER | VisionClaw: with the `redis` feature (off by default), two quick API-key saves can persist in reverse order, losing the later key after a restart | visionclaw | engineering | open | 2026-12-22 |
 | VC-API-KEYS-NO-LIMITS | VisionClaw: input checks on saved API keys | visionclaw | engineering | open | 2026-12-22 |
@@ -580,16 +603,60 @@ The item concerns one component's own behaviour and no contract with another. Fi
 | VC-H-0649 | VisionClaw: housekeeping of a development certificate | visionclaw | engineering | open | 2026-12-20 |
 | VC-H-0710 | VisionClaw: strengthen a CI check on release builds | visionclaw | engineering | open | 2026-12-20 |
 | VC-ADR-2103-RESTORE-DRILL | VisionClaw ADR-2103 (backup): add an append-only check after restore, write down the measured recovery point and time, and correct "RocksDB" to N-Quads. The restore test itself exists | visionclaw | engineering | open | 2026-12-22 |
-| VC-HEADSET-TESTS-NEVER-RUN | VisionClaw: the headset's GUT test suites and the Godot changes of 20 and 21 December (c908096d5, aafb185d2, 3d0ca99fc, f8c55fa0f) have never been run, because no Godot binary is available where the work is done | visionclaw | engineering | open | 2026-12-21 |
 | VC-LIB-TESTS-PTX-UNVERIFIED-CAUSE | VisionClaw: library tests show 35 failures against a baseline of 34; 33 need a CUDA device, and 2 (`codescape_abi_tests`) are attributed to this machine's pre-compiled kernel file predating a kernel change; cause unverified until someone runs with a rebuilt kernel | visionclaw | device | open | 2026-12-21 |
 | VC-REC10-REC11-TEST-DOES-NOT-COMPILE | VisionClaw: the integration test file tests/rec10_rec11_data_moat_test.rs did not compile at the baseline 7a5624582 (its StoredDecision literals predate migration 0008) and still does not at 723b5d747, where it also uses test-only store methods; integration test binaries were not run | visionclaw | engineering | open | 2026-12-21 |
 | VC-H-0419 | VisionClaw ADR-2017 and ADR-2069: complete the list of what is backed up | visionclaw | engineering | open | 2026-12-21 |
 | VC-H-0667 | VisionClaw: small gaps against its own records (ADR-2019, 2021, 2055, 2056, 2074, 2086, 2095 and 2113) | visionclaw | engineering | open | 2026-12-21 |
 | VC-HEADSET-LIVE-SESSION | Owner decision: will you do one headset and live-layout session? It would settle VisionClaw ADR-2167, 2178 and 2192 (recommended: yes, all three together) | visionclaw | owner-decision | open | 2026-12-21 |
 | VC-H-0633 | Owner act (VisionClaw): apply or decline the prepared launch, compose, proxy and environment patches | visionclaw | owner-act | open | 2026-12-22 |
-| VC-ACTIONS-NOT-RUNNING | Owner act (VisionClaw): get hosted CI running on the repository again, or say that a full local run and an independent review are enough to merge there | visionclaw | owner-act | open | 2026-12-23 |
-| VC-BUILD-WITHOUT-PODS-BROKEN | VisionClaw: the server does not build without the pod feature (`ontology_pull.rs`) | visionclaw | engineering | open | 2026-12-22 |
+| VC-BUILD-WITHOUT-PODS-BROKEN | VisionClaw: the server does not build without the pod feature (`ontology_pull.rs`) | visionclaw | engineering | open | 2026-12-26 |
 | VC-DEPENDABOT-GROUPING | Owner decision (VisionClaw): group Dependabot's security updates per ecosystem and move version updates from weekly to monthly, or leave them as they are | visionclaw | owner-decision | open | 2026-12-23 |
+| VC-CROSS-DOMAIN-LINKS-SWITCH | Owner decision (VisionClaw): correct the "Cross-Domain Links" switch, which does not turn its force on or off; every layout would shift | visionclaw | owner-decision | open | 2026-12-26 |
+| VC-MERGE-GATE-SERVER-TESTS | Owner decision (VisionClaw): require the root server's and the GPU crate's tests before a merge (recommended); it needs a runner with a GPU | visionclaw | owner-decision | open | 2026-12-26 |
+| VC-OXIGRAPH-UPSTREAM | Owner decision (VisionClaw): report the log reuse that stops a store from opening to the Oxigraph project, or keep the patched copy to ourselves | visionclaw | owner-decision | open | 2026-12-26 |
+| VC-PRODUCTION-STOP-SIGNAL | Owner decision (VisionClaw): let the production start script pass a stop on to the server, so that it saves the layout (recommended before production next starts) | visionclaw | owner-decision | open | 2026-12-26 |
+| VC-ENV-LINE-UNREADABLE | Owner decision (VisionClaw): should a release build refuse to start when a line of `.env` cannot be read? Today it says which line and ignores the rest | visionclaw | owner-decision | open | 2026-12-26 |
+| VC-ENV-EXAMPLE-FULL-SYNC | Owner decision (VisionClaw): set `FORCE_FULL_SYNC` to 0 in `env.example` (recommended); 1 reads the whole corpus again at every start | visionclaw | owner-decision | open | 2026-12-26 |
+| VC-TRIAL-UPDATE-NINTH | Owner act (VisionClaw): say when the development trial takes the ninth set of changes; server and headset have to change together | visionclaw | owner-act | open | 2026-12-26 |
+| VC-LEVELS-ON-REAL-GRAPH | Owner act (VisionClaw): look at the graph in levels on the development trial after its update, with "Levels" at 1.0 in the panel | visionclaw | owner-act | open | 2026-12-26 |
+| VC-RECOVERY-FLAG-REDUNDANT | VisionClaw: the layout's breaker sets `recovery_due` to no effect; drop it, or test a busy card at that moment | visionclaw | engineering | open | 2026-12-26 |
+| VC-SETTINGS-DIAL-TESTS | VisionClaw: tests are missing for the hull outline taken from the fill and for the largest set the graph publishes; a dial does not move back past its end | visionclaw | engineering | open | 2026-12-26 |
+| VC-SQLITE-REOPEN-TESTS | VisionClaw: tests that drop a SQLite store and open it again at once race with its closing | visionclaw | engineering | open | 2026-12-26 |
+| VC-COLOUR-NOT-SET | VisionClaw: no control puts one colour back to "not set"; only a reset of all settings does | visionclaw | engineering | open | 2026-12-26 |
+| VC-FOG-PAINT-BURSTS | VisionClaw: with the background fog on, one painting takes 7 ms (29 ms at the highest detail), ten times a second; spread it | visionclaw | engineering | open | 2026-12-26 |
+| VC-FOG-TESTS-GAPS | VisionClaw: no test sees later paintings of the fog's texture or its turning with the camera | visionclaw | engineering | open | 2026-12-26 |
+| VC-POD-PANEL-TESTS | VisionClaw pods: tests are missing for the words of a failed set-up, for Escape and the close of the delete dialog, and for a folder with an odd name in the path | visionclaw | engineering | open | 2026-12-26 |
+| VC-SETTINGS-UNREAD-FIELDS | VisionClaw client: declared fields that nothing reads in the physics, Perplexity, voice, dashboard, performance and filter settings | visionclaw | engineering | open | 2026-12-26 |
+| VC-DOCS-OLD-SIGN-IN | VisionClaw docs: the sign-in guide still describes bearer tokens in places, and graph-schema.md a way back into the corpus that has no code | visionclaw | engineering | open | 2026-12-26 |
+| VC-BRANCHES-AWAIT-REVIEW | VisionClaw: headset and voice branches wait for an independent review (spoken tasks, older ways of speaking, elevation, names, one press, kernel factor) | visionclaw | engineering | open | 2026-12-26 |
+| VC-RECORDS-PROPOSED-BUT-BUILT | Owner decision (VisionClaw): accept, change or reject the decision records that are built but still "proposed" | visionclaw | owner-decision | open | 2026-12-26 |
+| VC-RECORDS-WORDING | VisionClaw: correct the wording of decision records where the code is right and the text is not | visionclaw | engineering | open | 2026-12-26 |
+| VC-FORCES-OUTSIDE-SETTINGS | VisionClaw: some values and factors of the layout forces are held in code or in a development file, and one table of link forces is written beside the settings store (ADR-2140) | visionclaw | engineering | open | 2026-12-26 |
+| VC-COMMUNITY-RUN-FORGOTTEN | VisionClaw: groups made through the community route are replaced at the next load, because that run is not remembered (ADR-2244) | visionclaw | engineering | open | 2026-12-26 |
+| VC-AGENT-RAY-30M | VisionClaw headset: in a large room an agent can be chosen from 30 m at most, a node from corner to corner (ADR-2271) | visionclaw | engineering | open | 2026-12-26 |
+| VC-LAYOUT-SAVE-AT-FREEZE | VisionClaw: the end of the first layout does not save it; the next save is up to 30 s later (ADR-2252) | visionclaw | engineering | open | 2026-12-26 |
+| VC-CONSTRAINT-SET-SIDE-WAYS | VisionClaw: two ways past the switch for the reasoner's constraints: validating the ontology uploads some, and stopping its actor clears the whole set (ADR-2173, ADR-2192) | visionclaw | engineering | open | 2026-12-26 |
+| VC-GPU-TEST-DEVICE | VisionClaw: about twenty GPU tests open the card without checking that it is the right one, and two tests start a server without hiding it (ADR-2191) | visionclaw | engineering | open | 2026-12-26 |
+| VC-CHECKS-PROMISED-NOT-RUN | VisionClaw: checks that decision records promise and nothing runs: the release binary, the elevation gate's proof, the exact outlier set, the start of the whole program | visionclaw | engineering | open | 2026-12-26 |
+| VC-PROFILE-PINS-UNCHECKED | VisionClaw: two values that every security profile pins are not checked at the start, and the shipped compose file names no profile (ADR-2026, ADR-2038) | visionclaw | engineering | open | 2026-12-26 |
+| VC-BACKUP-SIXTH-STORE | VisionClaw: the backup leaves out the store of paired headsets without a word (ADR-2017) | visionclaw | engineering | open | 2026-12-26 |
+| VC-IDS-BY-HAND | VisionClaw: some stored identifiers are put together by hand and do not have the form the parser accepts (ADR-2021) | visionclaw | engineering | open | 2026-12-26 |
+| VC-PROV-AGENT-MISSING | VisionClaw: provenance of decisions does not type its agent, so a query for agents misses those known from decisions only (ADR-2016) | visionclaw | engineering | open | 2026-12-26 |
+| VC-SYNC-LOG-NAMES | VisionClaw: names of unreadable pages still reach the server log above debug level, and a bare "https://" counts as a class marker (ADR-2040) | visionclaw | engineering | open | 2026-12-26 |
+| VC-BUILD-INPUTS-EMBEDDED | VisionClaw development image: a change to an embedded data file alone does not rebuild the server, and SKIP_RUST_REBUILD selects a binary the image does not have (ADR-2008) | visionclaw | engineering | open | 2026-12-26 |
+| VC-REVIEW-CARD-SCORES | VisionClaw: a proposal's own risk and confidence also stand above the decision buttons, where they can sway the reviewer (ADR-2110) | visionclaw | engineering | open | 2026-12-26 |
+| VC-HITL-PRECISION-ROWS | VisionClaw: HITL Precision counts the newest decision row of a case, not the one that closed it (ADR-2110) | visionclaw | engineering | open | 2026-12-26 |
+| VC-WIRE-TAGS-UNREGISTERED | VisionClaw: message tags in use that the protocol registry does not list, and a settings codec that no socket uses (ADR-2019) | visionclaw | engineering | open | 2026-12-26 |
+| VC-BUILD-WITHOUT-NVCC | VisionClaw: the server does not build without nvcc from a clean checkout, and the production image compiles the kernels past the checks of the build (ADR-2030) | visionclaw | engineering | open | 2026-12-26 |
+| VC-SPLATS-DRIFT | VisionClaw: five points in which scanned scenes behave otherwise than decided, off by default (ADR-2170) | visionclaw | engineering | open | 2026-12-26 |
+| VC-BADGES-SMALL-DRIFT | VisionClaw headset: two small rules for titles and badges are not kept when a node is marked or pointed at (ADR-2268) | visionclaw | engineering | open | 2026-12-26 |
+| VC-HALOS-LOW-COST | VisionClaw headset: "Low-cost visuals" hides the halos of an empty template, not those that are drawn (ADR-2107) | visionclaw | engineering | open | 2026-12-26 |
+| VC-SHARE-EXPIRY-SWEEP | VisionClaw: the file of an expired share is removed at the next server start only (ADR-2269) | visionclaw | engineering | open | 2026-12-26 |
+| VC-UNMOUNTED-ONTOLOGY-PARTS | VisionClaw client: the proposal list with its consequences and the reader of the pod's ontology are built and mounted nowhere: mount or remove (ADR-2106, ADR-2147) | visionclaw | engineering | open | 2026-12-26 |
+| VC-HOLD-TWO-PEOPLE | VisionClaw: when two people hold one node, the layout may pause while it is still held (ADR-2169) | visionclaw | engineering | open | 2026-12-26 |
+| VC-MENUS-PARTLY-BUILT | VisionClaw: parts of the shared menus are not as decided, mostly in the headset: three dials, the scope badge, words that differ from the desktop, messages without a remedy (ADR-2178, 2189, 2270) | visionclaw | engineering | open | 2026-12-26 |
+| VC-EMPTY-ANSWER-ROUTES | VisionClaw: a route for auto-balance notices always answers an empty list; remove it (ADR-2267) | visionclaw | engineering | open | 2026-12-26 |
+| CODESCAPE-RECORD-DRIFT | Codescape: nine points where the code and ADR-2143 differ, among them that the headset never shows its colours and the directory of its kernels can be written | visionclaw, codescape | engineering | open | 2026-12-26 |
 
 ### nostr-rust-forum
 
@@ -685,6 +752,12 @@ The item concerns one component's own behaviour and no contract with another. Fi
 |---|---|---|---|---|---|
 | COV-E-F1 | The module header says nights are stored as vectors in an RVF container for HNSW recall when RuVector is installed. In fact `openMemory` always builds `FlatMemory`, and with `backend: 'ruvector-rvf'` it overwrites the la | dream-engine | untriaged | open | 2026-12-21 |
 | COV-E-F2 | `load` turns any read or JSON parse failure into an empty list (:81-83). The next `remember` then persists that list over the file (:99-100 → :91). | dream-engine | untriaged | open | 2026-12-21 |
+
+### codescape
+
+| Id | Item | Components | Blocked by | State | Checked |
+|---|---|---|---|---|---|
+| CODESCAPE-SCREENS-LOOK | Codescape: thirteen findings from a fresh look at its screens; first, a question about callers answers "0" for a method with callers | codescape | engineering | open | 2026-12-26 |
 
 ### visiontouch-rs
 
