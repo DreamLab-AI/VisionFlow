@@ -1,15 +1,15 @@
 {
   "schema": "visionflow.estate-health/1",
-  "generated_at": "2026-12-25T09:16:00.492Z",
+  "generated_at": "2026-12-26T08:51:31.775Z",
   "generator": {
-    "revision": "2d0153092b4d63e87d2f9ec14e159a871587e669",
-    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/51761382374",
+    "revision": "7b122c06b8a15a7cfa584307d741e89c40ef7576",
+    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/51924231224",
     "collector": "scripts/estate-health.mjs"
   },
   "summary": {
     "repos": 21,
-    "green": 14,
-    "red": 4,
+    "green": 15,
+    "red": 3,
     "amber": 0,
     "none": 1,
     "exempt": 0,
@@ -30,11 +30,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "2d0153092b4d63e87d2f9ec14e159a871587e669",
-        "short": "2d01530",
-        "date": "2026-12-24T09:03:05Z",
-        "message": "chore(estate-health): nightly snapshot 2026-12-24 — 13/21 green",
-        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/2d0153092b4d63e87d2f9ec14e159a871587e669"
+        "sha": "7b122c06b8a15a7cfa584307d741e89c40ef7576",
+        "short": "7b122c0",
+        "date": "2026-12-25T09:16:01Z",
+        "message": "chore(estate-health): nightly snapshot 2026-12-25 — 14/21 green",
+        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/7b122c06b8a15a7cfa584307d741e89c40ef7576"
       },
       "ci": {
         "state": "green",
@@ -57,8 +57,8 @@
             "workflow": "Deploy to GitHub Pages",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/51551372972",
-            "updated_at": "2026-12-24T09:03:59Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/51761460711",
+            "updated_at": "2026-12-25T09:17:09Z"
           },
           {
             "workflow": "Diagrams-as-code index gate",
@@ -85,8 +85,8 @@
             "workflow": "Nightly estate health",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/51551272795",
-            "updated_at": "2026-12-24T09:03:11Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/51761382374",
+            "updated_at": "2026-12-25T09:16:07Z"
           },
           {
             "workflow": "Rust tool lint",
@@ -120,11 +120,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "0554853f39dcf1680dc20fe1d66938e09c4fb3ad",
-        "short": "0554853",
-        "date": "2026-12-25T07:20:08Z",
-        "message": "Merge pull request #163 from DreamLab-AI/revamp/candidate-5",
-        "url": "https://github.com/DreamLab-AI/VisionClaw/commit/0554853f39dcf1680dc20fe1d66938e09c4fb3ad"
+        "sha": "2092e3cfe26512411b16bf116094eae1c5d70052",
+        "short": "2092e3c",
+        "date": "2026-12-26T08:33:58Z",
+        "message": "Merge pull request #187 from DreamLab-AI/revamp/first-frames",
+        "url": "https://github.com/DreamLab-AI/VisionClaw/commit/2092e3cfe26512411b16bf116094eae1c5d70052"
       },
       "ci": {
         "state": "none",
@@ -866,21 +866,21 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "47807a0700504fce558205280d091775c48e4110",
-        "short": "47807a0",
-        "date": "2026-12-24T22:19:04Z",
-        "message": "Merge pull request #212 from DreamLab-AI/addons/review-and-reports",
-        "url": "https://github.com/DreamLab-AI/stratum/commit/47807a0700504fce558205280d091775c48e4110"
+        "sha": "49fef30a48977a2032b940e8dfbbf291e82db58d",
+        "short": "49fef30",
+        "date": "2026-12-26T03:33:00Z",
+        "message": "Merge pull request #234 from DreamLab-AI/fix/browser-gpu-overlay-slot",
+        "url": "https://github.com/DreamLab-AI/stratum/commit/49fef30a48977a2032b940e8dfbbf291e82db58d"
       },
       "ci": {
-        "state": "red",
+        "state": "green",
         "runs": [
           {
             "workflow": "ci",
-            "conclusion": "failure",
+            "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/stratum/actions/runs/51677147501",
-            "updated_at": "2026-12-24T23:03:23Z"
+            "url": "https://github.com/DreamLab-AI/stratum/actions/runs/51890969544",
+            "updated_at": "2026-12-26T04:17:17Z"
           }
         ]
       },
@@ -898,7 +898,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 286,
+      "latency_ms": 157,
       "note": null
     },
     {
@@ -907,7 +907,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 185,
+      "latency_ms": 174,
       "note": null
     },
     {
@@ -916,7 +916,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/ld+json",
-      "latency_ms": 196,
+      "latency_ms": 174,
       "note": null
     },
     {
@@ -925,7 +925,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/json; charset=utf-8",
-      "latency_ms": 212,
+      "latency_ms": 170,
       "note": "classes=9900 pages=9898 nodes=9900"
     },
     {
@@ -934,7 +934,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 374,
+      "latency_ms": 296,
       "note": null
     },
     {
@@ -943,7 +943,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/octet-stream",
-      "latency_ms": 284,
+      "latency_ms": 310,
       "note": null
     }
   ],
