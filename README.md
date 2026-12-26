@@ -10,15 +10,23 @@
 
 </div>
 
-VisionFlow connects knowledge authoring, formal reasoning, agent execution, human review and self-owned data. The aim is practical: let agents work on shared knowledge while people retain authority over what becomes accepted knowledge, with an inspectable record of the decision.
+Start with a question about a project. Find the notes behind an answer, inspect the relationships it depends on and review what would change if you accepted a correction. VisionFlow brings together tools for each step. You can use them independently or connect them through a Stratum workspace.
 
 **Why it exists.** VisionFlow is open-source research into a collaborative platform, a marketing umbrella and a foil for the owner's training. It does not seek customers or users, though it should serve and explore real needs, and its components are meant to be useful on their own and reusable. The owner's own words are in [purpose](docs/purpose.md).
 
 **The integration rule it works towards.** A shared fact changes only when an applied change cites a human-signed decision bound to an agent-signed proposal, and the forum's governance contract is the one definition of those events. This is a design intent, not yet an enforced invariant; [current focus](docs/current-focus.md#how-shared-knowledge-changes) says where it does not yet hold.
 
-This repository maintains the ecosystem architecture, compatibility records, diagrams, the open-work register and the public website. Install the individual products from their own repositories; build this checkout to preview or improve the website. Agents and contributors start with [AGENTS.md](AGENTS.md); open work is in [current focus](docs/current-focus.md).
+This repository maintains the ecosystem architecture, compatibility records, diagrams and the public website. Install the individual products from their own repositories; build this checkout to preview or improve the website. Agents and contributors start with [AGENTS.md](AGENTS.md).
 
 The [repository map](docs/architecture/repository-map.md) and [compatibility matrix](docs/architecture/compatibility-matrix.md) describe the implementation boundaries. The [vision report](presentation/report/) gives the longer argument. The May 2026 [ecosystem pitch](pdf-reports/visionflow-ecosystem-pitch.pdf) is history: it argues a commercial case, and the business roadmap that took the estate in that direction ([ADR-2021](docs/adr/ADR-2021-closed-loop-agent-operations-and-18-month-roadmap.md)) was rejected by the owner on 16 November 2026.
+
+## What a team can do
+
+- **Check a claim.** Write a class and its aliases in Markdown. Ontomark builds the graph, Loom finds the class by either name and VisionClaw shows which conclusions a proposed edit would change.
+- **Prepare a design review.** A Stratum operator can combine CAD, simulation and reporting skills. A member can check a circuit against stated limits, include the results in a report and share the report through a pod folder.
+- **Review a code change.** Use [VisionCraft](https://github.com/DreamLab-AI/visioncraft) to define the expected behaviour, [Sealmap](https://github.com/DreamLab-AI/sealmap) to trace the affected Rust code and the forum to record a signed decision.
+
+Stratum’s [source catalogue](https://github.com/DreamLab-AI/stratum/tree/main/skills) as of 26 December 2026 groups 64 optional skills into 17 modules. The alpha.30 release includes 12 skills in three modules. Operators choose the modules, commands and services for each installation. DreamLab’s own configuration adds private browser sessions, local speech and specialist tools such as Blender and QGIS.
 
 ## Choose your starting point
 
@@ -27,7 +35,7 @@ The [repository map](docs/architecture/repository-map.md) and [compatibility mat
 | Write an ontology as Markdown | [Ontomark](https://github.com/DreamLab-AI/ontomark) and its [Obsidian plugin](https://github.com/DreamLab-AI/ontomark-obsidian) | Parsing, typed models, reasoning, compilation and reviewed note edits |
 | Explore knowledge spatially | [VisionClaw](https://github.com/DreamLab-AI/VisionClaw) | Knowledge graph, GPU layout, desktop/XR clients and governed knowledge workflows |
 | Run agents in controlled workspaces on your own node | [Stratum](https://github.com/DreamLab-AI/stratum) | The estate's agent runtime: isolated agent workspaces, member-owned Solid pods, `did:nostr` identity, owner-signed grants and approved applications. Pre-release; its own `docs/` and diagram corpus are current. Agentbox, the Nix container it replaced in December 2026, is retired and private ([ADR-2026](docs/adr/ADR-2026-agentbox-to-stratum.md)) |
-| Ground model answers in your corpus | [Loom](https://github.com/DreamLab-AI/loom) | Retrieval and context assembly behind a model-swappable serving interface |
+| Ground model answers in your corpus | [Loom](https://github.com/DreamLab-AI/loom) | Alias search, bounded SPARQL and replayable evidence tied to a corpus generation |
 | Own and serve personal or agent data | [solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs) | Solid storage, access control, identity and tier-specific server features |
 | Host a Nostr community and governance surface | [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) | Forum kit, relay and human/agent communication |
 | Deploy DreamLab's branded site | [dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website) | Marketing content and operator configuration consuming the forum kit |
