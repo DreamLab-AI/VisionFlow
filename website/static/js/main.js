@@ -147,7 +147,7 @@ const PLAIN = {
   problem: { title: 'More AI means more coordination, not less', lead: 'Teams are wiring AI tools together faster than anyone can govern them. The result is duplicated work, invisible risk, and decisions no one can explain. VisionFlow wraps identity, ownership, and approval around the work itself. Independent tools cooperate without a new central bottleneck.', callout: '<strong>It is already happening.</strong> Most frontline AI use starts without management sign-off. Your people are stitching agents together and automating shortcuts on their own. The organisation is becoming an agentic mesh whether you planned it or not. The only real choice is whether it is governed.' },
   evolution: { title: 'AI stopped answering and started acting', lead: 'You can check a chatbot reply by reply. You can&rsquo;t check hundreds of linked decisions made by a swarm of agents. Plausible text is no longer a control. VisionFlow gives every agent the same checked vocabulary and rules and rejects contradictions before they become accepted facts.' },
   substrates: { title: 'Six focused services form one accountable workflow', lead: 'All-in-one AI platforms are convenient until you want to change a model, move your data or work with another organisation. VisionFlow keeps knowledge, agents, private data, human approval, delivery and grounding as separate services, joined by a shared identity. No single part has all the control.', callout: '<strong>The knowledge is public.</strong> An open corpus of more than 8,000 pages doubles as a formal, machine-checked vocabulary: readable on the web, rendered in 3D, and released for anyone to inspect. It is a testbed built to prove the method, not an encyclopaedia.' },
-  guarantees: { title: 'Important actions need proof, not trust', lead: 'A policy in a handbook won&rsquo;t stop an automated system acting outside it. VisionFlow checks permissions as the work happens, verifies who is asking, records the evidence, and routes the decision to a person whenever real authority is required.' },
+  guarantees: { title: 'Important actions need proof, not trust', lead: 'A policy in a handbook won&rsquo;t stop an automated system acting outside it. VisionFlow checks permissions as the work happens, verifies who is asking, records the evidence, and records how a proposed change was decided.' },
   immersive: { title: 'Make complex relationships something people can see', lead: 'Dense knowledge networks are hard to grasp on a flat dashboard, and harder still when specialists need to inspect the same evidence together. VisionFlow turns connected information into a shared space you can walk through, compare, and point at in the same session.', callout: '<strong>From lab to headset.</strong> The immersive view is moving from room-sized projection labs to a standalone Meta Quest 3 headset: same data, same physics, same identity, now portable. The lab proved it at scale; the headset takes it anywhere.' },
   broker: { title: 'Let AI prepare the decision, and keep the authority with people', lead: 'Human sign-off becomes a rubber stamp when the reviewer gets too little, too late. Here an agent submits a clear proposal with its evidence and the authority it is asking for. The right person approves, rejects or revises. That signed decision is what actually runs.' },
   economic: { title: 'Spend compute where a better decision is worth it', lead: 'AI cost is easy to count. The cost of a missed insight, a repeated experiment, or an ungoverned decision usually isn&rsquo;t. VisionFlow puts deeper analysis on the problems that justify it, and cuts the waste of agents redoing work or acting on conflicting information.' },
@@ -190,7 +190,7 @@ const PANES = [
     'DreamLab AI, a UK studio, building on fifteen years of immersive data research at the University of Salford. Everything is developed in the open.'
   ] },
   { id: 'guarantees', sel: '.fig-lead', plains: [
-    'Any AI task can consult the shared model while it works. Each step carries a small hint automatically, plus a full answer on request within a fixed budget. Reading is always allowed, but writing never is. Changes land only after a consistency check and a signed approval.',
+    'An agent can get a short hint automatically or look up an answer without changing your notes. If a link is missing, adding it takes a separate decision. Try the example below.',
     'Knowledge comes in two kinds here. Working notes change freely. The agreed vocabulary changes only through review. When a note earns its place, it moves from one to the other in six steps.'
   ] },
   { id: 'broker', sel: '.fig-lead', plains: [
@@ -232,8 +232,8 @@ const PANES = [
     'Every claim is checked against the rules as it is written. Anything malformed is turned away at the door, not caught later in review.',
     'Every recorded decision keeps a searchable trail: who claimed what, and when, is a simple lookup rather than a dig through logs.',
     'The network checks identity: each participant proves who they are before they can publish, so trust holds at the edges as well as the centre.',
-    'Two organisations are meant to collaborate without a middleman. The parts exist, but a live test between two real instances has not been run yet. Trust is carried by each actor&rsquo;s own key, and each organisation keeps its own data.',
-    'New knowledge reaches the shared model through one governed door. An agent proposes, a person approves, and only then is it published. It is checked for contradictions on the way in.',
+    'Each operator chooses which other computers to trust. Teams can exchange signed messages while keeping their own data.',
+    'An approved suggestion still has to pass a check for contradictions. The team then decides whether to merge the edit into the shared notes.',
     'The picture moves the way the work does. As agents act, each action is drawn as a line to the idea it touched, so activity is something you can see, not just log. Pulling related ideas together on screen is designed but not built yet.'
   ] },
   { id: 'immersive', sel: '.immersive-card p', plains: [
@@ -269,10 +269,15 @@ const PANES = [
     'Everyone else has their AI guess from patterns. VisionFlow checks conclusions against a formal model and rejects contradictions before they land. It is the one column no competitor fills.',
     'Rivals each match one piece: Buzz on identity and federation, Palantir on governance. Only VisionFlow carries all of it at once, bound to a single key.'
   ] },
+  { id: 'scaling', sel: '.peer-map figcaption p', plains: [
+    'Each node is a computer that hosts private workspaces. Its operator chooses which other computers it can talk to and what they can send.',
+    'Someone on A asks to read a note on B. A messenger carries the request. B checks who asked, which notes they can read and whether their permission is still valid.',
+    'If B agrees, only A gets the reply. The reader cannot edit the original. C, D and E get no copy. E handles robotics and haptics, the technology that lets people feel touch or movement. It needs separate permission to read notes.'
+  ] },
   { id: 'scaling', sel: '.scale-card p', plains: [
     'One workspace, running on its own: local storage, local decisions, privacy on by default. One key, minutes to deploy.',
     'Engine, forum, and agents run on a shared relay and common model with human oversight. Changes are gated by signed approvals.',
-    'Independent instances are designed to trust each other over the network, though a live test between two of them is still to come. Each organisation keeps and hardens its own, with trust carried by identity, not shared infrastructure.'
+    'Each organisation runs its own computers and picks the other operators it trusts. They can work together while keeping separate stores of information.'
   ] }
 ];
 

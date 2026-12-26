@@ -304,6 +304,8 @@
         <p>Every actor (human, agent, server, worker) shares a single secp256k1 keypair. The key is verified at the relay, at every HTTP request, against WAC ACLs and in every provenance bead, and it resolves as a DID Document.</p>
       </div>
 
+      <p class="community-note"><time datetime="2026-12-26">26 Dec 2026</time> The federation connects <strong>five nodes</strong>, including one for robotics and haptics. The forum has nearly <strong>200 users</strong> and close to <strong>250,000 posts</strong>.</p>
+
       <div class="substrate-grid">
         <div id="system-visionclaw" class="substrate-card" tabindex="-1" style="--accent: var(--cyan)">
           <div class="substrate-header">
@@ -541,8 +543,8 @@
   <section id="guarantees" data-title="Guarantees" class="section">
     <div class="container reveal">
       <span class="section-tag">Verifiable by Construction</span>
-      <h2>Guarantees that hold at runtime</h2>
-      <p class="section-lead">Coordination promises are only as good as their guarantees in production. These are the parts that are hardest to fake and easiest to hand-wave past. In VisionFlow these run in the live path.</p>
+      <h2>How VisionFlow checks changes</h2>
+      <p class="section-lead">Follow the checks on identity, permissions and consistency, then try a proposed change to the graph.</p>
 
       <div class="ledger-grid">
         <div class="ledger-card">
@@ -559,11 +561,11 @@
         </div>
         <div class="ledger-card">
           <h3>Federation without a hub</h3>
-          <p class="ledger-trans">IS-Envelopes are built to route between sovereign nodes through peer discovery, with no central authority in the middle. A live cross-node run is not yet evidenced. Trust rides on <code>did:nostr</code>, so two organisations can align while each keeps its own data.</p>
+          <p class="ledger-trans">Each Stratum operator chooses which peers to trust. The cross-organisation design uses <code>did:nostr</code> identities and signed envelopes to exchange messages while each node keeps its own data.</p>
         </div>
         <div class="ledger-card">
           <h3>The elevation loop closes</h3>
-          <p class="ledger-trans">The Whelk consistency gate runs as a precondition for elevation. An agent-proposed concept passes the gate when a human approves it, and is then proposed as a pull request. Personal insight reaches the shared ontology through a single, governed door. When the pull request merges, the actor publishes the closing <code>ConceptElevated</code> event (kind 31404) and marks the case elevated. A GitHub token must be configured to poll the merge.</p>
+          <p class="ledger-trans">An approved draft must pass the Whelk consistency check before VisionClaw opens a pull request. When the configured merge monitor observes a merge, it records the elevation and publishes <code>ConceptElevated</code> (kind 31404).</p>
         </div>
         <div class="ledger-card">
           <h3>Action carries force</h3>
@@ -571,38 +573,44 @@
         </div>
       </div>
 
-      <h3 class="sub-head">Every agent turn can ask; nothing asserts truth without a person</h3>
-      <p class="section-lead fig-lead">Pervasive ontology augmentation gives every AI call in the harness one shared retrieval brain. A push channel adds a short breadcrumb to each agent turn, synchronously, with no network hop. A pull channel, the <code>ontology_ask</code> tool, returns budget-bounded answers on demand. Reading is pervasive. Writing is governed: only a proposal that passes the reasoner and earns a signed human decision can assert truth.</p>
-      <div class="fig-wrap" role="region" tabindex="0" aria-label="Ontology augmentation diagram (scrolls sideways on narrow screens)">
-        <svg class="fig" viewBox="0 0 860 300" role="img" aria-label="Diagram: an agent turn reaches one retrieval brain over a push channel and a pull channel; the brain reads from the ontology core (VisionClaw, or the Loom when it is configured); writes take a separate governed path through a proposal, the Whelk reasoner gate and a signed human decision before reaching the core.">
-          <defs>
-            <marker id="fa-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--purple)"/></marker>
-            <marker id="fa-arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--amber)"/></marker>
-          </defs>
-          <g class="f-node" style="--i:0"><rect class="f-box" x="20" y="66" width="190" height="58" rx="10" stroke="var(--purple)"/><text x="115" y="90" text-anchor="middle" font-size="13" font-weight="600">agent turn</text><text class="f-mono" x="115" y="108" text-anchor="middle" font-size="9.5" fill="var(--purple)">any AI call in the harness</text></g>
-          <g class="f-node" style="--i:1"><circle class="f-box" cx="410" cy="100" r="54" stroke="var(--gold)" stroke-width="1.6"/><text x="410" y="96" text-anchor="middle" font-size="13" font-weight="600">one retrieval</text><text x="410" y="113" text-anchor="middle" font-size="13" font-weight="600">brain</text></g>
-          <g class="f-node" style="--i:2"><rect class="f-box" x="640" y="46" width="200" height="108" rx="12" stroke="var(--cyan)" stroke-width="1.6"/><text x="740" y="76" text-anchor="middle" font-size="13" font-weight="600">ontology core</text><text class="f-mute" x="740" y="96" text-anchor="middle" font-size="11">Oxigraph + Whelk OWL 2 EL</text><text class="f-mute" x="740" y="114" text-anchor="middle" font-size="11">consistency checked on write</text><text class="f-mono" x="740" y="136" text-anchor="middle" font-size="9.5" fill="var(--cyan)">VisionClaw or the Loom</text></g>
-          <line class="f-draw" pathLength="100" x1="210" y1="84" x2="352" y2="94" stroke="var(--purple)" stroke-width="1.8" marker-end="url(#fa-arr)"/>
-          <text class="f-mono" x="218" y="62" font-size="9.5" fill="var(--purple)">push · per-turn breadcrumb</text>
-          <line class="f-draw" pathLength="100" x1="352" y1="122" x2="210" y2="108" stroke="var(--purple)" stroke-width="1.8" marker-end="url(#fa-arr)"/>
-          <text class="f-mono" x="218" y="150" font-size="9.5" fill="var(--purple)">pull · ontology_ask on demand</text>
-          <line class="f-draw" pathLength="100" x1="464" y1="100" x2="634" y2="100" stroke="var(--cyan)" stroke-width="1.8"/>
-          <text class="f-mono" x="549" y="90" text-anchor="middle" font-size="9.5" fill="var(--cyan)">read · pervasive</text>
-          <g class="f-node" style="--i:3"><rect class="f-box" x="300" y="220" width="120" height="44" rx="8" stroke="var(--amber)"/><text x="360" y="246" text-anchor="middle" font-size="12">propose</text></g>
-          <g class="f-node" style="--i:4"><rect class="f-box" x="470" y="220" width="130" height="44" rx="8" stroke="var(--amber)"/><text x="535" y="240" text-anchor="middle" font-size="12">reasoner gate</text><text class="f-mute" x="535" y="256" text-anchor="middle" font-size="10">Whelk consistency</text></g>
-          <g class="f-node" style="--i:5"><rect class="f-box" x="650" y="220" width="160" height="44" rx="8" stroke="var(--bright-gold)"/><text x="730" y="240" text-anchor="middle" font-size="12">signed human decision</text><text class="f-mute" x="730" y="256" text-anchor="middle" font-size="10">then, and only then, canon</text></g>
-          <g stroke="var(--amber)" stroke-width="1.6" fill="none">
-            <path class="f-draw" pathLength="100" d="M110 124 V242 H294" marker-end="url(#fa-arg)"/>
-            <line class="f-draw" pathLength="100" x1="420" y1="242" x2="464" y2="242" marker-end="url(#fa-arg)"/>
-            <line class="f-draw" pathLength="100" x1="600" y1="242" x2="644" y2="242" marker-end="url(#fa-arg)"/>
-            <path class="f-draw" pathLength="100" d="M730 220 L740 160" marker-end="url(#fa-arg)"/>
-          </g>
-          <text class="f-mono" x="126" y="232" font-size="9.5" fill="var(--amber)">write · governed</text>
-          <circle class="f-pulse" r="4" fill="var(--bright-gold)" style="offset-path: path('M110 124 V242 H740 L740 160')"/>
-        </svg>
-      </div>
-      <p class="figcap">Read is pervasive. Write is governed. Agents can always ask, but nothing is asserted as true without a reasoner pass and a signed human decision.</p>
-
+      <h3 class="sub-head" id="knowledge-flow">Who can change what an agent reads?</h3>
+      <p class="section-lead fig-lead">Loom can supply relevant context within a token budget, or an agent can query the graph directly. Neither operation edits the corpus. Here’s how a missing link can become a proposal in VisionClaw.</p>
+      <figure class="knowledge-flow" aria-labelledby="knowledge-flow">
+        <div class="kf-read">
+          <h4>01 &nbsp; Read <span>Loom</span></h4>
+          <ol>
+            <li><strong>Ask</strong>Is a heat pump a kind of heating system?</li>
+            <li><strong>Find the concept</strong><span class="kf-tech">Browse matching classes and resolve the selected IRI.</span><span class="kf-plain">Look up “heat pump” and choose the matching entry.</span></li>
+            <li><strong>Trace the link</strong><span class="kf-tech">Inspect the <code>is_a</code> relationships in the neighbourhood.</span><span class="kf-plain">Look for a link that says what kind of thing a heat pump is.</span></li>
+            <li><strong>Answer</strong>In this example the link is missing. The question remains open.</li>
+          </ol>
+        </div>
+        <div class="kf-write">
+          <h4>02 &nbsp; Propose a change <span>VisionClaw</span></h4>
+          <fieldset>
+            <legend>Try a decision</legend>
+            <label><input type="radio" name="kf-path" value="merge" checked> Approved &amp; merged</label>
+            <label><input type="radio" name="kf-path" value="decline"> Declined</label>
+            <label><input type="radio" name="kf-path" value="conflict"> Approved with a conflict</label>
+          </fieldset>
+          <ol>
+            <li><strong>Draft</strong><span class="kf-tech">Propose Heat Pump as a subclass of Heating System.</span><span class="kf-plain">Suggest adding the missing link and explain why.</span></li>
+            <li><strong>Review</strong><span class="kf-tech">Check the approval against the proposed draft.</span><span class="kf-plain">A reviewer decides whether to accept this exact change.</span></li>
+            <li><strong>Check consistency</strong><span class="kf-tech">Whelk checks the approved draft against the base ontology.</span><span class="kf-plain">Check whether the new link contradicts an existing rule.</span></li>
+            <li><strong>Merge</strong><span class="kf-tech">Open a pull request. Merging it changes the source corpus.</span><span class="kf-plain">The change goes into the shared notes when the team merges it.</span></li>
+          </ol>
+          <div class="kf-result" role="status" aria-live="polite">
+            <p class="kf-merge"><strong>Source updated.</strong> Once the revised graph is published and loaded, the next lookup can find the link.</p>
+            <p class="kf-decline"><strong>Stopped at review.</strong> The proposal was declined. The shared graph stays unchanged.</p>
+            <p class="kf-conflict"><strong>Stopped at the consistency check.</strong> Approval cannot override a contradiction. No pull request opens.</p>
+          </div>
+        </div>
+        <figcaption><strong>Design goal</strong> A person signs a decision tied to the exact proposal. Development workflows can also allow agent sign-off.
+          <a href="https://github.com/DreamLab-AI/loom/blob/85f4008b3b38c3ceb6592eff7fa05c593fb99f60/crates/loom-client/examples/ontology_tools.rs">Lookup code</a>
+          <a href="https://github.com/DreamLab-AI/VisionClaw/blob/6c4301dcf02715971b4ef973f8da1a6126191471/src/actors/elevation_actor.rs#L1730-L1790">Approval code</a>
+          <a href="https://github.com/DreamLab-AI/VisionFlow/blob/main/docs/current-focus.md#how-shared-knowledge-changes">Governance policy</a>
+        </figcaption>
+      </figure>
 
       <h3 class="sub-head" id="migration">From note to canon, in six stages</h3>
       <p class="section-lead fig-lead">Knowledge lives in two places. Vault pages are working notes. OWL classes are canon. Notes that matter are promoted through six stages, from a written note to a live class.</p>
@@ -972,9 +980,11 @@
   <!-- Case Studies -->
   <section id="cases" data-title="Use cases" class="section section-dark">
     <div class="container reveal">
-      <span class="section-tag">Real-World Scenarios</span>
+      <span class="section-tag">VisionFlow in practice</span>
       <h2>Federated problem-solving across trust boundaries</h2>
 
+      <p class="deployment-note">A major publicly funded project in Cumbria is using VisionFlow. We’re preparing a separate launch for a public-sector organisation.</p>
+      <h3 class="scenario-label">Three illustrative scenarios</h3>
       <div class="case-grid" tabindex="0" role="region" aria-label="Real-world scenarios (scrollable)">
         <div class="case-card">
           <div class="case-icon">&#x1F30D;</div>
@@ -1077,7 +1087,51 @@
   <section id="scaling" data-title="Scaling" class="section section-dark">
     <div class="container reveal">
       <span class="section-tag">Scaling Model</span>
-      <h2>Scaling along three axes with one architecture</h2>
+      <h2>From one workspace to a federation</h2>
+
+      <figure class="peer-map" id="federation" aria-labelledby="peer-heading">
+        <div>
+          <h3 id="peer-heading">Inside the Stratum federation</h3>
+          <p class="peer-count">Five nodes connected · 26 Dec 2026</p>
+          <svg viewBox="0 0 420 328" role="img" aria-label="An example exchange between nodes A and B through a relay. C and D are other peers. E is the connected robotics and haptics node. The letters are illustrative.">
+            <defs>
+              <g id="peer-symbol" stroke="currentColor" stroke-width="1.6" fill="#0b1b26">
+                <circle r="30"/>
+                <path d="M-16 -9 0 -17 16 -9 0 -1Z M-16 -9V8L0 17 16 8V-9M0 -1V17M-16 0 0 8 16 0" fill="none"/>
+              </g>
+            </defs>
+            <ellipse cx="210" cy="149" rx="154" ry="108" stroke="#435568" stroke-dasharray="2 6" fill="none"/>
+            <g class="peer-others">
+              <use href="#peer-symbol" x="120" y="53"/>
+              <use href="#peer-symbol" x="300" y="53"/>
+              <text x="120" y="106">C</text><text x="300" y="106">D</text>
+            </g>
+            <g fill="none" stroke-width="2">
+              <path d="M86 149H333m-9-6 9 6-9 6" stroke="#81e7dc"/>
+              <path d="M334 173H87m9-6-9 6 9 6" stroke="#edba82"/>
+            </g>
+            <use href="#peer-symbol" x="56" y="161" color="#81e7dc"/>
+            <use href="#peer-symbol" x="364" y="161" color="#edba82"/>
+            <rect x="170" y="138" width="80" height="46" rx="12" fill="#142435" stroke="#567089"/>
+            <text x="210" y="167">Relay</text>
+            <text x="56" y="217" fill="#81e7dc">A</text>
+            <text x="364" y="217" fill="#edba82">B</text>
+            <text x="210" y="123" fill="#81e7dc">Request</text>
+            <text x="210" y="211" fill="#edba82">Reply</text>
+            <g color="#edba82">
+              <use href="#peer-symbol" x="210" y="257"/>
+              <text x="210" y="312" fill="currentColor">E · Robotics / Haptics</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption>
+          <h4>What can one node ask another?</h4>
+          <p>Each node runs member workspaces and controls its own data. Administrators sign introductions specifying the peer, message types and permitted directions.</p>
+          <p>A member on A signs a memory request for B. A relay carries the wrapped message. B checks the member’s key, requested namespace and grant expiry before reading.</p>
+          <p>With a valid grant, B returns a read-only answer. C, D and E receive no copy. The robotics and haptics node needs its own grant to read shared memory.</p>
+          <small>Illustrative exchange. Node labels and paths are anonymous. <a href="https://github.com/DreamLab-AI/stratum/blob/main/docs/guides/memory-grants.md">How grants work</a></small>
+        </figcaption>
+      </figure>
 
       <div class="scale-grid">
         <div class="scale-card">
@@ -1089,13 +1143,13 @@
         <div class="scale-card scale-card-mid">
           <div class="scale-tier">Team</div>
           <h3>Governed Collaboration</h3>
-          <p>VisionClaw + forum + Stratum on a shared relay. Shared ontology, Judgment Broker oversight. Knowledge-graph writes are gated by signed human decisions. Ontology changes ship as consistency-gated GitHub PRs.</p>
+          <p>VisionClaw + forum + Stratum on a shared relay. Shared ontology, Judgment Broker oversight. In the human review workflow, a signed approval authorises a consistency check before VisionClaw opens a pull request.</p>
           <div class="scale-cost">One GPU host + one Stratum node + CF Workers. 45+ person team validated.</div>
         </div>
         <div class="scale-card">
           <div class="scale-tier">Enterprise</div>
           <h3>Federated Intelligence</h3>
-          <p>Stratum nodes are built to federate across the Nostr relay mesh, and a live cross-node run is not yet evidenced. Cross-organisation relay federation is designed to route IS-Envelopes across nodes, using NIP-42 challenge/response authentication and peer discovery. Each node is independently hardened. Trust is established through did:nostr identities, not network topology.</p>
+          <p>Stratum operators introduce trusted peers and connect nodes through a relay. Cross-organisation relay federation is designed to route IS-Envelopes across nodes, using NIP-42 challenge/response authentication and peer discovery. Each node is independently hardened. Trust is established through did:nostr identities, not network topology.</p>
           <div class="scale-cost">Horizontal. Add nodes. Each node owns its data.</div>
         </div>
       </div>
