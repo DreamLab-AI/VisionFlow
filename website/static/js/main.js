@@ -140,8 +140,10 @@ function initBackgroundVideo() {
 const PLAIN = {
   questions: { title: 'Seven questions about VisionFlow', lead: 'Find out who owns the data, what the software does and how to try it.' },
   doors: { title: 'Read the version written for you', lead: 'One system, three readers: the person who will use it, the engineer who will inherit it, and the person who has to sign it off.' },
-  status: { title: 'What is real today', lead: 'Every claim on this page is either running, part-built or deliberately parked. This table says which, checked against the engineering record on 6 September 2026, with later rechecks dated in the table.' },
-  hero: { lead: 'Your team keeps its own data. AI can use it to suggest changes. You decide what to approve, and your signature shows who made the decision.' },
+  status: { title: 'What can you do with each project?', lead: 'Find a tool for the job and see where people have used it. The last column shows which examples are research trials.' },
+  hero: { lead: 'Give your AI a private place to work. Choose which files it can use, see where its answers came from and decide what to share with your team.' },
+  stratum: { title: 'Pick up your work from any computer', lead: 'Sign in to your own workspace on a shared computer. Your team chooses the tools to install. You choose which folders each tool can open.' },
+  dreaming: { title: 'Did the change help?', lead: 'Run the same checks before and after a suggested change. Compare the results and decide whether to keep it.' },
   problem: { title: 'More AI means more coordination, not less', lead: 'Teams are wiring AI tools together faster than anyone can govern them. The result is duplicated work, invisible risk, and decisions no one can explain. VisionFlow wraps identity, ownership, and approval around the work itself. Independent tools cooperate without a new central bottleneck.', callout: '<strong>It is already happening.</strong> Most frontline AI use starts without management sign-off. Your people are stitching agents together and automating shortcuts on their own. The organisation is becoming an agentic mesh whether you planned it or not. The only real choice is whether it is governed.' },
   evolution: { title: 'AI stopped answering and started acting', lead: 'You can check a chatbot reply by reply. You can&rsquo;t check hundreds of linked decisions made by a swarm of agents. Plausible text is no longer a control. VisionFlow gives every agent the same checked vocabulary and rules and rejects contradictions before they become accepted facts.' },
   substrates: { title: 'Six focused services form one accountable workflow', lead: 'All-in-one AI platforms are convenient until you want to change a model, move your data or work with another organisation. VisionFlow keeps knowledge, agents, private data, human approval, delivery and grounding as separate services, joined by a shared identity. No single part has all the control.', callout: '<strong>The knowledge is public.</strong> An open corpus of more than 8,000 pages doubles as a formal, machine-checked vocabulary: readable on the web, rendered in 3D, and released for anyone to inspect. It is a testbed built to prove the method, not an encyclopaedia.' },
@@ -158,12 +160,28 @@ const PLAIN = {
 
 // Plain-English versions of the detail panes (cards, callouts with diagrams).
 // Matched to each section's panes in document order; a missing entry is left as-is.
-PLAIN.sidechains = { title: 'Agents that can pay each other', lead: 'Each agent&rsquo;s identity key can also hold a small amount of test money on the estate&rsquo;s own sidechain. These are early ideas for what that allows, such as budgets an agent cannot overspend and agents paying each other per task, each marked with how far along it is.' };
+PLAIN.sidechains = { title: 'How can one agent pay another?', lead: 'Two agents put test money into a shared account system, traded three times and took the balance back out. The trial used Bitcoin’s test network. No real money changed hands.' };
 
 const PANES = [
+  { id: 'stratum', sel: '.st-description', plains: [
+    'The globe shows how busy four sample computers are. A capybara changes pose on the voice screen. The final scene draws a moving landscape with text characters.'
+  ] },
+  { id: 'stratum', sel: '.st-fields p', plains: [
+    'Draw a part in 3D and inspect each layer before you send it to a printer.',
+    'Follow a change through the code. Show your team what it affects and give them a test they can repeat.',
+    'Look up a claim in your notes, check the numbers and verify the sources before signing your report.',
+    'Set up a scene, turn your script into speech on a local computer and put the film together.'
+  ] },
+  { id: 'stratum', sel: '.st-catalogue', plains: [
+    'The project lists 64 skills in 17 optional groups. The alpha.30 release includes 12 skills in three groups. DreamLab also sets up private web browsing, mapping, image creation, 3D modelling and speech tools separately.'
+  ] },
+  { id: 'sidechains', sel: '.st-payment p', plains: [
+    'Imagine asking an agent to make a 3D image. Another computer offers a price. The agent checks the price against your limit, pays if allowed and saves the receipt with the picture.',
+    'Our team chose RGB for its design in September 2026, before Utexo published the asset. <a href="https://docs.utexo.com/usdt-on-bitcoin/overview">Utexo uses RGB for USDT on Bitcoin</a>. It published the rules on 23 December 2026 with no units in circulation. As of 26 December, creating units is still a test. Our agents used separate test money.'
+  ] },
   { id: 'questions', sel: '.q-card p', plains: [
     'Six open source services turn what your organisation knows into something checked, searchable and visible. One cryptographic identity runs through all of them. The person who signs the request is the person who owns the data and approves the outcome.',
-    'Ask the shared model a question mid-task. Watch the knowledge graph move as work happens. Review what an AI proposes and approve it with your own signature. Walk through the same graph with colleagues in a shared 3D space.',
+    'Find a topic by either of its names, follow its connections in a 3D map and review a suggested correction with your team.',
     'AI can now produce work faster than anyone can check it. This keeps the speed and puts a person, with a signature, at every decision that matters.',
     'Changes nobody approved, decisions nobody can trace, AI tools with no limits on what they may touch or spend, and knowledge locked in documents and in people&rsquo;s heads.',
     'Someone writes a note, and the system notices it matters. A person reviews the proposed change, and a consistency check confirms it breaks nothing. It is approved and merged, and the shared picture updates. <a href="#guarantees">See the six stages.</a>',
@@ -187,22 +205,23 @@ const PANES = [
   { id: 'status', sel: '.st-what p', plains: [
     'Running, with its checks. A change that would contradict the shared model is refused before it lands.',
     'Running in the browser. The latest check has more than thirteen thousand nodes on screen.',
-    'The room-scale lab version of this worked. The portable version is in progress.',
+    'Explore a shared 3D map with colleagues in a room that surrounds you with the picture.',
     'People approve or reject AI proposals with a signature today, for one kind of change: adding to the shared vocabulary. The final confirmation after a merge is built, but needs an access token to be set up, and the whole path is not yet proven end to end.',
-    'Running, with a fixed list of what agents may do and one guarded way in from the network.',
-    'Running and answering, with automated checks on every change, passing as of 8 December.',
+    'Resume a private session, recall a team decision or schedule a task to run later.',
+    'Find a topic by a familiar name and check which edition of the team’s notes supplied the answer.',
     'A new fact has gone the whole way through: proposed by an agent, approved by a person, published the same day.',
     'Tamper-evident records and shared custody are available today; stronger trust requires an independent audit.',
-    'Balances, charges, exchange and token issuing work today on Bitcoin&rsquo;s test network. The estate runs its own Bitcoin node, and the Lightning rail is chosen and being wired in.',
-    'Organisations can connect their own instances, but a full live test between two of them has not been run yet, so a single instance remains the supported setup.',
-    'Every night the code proposes one change to itself and a person decides whether to merge it. This happens nightly on several repositories. Extending it to every part of the system is underway.',
+    'Two agents traded test money and withdrew the balance. The trial used Bitcoin’s test network.',
+    'Explore the code together in 3D and guide the group by voice on a trusted network.',
+    'Operators introduce the computers they trust and set up a way to exchange signed messages.',
+    'Compare the old and new code with the same checks and decide which to keep.',
     'The form on this page sends your message, encrypted in your browser, to DreamLab AI. Nothing is stored on this site.'
   ] },
   { id: 'substrates', sel: '.substrate-card ul', plains: [
     'The knowledge engine. It holds the shared, machine-checked model of your field and shows it as a 3D graph you can explore. Its reasoning and physics keep the model consistent, running fast on the graphics card.',
-    'Where the AI agents live. Each member gets a private workspace on a shared node, with its own identity, a library of skills and a memory of its own, and everything it does can be checked and approved.',
+    'Keep files, shared decisions and tools in a private workspace. Leave a task running, sign in from another computer and pick up where you left off.',
     'Personal data storage that stays yours. Each person or organisation keeps its own data privately, with fine-grained access control and a tamper-evident record of every change.',
-    'Where people make the calls. Agents post proposals here and the right person approves, rejects or revises. Every decision is cryptographically signed.',
+    'Discuss proposals and sign decisions. Find unread messages, combine related discussions and open a workspace in the text-based forum. Teams can also enable voice and computer activity displays.',
     'The public-facing product. The company site, built from the same forum kit and running at the edge, is proof that the parts are reusable in a real deployment.',
     'The fact-supplier. It hands any AI model a compact set of checked, relevant facts before it answers, and lets you swap the model behind one stable interface.'
   ] },
@@ -225,7 +244,7 @@ const PANES = [
   ] },
   { id: 'broker', sel: '.identity-callout p', plains: [
     'The full loop, end to end. A human speaks, and an agent acts as itself, writing to that person&rsquo;s own store. The action appears live in the shared 3D view. Anything worth keeping is proposed for a person to approve.',
-    'Value moves on the same rails as everything else. The identity that signs the work can also be paid. Balances are kept in satoshis, access is charged through the web&rsquo;s own payment-required response, and the estate runs its own Bitcoin node for anchoring. No Lightning rail is built yet. Stablecoin and Lightning rails could follow later. The same machinery can issue tokens on Bitcoin. DREAM, the operator&rsquo;s own token, has been minted experimentally on the test network. High-value records borrow Bitcoin&rsquo;s security, on the test network by default.'
+    'An agent can use one key to sign a request and pay for work. Two agents demonstrated this with test money. <a href="#sidechains">See how the trial worked.</a>'
   ] },
   { id: 'economic', sel: '.econ-card > p', plains: [
     'Uncoordinated agents waste most of their effort rediscovering context, repeating reasoning and contradicting each other. Every session starts from cold.',
@@ -807,6 +826,22 @@ async function initEstateHealth() {
   }
 }
 
+function initStratumTour() {
+  const film = document.getElementById('stratum-film');
+  const chapters = Array.from(document.querySelectorAll('.st-scenes button'));
+  chapters.forEach(button => button.addEventListener('click', () => {
+    film.currentTime = Number(button.dataset.start);
+    film.play().catch(() => film.focus());
+  }));
+  film.addEventListener('timeupdate', () => {
+    const current = chapters.filter(button => Number(button.dataset.start) <= film.currentTime).pop();
+    chapters.forEach(button => {
+      if (button === current && !film.ended) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    });
+  });
+}
+
 // Sidechain ideas (#sidechains): one card at a time over a native scroll-snap strip.
 // Without JS the strip still swipes; this adds arrows, dots and arrow keys.
 function initSidechainCarousel() {
@@ -872,6 +907,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initScrollReveal();
   initFigures();
   initDoors();            // before the reading switch, so the tab panels exist to be measured
+  initStratumTour();
   initSidechainCarousel();
   initIndex();
   initReadingSwitch();
