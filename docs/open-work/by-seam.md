@@ -550,7 +550,7 @@ Between: agentbox (retired), stratum, dreamlab-stratum, sidestr-estate.
 
 The item concerns one component's own behaviour and no contract with another. Fixing it changes nothing a neighbour depends on.
 
-186 live, 0 unverified, 222 closed.
+187 live, 0 unverified, 222 closed.
 
 ### visionclaw
 
@@ -649,7 +649,8 @@ The item concerns one component's own behaviour and no contract with another. Fi
 | VC-MENUS-PARTLY-BUILT | VisionClaw: parts of the shared menus are not as decided, mostly in the headset: three dials, the scope badge, words that differ from the desktop, messages without a remedy (ADR-2178, 2189, 2270) | visionclaw | engineering | open | 2026-12-26 |
 | VC-EMPTY-ANSWER-ROUTES | VisionClaw: a route for auto-balance notices always answers an empty list; remove it (ADR-2267) | visionclaw | engineering | open | 2026-12-26 |
 | CODESCAPE-RECORD-DRIFT | Codescape: nine points where the code and ADR-2143 differ, among them that the headset never shows its colours and the directory of its kernels can be written | visionclaw, codescape | engineering | open | 2026-12-26 |
-| VC-CONSTRAINT-SETTINGS-NOT-APPLIED | VisionClaw: constraint settings are saved but never reach the layout, and the log says they did | visionclaw | engineering | open | 2026-12-26 |
+| VC-CONSTRAINT-SETTINGS-NOT-APPLIED | VisionClaw: constraint settings are saved but never reach the layout; nothing claims otherwise any more | visionclaw | deployment | open | 2026-12-26 |
+| VC-CONSTRAINT-ROUTES-FALSE-ANSWERS | VisionClaw: three constraint routes answer with a success or a failure that is not what happened | visionclaw | engineering | open | 2026-12-26 |
 
 ### nostr-rust-forum
 
