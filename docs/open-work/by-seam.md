@@ -550,7 +550,7 @@ Between: agentbox (retired), stratum, dreamlab-stratum, sidestr-estate.
 
 The item concerns one component's own behaviour and no contract with another. Fixing it changes nothing a neighbour depends on.
 
-187 live, 0 unverified, 222 closed.
+194 live, 0 unverified, 222 closed.
 
 ### visionclaw
 
@@ -651,6 +651,12 @@ The item concerns one component's own behaviour and no contract with another. Fi
 | CODESCAPE-RECORD-DRIFT | Codescape: nine points where the code and ADR-2143 differ, among them that the headset never shows its colours and the directory of its kernels can be written | visionclaw, codescape | engineering | open | 2026-12-26 |
 | VC-CONSTRAINT-SETTINGS-NOT-APPLIED | VisionClaw: constraint settings are saved but never reach the layout; nothing claims otherwise any more | visionclaw | deployment | open | 2026-12-26 |
 | VC-CONSTRAINT-ROUTES-FALSE-ANSWERS | VisionClaw: three constraint routes answer with a success or a failure that is not what happened | visionclaw | engineering | open | 2026-12-26 |
+| VC-GPU-FALSE-ANSWERS | VisionClaw: GPU analytics gave made-up or empty answers when a card call failed | visionclaw | deployment | open | 2026-12-26 |
+| VC-GPU-REST-CHECK-LOSES-ENERGY | VisionClaw: the layout's rest check lost part of the energy at most graph sizes | visionclaw | deployment | open | 2026-12-26 |
+| VC-GPU-BUILD-HID-COMPILER-FAILURE | VisionClaw: a GPU build went on with do-nothing functions when nvcc failed | visionclaw | deployment | open | 2026-12-26 |
+| VC-CASE-LOGS-SAY-TOO-MUCH | VisionClaw: the case view and the log said more about a case than they should | visionclaw | deployment | open | 2026-12-26 |
+| VC-GPU-SEMANTIC-FORCE-LAWS | VisionClaw: some forces of the typed links do not follow their stated law, and they are on by default | visionclaw | engineering | open | 2026-12-26 |
+| VC-GPU-ANALYTICS-LIMITS | VisionClaw: silent limits in the GPU analytics, and a stream setting that is right by accident | visionclaw | engineering | open | 2026-12-26 |
 
 ### nostr-rust-forum
 
@@ -809,6 +815,7 @@ The item concerns one component's own behaviour and no contract with another. Fi
 | STRATUM-CACHE-EXPIRY-ENV-I-UNTESTED-IN-IMAGE | Stratum: the /cache/tmp expiry's env -i launch (start_cache_tmp_expiry, fixed PATH /usr/local/bin:/usr/bin:/bin) is tested by the host test script only, not inside the real workspace image, where the tools it needs must be on that PATH | stratum | deployment | open | 2026-12-21 |
 | STRATUM-D09-LOCAL-ONLY | Owner decision: build Stratum's local-only profile, or withdraw the claim? (D09) (recommended: withdraw it until a node hosts more than one member) | stratum | owner-decision | open | 2026-12-21 |
 | STRATUM-D31-RULING | Owner decision: Stratum D31 (opt-in speech for signed-in sessions), built on main after alpha.30, off by default and never ruled on: accept it for the next release, or not. Rule it together with D30 | stratum | owner-decision | open | 2026-12-22 |
+| STRATUM-LOOM-RELOAD-COPY | Stratum: the installed Loom reload script copies more than ordinary files; the merged one does not | stratum, loom | deployment | open | 2026-12-26 |
 
 ### dreamlab-stratum
 
@@ -816,7 +823,7 @@ The item concerns one component's own behaviour and no contract with another. Fi
 |---|---|---|---|---|---|
 | DS-H-0913 | dreamlab-stratum: bring one service unit into line with the others | dreamlab-stratum | engineering | open | 2026-12-20 |
 | DS-H-0232 | Owner act (dreamlab-stratum): rebuild and recreate the member browser and GUI tool images | dreamlab-stratum | owner-act | open | 2026-12-22 |
-| DS-WORKHORSE-REBUILD | Owner act (dreamlab-stratum): rebuild the workhorse image to deliver visioncraft 0.4.0, and sync or retire the public visioncraft copy | dreamlab-stratum, visioncraft | owner-act | open | 2026-12-22 |
+| DS-WORKHORSE-REBUILD | Owner act (dreamlab-stratum): rebuild the workhorse image to deliver visioncraft 0.4.0, and sync or retire the public visioncraft copy | dreamlab-stratum, visioncraft | owner-act | open | 2026-12-26 |
 
 ### prose-sanitiser
 
