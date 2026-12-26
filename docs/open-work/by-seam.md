@@ -550,7 +550,7 @@ Between: agentbox (retired), stratum, dreamlab-stratum, sidestr-estate.
 
 The item concerns one component's own behaviour and no contract with another. Fixing it changes nothing a neighbour depends on.
 
-194 live, 0 unverified, 222 closed.
+196 live, 0 unverified, 222 closed.
 
 ### visionclaw
 
@@ -657,6 +657,8 @@ The item concerns one component's own behaviour and no contract with another. Fi
 | VC-CASE-LOGS-SAY-TOO-MUCH | VisionClaw: the case view and the log said more about a case than they should | visionclaw | deployment | open | 2026-12-26 |
 | VC-GPU-SEMANTIC-FORCE-LAWS | VisionClaw: some forces of the typed links do not follow their stated law, and they are on by default | visionclaw | engineering | open | 2026-12-26 |
 | VC-GPU-ANALYTICS-LIMITS | VisionClaw: silent limits in the GPU analytics, and a stream setting that is right by accident | visionclaw | engineering | open | 2026-12-26 |
+| VC-ADR-2110-PROBE-OLD-WORDING | VisionClaw: the activation probe of ADR-2110 looks for a boot line that the server no longer writes, so its elevation part cannot pass | visionclaw | engineering | open | 2026-12-26 |
+| VC-REVIEW-NOTES-208 | VisionClaw: four small points left by the review of the GPU fixes (#208) | visionclaw | engineering | open | 2026-12-26 |
 
 ### nostr-rust-forum
 
@@ -815,7 +817,7 @@ The item concerns one component's own behaviour and no contract with another. Fi
 | STRATUM-CACHE-EXPIRY-ENV-I-UNTESTED-IN-IMAGE | Stratum: the /cache/tmp expiry's env -i launch (start_cache_tmp_expiry, fixed PATH /usr/local/bin:/usr/bin:/bin) is tested by the host test script only, not inside the real workspace image, where the tools it needs must be on that PATH | stratum | deployment | open | 2026-12-21 |
 | STRATUM-D09-LOCAL-ONLY | Owner decision: build Stratum's local-only profile, or withdraw the claim? (D09) (recommended: withdraw it until a node hosts more than one member) | stratum | owner-decision | open | 2026-12-21 |
 | STRATUM-D31-RULING | Owner decision: Stratum D31 (opt-in speech for signed-in sessions), built on main after alpha.30, off by default and never ruled on: accept it for the next release, or not. Rule it together with D30 | stratum | owner-decision | open | 2026-12-22 |
-| STRATUM-LOOM-RELOAD-COPY | Stratum: the installed Loom reload script copies more than ordinary files; the merged one does not | stratum, loom | deployment | open | 2026-12-26 |
+| STRATUM-LOOM-RELOAD-COPY | Stratum: a merged fix to the copy step of the Loom reload script is not installed yet | stratum, loom | deployment | open | 2026-12-26 |
 
 ### dreamlab-stratum
 
