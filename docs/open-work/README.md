@@ -18,7 +18,7 @@ Items are filed by **seam**: the contract between components that would have to 
 
 | State | Items | Meaning |
 |---|---|---|
-| Live | 496 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
+| Live | 503 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
 | Live, due a re-check | 0 | Live items last checked more than 30 days before the register's newest check (2026-12-26). Included in Live |
 | Unverified | 1 | Recorded as open in an older list and not re-checked since. Not known to be open |
 | Parked | 31 | Deliberately set aside with a re-open trigger |
@@ -154,7 +154,7 @@ One queue, in the order to take it: 111 decisions and 33 acts. The order is the 
 | FORUM-MESH-PUBLISHED | Owner decision (forum): keep `nostr-bbs-mesh` on crates.io, or yank it; it is already published, and the later recommendation is not to publish it as a reusable crate | release-pins | nostr-rust-forum | owner-decision | open | 2026-12-22 |
 | STRATUM-H-0823 | Owner act (Stratum): rebuild `stratum-gateway` from 87630a90 or later and restart it on every node that serves a tool route | agent-control-api | stratum | owner-act | open | 2026-12-22 |
 | DS-H-0232 | Owner act (dreamlab-stratum): rebuild and recreate the member browser and GUI tool images | none | dreamlab-stratum | owner-act | open | 2026-12-22 |
-| DS-WORKHORSE-REBUILD | Owner act (dreamlab-stratum): rebuild the workhorse image to deliver visioncraft 0.4.0, and sync or retire the public visioncraft copy | none | dreamlab-stratum, visioncraft | owner-act | open | 2026-12-22 |
+| DS-WORKHORSE-REBUILD | Owner act (dreamlab-stratum): rebuild the workhorse image to deliver visioncraft 0.4.0, and sync or retire the public visioncraft copy | none | dreamlab-stratum, visioncraft | owner-act | open | 2026-12-26 |
 | SIDESTR-TEST-NETWORKS-ROLLOUT | Owner act (sidestr-estate): roll out the merged test-networks-only change | payments | sidestr-estate | owner-act | open | 2026-12-22 |
 | FORUM-SUPPORT-ACCOUNT-SIGNER | Owner decision (forum ADR-2053): accept the agent signer, now built, then install the support assistant's key in it yourself; or post its drafted replies yourself | identity | nostr-rust-forum, estate | owner-decision | open | 2026-12-22 |
 | VC-POD-STORE-CHECK-BEFORE-START | Owner act (VisionClaw): before the first start of a version that contains pull request 63, follow the pod-store steps in `docs/reference/cli.md` | pod-api | visionclaw | owner-act | open | 2026-12-22 |
@@ -198,7 +198,7 @@ None. Every live item was checked within 30 days of the register's newest check 
 | [Versions and pins across repositories](by-seam.md#release-pins) | estate | 27 | 0 |
 | [The nightly cycle across repositories](by-seam.md#nightly-cycle) | dream-engine, stratum, dreamlab-stratum, visionflow | 3 | 0 |
 | [Retiring Agentbox](by-seam.md#agentbox-retirement) | agentbox (retired), stratum, dreamlab-stratum, sidestr-estate | 28 | 0 |
-| [Inside one component](by-seam.md#none) | one component | 187 | 0 |
+| [Inside one component](by-seam.md#none) | one component | 194 | 0 |
 
 ## By component
 
@@ -206,13 +206,13 @@ An item that touches two components is counted under both.
 
 | Component | Live, on a seam | Live, inside the component | Unverified |
 |---|---|---|---|
-| visionclaw | 128 | 95 | 1 |
+| visionclaw | 128 | 101 | 1 |
 | agentbox (retired) | 15 | 0 | 1 |
 | nostr-rust-forum | 96 | 24 | 0 |
 | dreamlab-ai-website | 18 | 9 | 0 |
 | solid-pod-rs | 42 | 5 | 0 |
 | sidestr-rs | 5 | 2 | 0 |
-| loom | 19 | 8 | 0 |
+| loom | 19 | 9 | 0 |
 | ontomark | 37 | 4 | 0 |
 | visiongraph | 27 | 5 | 0 |
 | knowledgegraph | 2 | 0 | 0 |
@@ -223,7 +223,7 @@ An item that touches two components is counted under both.
 | wasmvowl | 0 | 1 | 0 |
 | visionflow | 11 | 19 | 0 |
 | estate | 14 | 3 | 0 |
-| stratum | 42 | 8 | 0 |
+| stratum | 42 | 9 | 0 |
 | dreamlab-stratum | 13 | 3 | 0 |
 | sidestr-estate | 7 | 0 | 0 |
 | podkey | 1 | 0 | 0 |
@@ -236,8 +236,8 @@ An item that touches two components is counted under both.
 |---|---|
 | Waiting on an owner decision | 111 |
 | Waiting on an owner act | 33 |
-| Ordinary engineering: can start now | 198 |
-| Needs a live deployment | 71 |
+| Ordinary engineering: can start now | 200 |
+| Needs a live deployment | 76 |
 | Needs a device | 4 |
 | Waiting on an external party | 4 |
 | Not yet triaged | 75 |
