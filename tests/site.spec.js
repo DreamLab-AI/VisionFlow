@@ -253,5 +253,7 @@ test('knowledge flow separates reading, review and application in both modes', a
   expect(await flow.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   await expect(page.locator('.community-note')).toContainText('250,000 posts');
   await expect(page.locator(".peer-map figcaption .rl-face-plain")).toHaveCount(3);
-  await expect(page.locator(".peer-map .peer-count")).toContainText("One joining");
+  await expect(page.locator('.peer-map .peer-count')).toContainText('Five nodes connected');
+  await expect(page.locator('.peer-map svg')).toContainText('E · Robotics / Haptics');
+  await expect(page.locator('.peer-map svg')).toHaveAccessibleName(/robotics and haptics/);
 });

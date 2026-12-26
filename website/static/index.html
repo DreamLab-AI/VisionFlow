@@ -304,7 +304,7 @@
         <p>Every actor (human, agent, server, worker) shares a single secp256k1 keypair. The key is verified at the relay, at every HTTP request, against WAC ACLs and in every provenance bead, and it resolves as a DID Document.</p>
       </div>
 
-      <p class="community-note"><time datetime="2026-12-26">26 Dec 2026</time> A <strong>fifth node</strong> is joining the federation. The forum has nearly <strong>200 users</strong> and close to <strong>250,000 posts</strong>.</p>
+      <p class="community-note"><time datetime="2026-12-26">26 Dec 2026</time> The federation connects <strong>five nodes</strong>, including one for robotics and haptics. The forum has nearly <strong>200 users</strong> and close to <strong>250,000 posts</strong>.</p>
 
       <div class="substrate-grid">
         <div id="system-visionclaw" class="substrate-card" tabindex="-1" style="--accent: var(--cyan)">
@@ -1092,8 +1092,8 @@
       <figure class="peer-map" id="federation" aria-labelledby="peer-heading">
         <div>
           <h3 id="peer-heading">Inside the Stratum federation</h3>
-          <p class="peer-count">Four nodes connected · One joining · 26 Dec 2026</p>
-          <svg viewBox="0 0 420 316" role="img" aria-label="An example exchange between nodes A and B through a relay. C and D are other peers. E is joining. The letters are illustrative.">
+          <p class="peer-count">Five nodes connected · 26 Dec 2026</p>
+          <svg viewBox="0 0 420 328" role="img" aria-label="An example exchange between nodes A and B through a relay. C and D are other peers. E is the connected robotics and haptics node. The letters are illustrative.">
             <defs>
               <g id="peer-symbol" stroke="currentColor" stroke-width="1.6" fill="#0b1b26">
                 <circle r="30"/>
@@ -1119,9 +1119,8 @@
             <text x="210" y="123" fill="#81e7dc">Request</text>
             <text x="210" y="211" fill="#edba82">Reply</text>
             <g color="#edba82">
-              <circle cx="210" cy="257" r="35" stroke="currentColor" fill="none" stroke-dasharray="4 5"/>
               <use href="#peer-symbol" x="210" y="257"/>
-              <text x="210" y="312" fill="currentColor">E · Joining</text>
+              <text x="210" y="312" fill="currentColor">E · Robotics / Haptics</text>
             </g>
           </svg>
         </div>
@@ -1129,7 +1128,7 @@
           <h4>What can one node ask another?</h4>
           <p>Each node runs member workspaces and controls its own data. Administrators sign introductions specifying the peer, message types and permitted directions.</p>
           <p>A member on A signs a memory request for B. A relay carries the wrapped message. B checks the member’s key, requested namespace and grant expiry before reading.</p>
-          <p>With a valid grant, B returns a read-only answer. C and D receive no copy. Joining the federation gives E no automatic access to anyone’s memory.</p>
+          <p>With a valid grant, B returns a read-only answer. C, D and E receive no copy. The robotics and haptics node needs its own grant to read shared memory.</p>
           <small>Illustrative exchange. Node labels and paths are anonymous. <a href="https://github.com/DreamLab-AI/stratum/blob/main/docs/guides/memory-grants.md">How grants work</a></small>
         </figcaption>
       </figure>

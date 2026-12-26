@@ -272,7 +272,7 @@ const PANES = [
   { id: 'scaling', sel: '.peer-map figcaption p', plains: [
     'Each node is a computer that hosts private workspaces. Its operator chooses which other computers it can talk to and what they can send.',
     'Someone on A asks to read a note on B. A messenger carries the request. B checks who asked, which notes they can read and whether their permission is still valid.',
-    'If B agrees, only A gets the reply. The reader cannot edit the original. C and D get no copy, and joining the group gives E no permission to read notes.'
+    'If B agrees, only A gets the reply. The reader cannot edit the original. C, D and E get no copy. E handles robotics and haptics, the technology that lets people feel touch or movement. It needs separate permission to read notes.'
   ] },
   { id: 'scaling', sel: '.scale-card p', plains: [
     'One workspace, running on its own: local storage, local decisions, privacy on by default. One key, minutes to deploy.',
