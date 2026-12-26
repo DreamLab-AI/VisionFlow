@@ -85,6 +85,14 @@
       "why": "poster frame (first frame of video/bottleneck.mp4) for the featured film, which is preload=\"none\" so the page does not fetch the video index on load"
     },
     {
+      "dest": "img/stratum.webp",
+      "why": "Poster from the sample terminal tour"
+    },
+    {
+      "dest": "video/stratum.mp4",
+      "why": "Stratum terminal tour, transcoded from the AGPL-3.0-only assets/tour/terminal.gif at cbe932f6959fe225b274f3f65a2e73468e75fedf"
+    },
+    {
       "dest": "video/bottleneck.mp4",
       "why": "background video source referenced by index.html"
     },

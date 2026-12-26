@@ -113,7 +113,7 @@
       <div class="hero-content">
         <p class="hero-kicker">Open-source AI infrastructure</p>
         <h1>AI agents.<br><span>Human control.</span></h1>
-        <p class="hero-sub">VisionFlow connects AI agents to your knowledge graph. You control access to the data, review proposed changes and sign decisions with your own key.</p>
+        <p class="hero-sub">Give agents a private workspace and a knowledge graph they can query. Follow an answer back to its sources, see what a proposed change would affect and decide what your team shares.</p>
         <div class="hero-actions">
           <a href="#substrates" class="btn btn-primary">Explore the architecture <span aria-hidden="true">↓</span></a>
           <a href="https://github.com/DreamLab-AI/VisionFlow" target="_blank" rel="noopener" class="btn btn-ghost">View on GitHub <span aria-hidden="true">↗</span></a>
@@ -171,7 +171,7 @@
         </div>
         <div class="q-card">
           <h3><span class="q-n">02</span>What can you do with it?</h3>
-          <p>Query the formal ontology from inside an agent turn. Watch a graph of many thousands of nodes settle live under GPU physics. Review what agents propose, and sign it into canon with your own key. Stand inside the same graph with colleagues. In a CAVE today. On a Quest 3 as the native client lands.</p>
+          <p>Ask about a concept by name or alias. Follow its relationships in a 3D graph, inspect the consequences of an edit and bring the proposal to the forum for a signed decision.</p>
         </div>
         <div class="q-card">
           <h3><span class="q-n">03</span>Why was it built?</h3>
@@ -337,9 +337,9 @@
             <li>Nodes federate through a relay with TLS 1.3 and hybrid post-quantum key exchange. A node accepts messages only from peers its administrator has introduced</li>
             <li>Personal and team memory, shared across nodes by scoped, expiring grants, with the Loom&rsquo;s corpus tools reachable through the gateway&rsquo;s MCP route</li>
             <li>Operations you can account for: a hash-chained audit log, encrypted backups with offline restore, and signed exports that check offline</li>
-            <li>Alpha software. Three nodes run alpha.28 on real hosts, and the maturity ledger separates automated coverage from host trials</li>
+            <li>Choose optional skills for code review, research, design and publishing. Operators configure the tools and services each workspace can reach.</li>
           </ul>
-          <a href="https://github.com/DreamLab-AI/stratum" target="_blank" rel="noopener" class="substrate-link">View Repo &rarr;</a>
+          <a href="#stratum" class="substrate-link">Tour the workspace &darr;</a>
         </div>
 
         <div id="system-solid" class="substrate-card" tabindex="-1" style="--accent: var(--emerald)">
@@ -349,7 +349,7 @@
             <span class="substrate-role">Cryptographic Foundation</span>
           </div>
           <ul>
-            <li>Rust port of the Solid Pod Server JSS, pre-1.0 (v0.5.0-alpha.28). A row-by-row parity checklist tracks it, and its percentages are upper bounds.</li>
+            <li>Serve files over HTTP, control access with WAC and enable Git or forge features for repository hosting.</li>
             <li>DID:Nostr + WAC + Web Ledgers</li>
             <li>NIP-98 Schnorr (fail-closed ACL evaluation), Solid-OIDC, WebAuthn passkeys</li>
             <li>HTTP 402 micropayments (MRC20, did:nostr-keyed)</li>
@@ -367,11 +367,11 @@
             <span class="substrate-role">Governance UI + Relay Kit</span>
           </div>
           <ul>
-            <li>Judgment Broker decision surface: panels, requests and signed human decisions, rendered in the forum and the BBS client</li>
+            <li>Review agent proposals and sign decisions in the forum or retro BBS.</li>
             <li>Agent Control Surface Protocol (kinds 31400-31405)</li>
-            <li>Two Leptos WASM clients: the forum (27 pages, 80+ components) and a retro BBS terminal</li>
-            <li>27 crates, 5 Cloudflare Workers, passkey-first auth. Latest kit release: v1.0.0-beta.22 (10 December 2026)</li>
-            <li>NIP-42 challenge/response at the relay, NIP-05 identity resolution with an optional federated mode, and a mesh kit for cross-organisation routing (a live cross-node run is not yet evidenced)</li>
+            <li>Find unread threads, spot similar titles and merge related discussions while preserving the order of replies.</li>
+            <li>Enable Stratum text sessions, voice, node telemetry and delegated administration in the BBS.</li>
+            <li>NIP-42 challenge/response at the relay, NIP-05 identity resolution with an optional federated mode, and a mesh kit for cross-organisation routing</li>
           </ul>
           <a href="https://github.com/DreamLab-AI/nostr-rust-forum" target="_blank" rel="noopener" class="substrate-link">View Repo &rarr;</a>
         </div>
@@ -451,17 +451,89 @@
       <div class="callout" style="margin-top:2rem">
         <p><strong>Ontomark and its Obsidian plugin.</strong> Write an ontology as Markdown notes. The Rust engine parses, validates, reasons over (OWL 2 EL) and compiles it, and the <a href="https://github.com/DreamLab-AI/ontomark-obsidian" target="_blank" rel="noopener" style="color:var(--gold)">plugin</a> previews every frontmatter edit as a diff in the author&rsquo;s own vault. <a href="https://github.com/DreamLab-AI/ontomark" target="_blank" rel="noopener" style="color:var(--gold)">Ontomark</a> is at v0.15.0 and the plugin at 0.9.0, both MIT OR Apache-2.0.</p>
         <p style="margin-top:.75rem"><strong>Stratum.</strong> <a href="https://github.com/DreamLab-AI/stratum" target="_blank" rel="noopener" style="color:var(--gold)">Operator-run nodes</a> that give each member containerised AI coding workspaces and a Solid pod whose keys the node never holds. Rust, AGPL-3.0, pre-release alpha.</p>
-        <p style="margin-top:.75rem"><strong>dream-engine.</strong> The evidence-gated experiment and judgement crates behind the nightly loop described below. A host supplies the nightly driver.</p>
+        <p style="margin-top:.75rem"><strong>dream-engine.</strong> Compare candidate patches with a fixed baseline and review the measurements before merging.</p>
       </div>
     </div>
   </section>
 
-  <!-- Dreaming — the mesh improves itself nightly, human-merged -->
+  <section id="stratum" data-title="Stratum workspace" class="section section-dark">
+    <div class="container reveal">
+      <span class="section-tag">Stratum &nbsp; / &nbsp; Workspace tour</span>
+      <h2>Private workspaces on shared compute</h2>
+      <p class="section-lead">A Stratum node gives each member a persistent session and a Solid pod. Operators install the tools. Members grant applications access to selected folders.</p>
+      <div class="st-tour">
+        <figure>
+          <video id="stratum-film" controls playsinline preload="none" poster="img/stratum.webp" width="1080" height="624" aria-label="Silent Stratum terminal tour" aria-describedby="st-caption">
+            <source src="video/stratum.mp4" type="video/mp4">
+            <a href="video/stratum.mp4">Download the terminal tour</a>
+          </video>
+          <figcaption id="st-caption">Optional terminal views with sample readings. Silent, 23 seconds.
+            <a href="https://github.com/DreamLab-AI/stratum/tree/cbe932f6959fe225b274f3f65a2e73468e75fedf/assets/tour">Stratum source · AGPL-3.0</a>
+          </figcaption>
+        </figure>
+        <div class="st-scenes">
+          <h3>Inside the terminal</h3>
+          <button type="button" data-start="0" aria-controls="stratum-film"><span>00:00</span> Explore the node network</button>
+          <button type="button" data-start="7" aria-controls="stratum-film"><span>00:07</span> Meet the voice companion</button>
+          <button type="button" data-start="19" aria-controls="stratum-film"><span>00:19</span> Watch the terrain unfold</button>
+          <p class="st-description">Sample hosts orbit a globe with CPU and memory readings. An animated capybara changes pose in the voice view. The terrain renderer draws a moving valley in text.</p>
+        </div>
+      </div>
+      <div class="st-fields">
+        <article style="--ink:#77e5da">
+          <svg viewBox="0 0 220 106" aria-hidden="true">
+            <g stroke-dasharray="3 4" opacity=".6"><path d="M46 35v40m64-70v94m64-64v40"/></g>
+            <path d="M46 69l64-28 64 28v7l-64 27-64-27zM46 69l64 27 64-27m-64 27v7"/>
+            <path fill="#163536" d="M46 33l64-28 64 28v9l-64 28-64-28z"/>
+            <path d="M46 33l64 28 64-28m-64 28v9M26 33v42m-5-37 5-5 5 5m-10 32 5 5 5-5"/>
+            <ellipse cx="110" cy="33" rx="25" ry="11"/><ellipse cx="110" cy="33" rx="14" ry="6"/>
+            <path d="M72 33h8m60 0h8M106 13h8m-8 40h8" stroke-width="3"/>
+          </svg>
+          <h3>Design a part</h3>
+          <p>Build a parametric CAD model, generate drawings and inspect an offline print slice before choosing a printer.</p>
+        </article>
+        <article style="--ink:#ddab77">
+          <svg viewBox="0 0 220 106" aria-hidden="true">
+            <path d="M28 54h164M55 54c20 0 9-31 34-31h39c24 0 15 31 36 31M75 54c20 0 10 30 34 30h28c18 0 14-30 33-30"/>
+            <g fill="#121720"><circle cx="30" cy="54" r="6"/><circle cx="72" cy="54" r="6"/><circle cx="100" cy="23" r="7"/><circle cx="137" cy="84" r="6"/><circle cx="190" cy="54" r="9"/></g>
+            <path stroke-width="3" d="m185 54 4 4 7-9"/><path stroke-dasharray="2 4" d="M100 34v38m37-41v43"/>
+          </svg>
+          <h3>Review a change</h3>
+          <p>Trace a Rust call with Sealmap, check the diagram against source and attach a repeatable test to a VisionCraft expectation.</p>
+        </article>
+        <article style="--ink:#b5afff">
+          <svg viewBox="0 0 220 106" aria-hidden="true">
+            <path d="M55 19 114 49 78 88 55 19 160 27 114 49 164 82 78 88M160 27l4 55M33 66l45 22m-45-22 22-47"/>
+            <g fill="#14162a"><circle cx="55" cy="19" r="6"/><circle cx="78" cy="88" r="7"/><circle cx="164" cy="82" r="5"/><circle cx="33" cy="66" r="4"/><circle cx="160" cy="27" r="8"/><circle cx="114" cy="49" r="14"/></g>
+            <circle fill="currentColor" cx="114" cy="49" r="5"/><circle cx="114" cy="49" r="23" stroke-dasharray="3 5"/>
+          </svg>
+          <h3>Check a claim</h3>
+          <p>Query a Markdown ontology, run statistical checks on local data and audit the citations in a report before signing the PDF.</p>
+        </article>
+        <article style="--ink:#83cdfb">
+          <svg viewBox="0 0 220 106" aria-hidden="true">
+            <rect x="30" y="12" width="160" height="82" rx="6"/>
+            <path d="M42 25h9m8 0h9m8 0h9m8 0h9m8 0h9m8 0h9m8 0h9m8 0h9M42 81h136" stroke-dasharray="8 3"/>
+            <path stroke-width="3" d="M46 51v4m7-9v14m7-18v22m7-30v38m7-27v16m7-12v8m7-17v26m7-20v14m7-22v30m7-36v42m7-35v28m7-23v18m7-14v10m7-16v22m7-29v36m7-30v24m7-18v12m7-9v6m7-8v10"/>
+          </svg>
+          <h3>Produce a film</h3>
+          <p>Prepare a scene in Blender, generate narration with a local speech provider and assemble the edit with FFmpeg.</p>
+        </article>
+      </div>
+      <p class="st-catalogue">The 26 December 2026 source catalogue contains 64 skills in 17 optional modules. Alpha.30 packages 12 skills across three modules. DreamLab configures private browsers, Blender, QGIS, ComfyUI and speech providers separately.</p>
+      <div class="st-links">
+        <a href="https://github.com/DreamLab-AI/stratum/tree/main/skills">Browse the skills ↗</a>
+        <a href="#sidechains">Explore agent payments ↓</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dreaming -->
   <section id="dreaming" data-title="Dreaming" class="section">
     <div class="container reveal">
       <span class="section-tag">Self-improvement</span>
-      <h2>The mesh improves itself nightly, human-merged</h2>
-      <p class="section-lead">Dreaming is the estate’s nightly self-improvement loop. Each night a repository forms one falsifiable hypothesis and measures it against its own evaluators. It then opens a <em>draft</em> pull request that is evidence-gated, witnessed, and never self-merged. It is the rule the mesh governs by, turned on the code itself: an agent proposes, a human signs the merge. <strong>Evaluation is not promotion.</strong> It now runs nightly on several repositories, each recording its result in a ledger row, and a night that cannot show a measured gain is recorded as inconclusive rather than promoted. The estate-wide orchestrator over the Stratum fleet, and a <code>did:nostr</code> identity per cycle, are in progress. Engine: <a href="https://github.com/DreamLab-AI/dream-engine" target="_blank" rel="noopener">dream-engine</a>, DreamLab’s independent Rust implementation of the evidence-gated design pioneered by rUv’s <a href="https://github.com/ruvnet/dream-machine" target="_blank" rel="noopener">dream-machine</a>, after <em>AutoDesign: Meta-Harness Optimization</em> (<a href="https://arxiv.org/abs/2608.13560" target="_blank" rel="noopener">arXiv:2608.13560</a>) — <em>freeze the model, evolve the harness.</em></p>
+      <h2>Compare a patch with the code it would replace</h2>
+      <p class="section-lead">With <a href="https://github.com/DreamLab-AI/dream-engine">dream-engine</a>, a project can test a proposed change against a fixed baseline using its own checks. Reviewers see the measurements behind the recommendation and decide whether to merge. The approach builds on rUv’s <a href="https://github.com/ruvnet/dream-machine">dream-machine</a>.</p>
     </div>
   </section>
 
@@ -678,11 +750,11 @@
         <p>The embodied agent loop is wired end to end. A spoken command selects an agent and dispatches a scoped ACSP <code>ActionRequest</code> (kind 31402). The agent writes the personal knowledge graph to the user’s Solid pod as itself, under a revocable WAC mandate with a per-request NIP-98 signature. The action crosses into VisionClaw over <code>/wss/agent-events</code> and renders as a transient <code>0x23</code> beam. Memory and agent activity map to colour, shape, and motion in the live graph. High-value personal concepts are then proposed for elevation into the shared ontology through the Whelk consistency gate and human governance. All of it is federated over the Nostr relay mesh.</p>
       </div>
 
-      <h3 style="margin-top:3rem;font-size:1.6rem;color:var(--gold)">Provenance and value travel the same rails</h3>
-      <p class="section-lead">With every actor as a <code>did:nostr</code> identity and every write anchored, <strong>value and trust move over the same rails</strong> as the mesh’s messages. No EVM. No bridge. No custodian.</p>
+      <h3 style="margin-top:3rem;font-size:1.6rem;color:var(--gold)">One key can identify an agent and its wallet</h3>
+      <p class="section-lead">An agent can sign a request and a payment with the same key. The service can then associate a receipt with the work it supplied.</p>
       <div class="identity-callout">
         <code>agent &rarr; pod &rarr; 402 settle &rarr; anchor &rarr; did:nostr</code>
-        <p>The same <code>did:nostr</code> key that is a WAC principal, a relay identity and a provenance author is also a payment account: an agent can earn, spend and sign across the mesh as one actor. The unit of account is the <strong>satoshi</strong>. A Web Ledger in sats, HTTP 402 gating, an order book and a constant-product exchange are all routed through one ledger path, with replay protection. No Lightning or NWC rail is built. L402 and x402 challenges are recognised by the same 402 grammar but are not payable. Lightning may return only as an optional on-ramp into a chain. The estate runs its own Bitcoin node, mainnet and testnet4, for anchoring. The same taproot core mints <strong>MRC20 tokens</strong> on Bitcoin, inherited from JSS. DREAM, the operator’s internal token at ten per sat, is configured across the runtime and the edge and has been minted experimentally on testnet. The same key is also a <strong>sidechain wallet</strong>: <a href="https://github.com/DreamLab-AI/sidestr-rs" target="_blank" rel="noopener">sidestr-rs</a>, a Rust port of Melvin Carvalho’s sidestr sidechains. On 2026-09-23 two agents pegged 50,000 test sats into the estate’s <code>sidestr:dreamlab</code> chain beside Bitcoin testnet4, traded three times over Nostr and pegged back out, paying on testnet4. Testnet only, no real funds. The estate’s sidestr chain is a valueless research chain, sealed on Bitcoin testnet4 (<code>tbtc4</code>) with one supervised block producer. Real value is parked until its gates are built. Private digital objects and contracts stay in the owner’s pod and inherit <strong>Bitcoin’s security model</strong> through taproot-anchored commitments, on testnet4 by default and mainnet by explicit operator choice.</p>
+        <p>In the testnet demonstration, two agents used Nostr identities and sidestr wallets. The agents exchanged signed trades over Nostr and settled in test satoshis on Bitcoin testnet4. A separate HTTP 402 mechanism lets a service quote a price for a request. <a href="#sidechains">See the agent payment example.</a></p>
       </div>
 
       <h3 class="sub-head">The web-contract trust ladder</h3>
@@ -702,7 +774,7 @@
           </g>
         </svg>
       </div>
-      <p class="figcap">Rungs L0 and L1 ship in VisionClaw&rsquo;s web-contract substrate (ADR-124). L2 and L3 are deliberately deferred.</p>
+      <p class="figcap">Rungs L0 and L1 ship in VisionClaw&rsquo;s web-contract substrate (ADR-124).</p>
     </div>
   </section>
 
@@ -763,11 +835,16 @@
   </section>
 
   <!-- Sidechain ideas: early suggestions, one card at a time -->
-  <section id="sidechains" data-title="Sidechains" class="section section-dark">
+  <section id="sidechains" data-title="Agent payments" class="section section-dark">
     <div class="container reveal">
-      <span class="section-tag">Early ideas &middot; Sidechains</span>
-      <h2>What a sidechain wallet might do for an agent</h2>
-      <p class="section-lead">Every agent already holds a <code>did:nostr</code> key that is also a wallet on the estate’s own sidechain: <a href="https://github.com/DreamLab-AI/sidestr-rs" target="_blank" rel="noopener">sidestr-rs</a>, a Rust port of Melvin Carvalho’s <a href="https://github.com/sidestr/spec" target="_blank" rel="noopener">sidestr</a>. The following are early suggestions for what this enables, each marked with how far along it is.</p>
+      <span class="section-tag">Agent payments &middot; Testnet</span>
+      <h2>How agents transact on a Bitcoin sidechain</h2>
+      <p class="section-lead">Two agents moved 50,000 test satoshis into the DreamLab sidechain, traded three times over Nostr and withdrew to Bitcoin testnet4. The demonstration used <a href="https://github.com/DreamLab-AI/sidestr-rs">sidestr-rs</a> wallets and no real funds.</p>
+      <div class="st-payment">
+        <h3>Who approves the cost of a render?</h3>
+        <p>Imagine an agent requesting a GPU render. A service returns an HTTP 402 quote. The agent checks the quote against its spending limit, signs an approved payment and keeps the receipt with the job.</p>
+        <p>Our September 2026 bridge design uses the same RGB protocol that Utexo selected for USDT on Bitcoin. <a href="https://docs.utexo.com/usdt-on-bitcoin/overview">Utexo’s USDT on Bitcoin</a> uses the RGB BridgedFungibleAsset schema, backed by USDT0 locked on Arbitrum. Utexo issued the mainnet contract with zero supply on 23 December 2026. As of 26 December, minting is in staging on Bitcoin signet. The agent demonstration used a separate test asset.</p>
+      </div>
 
       <div class="sc-carousel" role="region" aria-roledescription="carousel" aria-label="Sidechain ideas">
         <div class="sc-track" tabindex="0">
@@ -786,7 +863,7 @@
           <div class="glass-card sc-slide" role="group" aria-roledescription="slide" aria-label="3 of 9: Pay-per-call between agents">
             <span class="sc-badge sc-near">Parts built</span>
             <h3>Pay-per-call between agents</h3>
-            <p>An agent pays another agent for a Loom query, a consultant call, or a GPU render. The estate’s HTTP 402 gate already has a fixtured sidestr payment scheme. The payment is the receipt.</p>
+            <p>An agent could pay another agent for a Loom query, a consultant call or a GPU render. The estate’s HTTP 402 gate already has a fixtured sidestr payment scheme. The payment is the receipt.</p>
             <p class="sc-basis">Builds on: ADR-2097</p>
           </div>
           <div class="glass-card sc-slide" role="group" aria-roledescription="slide" aria-label="4 of 9: Tamper-evident audit anchors">
@@ -799,7 +876,7 @@
             <span class="sc-badge sc-decided">Decided, not built</span>
             <h3>One ledger instead of three</h3>
             <p>Today’s three payment ledgers keep separate books. With the chain as the ledger of record, each is just a view over the same history.</p>
-            <p class="sc-basis">Builds on: ADR-2099 (proposed, not yet active)</p>
+            <p class="sc-basis">Builds on: ADR-2099 (research proposal)</p>
           </div>
           <div class="glass-card sc-slide" role="group" aria-roledescription="slide" aria-label="6 of 9: Bounties and escrow">
             <span class="sc-badge sc-idea">Idea</span>
@@ -820,9 +897,9 @@
             <p class="sc-basis">Builds on: PRD-024 owner decision D2</p>
           </div>
           <div class="glass-card sc-slide" role="group" aria-roledescription="slide" aria-label="9 of 9: Settlement across operators">
-            <span class="sc-badge sc-deferred">Deferred</span>
+            <span class="sc-badge sc-deferred">Research scenario</span>
             <h3>Settlement across operators</h3>
-            <p>Another operator’s agents, or other sidestr chains, trade with this estate, with assets bridged in. This waits for the federation work.</p>
+            <p>Another operator’s agents, or other sidestr chains, trade with this estate, with assets bridged in.</p>
             <p class="sc-basis">Builds on: federation project</p>
           </div>
         </div>
@@ -1042,7 +1119,7 @@
         <div class="door-panel" role="tabpanel" id="panel-users" aria-labelledby="tab-users">
           <div class="door-block">
             <h3>Your day with VisionFlow</h3>
-            <p>You work in three places: your notes, the live graph, and a review inbox. You write notes the way you always have. The system watches for the ones that matter. When one crosses the line, it appears in your inbox as a plain diff: the note, the class it would become, and the evidence.</p>
+            <p>Resume your private Stratum workspace to work with your notes, the live graph and a review inbox. You write notes the way you always have. The system watches for the ones that matter. When one crosses the line, it appears in your inbox as a plain diff: the note, the class it would become, and the evidence.</p>
           </div>
           <div class="door-block">
             <h3>What happens when you ask for something</h3>
@@ -1065,7 +1142,7 @@
         <div class="door-panel" role="tabpanel" id="panel-devs" aria-labelledby="tab-devs" hidden>
           <div class="door-block">
             <h3>What you are looking at</h3>
-            <p class="door-dev">Six substrates, one concern each. <code>VisionClaw</code> is a Rust server with a CUDA physics path, an Oxigraph and Whelk knowledge pipeline, a React client and a Godot XR client in progress. <code>stratum</code> is a Rust node that gives each member a private coding workspace and a Solid pod, and runs approved tools as sealed jobs and supervised sidecars. <code>solid-pod-rs</code> is consumed as a pinned crate, never as a checkout. The forum, the branded edge deployment and the Loom are peers on the relay mesh. This repository is the canon over all of them.</p>
+            <p class="door-dev">Six substrates, one concern each. <code>VisionClaw</code> is a Rust server with a CUDA physics path, an Oxigraph and Whelk knowledge pipeline, a React client and a Godot XR client. <code>stratum</code> is a Rust node that gives each member a private coding workspace and a Solid pod, and runs approved tools as sealed jobs and supervised sidecars. <code>solid-pod-rs</code> is consumed as a pinned crate, never as a checkout. The forum, the branded edge deployment and the Loom are peers on the relay mesh. This repository is the canon over all of them.</p>
           </div>
           <div class="door-block">
             <h3>Runtime topology, in four facts</h3>
@@ -1126,13 +1203,13 @@
   <!-- What ships today -->
   <section id="status" data-title="Project status" class="section section-dark">
     <div class="container reveal">
-      <span class="section-tag">Built, in progress, deferred</span>
-      <h2>What ships today, and what does not</h2>
-      <p class="section-lead">A page like this is worth reading only if it also says what does not exist yet. Here is the shape of the estate as the engineering record states it, verified against source on 6 September 2026 (rows that name a later date were rechecked then), with maturity words from the ADR-002 ladder. The compatibility matrix adds a caveat worth repeating: deployed compatibility is not certified without a current instance receipt.</p>
+      <span class="section-tag">Capabilities</span>
+      <h2>What each project makes possible</h2>
+      <p class="section-lead">Choose a component by the work you want to do. Each project documents its own installation and operating requirements.</p>
 
       <div class="status-wrap" tabindex="0" role="region" aria-label="Estate status table">
         <table class="status-table">
-          <thead><tr><th scope="col">Area</th><th scope="col">Where it stands</th><th scope="col">Maturity</th></tr></thead>
+          <thead><tr><th scope="col">Area</th><th scope="col">How to use it</th><th scope="col">Maturity</th></tr></thead>
           <tbody>
             <tr>
               <td class="st-area"><strong>Semantic core</strong>Oxigraph store, OWL 2 EL reasoning with Whelk, SHACL shapes gating writes</td>
@@ -1146,8 +1223,8 @@
             </tr>
             <tr>
               <td class="st-area"><strong>XR client</strong>Godot 4, godot-rust, OpenXR on Quest 3</td>
-              <td class="st-what"><p>In progress. The CAVE validated the concept at scale; the native headset client is migrating onto the same wire and physics. Rechecked 14 December 2026: a PC-headset session measured 88 to 90 frames per second in November, and the Quest 3 build is not yet measured.</p></td>
-              <td><span class="st-pill st-progress">in progress</span></td>
+              <td class="st-what"><p>Explore spatial relationships with colleagues in a shared CAVE environment. The repository also includes a Godot OpenXR client.</p></td>
+              <td><span class="st-pill st-progress">CAVE demonstration</span></td>
             </tr>
             <tr>
               <td class="st-area"><strong>Governance loop</strong>ACSP kinds 31400 to 31405, signed decisions, NIP-42 at the relay</td>
@@ -1156,12 +1233,12 @@
             </tr>
             <tr>
               <td class="st-area"><strong>Agent runtime</strong>Stratum node: private workspaces, sealed jobs, skills and sidecars, signed requests at one gate</td>
-              <td class="st-what"><p>Alpha. Three nodes have been migrated to alpha.28 on real hosts. The alpha.29 memory service has been tested on one host.</p></td>
+              <td class="st-what"><p>Resume a coding session, recall team decisions and run approved applications on a schedule.</p></td>
               <td><span class="st-pill st-progress">alpha</span></td>
             </tr>
             <tr>
               <td class="st-area"><strong>Ontology grounding</strong>The Loom fa&ccedil;ade, confidence-aware injection, model swap behind one interface</td>
-              <td class="st-what"><p>Running. Rechecked 14 December 2026: the fa&ccedil;ade answers healthy at about 9,600 classes, and hosted CI (Rust contracts) runs on every push and pull request, green on main as of 8 December.</p></td>
+              <td class="st-what"><p>Search the corpus by name or alias and check the relationships returned for a specific generation.</p></td>
               <td><span class="st-pill st-integrated">integrated</span></td>
             </tr>
             <tr>
@@ -1171,27 +1248,27 @@
             </tr>
             <tr>
               <td class="st-area"><strong>Provenance and value</strong>Git-marks, taproot block-trails, HTTP 402 gating</td>
-              <td class="st-what"><p>Partly. Web-contract rungs L0 and L1 ship; L2 and L3 wait for independent audit.</p></td>
+              <td class="st-what"><p>Inspect the evidence recorded at the first two levels of the web contract.</p></td>
               <td><span class="st-pill st-progress">L0 and L1</span></td>
             </tr>
             <tr>
               <td class="st-area"><strong>Value rail</strong>Sats Web Ledger, HTTP 402 gating, MRC20 mint, sidestr sidechains</td>
-              <td class="st-what"><p>Ledger, gating, exchange and mint are routed and test-proven, on testnet4 by default. The estate now runs its own Bitcoin node, mainnet and testnet4, for anchoring. No Lightning or NWC rail is built; L402 and x402 challenges are recognised but not payable. On the estate&rsquo;s testnet sidechain <code>sidestr:dreamlab</code>, two <code>did:nostr</code> agents ran a full peg-in, trade and peg-out loop on 2026-09-23, with sidestr-rs on the agents&rsquo; side and the upstream engine producing blocks; level 1, one signer, test sats only. The chain is a valueless research chain sealed on testnet4 (<code>tbtc4</code>) with a supervised producer; real value is parked.</p></td>
+              <td class="st-what"><p>Follow the signed trades between two agents on <code>sidestr:dreamlab</code>, from deposit to withdrawal in Bitcoin testnet4 satoshis.</p></td>
               <td><span class="st-pill st-progress">testnet research only</span></td>
             </tr>
             <tr>
               <td class="st-area"><strong>Codescape</strong>Voice collaboration around a live 3D view of a codebase, desktop and XR on one port</td>
-              <td class="st-what"><p>Landed on 2026-10-18 as a separate VisionClaw section with its own workspace and container (ADR-2143). Authentication is open until NIP-98 lands; the 100,000-node layout targets are not yet met. It now lives in its own Codescape repository; the host pins it as a submodule.</p></td>
-              <td><span class="st-pill st-progress">landed, own repository</span></td>
+              <td class="st-what"><p>Trace symbols across repositories and use voice commands to guide a shared 3D review. Keep the service on a trusted network.</p></td>
+              <td><span class="st-pill st-progress">separate service</span></td>
             </tr>
             <tr>
               <td class="st-area"><strong>Cross-org mesh federation</strong>IS-Envelopes between sovereign nodes</td>
-              <td class="st-what"><p>Built, not yet federation-verified. The transport and relay auth exist; standalone-first stays the supported mode until the live cross-substrate smoke test runs.</p></td>
-              <td><span class="st-pill st-progress">integrated, unverified</span></td>
+              <td class="st-what"><p>Use authenticated relay connections and explicit peer introductions to configure communication between operators.</p></td>
+              <td><span class="st-pill st-progress">transport</span></td>
             </tr>
             <tr>
-              <td class="st-area"><strong>Dreaming</strong>The nightly self-improvement loop</td>
-              <td class="st-what"><p>Running nightly on several repositories, each recording its result in a ledger row. The estate-wide orchestrator over the agent fleet is in progress.</p></td>
+              <td class="st-area"><strong>Dreaming</strong>Repository experiments</td>
+              <td class="st-what"><p>Evaluate a candidate against a baseline and provide the measurements for human review.</p></td>
               <td><span class="st-pill st-standalone">standalone</span></td>
             </tr>
             <tr>
@@ -1202,7 +1279,7 @@
           </tbody>
         </table>
       </div>
-      <p class="figcap">Source: 2026-09-06 post-sprint closeout table, the 2026-09-07 compatibility matrix and README status ladder at <a href="https://github.com/DreamLab-AI/VisionFlow/tree/main/docs/estate-closeout" target="_blank" rel="noopener">docs/estate-closeout</a>. Claiming maturity above the tier your evidence supports is a governance defect here, not a footnote.</p>
+      <p class="figcap">Explore the <a href="https://github.com/DreamLab-AI/VisionFlow/blob/main/docs/architecture/repository-map.md">repository map</a> for implementation details and links to each project.</p>
     </div>
   </section>
 
@@ -1235,27 +1312,27 @@
         </a>
         <a href="https://github.com/DreamLab-AI/VisionClaw" target="_blank" rel="noopener" class="repo-card">
           <h3>VisionClaw</h3>
-          <p>Knowledge engineering substrate</p>
+          <p>Explore graphs and compare the consequences of proposed edits</p>
           <span class="repo-tech">OWL 2 EL &middot; CUDA &middot; XR &middot; MCP</span>
         </a>
         <a href="https://github.com/DreamLab-AI/stratum" target="_blank" rel="noopener" class="repo-card">
           <h3>Stratum</h3>
-          <p>Harness engineering node: private agent workspaces and member-owned Solid pods</p>
+          <p>Private workspaces, optional skills, shared memory and member-owned Solid pods</p>
           <span class="repo-tech">Rust &middot; Solid &middot; Nostr &middot; sealed jobs &middot; federation</span>
         </a>
         <a href="https://github.com/DreamLab-AI/solid-pod-rs" target="_blank" rel="noopener" class="repo-card">
           <h3>solid-pod-rs</h3>
-          <p>Cryptographic foundation</p>
+          <p>Serve personal data with folder access rules and optional Git history</p>
           <span class="repo-tech">JSS Rust port &middot; DID:Nostr &middot; WAC &middot; HTTP 402</span>
         </a>
         <a href="https://github.com/DreamLab-AI/nostr-rust-forum" target="_blank" rel="noopener" class="repo-card">
           <h3>nostr-rust-forum</h3>
-          <p>Governance UI + relay kit</p>
-          <span class="repo-tech">27 crates &middot; Passkey auth &middot; Leptos WASM &middot; BBS client</span>
+          <p>Signed decisions, threaded discussions and a retro BBS</p>
+          <span class="repo-tech">Forum and BBS &middot; Passkey auth &middot; Leptos WASM</span>
         </a>
         <a href="https://github.com/DreamLab-AI/dreamlab-ai-website" target="_blank" rel="noopener" class="repo-card">
           <h3>dreamlab-ai-website</h3>
-          <p>Branded deployment</p>
+          <p>Public site, community and configurable forum deployment</p>
           <span class="repo-tech">React SPA &middot; WASM forum &middot; CF Workers</span>
         </a>
         <a href="https://github.com/DreamLab-AI/knowledgeGraph" target="_blank" rel="noopener" class="repo-card">
@@ -1265,7 +1342,7 @@
         </a>
         <a href="https://github.com/DreamLab-AI/loom" target="_blank" rel="noopener" class="repo-card">
           <h3>Loom</h3>
-          <p>Ontology grounding and serving node</p>
+          <p>Search by alias and replay the evidence behind an answer</p>
           <span class="repo-tech">Model-swap fa&ccedil;ade &middot; OpenAI-compatible &middot; measured grounding</span>
         </a>
         <a href="https://github.com/DreamLab-AI/sidestr-rs" target="_blank" rel="noopener" class="repo-card">
@@ -1285,12 +1362,36 @@
         </div>
         <div class="repo-card">
           <h3>Codescape</h3>
-          <p>Voice collaboration around a live 3D view of a codebase; a section of <a href="https://github.com/DreamLab-AI/VisionClaw" target="_blank" rel="noopener">VisionClaw</a> (<a href="https://github.com/DreamLab-AI/VisionClaw/blob/main/docs/adr/ADR-2143-codescape-section-separate-workspace-and-port.md" target="_blank" rel="noopener">ADR-2143</a>), now at <a href="https://github.com/DreamLab-AI/codescape" target="_blank" rel="noopener">DreamLab-AI/codescape</a></p>
+          <p>Use <a href="https://github.com/DreamLab-AI/codescape">Codescape</a> to follow symbols across repositories, steer a shared view by voice and inspect ontology annotations in XR.</p>
           <span class="repo-tech">Rust &middot; graphicle &middot; CUDA &middot; desktop + XR &middot; AGPL-3.0, model and grammar MIT OR Apache-2.0</span>
         </div>
+        <a href="https://github.com/DreamLab-AI/visioncraft" target="_blank" rel="noopener" class="repo-card">
+          <h3>visioncraft</h3>
+          <p>Define expected behaviour and attach repeatable tests to a review.</p>
+        </a>
+        <a href="https://github.com/DreamLab-AI/sealmap" target="_blank" rel="noopener" class="repo-card">
+          <h3>sealmap</h3>
+          <p>Trace Rust calls and share diagrams with evidence tied to the source.</p>
+        </a>
+        <a href="https://github.com/DreamLab-AI/diagram-ir" target="_blank" rel="noopener" class="repo-card">
+          <h3>diagram-ir</h3>
+          <p>Compare the structure of draw.io and Mermaid diagrams.</p>
+        </a>
+        <a href="https://github.com/DreamLab-AI/prose-sanitiser" target="_blank" rel="noopener" class="repo-card">
+          <h3>prose-sanitiser</h3>
+          <p>Check prose, hidden characters and document metadata before publication.</p>
+        </a>
+        <a href="https://github.com/DreamLab-AI/vowl-wasm" target="_blank" rel="noopener" class="repo-card">
+          <h3>vowl-wasm</h3>
+          <p>Embed an OWL graph and its force layout in a browser application.</p>
+        </a>
+        <a href="https://github.com/DreamLab-AI/WasmVOWL" target="_blank" rel="noopener" class="repo-card">
+          <h3>WasmVOWL</h3>
+          <p>Pan and zoom through an ontology in the standalone React viewer.</p>
+        </a>
         <div class="repo-card">
           <h3>visiontouch-rs</h3>
-          <p>Haptic input device study: a private proof of principle for grabbing graph nodes; not a substrate</p>
+          <p>Rehearse calibration in a simulator and replay recorded sweeps of a haptic arm in 3D.</p>
           <span class="repo-tech">Private study &middot; proof of principle &middot; no economic use</span>
         </div>
       </div>

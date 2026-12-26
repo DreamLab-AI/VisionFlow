@@ -8,6 +8,7 @@ const sections = [
   'problem',
   'evolution',
   'substrates',
+  'stratum',
   'dreaming',
   'guarantees',
   'immersive',
@@ -131,6 +132,10 @@ test('reading switch swaps technical copy for plain English and back', async ({ 
   await expect(problem.getByText('Teams are wiring AI tools together faster')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('vf-reading'))).toBe('plain');
 
+  await expect(page.locator('#stratum .rl-face-plain').first()).toHaveAttribute('aria-hidden', 'false');
+  await expect(page.locator('#status .st-what .rl-face-plain')).toHaveCount(13);
+  await expect(page.locator('#status .st-what .rl-face-plain').nth(9)).toContainText('Explore the code');
+  await expect(page.locator('#sidechains .st-payment .rl-face-plain')).toHaveCount(2);
   await toTechnical.click();
   await expect(page.locator('body')).not.toHaveClass(/reading-plain/);
   await expect(plain).toHaveAttribute('aria-hidden', 'true');
