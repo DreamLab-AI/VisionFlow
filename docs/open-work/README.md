@@ -18,15 +18,15 @@ Items are filed by **seam**: the contract between components that would have to 
 
 | State | Items | Meaning |
 |---|---|---|
-| Live | 493 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
+| Live | 502 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
 | Live, due a re-check | 0 | Live items last checked more than 30 days before the register's newest check (2026-12-26). Included in Live |
 | Unverified | 1 | Recorded as open in an older list and not re-checked since. Not known to be open |
 | Parked | 31 | Deliberately set aside with a re-open trigger |
-| Closed | 542 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
+| Closed | 543 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
 
-## Waiting on the owner (152)
+## Waiting on the owner (151)
 
-One queue, in the order to take it: 118 decisions and 34 acts. The order is the order of the lines in the register; the "Blocked by" column says whether each row is a decision or an act.
+One queue, in the order to take it: 118 decisions and 33 acts. The order is the order of the lines in the register; the "Blocked by" column says whether each row is a decision or an act.
 
 | Id | Item | Seam | Components | Blocked by | State | Checked |
 |---|---|---|---|---|---|---|
@@ -179,7 +179,6 @@ One queue, in the order to take it: 118 decisions and 34 acts. The order is the 
 | VC-TRIAL-UPDATE-NINTH | Owner act (VisionClaw): say when the development trial takes the ninth set of changes; server and headset have to change together | none | visionclaw | owner-act | open | 2026-12-26 |
 | VC-LEVELS-ON-REAL-GRAPH | Owner act (VisionClaw): look at the graph in levels on the development trial after its update, with "Levels" at 1.0 in the panel | none | visionclaw | owner-act | open | 2026-12-26 |
 | VC-DEV-OWNER-KEY-SETTING | Owner act (VisionClaw): name an owner or power user in the development settings (`RBAC_OWNER_PUBKEY` or `POWER_USER_PUBKEYS`) | identity | visionclaw | owner-act | open | 2026-12-26 |
-| VC-CREDENTIALS-TO-RETIRE | Owner act (VisionClaw): retire the credentials listed to the owner | key-custody | visionclaw | owner-act | open | 2026-12-26 |
 | AGENTBOX-DECISION-TOOL-REMOVAL | Owner decision (Agentbox, retired): remove the decision tool that is registered without its server part, and the poster to a route VisionClaw no longer has | agentbox-retirement | agentbox (retired) | owner-decision | open | 2026-12-26 |
 | VC-RECORDS-PROPOSED-BUT-BUILT | Owner decision (VisionClaw): accept, change or reject the decision records that are built but still "proposed" | none | visionclaw | owner-decision | open | 2026-12-26 |
 
@@ -191,22 +190,22 @@ None. Every live item was checked within 30 days of the register's newest check 
 
 | Seam | Between | Live | Unverified |
 |---|---|---|---|
-| [Who decided](by-seam.md#decision-attribution) | nostr-rust-forum, stratum, visionclaw | 33 | 0 |
+| [Who decided](by-seam.md#decision-attribution) | nostr-rust-forum, stratum, visionclaw | 35 | 0 |
 | [Governance events](by-seam.md#governance-events) | nostr-rust-forum, stratum, visionclaw | 44 | 0 |
 | [Agent control and activity](by-seam.md#agent-control-api) | stratum, visionclaw | 10 | 1 |
-| [Identity checks](by-seam.md#identity) | nostr-rust-forum, solid-pod-rs, stratum, visionclaw, dreamlab-ai-website, podkey | 24 | 0 |
-| [Keys and secrets](by-seam.md#key-custody) | stratum, dreamlab-stratum, nostr-rust-forum, dreamlab-ai-website, visionclaw | 18 | 0 |
+| [Identity checks](by-seam.md#identity) | nostr-rust-forum, solid-pod-rs, stratum, visionclaw, dreamlab-ai-website, podkey | 25 | 0 |
+| [Keys and secrets](by-seam.md#key-custody) | stratum, dreamlab-stratum, nostr-rust-forum, dreamlab-ai-website, visionclaw | 17 | 0 |
 | [Forum zones and message keys](by-seam.md#forum-zones) | nostr-rust-forum, dreamlab-ai-website, stratum | 13 | 0 |
 | [Pod storage](by-seam.md#pod-api) | solid-pod-rs, visionclaw, stratum, nostr-rust-forum, dreamlab-ai-website | 31 | 0 |
 | [Pods as Stratum ships them](by-seam.md#member-pods) | stratum, solid-pod-rs, dreamlab-stratum | 4 | 0 |
 | [Value transfer](by-seam.md#payments) | sidestr-rs, sidestr-estate, solid-pod-rs, nostr-rust-forum, visionclaw | 14 | 0 |
-| [Ontology from corpus to consumers](by-seam.md#ontology-pipeline) | visiongraph, ontomark, loom, visionclaw, stratum | 43 | 0 |
+| [Ontology from corpus to consumers](by-seam.md#ontology-pipeline) | visiongraph, ontomark, loom, visionclaw, stratum | 47 | 0 |
 | [XR, presence and the code view](by-seam.md#xr-presence) | visionclaw, codescape, stratum | 7 | 0 |
 | [Shared memory](by-seam.md#memory) | stratum, visionclaw | 7 | 0 |
 | [Versions and pins across repositories](by-seam.md#release-pins) | estate | 27 | 0 |
 | [The nightly cycle across repositories](by-seam.md#nightly-cycle) | dream-engine, stratum, dreamlab-stratum, visionflow | 3 | 0 |
 | [Retiring Agentbox](by-seam.md#agentbox-retirement) | agentbox (retired), stratum, dreamlab-stratum, sidestr-estate | 28 | 0 |
-| [Inside one component](by-seam.md#none) | one component | 187 | 0 |
+| [Inside one component](by-seam.md#none) | one component | 190 | 0 |
 
 ## By component
 
@@ -214,13 +213,13 @@ An item that touches two components is counted under both.
 
 | Component | Live, on a seam | Live, inside the component | Unverified |
 |---|---|---|---|
-| visionclaw | 125 | 95 | 1 |
+| visionclaw | 131 | 98 | 1 |
 | agentbox (retired) | 15 | 0 | 1 |
 | nostr-rust-forum | 96 | 24 | 0 |
 | dreamlab-ai-website | 18 | 9 | 0 |
 | solid-pod-rs | 42 | 5 | 0 |
 | sidestr-rs | 5 | 2 | 0 |
-| loom | 18 | 8 | 0 |
+| loom | 19 | 8 | 0 |
 | ontomark | 37 | 4 | 0 |
 | visiongraph | 27 | 5 | 0 |
 | knowledgegraph | 2 | 0 | 0 |
@@ -243,9 +242,9 @@ An item that touches two components is counted under both.
 | Blocked by | Items |
 |---|---|
 | Waiting on an owner decision | 118 |
-| Waiting on an owner act | 34 |
-| Ordinary engineering: can start now | 205 |
-| Needs a live deployment | 47 |
+| Waiting on an owner act | 33 |
+| Ordinary engineering: can start now | 216 |
+| Needs a live deployment | 46 |
 | Needs a device | 4 |
 | Waiting on an external party | 3 |
 | Not yet triaged | 82 |
