@@ -257,3 +257,23 @@ test('knowledge flow separates reading, review and application in both modes', a
   await expect(page.locator('.peer-map svg')).toContainText('E · Robotics / Haptics');
   await expect(page.locator('.peer-map svg')).toHaveAccessibleName(/robotics and haptics/);
 });
+
+test('Loom separates the research track from the implementation in both modes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#loom');
+  const section = page.locator('#loom');
+  for (const plain of [false, true]) {
+    if (plain) {
+      const mobile = page.viewportSize().width <= 768;
+      await page.locator(mobile ? '#m-reading' : '#reading-switch [data-plain="true"]').click();
+    }
+    await expect(section.getByRole('heading', { level: 2 })).toContainText(plain ? 'right name about 92%' : 'recall from 26.5% to about 92%');
+    await expect(section.getByRole('link', { name: /preprints/ })).toHaveAttribute('href', 'https://arxiv.org/search/cs?searchtype=author&query=O%27Hare,+J+J');
+    await expect(section.locator('.research-track a[href^="https://arxiv.org/abs/"]')).toHaveCount(6);
+    await expect(section.getByRole('link', { name: 'The Copy Ceiling', exact: true })).toHaveAttribute('href', 'https://arxiv.org/abs/2609.24885');
+    await expect(section.getByRole('table')).toContainText('96.4%');
+    await expect(section.locator('.owned-study').getByText(plain ? /simulated records/ : /small ReLU network/)).toBeVisible();
+    await expect(page.locator('#evolution a[href="#owned-edits"]')).toHaveCount(1);
+    await expect(section.getByRole('link', { name: /source code/ })).toHaveAttribute('href', 'https://github.com/DreamLab-AI/loom');
+  }
+});
