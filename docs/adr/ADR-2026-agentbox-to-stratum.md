@@ -7,7 +7,7 @@ implementation_status: partial
 activation_status: live
 supersedes: []
 superseded_by: []
-verified_commit: 37c338aa53788097ed539ea7527c255006164f09
+verified_commit: 9e1040b1c8753aa5ca4385f46bd69334a3f1ef54
 verified_paths: [stratum:docs/design/ADR.md, stratum:docs/design/agentbox-retirement.md, stratum:deploy/Dockerfile, dreamlab-stratum:docs/runbooks/migration-2026-12-19.md, dreamlab-stratum:SKILL-MIGRATION.md, .github/workflows/deploy.yml, .github/workflows/drift-counter.yml, .github/workflows/harness-fitness-gates.yml, scripts/estate-health/roster.json]
 owner: jjohare
 review_trigger: the owner ratifies, amends or rejects this record; Agentbox is retired on a host under Stratum D23 (record the host and date here); a second member is admitted to a node while hub servers hold file credentials (Stratum D22 forbids it); a nightly dream cycle or the scheduled diagram review runs under Stratum; any item in the not-carried list gains a Stratum decision
@@ -116,3 +116,9 @@ A later audit of the decision records found three facts here out of date, and ea
 - Tag `v0.1.0-alpha.30` is `b6c3af7`. `1cef320`, the commit this record read, is five commits later.
 
 The sentence about the diagram generator's old layout was also stale and is corrected. Agentbox is not on `verified_paths` and was not re-read. `verified_commit` and the three status axes are unchanged.
+
+## Re-verification note — 2026-12-27
+
+The canonical checker found this record STALE because `scripts/estate-health/roster.json` changed: visionGraph moved from the owner's account to DreamLab-AI, and its row now names `DreamLab-AI/visionGraph`. The roster was re-read at `9e1040b1`. What this record says of it still holds: Stratum is on it; Agentbox, dreamlab-stratum and sidestr-estate are not. The paths in other repositories were not re-read, and nothing else in the record was checked again.
+
+`verified_commit` moves to `9e1040b1c8753aa5ca4385f46bd69334a3f1ef54`. `decision_status` stays `proposed` and the other axes are unchanged.
