@@ -18,15 +18,15 @@ Items are filed by **seam**: the contract between components that would have to 
 
 | State | Items | Meaning |
 |---|---|---|
-| Live | 506 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
+| Live | 502 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
 | Live, due a re-check | 0 | Live items last checked more than 30 days before the register's newest check (2026-12-27). Included in Live |
 | Unverified | 1 | Recorded as open in an older list and not re-checked since. Not known to be open |
 | Parked | 31 | Deliberately set aside with a re-open trigger |
-| Closed | 552 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
+| Closed | 556 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
 
-## Waiting on the owner (144)
+## Waiting on the owner (143)
 
-One queue, in the order to take it: 111 decisions and 33 acts. The order is the order of the lines in the register; the "Blocked by" column says whether each row is a decision or an act.
+One queue, in the order to take it: 111 decisions and 32 acts. The order is the order of the lines in the register; the "Blocked by" column says whether each row is a decision or an act.
 
 | Id | Item | Seam | Components | Blocked by | State | Checked |
 |---|---|---|---|---|---|---|
@@ -36,7 +36,6 @@ One queue, in the order to take it: 111 decisions and 33 acts. The order is the 
 | VC-VAULT-APPLY | Owner act (VisionClaw ADR-2234): run the supervised first trial of `vault apply` on one public page, after a further independent read. Built, off by default, never run on a real vault | decision-attribution | visionclaw, nostr-rust-forum, ontomark | owner-act | open | 2026-12-22 |
 | VC-FORUM-API-URL-REQUIRED | Owner act (VisionClaw): set `FORUM_API_URL` (https) at the restart that takes the merged `main` (c9c4479f); without it decisions are recorded but approved cases no longer open pull requests. A compose patch is ready, not applied | decision-attribution | visionclaw, nostr-rust-forum | owner-act | open | 2026-12-21 |
 | VG-NOTICES-ATTRIBUTION | Owner decision: is CC BY attribution on a notices page linked from About enough, and should the private-repository paths shown there be removed? (options: keep, move attribution nearer the content, strip the paths; no recommendation recorded) | none | visiongraph | owner-decision | open | 2026-12-21 |
-| ONTOMARK-RELEASE-AND-PINS | Owner act: tag ontomark 0.17.0 (cleared; nothing left to merge first), then the pin bumps that follow: the Loom (re-enables its ignored private-name test and re-vendors the adversarial bundle), visionGraph's publish pin, the ontomark CLI Stratum bundles, and VisionClaw's vendored v3 parity answers | release-pins | ontomark, loom, visiongraph, stratum | owner-act | open | 2026-12-23 |
 | FORUM-MIGRATIONS-APPLY | Owner act: the relay is deployed at beta.25; confirm with the forum's runbook `docs/runbooks/applying-pending-relay-schema-changes.md` that its schema changes were applied | none | nostr-rust-forum, dreamlab-ai-website | owner-act | open | 2026-12-22 |
 | VC-APPROVER-ROSTER | Owner act: rebuild VisionClaw from its `main`, restart it and check that start-up names the approver the owner added to VisionClaw's dotenv on 2026-12-21 (the forum's static admin key, by the owner's report; not read here); until then nobody can approve by signature. The custodial backup stays undecided (VC-H-0820) | decision-attribution | visionclaw, stratum | owner-act | open | 2026-12-22 |
 | SP-NIP98-REPLAY-FILL | Owner decision (solid-pod-rs): keep the replay guard's design as merged (the recommendation), or ask for another | identity | solid-pod-rs | owner-decision | open | 2026-12-21 |
@@ -192,10 +191,10 @@ None. Every live item was checked within 30 days of the register's newest check 
 | [Pod storage](by-seam.md#pod-api) | solid-pod-rs, visionclaw, stratum, nostr-rust-forum, dreamlab-ai-website | 31 | 0 |
 | [Pods as Stratum ships them](by-seam.md#member-pods) | stratum, solid-pod-rs, dreamlab-stratum | 3 | 0 |
 | [Value transfer](by-seam.md#payments) | sidestr-rs, sidestr-estate, solid-pod-rs, nostr-rust-forum, visionclaw | 14 | 0 |
-| [Ontology from corpus to consumers](by-seam.md#ontology-pipeline) | visiongraph, ontomark, loom, visionclaw, stratum | 46 | 0 |
+| [Ontology from corpus to consumers](by-seam.md#ontology-pipeline) | visiongraph, ontomark, loom, visionclaw, stratum | 43 | 0 |
 | [XR, presence and the code view](by-seam.md#xr-presence) | visionclaw, codescape, stratum | 7 | 0 |
 | [Shared memory](by-seam.md#memory) | stratum, visionclaw | 7 | 0 |
-| [Versions and pins across repositories](by-seam.md#release-pins) | estate | 27 | 0 |
+| [Versions and pins across repositories](by-seam.md#release-pins) | estate | 26 | 0 |
 | [The nightly cycle across repositories](by-seam.md#nightly-cycle) | dream-engine, stratum, dreamlab-stratum, visionflow | 3 | 0 |
 | [Retiring Agentbox](by-seam.md#agentbox-retirement) | agentbox (retired), stratum, dreamlab-stratum, sidestr-estate | 28 | 0 |
 | [Inside one component](by-seam.md#none) | one component | 197 | 0 |
@@ -206,14 +205,14 @@ An item that touches two components is counted under both.
 
 | Component | Live, on a seam | Live, inside the component | Unverified |
 |---|---|---|---|
-| visionclaw | 128 | 103 | 1 |
+| visionclaw | 127 | 103 | 1 |
 | agentbox (retired) | 15 | 0 | 1 |
 | nostr-rust-forum | 96 | 24 | 0 |
 | dreamlab-ai-website | 18 | 9 | 0 |
 | solid-pod-rs | 42 | 5 | 0 |
 | sidestr-rs | 5 | 2 | 0 |
-| loom | 19 | 9 | 0 |
-| ontomark | 37 | 4 | 0 |
+| loom | 18 | 9 | 0 |
+| ontomark | 33 | 4 | 0 |
 | visiongraph | 27 | 5 | 0 |
 | knowledgegraph | 2 | 0 | 0 |
 | dream-engine | 2 | 2 | 0 |
@@ -235,9 +234,9 @@ An item that touches two components is counted under both.
 | Blocked by | Items |
 |---|---|
 | Waiting on an owner decision | 111 |
-| Waiting on an owner act | 33 |
-| Ordinary engineering: can start now | 204 |
-| Needs a live deployment | 75 |
+| Waiting on an owner act | 32 |
+| Ordinary engineering: can start now | 202 |
+| Needs a live deployment | 74 |
 | Needs a device | 4 |
 | Waiting on an external party | 4 |
 | Not yet triaged | 75 |

@@ -344,7 +344,7 @@ How the ontology travels: authored pages, the build that turns them into publish
 
 Between: visiongraph, ontomark, loom, visionclaw, stratum.
 
-46 live, 0 unverified, 42 closed.
+43 live, 0 unverified, 45 closed.
 
 ### Live
 
@@ -375,7 +375,6 @@ Between: visiongraph, ontomark, loom, visionclaw, stratum.
 | VC-VOCAB2-PATHS-REMAIN | VisionClaw: vocabulary-2 paths remain after the temporal-contract work, and ADR-2022 cites a deleted path | visionclaw | engineering | open | 2026-12-22 |
 | ESTATE-OO-CERT-ONLY-VISIONGRAPH | VisionClaw: the `oo-cert` conformance run is dispatch-only (ontomark now runs it in CI and certifies one fixture with both producers, on a branch: 8761388) | ontomark, visionclaw, visiongraph | engineering | open | 2026-12-20 |
 | LOOM-ADVERSARIAL-TESTS-IGNORED | Loom: one adversarial-bundle test (no_read_path_exports_a_private_name) is still ignored until an ontomark release after 0.16.0 is pinned; the other passes since 7d41248 | loom, ontomark | engineering | open | 2026-12-20 |
-| VC-ONTOMARK-V3-GOLDEN-STALE | VisionClaw: the vendored ontomark v3 parity answers (ontomark-vocab-v3 `golden.json`) are still ontomark v0.10.0's, so the parity test compares against a release several behind the rule VisionClaw now follows | visionclaw, ontomark | engineering | open | 2026-12-21 |
 | VC-LOCAL-RELEASE-LEGACY-VAULT | VisionClaw: `scripts/ontology/build-local-release.sh` still builds with the legacy `vault` binary (`vault build`, `vault certify`) instead of ontomark (patch delivered, unapplied) | visionclaw, ontomark | engineering | open | 2026-12-21 |
 | LOOM-REVENDOR-ADVERSARIAL-BUNDLE | Loom: ontomark's adversarial bundle changed its recorded hashes again (86196d8, public-anchor), so the Loom's vendored copy must be re-vendored at the next ontomark release bump | loom, ontomark | engineering | open | 2026-12-21 |
 | ONTOMARK-H-0812 | Owner decision (ontomark and visionGraph): commit a list of retired pages so references to them are cleaned (recommended), or not | ontomark, visiongraph | owner-decision | open | 2026-12-21 |
@@ -387,12 +386,10 @@ Between: visiongraph, ontomark, loom, visionclaw, stratum.
 | ESTATE-DECISION-VOCABULARY-HOME | Owner decision: where should the decision vocabulary (`dl`) live? It exists only in Agentbox (ADR-2229) (recommended: visionGraph, beside the ontology) | visiongraph, agentbox (retired) | owner-decision | open | 2026-12-21 |
 | VC-ADR-2112-INCLUSION-RULE | VisionClaw: ADR-2014 and ADR-2040 describe the graph-inclusion rule the code follows, and ADR-2112 section 8 says it is gone; change the code or amend ADR-2112 | visionclaw | engineering | open | 2026-12-22 |
 | VC-ONTOMARK-FIXTURE-BEHIND | VisionClaw: the vendored ontomark adversarial fixture is behind ontomark's main | visionclaw, ontomark | engineering | open | 2026-12-22 |
-| ONTOMARK-PR-13 | ontomark: follow-ups to the private-name check, for 0.17.0 (pull requests 13 to 17, merged) | ontomark | deployment | open | 2026-12-23 |
-| ONTOMARK-PR-18 | ontomark: follow-up to the last scan for private names, after the 0.17.0 tag (pull request 18) | ontomark | engineering | fixed on an unmerged branch: ontomark pull request 18 (95c2699f) | 2026-12-23 |
 | VC-DIRECT-QUERY-ACCESS | Owner decision (VisionClaw): who may run direct ontology queries. On hold; nothing changes until it is answered | visionclaw | owner-decision | open | 2026-12-26 |
 | VC-READ-ANSWERS-UNLABELLED | VisionClaw: two ontology answers for agents lack the basis of parent classes and the open-world label (ADR-2127) | visionclaw | engineering | open | 2026-12-26 |
 | VC-PUBLISH-CREDENTIAL-SCAN | VisionClaw vault: the search for credentials before publishing does not cover every part of a page (ADR-2113). To do first of the findings of 26 December | visionclaw | deployment | open | 2026-12-26 |
-| VC-VAULT-RULES-NOT-ENFORCED | VisionClaw vault: rules that the corpus format decides and the tool does not enforce, among them required keys, old markers, maturity and reverse links (ADR-2112, ADR-2113, ADR-2126) | visionclaw | engineering | open | 2026-12-26 |
+| VC-VAULT-RULES-NOT-ENFORCED | VisionClaw vault: rules that the corpus format decides and the tool does not enforce, among them required keys, old markers, maturity and reverse links (ADR-2112, ADR-2113, ADR-2126) | visionclaw | engineering | open | 2026-12-27 |
 | VC-DEFINED-CLASSES-NOT-INFERRED | VisionClaw: what follows from a defined class does not reach the inferred links (ADR-2124) | visionclaw | engineering | open | 2026-12-26 |
 | VC-ONTOLOGY-VERSION-NOT-COMPARED | VisionClaw: nothing compares the ontology version loaded here with the Loom's, and the status route does not name it (ADR-2128) | visionclaw, loom | engineering | open | 2026-12-26 |
 | VC-PROPOSE-BEHIND-GATE | VisionClaw: the retired proposal route tells callers that their credentials are at fault before it says that it is gone (ADR-2116) | visionclaw | engineering | open | 2026-12-26 |
@@ -449,14 +446,14 @@ What one repository assumes about another's version: crate pins, submodule gitli
 
 Between: estate.
 
-27 live, 0 unverified, 25 closed.
+26 live, 0 unverified, 26 closed.
 
 ### Live
 
 | Id | Item | Components | Blocked by | State | Checked |
 |---|---|---|---|---|---|
 | ESTATE-PUSH-BRANCHES-2026-12-20 | Merge and push the audit branches in order (docs/open-work/branches-2026-12-20.md). Done: every branch but visionGraph, which must not be pushed before an ontomark release and its pin bump | estate | owner-decision | open | 2026-12-22 |
-| ONTOMARK-RELEASE-AND-PINS | Owner act: tag ontomark 0.17.0 (cleared; nothing left to merge first), then the pin bumps that follow: the Loom (re-enables its ignored private-name test and re-vendors the adversarial bundle), visionGraph's publish pin, the ontomark CLI Stratum bundles, and VisionClaw's vendored v3 parity answers | ontomark, loom, visiongraph, stratum | owner-act | open | 2026-12-23 |
+| ONTOMARK-RELEASE-AND-PINS | Pins after ontomark 0.17.2 (released): the Loom's own compile pin, which re-enables its ignored private-name test and re-vendors the adversarial bundle, and the ontomark CLI Stratum bundles | ontomark, loom, visiongraph, stratum | engineering | open | 2026-12-27 |
 | VF-DIAGRAM-GENERATOR-FORK | Owner decision: which diagram generator is canonical, VisionFlow's or Stratum's config-driven fork; the audit recommends parking until the next gate change in either copy (Stratum's looks the better base) | visionflow, stratum | owner-decision | open | 2026-12-20 |
 | VF-RELEASE-MANIFEST-ROSTER | Owner decision: what a release manifest covers after Agentbox: (1) rewrite `generate-release-manifest.sh` against `roster.json` and drop upstream-only repositories, or (2) keep two lists and document why (no recommendation) | visionflow, estate | owner-decision | open | 2026-12-20 |
 | VF-DIAGRAM-VC-STAMP-LOCAL-MAIN | VisionFlow: restamp the 24 diagram topics still at VisionClaw a33927b16 to its current `main` (the commit is now public) | visionflow, visionclaw | engineering | open | 2026-12-22 |
@@ -479,7 +476,6 @@ Between: estate.
 | WEB-OPERATOR-CHECKOUT-CRONTAB | Owner act: when updating the website's operator checkout, keep the branch's path settings in both crontabs, or the nightly backup and search checks stop; and check whether the inbox watch already runs as a separate timer | dreamlab-ai-website | owner-act | open | 2026-12-21 |
 | FORUM-MESH-PUBLISHED | Owner decision (forum): keep `nostr-bbs-mesh` on crates.io, or yank it; it is already published, and the later recommendation is not to publish it as a reusable crate | nostr-rust-forum | owner-decision | open | 2026-12-22 |
 | DS-PODKEY-PIN-2027 | dreamlab-stratum: re-pin the Podkey artifact before 27 February 2027 | dreamlab-stratum, podkey | engineering | open | 2026-12-22 |
-| LOOM-ALLOW-ONTOMARK-0170 | Loom: add ontomark 0.17.0 to `deploy/ontomark-allowed.txt` when it is released, or the nightly build keeps the old generation | loom, ontomark | engineering | open | 2026-12-22 |
 | FORUM-CHANGELOG-PUBLISHED-SECTION-CHECK | forum CI: check that the newest published section of `CHANGELOG.md` is the same as at its tag | nostr-rust-forum | engineering | open | 2026-12-22 |
 | WEB-KIT-PIN-BETA26 | Owner act (website): merge pull request 187, which pins forum kit 1.0.0-beta.26, and deploy it in the order the runbook gives; first say whether a nightly search-index job runs anywhere | dreamlab-ai-website, nostr-rust-forum | owner-act | open | 2026-12-23 |
 
