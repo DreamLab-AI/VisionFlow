@@ -326,7 +326,7 @@ Decisions of record:
    collects one, acquires a token, or edits the snapshot by hand. The annexe staying
    credential-free is what this protects (ADR-2008).
 8. **One corpus, one build, one gate.** The canonical vault is
-   the visionGraph repository (`jjohare/visionGraph`, `knowledge/` + `working/`; mounted
+   the visionGraph repository (`DreamLab-AI/visionGraph`, `knowledge/` + `working/`; mounted
    at `/projects/visionGraph` in a Stratum workspace) and no second copy
    of the corpus exists in the estate. Ontology lives in **frontmatter only** — no
    `json-ld` fences, no `key:: value` lines, no `{{embed}}` — governed by a versioned

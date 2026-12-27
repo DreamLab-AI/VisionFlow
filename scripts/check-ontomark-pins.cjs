@@ -56,7 +56,7 @@ const { defaultTip } = require('./lib/diagram-drift.cjs');
 const CONSUMERS = [
   { name: 'VisionClaw', dirs: ['AR-AI-Knowledge-Graph', 'VisionClaw', 'project'], local: ['main', 'fix/golden-thread-2026-12-20'], github: 'DreamLab-AI/VisionClaw' },
   { name: 'loom', dirs: ['loom'], local: ['fix/estate-audit-2026-12-20'], github: 'DreamLab-AI/loom' },
-  { name: 'visionGraph', dirs: ['visionGraph'], local: ['fix/estate-audit-2026-12-20'], github: 'jjohare/visionGraph' },
+  { name: 'visionGraph', dirs: ['visionGraph'], local: ['fix/estate-audit-2026-12-20'], github: 'DreamLab-AI/visionGraph' },
   { name: 'stratum', dirs: ['stratum'], local: ['fix/estate-audit-2026-12-20'], github: 'DreamLab-AI/stratum' },
   { name: 'dream-engine', dirs: ['dream-engine'], local: [], github: 'DreamLab-AI/dream-engine' },
   { name: 'ontomark-obsidian', dirs: ['ontomark-obsidian'], local: [], github: 'DreamLab-AI/ontomark-obsidian' },

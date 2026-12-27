@@ -86,7 +86,7 @@ run --write >/dev/null
 cp "$page" "$tmp/page.before"
 node "$chk" --clone-public "$tmp/clones" --url-template "file://$tmp/remotes/{github}" --page "$page" >"$tmp/out" 2>&1; expect "the public consumer agrees on its remote-default row" $? 0
 grep -q '^CHECKED     loom: agrees (1 remote-default ref' "$tmp/out"; expect "only the remote-default row is compared" $? 0
-grep -q '^NOT CHECKED visionGraph: could not fetch jjohare/visionGraph over HTTPS without credentials' "$tmp/out"; expect "a consumer that cannot be fetched is NOT CHECKED" $? 0
+grep -q '^NOT CHECKED visionGraph: could not fetch DreamLab-AI/visionGraph over HTTPS without credentials' "$tmp/out"; expect "a consumer that cannot be fetched is NOT CHECKED" $? 0
 cmp -s "$page" "$tmp/page.before"; expect "the CI form never writes the page" $? 0
 node "$chk" --clone-public "$tmp/clones" --url-template "file://$tmp/remotes/{github}" --page "$page" --strict >/dev/null 2>&1; expect "--strict fails while any consumer is NOT CHECKED" $? 1
 sed -i 's/0\.10\.0/0.12.0/' "$L/Cargo.toml"; g "$L" commit -qam 'default branch moves'

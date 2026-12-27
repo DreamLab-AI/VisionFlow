@@ -81,12 +81,12 @@ jobs:
 
       # ── collect ─────────────────────────────────────────────────────────
       # ESTATE_READ_TOKEN is OPTIONAL and may be unset. The job's GITHUB_TOKEN is
-      # scoped to this repository alone, so it cannot see a private repository
-      # under another owner and gets a 404 on jjohare/visionGraph; that row then
+      # scoped to this repository alone, so it cannot see another private
+      # repository and gets a 404 on DreamLab-AI/visionGraph; that row then
       # lands in the snapshot as readable:false with ci.state "unknown" and null
       # counts, rather than failing the run. To make it readable, the operator
       # adds ESTATE_READ_TOKEN as a secret on DreamLab-AI/VisionFlow: a
-      # FINE-GRAINED PAT scoped to jjohare/visionGraph with Contents:read,
+      # FINE-GRAINED PAT scoped to DreamLab-AI/visionGraph with Contents:read,
       # Actions:read and Metadata:read — no write scope, and no access to any
       # other repository. Note that a local run by a maintainer whose gh token is
       # a full-scope user PAT reads visionGraph WITHOUT the fallback, so a
