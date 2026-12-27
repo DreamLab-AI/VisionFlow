@@ -53,13 +53,13 @@
  * Environment (collect only)
  *   GITHUB_TOKEN       required. `Authorization: Bearer` for the GitHub API.
  *   ESTATE_READ_TOKEN  optional. Retried for a repository the primary token
- *                      cannot see (404/403) — private, cross-owner repositories
- *                      such as jjohare/visionGraph. Absent => readable:false.
+ *                      cannot see (404/403) — other private repositories
+ *                      such as DreamLab-AI/visionGraph. Absent => readable:false.
  *                      A CI job's GITHUB_TOKEN is scoped to its own repository
- *                      and WILL 404 on a repository under another owner, so in
+ *                      and WILL 404 on another private repository, so in
  *                      CI this is the only way that row is readable: a
  *                      fine-grained PAT with Contents:read, Actions:read and
- *                      Metadata:read on jjohare/visionGraph, added as a secret
+ *                      Metadata:read on DreamLab-AI/visionGraph, added as a secret
  *                      on DreamLab-AI/VisionFlow. A local run with a full-scope
  *                      user PAT reads it without the fallback, so local success
  *                      does NOT evidence the CI path.
