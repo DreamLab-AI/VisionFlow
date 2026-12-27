@@ -18,11 +18,11 @@ Items are filed by **seam**: the contract between components that would have to 
 
 | State | Items | Meaning |
 |---|---|---|
-| Live | 505 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
-| Live, due a re-check | 0 | Live items last checked more than 30 days before the register's newest check (2026-12-26). Included in Live |
+| Live | 506 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
+| Live, due a re-check | 0 | Live items last checked more than 30 days before the register's newest check (2026-12-27). Included in Live |
 | Unverified | 1 | Recorded as open in an older list and not re-checked since. Not known to be open |
 | Parked | 31 | Deliberately set aside with a re-open trigger |
-| Closed | 551 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
+| Closed | 552 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
 
 ## Waiting on the owner (144)
 
@@ -105,7 +105,7 @@ One queue, in the order to take it: 111 decisions and 33 acts. The order is the 
 | VF-RELEASE-MANIFEST-ROSTER | Owner decision: what a release manifest covers after Agentbox: (1) rewrite `generate-release-manifest.sh` against `roster.json` and drop upstream-only repositories, or (2) keep two lists and document why (no recommendation) | release-pins | visionflow, estate | owner-decision | open | 2026-12-20 |
 | W4COVC-F5 | Owner decision: WasmVOWL's Dockerfile fetched the WebVOWL war over plain HTTP with no checksum and now fails closed; name a trusted source and sha256, or drop the WebVOWL container | none | wasmvowl | owner-decision | open | 2026-12-20 |
 | DW-POKER-NO-LATE-PAY-PATH | Owner decision (poker): what a member can do who returns after the payment window | payments | nostr-rust-forum | owner-decision | open | 2026-12-20 |
-| STRATUM-H-0624 | Owner act: cut a Stratum release and bring the node and pod images up together | member-pods | stratum, solid-pod-rs | owner-act | open | 2026-12-22 |
+| STRATUM-H-0624 | Owner act: bring the Stratum node and pod images up together at 0.1.0-alpha.31 | member-pods | stratum, solid-pod-rs | owner-act | open | 2026-12-27 |
 | WEB-H-0652 | Owner act: review the deploy token before the relay job is used | none | dreamlab-ai-website, nostr-rust-forum | owner-act | open | 2026-12-21 |
 | WEB-H-0140 | Owner act: settings of the website's GitHub deploy environment | key-custody | dreamlab-ai-website, nostr-rust-forum | owner-act | open | 2026-12-21 |
 | FORUM-H-0515 | Owner act (forum), after the relay is deployed: run the read-only case checks in the runbook `governance-case-ownership.md` | governance-events | nostr-rust-forum | owner-act | open | 2026-12-21 |
@@ -154,7 +154,6 @@ One queue, in the order to take it: 111 decisions and 33 acts. The order is the 
 | FORUM-MESH-PUBLISHED | Owner decision (forum): keep `nostr-bbs-mesh` on crates.io, or yank it; it is already published, and the later recommendation is not to publish it as a reusable crate | release-pins | nostr-rust-forum | owner-decision | open | 2026-12-22 |
 | STRATUM-H-0823 | Owner act (Stratum): rebuild `stratum-gateway` from 87630a90 or later and restart it on every node that serves a tool route | agent-control-api | stratum | owner-act | open | 2026-12-22 |
 | DS-H-0232 | Owner act (dreamlab-stratum): rebuild and recreate the member browser and GUI tool images | none | dreamlab-stratum | owner-act | open | 2026-12-22 |
-| DS-WORKHORSE-REBUILD | Owner act (dreamlab-stratum): rebuild the workhorse image to deliver visioncraft 0.4.0, and sync or retire the public visioncraft copy | none | dreamlab-stratum, visioncraft | owner-act | open | 2026-12-26 |
 | SIDESTR-TEST-NETWORKS-ROLLOUT | Owner act (sidestr-estate): roll out the merged test-networks-only change | payments | sidestr-estate | owner-act | open | 2026-12-22 |
 | FORUM-SUPPORT-ACCOUNT-SIGNER | Owner decision (forum ADR-2053): accept the agent signer, now built, then install the support assistant's key in it yourself; or post its drafted replies yourself | identity | nostr-rust-forum, estate | owner-decision | open | 2026-12-22 |
 | VC-POD-STORE-CHECK-BEFORE-START | Owner act (VisionClaw): before the first start of a version that contains pull request 63, follow the pod-store steps in `docs/reference/cli.md` | pod-api | visionclaw | owner-act | open | 2026-12-22 |
@@ -174,10 +173,11 @@ One queue, in the order to take it: 111 decisions and 33 acts. The order is the 
 | VC-DEV-OWNER-KEY-SETTING | Owner act (VisionClaw): name an owner or power user in the development settings (`RBAC_OWNER_PUBKEY` or `POWER_USER_PUBKEYS`) | identity | visionclaw | owner-act | open | 2026-12-26 |
 | AGENTBOX-DECISION-TOOL-REMOVAL | Owner decision (Agentbox, retired): remove the decision tool that is registered without its server part, and the poster to a route VisionClaw no longer has | agentbox-retirement | agentbox (retired) | owner-decision | open | 2026-12-26 |
 | VC-RECORDS-PROPOSED-BUT-BUILT | Owner decision (VisionClaw): accept, change or reject the decision records that are built but still "proposed" | none | visionclaw | owner-decision | open | 2026-12-26 |
+| DS-VISIONCRAFT-STORE | Owner act (dreamlab-stratum): publish the VisionCraft 0.4.0 skill to the node's skill store, and sync or retire the public copy | none | dreamlab-stratum, visioncraft | owner-act | open | 2026-12-27 |
 
 ## Due a re-check (0)
 
-None. Every live item was checked within 30 days of the register's newest check (2026-12-26).
+None. Every live item was checked within 30 days of the register's newest check (2026-12-27).
 
 ## By seam
 
@@ -198,7 +198,7 @@ None. Every live item was checked within 30 days of the register's newest check 
 | [Versions and pins across repositories](by-seam.md#release-pins) | estate | 27 | 0 |
 | [The nightly cycle across repositories](by-seam.md#nightly-cycle) | dream-engine, stratum, dreamlab-stratum, visionflow | 3 | 0 |
 | [Retiring Agentbox](by-seam.md#agentbox-retirement) | agentbox (retired), stratum, dreamlab-stratum, sidestr-estate | 28 | 0 |
-| [Inside one component](by-seam.md#none) | one component | 196 | 0 |
+| [Inside one component](by-seam.md#none) | one component | 197 | 0 |
 
 ## By component
 
@@ -223,8 +223,8 @@ An item that touches two components is counted under both.
 | wasmvowl | 0 | 1 | 0 |
 | visionflow | 11 | 19 | 0 |
 | estate | 14 | 3 | 0 |
-| stratum | 42 | 9 | 0 |
-| dreamlab-stratum | 13 | 3 | 0 |
+| stratum | 42 | 10 | 0 |
+| dreamlab-stratum | 13 | 4 | 0 |
 | sidestr-estate | 7 | 0 | 0 |
 | podkey | 1 | 0 | 0 |
 | prose-sanitiser | 1 | 1 | 0 |
@@ -236,8 +236,8 @@ An item that touches two components is counted under both.
 |---|---|
 | Waiting on an owner decision | 111 |
 | Waiting on an owner act | 33 |
-| Ordinary engineering: can start now | 202 |
-| Needs a live deployment | 76 |
+| Ordinary engineering: can start now | 204 |
+| Needs a live deployment | 75 |
 | Needs a device | 4 |
 | Waiting on an external party | 4 |
 | Not yet triaged | 75 |
