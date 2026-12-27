@@ -304,7 +304,7 @@ Between: stratum, solid-pod-rs, dreamlab-stratum.
 | Id | Item | Components | Blocked by | State | Checked |
 |---|---|---|---|---|---|
 | STRATUM-H-0909 | Stratum: operator steps that go with its solid-pod-rs pin | stratum, solid-pod-rs | engineering | open | 2026-12-21 |
-| STRATUM-H-0624 | Owner act: cut a Stratum release and bring the node and pod images up together | stratum, solid-pod-rs | owner-act | open | 2026-12-22 |
+| STRATUM-H-0624 | Owner act: bring the Stratum node and pod images up together at 0.1.0-alpha.31 | stratum, solid-pod-rs | owner-act | open | 2026-12-27 |
 | STRATUM-PODS-FORGE | Owner decision: should Stratum pods run the forge and mirror? (VisionFlow ADR-2019) (recommended: no, keep it parked) | stratum, visionflow, solid-pod-rs | owner-decision | open | 2026-12-21 |
 
 <a id="payments"></a>
@@ -468,9 +468,9 @@ Between: estate.
 | EST-07 | VisionClaw: move the embedded pod (solid-pod-rs) from 0.5.0-alpha.26 to alpha.30; no pin gate crosses repositories | visionclaw, solid-pod-rs, nostr-rust-forum | deployment | open | 2026-12-26 |
 | EST-09 (also XR-13) | `adr-index-gen` exists as six or seven diverged forks outside agentbox's sha-pinned consumer mechanism | estate | untriaged | open | 2026-12-21 |
 | XR-06 | The upstream Nostr fixture corpus is copied into four repositories | visionclaw, solid-pod-rs, nostr-rust-forum | untriaged | open | 2026-12-21 |
-| SOLID-POD-RS-RELEASE-PIN | Live step: at the next Stratum release, deploy the node and pod images together, with solid-pod-rs 0.5.0-alpha.30 (pinned in code) | solid-pod-rs, stratum | deployment | open | 2026-12-22 |
+| SOLID-POD-RS-RELEASE-PIN | Live step: deploy the Stratum node and pod images together at 0.1.0-alpha.31, with solid-pod-rs 0.5.0-alpha.30 | solid-pod-rs, stratum | deployment | open | 2026-12-27 |
 | KIT-RELEASE-FOR-AGENT-COLUMNS | Cut the next kit release (after 1.0.0-beta.26), to carry the ADR-2035 contract | nostr-rust-forum, estate | owner-act | open | 2026-12-23 |
-| STRATUM-ONTOMARK-015-BUNDLED | Stratum: workspaces ship the ontomark CLI 0.15.0 while the corpus is pinned to 0.16.0; `deploy/workhorse/tools.toml` names no version | stratum, ontomark | engineering | open | 2026-12-20 |
+| STRATUM-ONTOMARK-015-BUNDLED | Stratum: `deploy/workhorse/tools.toml` names no version for the ontomark CLI, so a workspace and the corpus can drift apart (they agree on 0.16.0 now) | stratum, ontomark | engineering | open | 2026-12-27 |
 | ESTATE-ONTOMARK-CONSUMER-MATRIX | Estate: ontomark consumers' pins have drifted (VisionClaw 0.6.3; the Loom 0.16.0; visionGraph 0.16); a consumer compatibility check now exists on ontomark's branch (8761388) | estate, ontomark, visionclaw, loom | engineering | open | 2026-12-22 |
 | ESTATE-ADR-HEADERS-CONTRADICT | Estate: 17 of the 30 decision records the census read in depth contradict their header or the code (VisionClaw 2037-2039, 2103, 2111, 2116, 2219, 2143; forum 2010, 2014, 2027; VisionFlow 2015, 2022, 2024; OM-005; Loom 135, 142) | estate | engineering | open | 2026-12-21 |
 | ESTATE-SHA12-GOLDENS | VisionClaw and ontomark: the `sha12` goldens survive after Agentbox ADR-2025 was superseded by Stratum D07 | visionclaw, ontomark | engineering | open | 2026-12-20 |
@@ -550,7 +550,7 @@ Between: agentbox (retired), stratum, dreamlab-stratum, sidestr-estate.
 
 The item concerns one component's own behaviour and no contract with another. Fixing it changes nothing a neighbour depends on.
 
-196 live, 0 unverified, 222 closed.
+197 live, 0 unverified, 223 closed.
 
 ### visionclaw
 
@@ -813,11 +813,12 @@ The item concerns one component's own behaviour and no contract with another. Fi
 | STRATUM-H-0613 | Stratum: how the attach script reads a member's settings | stratum | engineering | open | 2026-12-21 |
 | STRATUM-D30-RULING | Owner decision: Stratum D30 (private window views), built on main after alpha.30 and never ruled on: (1) accept it and release it with the next alpha, or (2) revert 2dd7e17 and a1c106e before the next release; no recommendation recorded | stratum | owner-decision | open | 2026-12-22 |
 | STRATUM-WORKSPACE-TMPDIR-UNBOUNDED | Owner decision (Stratum): a quota or default expiry for a workspace's temporary directory | stratum | owner-decision | open | 2026-12-21 |
-| STRATUM-CACHE-TMP-DIR-NOW-IGNORED | Stratum (behaviour change on upgrade): STRATUM_CACHE_TMP_DIR, in a member's env file or the container environment, is now ignored by the /cache/tmp expiry, which always works on /cache/tmp, and a PATH or BASH_ENV set there no longer reaches the pass; say so in the next release note | stratum | deployment | open | 2026-12-21 |
-| STRATUM-CACHE-EXPIRY-ENV-I-UNTESTED-IN-IMAGE | Stratum: the /cache/tmp expiry's env -i launch (start_cache_tmp_expiry, fixed PATH /usr/local/bin:/usr/bin:/bin) is tested by the host test script only, not inside the real workspace image, where the tools it needs must be on that PATH | stratum | deployment | open | 2026-12-21 |
+| STRATUM-CACHE-TMP-DIR-NOW-IGNORED | Stratum (behaviour change on upgrade): STRATUM_CACHE_TMP_DIR, in a member's env file or the container environment, is now ignored by the /cache/tmp expiry, which always works on /cache/tmp, and a PATH or BASH_ENV set there no longer reaches the pass; say so in the next release note | stratum | engineering | open | 2026-12-27 |
+| STRATUM-CACHE-EXPIRY-ENV-I-UNTESTED-IN-IMAGE | Stratum: the /cache/tmp expiry's env -i launch (start_cache_tmp_expiry, fixed PATH /usr/local/bin:/usr/bin:/bin) is tested by the host test script only, not inside the real workspace image, where the tools it needs must be on that PATH | stratum | deployment | open | 2026-12-27 |
 | STRATUM-D09-LOCAL-ONLY | Owner decision: build Stratum's local-only profile, or withdraw the claim? (D09) (recommended: withdraw it until a node hosts more than one member) | stratum | owner-decision | open | 2026-12-21 |
 | STRATUM-D31-RULING | Owner decision: Stratum D31 (opt-in speech for signed-in sessions), built on main after alpha.30, off by default and never ruled on: accept it for the next release, or not. Rule it together with D30 | stratum | owner-decision | open | 2026-12-22 |
 | STRATUM-LOOM-RELOAD-COPY | Stratum: a merged fix to the copy step of the Loom reload script is not installed yet | stratum, loom | deployment | open | 2026-12-26 |
+| STRATUM-GIT-LOGIN-PINNED-PATH | Stratum workspaces: the saved Git login for GitHub names one build of `gh` by its full path, so a rebuild that updates `gh` breaks it | stratum, dreamlab-stratum | engineering | open | 2026-12-27 |
 
 ### dreamlab-stratum
 
@@ -825,7 +826,7 @@ The item concerns one component's own behaviour and no contract with another. Fi
 |---|---|---|---|---|---|
 | DS-H-0913 | dreamlab-stratum: bring one service unit into line with the others | dreamlab-stratum | engineering | open | 2026-12-20 |
 | DS-H-0232 | Owner act (dreamlab-stratum): rebuild and recreate the member browser and GUI tool images | dreamlab-stratum | owner-act | open | 2026-12-22 |
-| DS-WORKHORSE-REBUILD | Owner act (dreamlab-stratum): rebuild the workhorse image to deliver visioncraft 0.4.0, and sync or retire the public visioncraft copy | dreamlab-stratum, visioncraft | owner-act | open | 2026-12-26 |
+| DS-VISIONCRAFT-STORE | Owner act (dreamlab-stratum): publish the VisionCraft 0.4.0 skill to the node's skill store, and sync or retire the public copy | dreamlab-stratum, visioncraft | owner-act | open | 2026-12-27 |
 
 ### prose-sanitiser
 
