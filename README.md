@@ -2,216 +2,178 @@
 
 # VisionFlow
 
-### How people and agents review a change together
+### Coordination engineering for federated human–AI intelligence
 
-**A guide to the DreamLab estate: what each system owns, how they connect, and what is ready to use.**
+**The architectural canon, compatibility ledger and public showcase for the DreamLab open-source estate.**
 
-[Website](https://www.visionflow.info/) · [Start here](#choose-your-starting-point) · [Architecture](#how-the-pieces-fit) · [Status](#working-status) · [Documentation](docs/README.md)
+[Website](https://www.visionflow.info/) · [Start here](#choose-your-starting-point) · [How the pieces fit](#how-the-pieces-fit) · [Synergies](#what-you-can-combine-today) · [Status](#working-status) · [Documentation](docs/README.md)
 
 </div>
 
-A search for cameras returns a thermometer. The graph has followed a link that classifies every sensor as a camera. Which answers depend on that link? Who can correct it? How will the next person know the correction reached the published graph?
+VisionFlow is an open-source research and teaching ecosystem exploring how people and AI agents share compute, own their data, reason over structured knowledge and check each other's work through inspectable records. Every component is designed to stand on its own — a Solid pod server as a pod server, a Nostr forum as a forum, a 3D code graph as a code graph — while composing cleanly around shared `did:nostr` identity, versioned Markdown ontologies and owner-signed permissions.
 
-VisionFlow is an open-source research and teaching project about how people and agents check each other’s work. Its tools share work through ordinary records that another person can inspect later. A Markdown diff shows what changed. A derivation explains which conclusions depend on it. A signed decision identifies the key that authorised the edit. A new corpus generation lets someone check the result independently.
+- **Why it exists:** Read the owner's own statement in [purpose](docs/purpose.md) and the longer argument in the [vision report](presentation/report/). VisionFlow is exploratory research, a personal tool factory and a foil for training — not a commercial SaaS pitch (the [May 2026 pitch](pdf-reports/visionflow-ecosystem-pitch.pdf) and [ADR-2021](docs/adr/ADR-2021-closed-loop-agent-operations-and-18-month-roadmap.md) are preserved as rejected history).
+- **What lives in this repo:** Estate architecture, cross-repo diagrams as code, compatibility boundaries, the open-work register and the [visionflow.info](https://www.visionflow.info/) static website. Contributors and agents start with [AGENTS.md](AGENTS.md) and the [Estate README Standard](docs/README-STANDARD.md).
 
-Contributors start with [AGENTS.md](AGENTS.md). This repository holds the architecture, diagrams and public website. [Choose a tool](#choose-your-starting-point) to try one part, or [follow a correction](#follow-one-correction-from-a-note-to-an-answer) across the system. Read the [research purpose](https://github.com/DreamLab-AI/VisionFlow/blob/main/docs/purpose.md) and [vision report](presentation/report/) for the longer argument. The [May 2026 pitch](pdf-reports/visionflow-ecosystem-pitch.pdf) describes an earlier commercial proposal.
+## What you can combine today
 
-**Who can change shared knowledge?** The intended rule is that an applied edit cites a human-signed decision tied to the agent’s signed proposal. The forum defines those events. Development vaults can record agent-only decisions, so check the signer as well as the outcome. [Current focus](https://github.com/DreamLab-AI/VisionFlow/blob/main/docs/current-focus.md#how-shared-knowledge-changes) documents the exception.
+The estate's components reinforce each other across four live workflows:
 
-## What a team can do
-
-- **Check a claim.** Write a class and its aliases in Markdown. Ontomark builds the graph, Loom finds the class by either name and VisionClaw shows which conclusions a proposed edit would change.
-- **Prepare a design review.** A Stratum operator can combine CAD, simulation and reporting skills. A member can check a circuit against stated limits, include the results in a report and share the report through a pod folder.
-- **Review a code change.** Use [VisionCraft](https://github.com/DreamLab-AI/visioncraft) to define the expected behaviour, [Sealmap](https://github.com/DreamLab-AI/sealmap) to trace the affected Rust code and the forum to record a signed decision.
-
-**What you can combine today.** The [forum release notes](https://github.com/DreamLab-AI/nostr-rust-forum/blob/main/CHANGELOG.md) for beta.29 record Stratum node and animation crates at alpha.31 and a Solid pod dependency starting at alpha.30. The [site configuration](https://github.com/DreamLab-AI/dreamlab-ai-website/blob/main/forum-config/Cargo.toml) pins the four forum libraries together. Those pins tell an operator what gets built. Check the running workers separately.
-
-The [Stratum catalogue](https://github.com/DreamLab-AI/stratum/tree/main/skills) grew from 12 skills in alpha.30 to 64 across 17 optional modules in [alpha.31](https://github.com/DreamLab-AI/stratum/releases/tag/v0.1.0-alpha.31). An operator chooses what to install. A member decides which folders an application may use.
+- **Sovereign multi-tenant workspaces & live telemetry:** [Stratum](https://github.com/DreamLab-AI/stratum) (`0.1.0-alpha.31`, 64 optional skills across 17 modules) builds member pods on [solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs) (`0.5.0-alpha.30`), publishes node and animation crates consumed directly by [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) (`1.0.0-beta.29`) for federated BBS/capybara-voice/telemetry workspaces, and streams host metrics into [SystemScape](https://github.com/DreamLab-AI/systemscape) (`0.5.1`).
+- **Markdown-native knowledge, reasoning & grounding:** Write classes and aliases in Obsidian with [ontomark-obsidian](https://github.com/DreamLab-AI/ontomark-obsidian) (`0.9.0`) or in VS Code with [Vellum](https://github.com/DreamLab-AI/vellum-markdown-editor) (`0.6.0`). [Ontomark](https://github.com/DreamLab-AI/ontomark) (`0.17.2`) compiles, validates and derives RDFS/OWL consequences; [vowl-wasm](https://github.com/DreamLab-AI/vowl-wasm) (`0.4.0`) renders the graphs; [Loom](https://github.com/DreamLab-AI/loom) grounds model answers against versioned generations; and [VisionClaw](https://github.com/DreamLab-AI/VisionClaw) explores the graph spatially in desktop and XR while proposing governed edits via the forum.
+- **Evidence-gated engineering & code intelligence:** Specify behavioural expectations with [VisionCraft](https://github.com/DreamLab-AI/visioncraft) (`0.3.0`), explore call graphs and blast radius in 3D with [Codescape](https://github.com/DreamLab-AI/codescape), anchor review receipts to exact revisions with [Sealmap](https://github.com/DreamLab-AI/sealmap) (`0.4.0`), run measured improvement loops with [dream-engine](https://github.com/DreamLab-AI/dream-engine) (`0.5.1`), and verify prose and diagrams with [prose-sanitiser](https://github.com/DreamLab-AI/prose-sanitiser) (`0.1.7`) and [diagram-ir](https://github.com/DreamLab-AI/diagram-ir) (`0.1.1`).
+- **Global trust ledger & value transfer:** [sidestr-rs](https://github.com/DreamLab-AI/sidestr-rs) provides Rust protocol, wallet, channel and settlement libraries that underpin global trust ledger and value transfer capabilities across the VisionFlow ecosystem, with live chain mirrors in [sidestr-dreamlab](https://github.com/DreamLab-AI/sidestr-dreamlab) and [sidestr-dreamlab-txbt4](https://github.com/DreamLab-AI/sidestr-dreamlab-txbt4).
 
 ## Choose your starting point
 
-| You want to… | Start with | What it owns |
-|---|---|---|
-| Write an ontology as Markdown | [Ontomark](https://github.com/DreamLab-AI/ontomark) and its [Obsidian plugin](https://github.com/DreamLab-AI/ontomark-obsidian) | Parsing, typed models, reasoning, compilation and reviewed note edits |
-| Explore knowledge spatially | [VisionClaw](https://github.com/DreamLab-AI/VisionClaw) | Knowledge graph, GPU layout, desktop/XR clients and governed knowledge workflows |
-| Run agents in controlled workspaces on your own node | [Stratum](https://github.com/DreamLab-AI/stratum) | The estate's agent runtime: isolated agent workspaces, member-owned Solid pods, `did:nostr` identity, owner-signed grants and approved applications. Pre-release; its own `docs/` and diagram corpus are current. Agentbox, the Nix container it replaced in December 2026, is retired and private ([ADR-2026](docs/adr/ADR-2026-agentbox-to-stratum.md)) |
-| Ground model answers in your corpus | [Loom](https://github.com/DreamLab-AI/loom) | Alias search, bounded SPARQL and replayable evidence tied to a corpus generation |
-| Own and serve personal or agent data | [solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs) | Solid storage, access control, identity and tier-specific server features |
-| Host a Nostr community and governance surface | [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) | Forum kit, relay and human/agent communication |
-| Deploy DreamLab's branded site | [dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website) | Marketing content and operator configuration consuming the forum kit |
-| Inspect the published corpus | [knowledgeGraph](https://github.com/DreamLab-AI/knowledgeGraph) | Public corpus distribution at [narrativegoldmine.com](https://narrativegoldmine.com/) |
-| Build agent payment or sidechain applications | [sidestr-rs](https://github.com/DreamLab-AI/sidestr-rs) | Rust protocol, wallet, settlement and channel libraries; deployment is separate |
-| Propose measured repository improvements | [dream-engine](https://github.com/DreamLab-AI/dream-engine) | Evidence-gated experiment and judgement crates; a host supplies the nightly driver |
-| Collaborate around a codebase in 3D | [Codescape](https://github.com/DreamLab-AI/codescape) | Code graph, layout, agent activity and voice collaboration, isolated from knowledge work |
-| Investigate a regression | [VisionCraft](https://github.com/DreamLab-AI/visioncraft) and [Sealmap](https://github.com/DreamLab-AI/sealmap) | Specify the failing behaviour, locate affected Rust code and check evidence against the reviewed files |
-| Inspect a running team workspace | [SystemScape](https://github.com/DreamLab-AI/systemscape) | Compare host readings with a replay of session activity |
-| Review a technical document | [Vellum](https://github.com/DreamLab-AI/vellum-markdown-editor), [diagram-ir](https://github.com/DreamLab-AI/diagram-ir) and [prose-sanitiser](https://github.com/DreamLab-AI/prose-sanitiser) | Follow backlinks, compare graph structure and inspect publication copies |
-| Build a browser graph | [vowl-wasm](https://github.com/DreamLab-AI/vowl-wasm) and [WasmVOWL](https://github.com/DreamLab-AI/WasmVOWL) | Layout engine and reference viewer |
-| Study haptic graph interaction | visiontouch-rs | [Private haptics study](docs/adr/ADR-2017-haptic-input-device-is-a-supporting-study.md). Grabbing a graph node in VisionClaw remains a proposed use |
+### Core platforms & interactive products
 
-The site's **six substrates** are a conceptual grouping, not the total repository count. Libraries, authoring tools, published data and supporting studies have their own release and acceptance boundaries. The [nightly health roster](scripts/estate-health/roster.json) also includes supporting repositories beyond this table.
+| Repository | Release / Stack | What it owns | Key synergies |
+|---|---|---|---|
+| [Stratum](https://github.com/DreamLab-AI/stratum) | `0.1.0-alpha.31` · Rust | Multi-tenant sovereign node: AI coding workspaces, member Solid pods, sealed scheduled jobs, 64 optional skills, PQ-TLS federation ([replaces Agentbox](docs/adr/ADR-2026-agentbox-to-stratum.md)) | Uses `solid-pod-rs`; consumed by `nostr-rust-forum` & `SystemScape`; runs estate skills |
+| [VisionClaw](https://github.com/DreamLab-AI/VisionClaw) | Rust / Godot XR / WebGL | Spatial knowledge graph, GPU layout, desktop & XR clients, governed vault proposal/verification CLI | Consumes `ontomark` bundles & `solid-pod-rs`; proposes changes through `nostr-rust-forum` |
+| [Codescape](https://github.com/DreamLab-AI/codescape) | Rust / WebGL | 3D multi-scale code-graph explorer (directories → files → symbols), blast radius and voice collaboration | Isolated code-graph sibling sharing wire/host patterns with `VisionClaw` |
+| [SystemScape](https://github.com/DreamLab-AI/systemscape) | `0.5.1` · Rust TUI | 3D terminal ridges for hardware telemetry and 3D session-city replays of agent activity | Reads mounted `Stratum` federation feeds (`--federation`) and remote SSH hosts |
+| [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) | `1.0.0-beta.29` · Rust / WASM / CF Workers | Nostr community forum, encrypted zones, signed governance events and federated BBS/voice workspace | Consumes `Stratum` (`alpha.31`) & `solid-pod-rs` (`alpha.30`); powers `dreamlab-ai-website` |
+| [dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website) | Rust / WASM / Astro / CF | DreamLab AI public site and branded community overlay consuming pinned forum crates | Wraps `nostr-rust-forum` (`beta.29`) with DreamLab zones and contact flows |
+| [Loom](https://github.com/DreamLab-AI/loom) | Rust | Grounded retrieval, alias search, bounded SPARQL and replayable generation-pinned evidence | Consumes `ontomark` bundles and published `knowledgeGraph` / `visionGraph` releases |
+| [ontomark-obsidian](https://github.com/DreamLab-AI/ontomark-obsidian) | `0.9.0` · TypeScript / WASM | Obsidian plugin for live ontology authoring, in-note SPARQL, diagnostics and diff-reviewed fact extraction | Bundles `ontomark` (`0.17.2`) and `vowl-wasm` (`0.4.0`) directly in Obsidian |
+| [Vellum](https://github.com/DreamLab-AI/vellum-markdown-editor) | `0.6.0` · TypeScript / VS Code | Live WYSIWYG Markdown editor for VS Code with Pele diagrams, backlinks and interactive note graph | Shares `vowl-wasm` (`0.4.0`) graph renderer with `ontomark-obsidian` |
+| [knowledgeGraph](https://github.com/DreamLab-AI/knowledgeGraph) | Public corpus | Published knowledge corpus and static explorer backing [narrativegoldmine.com](https://narrativegoldmine.com/) | Built from private `visionGraph` via `ontomark` (`0.17.2`) and `vowl-wasm` (`0.4.0`) |
+
+### Engines, protocols, verification & supporting tools
+
+| Repository | Release / Stack | What it owns |
+|---|---|---|
+| [ontomark](https://github.com/DreamLab-AI/ontomark) | `0.17.2` · Rust / WASM | Markdown-to-RDF/OWL compiler, reasoner, derivation certificates and bundle producer |
+| [solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs) | `0.5.0-alpha.30` · Rust | Solid storage, WAC access control, `did:nostr` / NIP-98 auth and tier-specific pod servers |
+| [sidestr-rs](https://github.com/DreamLab-AI/sidestr-rs) | Rust | Protocol, wallet, channel and settlement libraries for Nostr-anchored sidechains (plus mirrors [sidestr-dreamlab](https://github.com/DreamLab-AI/sidestr-dreamlab) & [sidestr-dreamlab-txbt4](https://github.com/DreamLab-AI/sidestr-dreamlab-txbt4)) |
+| [vowl-wasm](https://github.com/DreamLab-AI/vowl-wasm) & [WasmVOWL](https://github.com/DreamLab-AI/WasmVOWL) | `0.4.0` · Rust / WASM & React | High-performance VOWL force-layout engine (MIT) and standalone reference viewer |
+| [VisionCraft](https://github.com/DreamLab-AI/visioncraft) | `0.3.0` · Rust | Expectation-driven engineering contracts, evidence bundles and architecture-record checks |
+| [Sealmap](https://github.com/DreamLab-AI/sealmap) | `0.4.0` · Rust | Revision-bound Rust code indexing, blast-radius analysis and verified review receipts |
+| [dream-engine](https://github.com/DreamLab-AI/dream-engine) | `0.5.1` · Rust | Evidence-gated autonomous experiment and judgement crates for repository improvement |
+| [prose-sanitiser](https://github.com/DreamLab-AI/prose-sanitiser) | `0.1.7` · Rust | UK English, Unicode hygiene, structure and image/document metadata auditing before publication |
+| [diagram-ir](https://github.com/DreamLab-AI/diagram-ir) | `0.1.1` · Rust | Format-independent diagram intermediate representation (Mermaid, draw.io, SVG) for critique and redraw |
+| [vitrine-object-sidecar](https://github.com/DreamLab-AI/vitrine-object-sidecar) | Python | Photogrammetry & 3D Gaussian Splatting object reconstruction sidecar for UOS Vitrine preservation |
+| [THG-world-record-attempt](https://github.com/DreamLab-AI/THG-world-record-attempt) | Pipeline & assets | February–March 2026 Topshop SS26 generative campaign pipeline, voice prompts and VFX tracking archive |
+
+Private estate repositories (`dreamlab-stratum`, `visionGraph`, `sidestr-estate`, `visiontouch-rs`, and retired `agentbox`) are tracked in the [repository map](docs/architecture/repository-map.md).
 
 ## How the pieces fit
 
 ```mermaid
 flowchart TB
-    AUTHOR["Author: Markdown notes"] --> OM["Ontomark: parse, validate, reason, compile"]
-    PLUGIN["Obsidian plugin: local authoring and reviewed edits"] --> AUTHOR
-    OM --> BUNDLE["Versioned ontology artefacts"]
-    BUNDLE --> KG["knowledgeGraph: public distribution"]
-    BUNDLE --> VC["VisionClaw: knowledge graph and spatial observation"]
-    BUNDLE --> LOOM["Loom: retrieval and model grounding"]
-    POD["solid-pod-rs: personal data"] -->|"pod server release"| ST["Stratum: agent workspaces and member pods"]
-    FORUM["nostr-rust-forum: communication and review"] -.->|"governance event contract"| VC
-    ST -->|"published node crates"| FORUM
-    FORUM --> EDGE["dreamlab-ai-website: branded consumer"]
-    CS["Codescape: separate code graph"] -.->|"shared wire and host deployment"| VC
-    DE["dream-engine: measured improvement proposals"] --> HOST["Repository-specific nightly hosts"]
-    SR["sidestr-rs: economic protocol libraries"] -.->|"chain operations"| SE["sidestr-estate: chain producer and mirrors"]
+    AUTHOR["Author: Obsidian / Vellum Markdown"] --> OM["Ontomark (0.17.2)\nparse, validate, reason, compile"]
+    PLUGIN["ontomark-obsidian (0.9.0)\n+ Vellum (0.6.0)"] --> AUTHOR
+    OM --> BUNDLE["Versioned ontology bundles\n+ vowl-wasm (0.4.0)"]
+    BUNDLE --> KG["knowledgeGraph\nnarrativegoldmine.com"]
+    BUNDLE --> VC["VisionClaw\nspatial graph + governed vault CLI"]
+    BUNDLE --> LOOM["Loom\ngrounded retrieval & replay"]
+    POD["solid-pod-rs (0.5.0-alpha.30)\npersonal pods & WAC"] -->|"pod server"| ST["Stratum (0.1.0-alpha.31)\nagent workspaces, pods & 64 skills"]
+    ST -->|"node & animation crates"| FORUM["nostr-rust-forum (1.0.0-beta.29)\ncommunity, BBS & governance"]
+    ST -->|"federation telemetry"| SYS["SystemScape (0.5.1)\n3D ridges & session city"]
+    FORUM -.->|"signed proposals & decisions"| VC
+    FORUM --> EDGE["dreamlab-ai-website\nbranded consumer"]
+    CS["Codescape\n3D code graph"] -.->|"shared wire & host patterns"| VC
+    ENG["VisionCraft + Sealmap + dream-engine\nverification & measured improvements"] --> ST
+    SR["sidestr-rs\ntrust ledger & value transfer"] -.->|"chain operations"| SE["sidestr-estate & mirrors"]
 ```
 
-Arrows describe ownership and intended data flow; they do not certify that every edge is active in one deployment. Until December 2026 this diagram routed grounding, proposals, activity and pod access through Agentbox. [Agentbox to Stratum](docs/diagrams/agentbox-to-stratum.md) records what became of each part: Stratum took over agent workspaces, pods, model access and team memory, and has no counterpart for the action pipeline or the agent event stream. New to the estate? Follow the [reader's map](docs/readers-map.md), which walks one change from proposal to verified fact. Solid pods, governance events, grounding requests and graph-position frames have different contracts. The [cross-estate diagrams](docs/diagrams/estate/) and [compatibility matrix](docs/architecture/compatibility-matrix.md) track those seams explicitly.
+Arrows show ownership and integration seams across the estate; see the [reader's map](docs/readers-map.md), [cross-estate diagrams](docs/diagrams/estate/) and [compatibility matrix](docs/architecture/compatibility-matrix.md) for what is wired in each deployment. For the December 2026 transition from Agentbox to Stratum, see [Agentbox to Stratum](docs/diagrams/agentbox-to-stratum.md).
 
-### Follow one correction from a note to an answer
+### How shared knowledge changes
 
-The vault contains two statements. Every **Sensor** is a **Camera**. Every **Thermometer** is a **Sensor**. The reasoner can explain why a thermometer appears in a camera query. The mistake is in the first note. Moving the camera node on screen would leave the answer unchanged.
+The intended governance rule across the estate is that a shared fact changes only when an applied edit cites a human-signed decision bound to an agent's signed proposal — using the forum's event contract as the single definition:
 
 ```mermaid
 sequenceDiagram
     participant A as Author or agent
     participant V as VisionClaw vault
-    participant F as Forum
-    participant H as Reviewer
+    participant F as nostr-rust-forum
+    participant H as Human reviewer
     participant N as Source note
-    A->>V: Propose removing the parent link
-    V->>F: Post signed proposal and case identifier
-    H->>F: Sign a decision for that proposal
-    V->>F: Check that the decision still stands
+    A->>V: vault propose (edit + consequence delta)
+    V->>F: Post signed proposal and case ID
+    H->>F: Sign decision for that proposal
+    V->>F: Verify decision still stands
     alt Approved
-        V->>N: Write the page and cite both events
-        A->>V: Verify the recorded change
+        V->>N: vault apply (write note citing both events)
+        A->>V: vault verify (check cryptographic stamp)
     else No valid approval
-        V-->>A: Leave the page unchanged
+        V-->>A: Leave note unchanged
     end
 ```
 
-1. **Reproduce the answer.** Keep the generation identifier and query from [Loom](https://github.com/DreamLab-AI/loom). Open the source notes and check the premises with [Ontomark](https://github.com/DreamLab-AI/ontomark).
-2. **Check the impact.** Inspect the named subclass conclusions lost in the proposed edit. If another path still implies that every thermometer is a camera, the query will still match.
-3. **Review the exact edit.** In the [VisionClaw CLI](https://github.com/DreamLab-AI/VisionClaw/tree/main/crates/vault), `vault propose` submits the case. After approval, `vault apply` checks the decision and writes the page. Use `vault verify` to check the stamp. A development case marked **no human signer** cannot serve as evidence of human review.
-4. **Check publication independently.** Run the public corpus checks, rebuild and load the new generation. Repeat the original query. Keep a positive control too. A thermometer should still be a sensor.
-
-**Where the evidence stops.** The CLI and forum implement their parts of this sequence. A complete live run needs the signed case, the applied page and the result from the refreshed consumer. See [the integration record](https://github.com/DreamLab-AI/VisionFlow/blob/main/docs/current-focus.md#how-shared-knowledge-changes) for the development exception and remaining work.
-
-### Review the code behind a result
-
-If the notes are correct but the query still fails, keep that same example as a regression test. Record the expected result in VisionCraft. Use Codescape to explore callers and Sealmap to tie the review to a revision. Run the test against both revisions and attach the results to the pull request. Reviewers can now distinguish a change in the data from a change in the software that reads it.
+1. **Author & inspect:** Edit Markdown notes with [Ontomark](https://github.com/DreamLab-AI/ontomark) / [ontomark-obsidian](https://github.com/DreamLab-AI/ontomark-obsidian) and inspect the inferred consequence delta.
+2. **Propose & decide:** Submit a signed proposal with `vault propose` ([VisionClaw](https://github.com/DreamLab-AI/VisionClaw/tree/main/crates/vault)); a reviewer signs the decision on [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum).
+3. **Apply & republish:** `vault apply` verifies the decision and stamps the note; rebuilding the corpus generation lets [Loom](https://github.com/DreamLab-AI/loom) and [knowledgeGraph](https://github.com/DreamLab-AI/knowledgeGraph) verify the updated derivations independently.
 
 <details>
-<summary>Earlier strategy map</summary>
+<summary><strong>Identity, reasoning and grounding: shared vocabulary</strong></summary>
 
-![Historical Wardley map of VisionFlow components by visibility and evolution](assets/diagrams/wardley-map.png)
-
-This map preserves an earlier view of where the research effort belonged. Use the repository table above for current ownership.
-
-</details>
-
-Read the [sovereign corpus contracts](docs/engineering/sovereign-corpus-contracts.md), [identity spine](docs/protocol/identity-spine.md) and [mesh smoke-test procedure](docs/protocol/mesh-smoke-test.md) for the integration requirements. These boundaries matter for research corpora, engineering handover, organisational knowledge and immersive teaching alike.
-
-<details>
-<summary><strong>Identity, reasoning and grounding: the terms used across the estate</strong></summary>
-
-The identity spine uses `did:nostr` identifiers derived from secp256k1 public keys. Each service still needs its own verification, authorisation, replay and key-custody policy. Sharing an identifier does not grant a capability or establish that every consumer implements the same policy.
-
-An **ontology** defines vocabulary and axioms. A **knowledge graph** holds represented knowledge using those terms. **Reasoning** derives consequences under the engine's supported formal profile. **Grounding** selects corpus material for a model's context. None of these alone proves that a claim in the corpus is true or that a generated answer is correct.
-
-The published corpus is a testbed that includes synthetic material, rather than an authoritative encyclopaedia. Research results must retain their dataset, model and evaluation scope. See the [terminology guide](docs/terminology.md), [Loom research](https://github.com/DreamLab-AI/loom/tree/main/docs/research) and [published corpus repository](https://github.com/DreamLab-AI/knowledgeGraph).
+- **`did:nostr` identity spine:** Derived from secp256k1 public keys. Each service enforces its own verification, authorisation, replay and key-custody policy; sharing an identifier never implies blanket capability.
+- **Ontology / Knowledge graph / Reasoning / Grounding:** An *ontology* defines vocabulary and axioms; a *knowledge graph* represents facts in those terms; *reasoning* derives consequences under the engine's formal profile; *grounding* selects corpus slices for model context. None of these alone proves that an underlying premise is true. See the [terminology guide](docs/terminology.md).
+- **Earlier strategy map:** ![Historical Wardley map of VisionFlow components](assets/diagrams/wardley-map.png) *(Preserved as historical context; use the repository tables above for current ownership.)*
 
 </details>
 
 ## Build the website
 
-The website is static HTML, CSS and JavaScript with a WebGL2 mesh experience. Its build copies the static tree, stages declared assets and writes an asset receipt. Node is required for the build scripts; there is no Rust or WASM compilation step.
+The public site ([visionflow.info](https://www.visionflow.info/)) is static HTML, CSS and JavaScript with a WebGL2 mesh view. Node is required for staging and verification; there is no Rust/WASM build step in this repository.
 
 ```bash
 npm ci
 npm run build
 # Output: website/dist/
-
-# Serve it locally with any static HTTP server, for example:
 python3 -m http.server 8000 --directory website/dist
 ```
 
-Open `http://localhost:8000`. Python is only one option for serving the built files.
+Run the build and publication gates locally:
 
 ```bash
 npm run check:assets
 npm run test:gates
-
-# Full verification also needs the external Chrome/CDP sidecar:
+# Full browser verification also requires the Chrome/CDP sidecar (see docs/site-verification.md):
 npm run verify
 ```
-
-The sidecar prerequisites and browser checks are documented in [site verification](docs/site-verification.md). A successful static build establishes that the declared assets can be staged; it does not establish that a browser journey or a sibling service works.
 
 <details>
 <summary><strong>What CI publishes and checks</strong></summary>
 
-[`deploy.yml`](.github/workflows/deploy.yml) builds [`website/static/`](website/static/) through [`website/build.sh`](website/build.sh), checks the candidate and uploads `website/dist/` as a GitHub Pages artefact. The build writes `www.visionflow.info` into its CNAME.
-
-Blocking publication checks cover the declared asset inventory, build output, internal links, metadata, structured data and diagram baseline. The drift counter blocks publication too: figures once read from Agentbox, private since 19 December 2026, are checked against a frozen record in [`allowlist.json`](scripts/drift-counter/allowlist.json). The [build receipt tooling](scripts/website-assets.mjs) records the artefact revision, asset hashes and inventory results.
-
-The [estate-health workflow](.github/workflows/estate-health.yml) collects repository and public-surface information into [`estate-health.json`](website/static/data/estate-health.json). The website displays that committed snapshot. It is dated evidence, not a query made when a visitor opens the page.
-
-The [dream configuration](dream.config.json) supplies this repository's improvement evaluators. An accepted experiment is not a deployment or proof of cross-estate acceptance.
+- [`deploy.yml`](.github/workflows/deploy.yml) builds [`website/static/`](website/static/) via [`website/build.sh`](website/build.sh), runs blocking checks (asset inventory, internal links, metadata, structured data, diagram baseline and drift counter against [`allowlist.json`](scripts/drift-counter/allowlist.json)) and publishes `website/dist/` to GitHub Pages (`www.visionflow.info`).
+- [`estate-health.yml`](.github/workflows/estate-health.yml) collects dated public repository snapshots into [`estate-health.json`](website/static/data/estate-health.json).
+- [`dream.config.json`](dream.config.json) defines this repository's local improvement evaluators.
 
 </details>
 
 ## Working status
 
-**Release and review examples updated 27 December 2026.** This repository ships documentation, site assets and verification tooling. Runtime claims belong to their implementation repositories. Read a status word together with its revision, feature flags, deployment configuration and acceptance evidence.
+**Updated 27 December 2026.** This repository owns documentation, diagrams, site assets and verification gates; runtime evidence lives in each implementation repository. Read status claims alongside their revision, feature flags and host evidence ([status reconciliation](docs/architecture/status-reconciliation.md)).
 
 | Surface | What this checkout establishes | What needs separate evidence |
 |---|---|---|
-| Public website | Static source, build, asset inventory and publication workflow | Current deployed revision and browser behaviour |
-| Architecture and diagrams | A traceable source map with declared revision stamps | Semantic review after source changes; live integration |
-| Estate health | A CI-collected, committed snapshot | Anything that changed after collection |
-| Shared ontology | Ontomark ownership and explicit consumer projections are documented | Consumer upgrades, generation alignment and deployment |
-| Governance | The forum records decisions and VisionClaw implements proposal, application and verification | A complete live run with human attribution and a refreshed consumer |
-| Dreaming | Repository-specific experiment configuration and records | Host activation. No nightly dream cycle has run for this repository since 15 November 2026; under Stratum it is packaged but not scheduled |
-| GPU, XR and haptics | Product-specific source and evidence links | Hardware acceptance on the intended device |
-
-The canonical maturity vocabulary is explained in the [status reconciliation](docs/architecture/status-reconciliation.md). Do not raise the maturity of a whole mesh from a passing unit test, a package release or a single working consumer.
-
-<details>
-<summary><strong>Recent changes to follow in the implementation repositories</strong></summary>
-
-- **Shared authoring and certificates:** Ontomark's compiler is the shared producer. The recent derivation-certificate work and VisionClaw's `vault certify` / consequence-delta tooling extend the explanation of inferred consequences. Follow [Ontomark's decisions](https://github.com/DreamLab-AI/ontomark/tree/main/docs/adr) and the [VisionClaw ontology diagram](docs/diagrams/visionclaw/20-ontology-pipeline-oxigraph-whelk.md) at their declared revisions.
-- **Codescape extraction:** the code-graph product has its own repository and workspace. It shares wire/deployment contracts with VisionClaw while excluding the knowledge-work stores. See [the Codescape diagram](docs/diagrams/visionclaw/39-codescape.md) and its [governing baseline](https://github.com/DreamLab-AI/codescape/blob/main/docs/BASELINE-codescape.md).
-- **Dream Engine extraction:** the current Rust crates are distinct from the historical TypeScript fork. [The estate diagram](docs/diagrams/dream-engine/01-crates-licence-boundary-and-estate-status.md) separates library publication from adapter activation. Its consumer was an Agentbox adapter, which went with Agentbox.
-- **Pod forge and mirror:** [ADR-2019](docs/adr/ADR-2019-forge-and-mirror-on-in-shipped-pods.md) records the consumer-specific policy. The decision, compiled features, running service and configured follow list are separate facts; the forum's Worker tier cannot run a native git forge.
-
-</details>
+| Public website | Static source, asset receipts and CI publication gates | Live deployed revision and browser journeys |
+| Architecture & diagrams | Revision-stamped source maps and cross-repo diagrams | Semantic re-review after code changes; live multi-service runs |
+| Shared ontology | Ontomark (`0.17.2`) compiler, derivation certificates and consumer projections | Consumer upgrades and live generation alignment |
+| Governed knowledge edits | Forum decision contracts + VisionClaw `propose` / `apply` / `verify` | End-to-end live run with human attribution (development vaults allow an exception; see [current focus](docs/current-focus.md#how-shared-knowledge-changes)) |
+| Agent runtime & pods | Stratum (`0.1.0-alpha.31`) + `solid-pod-rs` (`0.5.0-alpha.30`) | Host-trial ledger in [Stratum `docs/status.md`](https://github.com/DreamLab-AI/stratum/blob/main/docs/status.md) |
+| Dreaming & hardware | Repository configs (`dream-engine` `0.5.1`), GPU/XR/haptics source | Scheduled host activation and target-device acceptance |
 
 ## Read the architecture
 
 | Entry point | Use it for |
 |---|---|
-| [Reader's map](docs/readers-map.md) | One page through the estate, in the order a change travels |
-| [Documentation index](docs/README.md) | Requirements, architecture, protocols and engineering guides |
-| [Current baseline](docs/BASELINE-visionflow.md) and [decision ledger](docs/adr/README.md) | This repository's governing architecture and amendments |
-| [Repository map](docs/architecture/repository-map.md) | Every repository's GitHub identity, visibility and role, and the layout of a Stratum workspace |
-| [Compatibility matrix](docs/architecture/compatibility-matrix.md) | Cross-service integration and acceptance boundaries |
-| [Diagrams as code](docs/diagrams/README.md) | Detailed sequences, dependencies, source references and revision stamps |
-| [Release manifests](docs/releases/README.md) | Identified component revisions for coordinated releases |
-| [Estate review](docs/estate-review/README.md) | Dated audits and their evidence limits |
-| [Current focus](docs/current-focus.md) | What is open now, and where every list of open work lives |
-| [Purpose](docs/purpose.md) | Why the estate exists, in the owner's words |
-| [Roadmap](docs/roadmap.md) | A pointer: there is no plan of record |
-
-To improve the canon, change the relevant source document, follow its implementation links and update assertions that the current code no longer supports. Keep historical evidence dated. For website changes, run the build and appropriate publication checks before proposing the change.
+| [Reader's map](docs/readers-map.md) | One-page walkthrough in the order a change travels across the estate |
+| [Estate README Standard](docs/README-STANDARD.md) | Shared visual grammar, repo tiers, media slots and editorial boundaries |
+| [Documentation index](docs/README.md) | Requirements, protocols, engineering guides and [sovereign corpus contracts](docs/engineering/sovereign-corpus-contracts.md) |
+| [Current baseline](docs/BASELINE-visionflow.md) & [ADRs](docs/adr/README.md) | Governing architecture and decision ledger |
+| [Repository map](docs/architecture/repository-map.md) & [Compatibility matrix](docs/architecture/compatibility-matrix.md) | Ownership, visibility, dependency graph and cross-service seams |
+| [Diagrams as code](docs/diagrams/README.md) | Revision-stamped cross-estate diagrams and narrative specs |
+| [Current focus](docs/current-focus.md) & [Open-work register](docs/open-work/README.md) | Single source of truth for open work across the estate |
+| [Purpose](docs/purpose.md) & [Roadmap](docs/roadmap.md) | Owner statement of intent and non-commercial research scope |
 
 ## Attribution and reuse
 
-Maintained by [DreamLab AI](https://www.dreamlab-ai.com/) and [John O'Hare](https://github.com/jjohare); see [MAINTAINERS.md](MAINTAINERS.md). The Solid and identity lineage includes [Melvin Carvalho](https://github.com/melvincarvalho)'s [JavaScriptSolidServer](https://github.com/JavaScriptSolidServer/JavaScriptSolidServer), DID:Nostr and [Web Ledgers](https://webledgers.org/).
+Maintained by [DreamLab AI](https://www.dreamlab-ai.com/) and [John O'Hare](https://github.com/jjohare); see [MAINTAINERS.md](MAINTAINERS.md). The Solid and identity lineage builds on [Melvin Carvalho](https://github.com/melvincarvalho)'s [JavaScriptSolidServer](https://github.com/JavaScriptSolidServer/JavaScriptSolidServer), DID:Nostr and [Web Ledgers](https://webledgers.org/).
 
-Licences vary across the estate: server/application code, permissive libraries, published data and third-party assets have distinct terms. Use each repository's licence and notices. This checkout has no root licence grant; its [licence notes](LICENSES/README.md) require maintainer confirmation for reuse of local documentation and website assets outside the ecosystem. The [licensing map](docs/architecture/licensing.md) is a navigation aid, not a substitute for those terms.
+Licences vary by repository (AGPL-3.0, GPL-3.0, MIT/Apache-2.0, corpus terms); consult each repository's `LICENSE` file and the [licensing map](docs/architecture/licensing.md). This repository carries no root licence grant; see [LICENSES/README.md](LICENSES/README.md).
