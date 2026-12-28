@@ -306,12 +306,9 @@ classDiagram
         +admit_and_ack() L838
     }
     class WebTsDecoder {
-        +path_client_src_services_binaryProtocol()
-        +PROTOCOL_V2_removed_comment L5_L8
-        +PROTOCOL_V3_3 L9
-        +PROTOCOL_V4_removed_ADR_2078 L10_L16
-        +SUPPORTED_HEADER_VERSIONS L39
-        +no_node_record_decoding()
+        +decode_V3_V5_position_frames()
+        +agent_action_tag_0x23()
+        +broadcast_ack_tag_0x34()
     }
     class SharedFixtures {
         +path_crates_visionclaw_protocol_src_wire_fixtures_rs()
@@ -326,10 +323,12 @@ classDiagram
     WebTsDecoder --> ServerEncoder : must track manually
 
     note for ServerEncoder "visionclaw-protocol crate's own binary_protocol module was REMOVED as a stale 48-byte copy - crates/visionclaw-protocol/src/lib.rs:9-21 now points here as the single encoder"
-    note for WebTsDecoder "DOC-DRIFT — this module now EXPORTS PROTOCOL_V5 and includes it in SUPPORTED_HEADER_VERSIONS (frameTypes.ts:23,39); PROTOCOL_V4 was removed from here under ADR-2078 and survives only as the RETIRED delta tag in types/binaryProtocol.ts, which declines a V4 frame (ADR-2139, types/binaryProtocol.ts:190-198). It still has NO 52-byte node-record decode logic at all (grep confirmed) — the live V5 position decoder is client/src/types/binaryProtocol.ts, see VC-14.6"
+    note for WebTsDecoder "Position decoding lives in types/binaryProtocol.ts and dispatches V3 and V5. frameTypes.ts holds the bare agent action and broadcast ACK tags. See VC-14.6."
     note for WebTsDecoder "ROOT CAUSE (ADR-2057): the TS decoder is the only one with no fixture cross-check"
     note for SharedFixtures "ADR-2018 consumer freshness and ADR-2019 per-opcode frame policy - the fixtures now live in the dependency-free visionclaw-wire crate (crates/visionclaw-wire/src/lib.rs:83,92-95) and visionclaw-protocol re-exports them (wire_fixtures.rs:6), so the isolated xr-client workspace and the Codescape build share one source"
 ```
+
+[Non-position tags](https://github.com/DreamLab-AI/VisionClaw/blob/4399b3b51149ce88a818fc28f31d035b7637585e/client/src/services/binaryProtocol/frameTypes.ts#L1-L9) · [Position dispatch](https://github.com/DreamLab-AI/VisionClaw/blob/4399b3b51149ce88a818fc28f31d035b7637585e/client/src/types/binaryProtocol.ts#L226-L227)
 
 ## VC-14.9 Presence sibling opcodes 0x43 and 0x44
 

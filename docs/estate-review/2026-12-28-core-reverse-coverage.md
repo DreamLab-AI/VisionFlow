@@ -48,3 +48,30 @@ Run [diagram-core-audit.py](../../scripts/diagram-core-audit.py) with the [revis
 * A match requires identical excerpt bytes at the cited coordinates or a unique exact relocation within the same path. A detail marked `line` overlaps a matching excerpt. A `file` result can point elsewhere in that file. A `review` result has only unresolved references. A `gap` has no indexed reference. Renames and indirect references require human review.
 * The scan includes selected implementation languages, GPU and XR sources, SQL, Lean, manifests, deployment files, executable scripts and workflows. It skips common test, example, vendor, generated, archive and documentation paths. Directory conventions vary. The inventory includes some research tools and does not establish which code ships.
 * Package, binary and npm rows describe manifests. Route literals and selected type or function names are heuristic candidates. Of 541 route candidates, 236 overlap matching lines. Dynamic registration, clients, macros, protocol variants, actor handlers and failure branches require source review. These figures cannot establish endpoint completeness, runtime reachability or semantic accuracy.
+
+## Follow-up at the pinned VisionClaw revision
+
+VC-14.7 now locates V3 and V5 position dispatch separately from the action and ACK tags. VC-11.11 points to the domain bounds table and its server re-export. VC-15.13 links to the global dangling-mass wrapper. VC-51.8 records the fragment guard for the node halo and the separate radius check for eye-facing speech discs. The links pin the audit revision while the other citations in each topic retain their original stamps.
+
+## Entry point review
+
+The first Stratum grouping below uses panels that cite code in the same crate. These are places to inspect for the launcher's contract. Each row stays open until arguments, startup failure and observable outcomes have been checked against the panel.
+
+| Entry points | Candidate owning panels | What to check |
+|---|---|---|
+| Egress job, proxy and WebSocket bridge binaries | stratum/WK-07.1, stratum/ES-01.1 | Process mode, admission and failure propagation |
+| Gateway and gate | stratum/WS-07.5, stratum/GT-02.5 | Startup wiring and rejection behavior |
+| Pod launcher and pod proxy | stratum/GT-03.2, stratum/WK-06.1 | Startup readiness, handoff and teardown |
+| Runner and start gate | stratum/WK-03.1, stratum/WK-03.6 | Slot acquisition and refused startup |
+| Signer | stratum/ND-06.2, ES-04.12 | Local signing boundary and request refusal |
+| Report and skills CLIs | stratum/WK-08.4, stratum/WS-04.1 | Output and failure contracts |
+
+Use one owner for each independently observable behavior. Reuse the owner's panel for an entry point that only delegates. Record a reason for excluding fixtures or generated helpers. A separately shipped tool stays in scope if it adds its own execution, authority or data boundary. The remaining entry points and cross-repository handoffs are still open.
+
+Three Stratum entries are excluded from the shipped-runtime count after source review at the pinned commit.
+
+| Entry point | Reason |
+|---|---|
+| `crates/stratum-fake-docker/src/main.rs` | Test engine with a flag parser and a delegated fake server. |
+| `crates/stratum-pod-launch/src/bin/stand_in.rs` | Launcher test helper that echoes arguments and environment. |
+| `crates/stratum-runner/src/bin/fake_slots.rs` | End-to-end test runner with injected filesystem facts. Requires the fake feature, which the images do not enable. |

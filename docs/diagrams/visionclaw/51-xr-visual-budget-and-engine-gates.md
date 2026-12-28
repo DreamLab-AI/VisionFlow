@@ -178,9 +178,11 @@ flowchart TD
     APPLY --> NODE["grey: desaturate, no halo; emphasis: lift, x1.35, outline flag in custom.a<br/>highlight.rs:83,86,87,88,92,93,94"]
     MASK --> EDGE["edge custom.r = 1 when an end is grey, ribbons re-emitted once per mask version<br/>render_store_pack.rs:431,432,452"]
     EDGE --> SH["ribbon draws a grey edge at grey_alpha 0.3<br/>edge_ribbon.gdshader:37,65"]
-    NODE --> HALO["halo quad discards at level 0<br/>node_halo_quad.gdshader:68"]
+    NODE --> HALO["node halo discards below highlight level 0.5. The eye-facing speech disc uses its own radius check"]
     PINB["GUT reads highlight.rs and pins the GDScript bit copies<br/>test_label_budget.gd:162,164,165"] --> HW
 ```
+
+[Fragment branches](https://github.com/DreamLab-AI/VisionClaw/blob/4399b3b51149ce88a818fc28f31d035b7637585e/xr-client/materials/node_halo_quad.gdshader#L76-L82)
 
 **What it shows.** Pointer and query state reach the renderer as one byte per node slot, folded to grey, normal or emphasised at pack time, so a hover never invalidates a pack plan. **Why it is this way.** ADR-2183 makes filters grey out rather than remove, and ADR-2188 D3 rules out glow, so emphasis is colour, size and an outline (`xr-client/rust/src/highlight.rs:1-18`).
 **Debt (parallel):** the five bit values are copied into GDScript with a "must match" comment (`xr-client/scripts/highlight_writer.gd:8-21`, `xr-client/rust/src/highlight.rs:21-29`), held only by a source-text GUT check (`xr-client/tests/unit/test_label_budget.gd:162-170`); `HighlightWriter.neighbours_of` mirrors the Rust `neighbours_in` for clients without it (`xr-client/scripts/highlight_writer.gd:79-98`).

@@ -363,15 +363,17 @@ flowchart TB
     TS --> VB
     VB --> SLAB["RESOLVED 2026-11-06 b11d8cba1: at 400 a 10k-node graph was crushed into the cube,<br/>p5 and p95 on y pinned at plus or minus 400, and read as an overview edge slab<br/>docs/adr/ADR-2181-overview-edges-are-screen-space-lines-with-no-silent-cap.md:65"]
     SLAB --> INV["INVARIANT a slab at overview zoom means a boundary-pinned layout, check the position quantiles before touching edge alpha<br/>ADR-2181-overview-edges-are-screen-space-lines-with-no-silent-cap.md:65"]
-    C2 --> VAL["server range check bounds_size 100 to 2000 in apply_physics_patch<br/>src/settings/api/settings_routes.rs:695, :268-274, :743-748<br/>src/actors/gpu/physics_bounds.rs:73-74"]
-    VAL --> T1["TENSION RESOLVED at visionclaw 46edc196 — the slider and manifest maximum is now 2000, equal to the server ceiling, motion.ts:42, physics_bounds.rs:74"]
-    R2 --> D1["DRIFT RESOLVED at visionclaw 46edc196 for the comment beside the default, which now says it was measured under the earlier 400u bounds and the cube is 1600u, physics_config.rs:652-654<br/>BOUNDS_SIZE still says canonical default 400.0, physics_bounds.rs:73"]
+    C2 --> VAL["server range check bounds_size 100 to 2000 in apply_physics_patch<br/>src/settings/api/settings_routes.rs:695, :268-274, :743-748"]
+    VAL --> T1["TENSION RESOLVED at visionclaw 46edc196 — the slider and manifest maximum is now 2000, equal to the server ceiling, motion.ts:42"]
+    R2 --> D1["DRIFT RESOLVED at visionclaw 46edc196 for the comment beside the default, which now says it was measured under the earlier 400u bounds and the cube is 1600u, physics_config.rs:652-654"]
 ```
 
-**What it shows:** the 2026-11-06 change of the soft-cube default from 400 to 1600, made in the Rust default, the client defaults and the Motion slider, and where the server's range check disagrees with the slider.
+[Domain bounds and panel field](https://github.com/DreamLab-AI/VisionClaw/blob/4399b3b51149ce88a818fc28f31d035b7637585e/crates/visionclaw-domain/src/types/physics_fields.rs#L59) · [Server re-export](https://github.com/DreamLab-AI/VisionClaw/blob/4399b3b51149ce88a818fc28f31d035b7637585e/src/actors/gpu/physics_bounds.rs#L1-L10)
+
+**What it shows:** the 2026-11-06 change of the soft-cube default from 400 to 1600, made in the Rust default, the client defaults and the Motion slider, and the matching 2000 server and slider ceilings.
 
 **Debt (parallel):** the default lives in the Rust crate and twice in the client (`crates/visionclaw-domain/src/types/physics_config.rs:172-174`, `client/src/api/settings/defaults.ts:57`, `client/src/features/control-center/registry/groups/motion.ts:42`), and only the Rust copy is pinned by a test (`crates/visionclaw-domain/src/types/physics_config.rs:1036`).
 
 **Open (risk):** the new default only fills a missing key (`crates/visionclaw-domain/src/types/physics_config.rs:372`), so a store whose `physics` row already holds 400 presumably keeps the crushed layout; not checked against the live store.
 
-**Tension (risk):** RESOLVED at visionclaw 46edc196 — the slider's maximum is now 2000 (`client/src/features/control-center/registry/groups/motion.ts:42`), equal to the server's `BOUNDS_SIZE` ceiling of 2000 (`src/actors/gpu/physics_bounds.rs:74`), which `validate_physics_settings` enforces on the physics patch path (`src/settings/api/settings_routes.rs:268-274`, `:743-748`), so no slider position is refused there.
+**Tension (risk):** RESOLVED at visionclaw 46edc196 — the slider's maximum is now 2000 (`client/src/features/control-center/registry/groups/motion.ts:42`), equal to the server's `BOUNDS_SIZE` ceiling of 2000 in the domain field table, which `validate_physics_settings` enforces on the physics patch path (`src/settings/api/settings_routes.rs:268-274`, `:743-748`), so no slider position is refused there.

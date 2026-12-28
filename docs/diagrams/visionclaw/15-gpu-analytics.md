@@ -547,7 +547,7 @@ classDiagram
 flowchart TD
     subgraph LIVE["Live GPU kernels (crates/visionclaw-gpu/src/cuda_sources)"]
         LOUV["Louvain community detection TRUSTED<br/>gpu_clustering_kernels.cu:606 D1 fix marker, output-verified by ADR-2061"]
-        PR["PageRank TRUSTED<br/>pagerank.cu:263 D8 fix marker, global two-kernel dangling-mass path, output-verified by ADR-2061"]
+        PR["PageRank TRUSTED<br/>D8: reduce dangling mass by block, then distribute the global sum. See ADR-2061 for output verification"]
         DBS["DBSCAN TRUSTED<br/>gpu_clustering_kernels.cu:1104 border handling in propagate/finalise, output-verified by ADR-2061"]
         LOF["LOF local outlier factor TRUSTED on the fixture<br/>lof_gather_neighbors gpu_clustering_kernels.cu:326 includes kth-distance ties<br/>lof_lrd_from_neighbors gpu_clustering_kernels.cu:418 uses neighbour k-distance"]
         ONT["Ontology constraints<br/>fixed and live, keystone wiring"]
@@ -575,6 +575,8 @@ flowchart TD
     PAR["GPU vs CPU parity for a full-access caller<br/>visible_analytics.rs:922 communities, :951 PageRank<br/>both ignored without a CUDA device, visible_analytics.rs:921"]
     TEL -.-> PAR
 ```
+
+[Global dangling-mass wrapper](https://github.com/DreamLab-AI/VisionClaw/blob/4399b3b51149ce88a818fc28f31d035b7637585e/crates/visionclaw-gpu/src/cuda_sources/pagerank.cu#L289-L343)
 
 
 
