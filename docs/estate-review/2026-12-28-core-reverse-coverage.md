@@ -75,3 +75,19 @@ Three Stratum entries are excluded from the shipped-runtime count after source r
 | `crates/stratum-fake-docker/src/main.rs` | Test engine with a flag parser and a delegated fake server. |
 | `crates/stratum-pod-launch/src/bin/stand_in.rs` | Launcher test helper that echoes arguments and environment. |
 | `crates/stratum-runner/src/bin/fake_slots.rs` | End-to-end test runner with injected filesystem facts. Requires the fake feature, which the images do not enable. |
+
+## Alignment pass across the nine repositories
+
+| Repository | Panel | Behavior checked or added |
+|---|---|---|
+| VisionFlow | VF-06.16 | Open-work register validation and generated views |
+| VisionClaw | ES-21.6, VC-11.11, VC-14.7, VC-15.13, VC-51.8 | Workspace launch preflight and handoff, plus the four drift findings |
+| Stratum | ES-21.1 | Gateway startup and shutdown, runner checks, start gate release path, pod launcher errors and the three egress launch modes |
+| solid-pod-rs | SP-08.5 | NodeInfo and WebFinger discovery beside signed inbox processing |
+| nostr-rust-forum | ES-91.1 | Owner approval must match the event reconstructed from the stored request |
+| Ontomark | ES-91.4 | CLI and plugin engine release assets with checksum files |
+| Loom | LM-05.2 | Promotion command inputs and exit statuses |
+| VisionGraph | ES-91.4 | Lean archive integrity check and named build targets |
+| Codescape | ES-91.2 | Hook input, single report attempt, deadline and exit behavior |
+
+The added source links use the pinned revisions in the audit. The scan still leaves individual launcher contracts and handoffs open where the pass did not establish behavior coverage. The matching-citation counts in the original snapshot are historical.

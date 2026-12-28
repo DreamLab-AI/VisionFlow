@@ -63,6 +63,9 @@ flowchart TB
         Emoji["Emojibase → on-demand catalogue outside client WASM<br/>../nostr-rust-forum/crates/nostr-bbs-emoji-gen/src/lib.rs:1-9"]
     end
     subgraph Service["Service boundaries"]
+        Signer --> Pending["Persist pending request for owner review"]
+        Pending --> Check["Compare owner approval with the event ID recomputed from stored request"]
+        Check -->|match| Signed["Sign the approved event"]
         Draft["Agent draft"] --> Signer["NIP-46 process keeps key and applies signing policy<br/>../nostr-rust-forum/crates/nostr-bbs-agent-signer/src/lib.rs:1-9"]
         Worker["Forum Workers"] --> Jev["Opt-in semantic choices over System One<br/>../nostr-rust-forum/crates/nostr-bbs-jev/src/lib.rs:1-9"]
         Worker --> Preview["Isolated link preview fetcher<br/>../nostr-rust-forum/crates/nostr-bbs-preview-fetcher/src/main.rs:1-9"]
@@ -74,6 +77,9 @@ flowchart TB
         Header["Interpret parent headers by family<br/>../sidestr-rs/sidestr-header/src/lib.rs:1-9"]
     end
 ```
+
+[Owner approval records](https://github.com/DreamLab-AI/nostr-rust-forum/blob/3edb99551e66458f3f299dad9d03cf5571e1c661/crates/nostr-bbs-agent-signer/src/approvals.rs#L1-L9)
+
 
 ## ES-91.2 Runtime storage, models and observable outputs
 
@@ -125,6 +131,10 @@ flowchart TB
 
 ```mermaid
 flowchart LR
+    Release["Ontomark release builds CLI and plugin engine assets"]
+    Release --> Sums["Attach SHA-256 checksums beside release assets"]
+    Proof["VisionGraph workflow verifies Lean archive checksum"]
+    Proof --> BuildProof["Build AxiomAudit and oo-cert"]
     subgraph Publishing["Publication and local tooling"]
         Flyer["Residential campaign build<br/>../dreamlab-ai-website/marketing/clickthrough-residential/build.mjs:1-9"] --> QR["QR artwork and A4 flyer"]
         Error["404 page stores requested path"] --> Restore["Restore SPA deep link from session storage<br/>../dreamlab-ai-website/public/spa-redirect.js:1-8"]
@@ -142,3 +152,5 @@ flowchart LR
         Motor["Synthetic audio → acoustic feature checks only<br/>../visiontouch-rs/tools/audio-analysis/test_motor_audio.py:1-6"]
     end
 ```
+
+[Release workflow](https://github.com/DreamLab-AI/ontomark/blob/8389f7ede1f68be57aa7fa8f58b4a43cfad785c3/.github/workflows/release.yml#L47-L64) · [Lean build](https://github.com/DreamLab-AI/visionGraph/blob/dc2d5690e6a600a6416fff4a5c37530df299ef89/.github/workflows/proofs.yml#L30-L38)

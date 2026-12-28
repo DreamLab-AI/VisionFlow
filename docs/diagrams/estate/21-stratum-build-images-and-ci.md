@@ -35,6 +35,13 @@ verified_commit: {stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, visionclaw:
 ## ES-21.1 Stratum node images — one digest-pinned Dockerfile with a target per daemon
 ```mermaid
 flowchart TB
+    GT["Gateway check validates and prints configuration"]
+    GT2["Gateway serve installs stop handlers before starting sockets"]
+    GT2 -->|SIGTERM or SIGINT| GS["Drain and shut down"]
+    RUN["Runner serve checks daemon and optional slot prerequisites before serving runner.sock"]
+    GATE["Start gate uses a fixed release directory"]
+    POD["Pod launcher parses arguments and delegates"]
+    POD -->|launch error| RC["Print diagnostic and return the launch error exit code"]
     FRONT["BuildKit frontend pinned by digest, first line of deploy/Dockerfile<br/>(no line cite: extensionless file)"]
     TOOLS["stage tools: rust 1.99 slim-bookworm at a sha256 digest<br/>plus binutils from apt (see the Debt below)<br/>cargo-auditable crate downloaded, checked against its pin, then built"]
     ASSERT["assert-auditable: a binary without a .dep-v0 section fails the build"]
@@ -58,7 +65,14 @@ flowchart TB
     TAG -.-> GONE
     CTX["Build context is the repository root, no submodule input.<br/>deploy/compose.yml:65-68 builds with context .. and dockerfile deploy/Dockerfile"]
     TAG --> CTX
+    JOBEG["Job egress polls controller lease policy and creates one socket per lease"]
+    WSEG["Workspace proxy loads host and port policy"]
+    WSBR["Workspace bridge exposes loopback ports for egress and model gateway"]
+    WSBR --> WSEG
 ```
+
+[Gateway](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-gateway/src/main.rs#L39-L64) · [Runner](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-runner/src/main.rs#L1-L10) · [Start gate](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-start-gate/src/main.rs#L1-L14) · [Pod launcher](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-pod-launch/src/main.rs#L10-L19) · [Job egress](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-egress/src/bin/stratum_egress_jobs.rs#L1-L8) · [Workspace proxy](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-egress/src/bin/stratum_egress_proxy.rs#L1-L8) · [Workspace bridge](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-egress/src/bin/stratum_ws_bridge.rs#L1-L8)
+
 
 **Debt:** the base images are digest-pinned but the builder installs `binutils` from the live Debian mirror with no snapshot or version pin (`../stratum/deploy/Dockerfile:61-62`), and `docs/design/scope.md` still claims "zero floating `apt-get`" for `deploy/` (`../stratum/docs/design/scope.md:97`). Verified at 1cef320: the images are not reproducible from their digests alone. The distroless runtime targets run no `apt-get`.
 
@@ -162,6 +176,11 @@ flowchart TB
         CLIENT["stratum client, crates/stratum-node-cli<br/>docs/diagrams/agentbox-to-stratum.md:55"]
     end
     LS --> CLIENT
+    JOIN{"up or restart with workspace requested?"}
+    JOIN -->|yes| PRE["Preflight client, origin, readable key and session name"]
+    PRE -->|invalid| STOP["Stop before deployment"]
+    PRE -->|valid| STACK["Launch stack in subshell with member settings unset"]
+    STACK -->|success| CLIENT
     LB --> NEST
     SP --> NEST
     CS --> NEST
@@ -172,6 +191,9 @@ flowchart TB
     GM -.-> AB
     ENV -.-> DR
 ```
+
+[Workspace dispatch and preflight](https://github.com/DreamLab-AI/VisionClaw/blob/4399b3b51149ce88a818fc28f31d035b7637585e/scripts/launch.sh#L1289-L1322)
+
 
 **Drift:** `docker-compose.unified.yml` still defaults the System One endpoint to the retired Agentbox proxy (`../project/docker-compose.unified.yml:9`), while `launch.sh` validates a Stratum decision route when `STRATUM_DECISIONS` is `local` or `openjev` (`../project/scripts/launch.sh:826-833`); the default `external` returns without any check (`../project/scripts/launch.sh:829`).
 

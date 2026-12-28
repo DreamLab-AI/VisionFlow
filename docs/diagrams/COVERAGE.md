@@ -2829,6 +2829,7 @@ Keys are repository-qualified. `estate-unresolved` preserves an unqualified cros
 | `../codescape/client/package.json` | [CS-01](codescape/01-workspace-composition-and-licence-split.md) |
 | `../codescape/crates/codescape-collab/Cargo.toml` | [CS-01](codescape/01-workspace-composition-and-licence-split.md) |
 | `../codescape/crates/codescape-hook/src/lib.rs` | [ES-91](estate/91-supporting-code-boundaries.md) |
+| `../codescape/crates/codescape-hook/src/main.rs` | [ES-91](estate/91-supporting-code-boundaries.md) |
 | `../codescape/crates/codescape-ingest/Cargo.toml` | [CS-01](codescape/01-workspace-composition-and-licence-split.md) |
 | `../codescape/crates/codescape-ingest/src/lib.rs` | [CS-02](codescape/02-ingest-model-layout-pipeline.md) |
 | `../codescape/crates/codescape-ingest/src/watch.rs` | [CS-02](codescape/02-ingest-model-layout-pipeline.md) |
@@ -3143,6 +3144,7 @@ Keys are repository-qualified. `estate-unresolved` preserves an unqualified cros
 | `../loom/crates/loom-facade/src/bin/confidence_check.rs` | [LM-07](loom/07-evaluators-bench-and-research-data-surface.md) |
 | `../loom/crates/loom-facade/src/bin/generation_check.rs` | [LM-07](loom/07-evaluators-bench-and-research-data-surface.md) |
 | `../loom/crates/loom-facade/src/bin/graph_check.rs` | [LM-07](loom/07-evaluators-bench-and-research-data-surface.md) |
+| `../loom/crates/loom-facade/src/bin/promote_generation.rs` | [LM-05](loom/05-generation-build-promote-reload-and-fallback.md) |
 | `../loom/crates/loom-facade/src/bin/reload_published_generation.rs` | [ES-17](estate/17-ontology-loom-and-the-stratum-door.md), [LM-05](loom/05-generation-build-promote-reload-and-fallback.md) |
 | `../loom/crates/loom-facade/src/build_info.rs` | [LM-06](loom/06-deploy-image-profiles-ci-and-release-identity.md) |
 | `../loom/crates/loom-facade/src/bundle.rs` | [KG-06](knowledgegraph/06-consumers-and-integration.md), [LM-01](loom/01-workspace-crates-and-the-hexagonal-ring.md), [LM-02](loom/02-facade-boot-activation-and-routes.md), [LM-03](loom/03-retrieval-gate-fusion-and-mcp-plane.md), [LM-05](loom/05-generation-build-promote-reload-and-fallback.md) |
@@ -5019,6 +5021,7 @@ Keys are repository-qualified. `estate-unresolved` preserves an unqualified cros
 | `../solid-pod-rs/crates/solid-pod-rs-activitypub/Cargo.toml` | [SP-01](solid-pod-rs/01-workspace-composition.md) |
 | `../solid-pod-rs/crates/solid-pod-rs-activitypub/src/actor.rs` | [SP-08](solid-pod-rs/08-federation-notifications-forge-mcp.md) |
 | `../solid-pod-rs/crates/solid-pod-rs-activitypub/src/delivery.rs` | [SP-08](solid-pod-rs/08-federation-notifications-forge-mcp.md) |
+| `../solid-pod-rs/crates/solid-pod-rs-activitypub/src/discovery.rs` | [SP-08](solid-pod-rs/08-federation-notifications-forge-mcp.md) |
 | `../solid-pod-rs/crates/solid-pod-rs-activitypub/src/error.rs` | [SP-08](solid-pod-rs/08-federation-notifications-forge-mcp.md) |
 | `../solid-pod-rs/crates/solid-pod-rs-activitypub/src/http_sig.rs` | [SP-08](solid-pod-rs/08-federation-notifications-forge-mcp.md), [SP-10](solid-pod-rs/10-failure-modes-and-invariants.md) |
 | `../solid-pod-rs/crates/solid-pod-rs-activitypub/src/inbox.rs` | [SP-08](solid-pod-rs/08-federation-notifications-forge-mcp.md) |

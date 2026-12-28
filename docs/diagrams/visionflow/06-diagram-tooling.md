@@ -437,7 +437,12 @@ flowchart TB
     REG -.- D1
     D2["DEBT: no hosted step runs the register check; its regression test needs full history,<br/>so it is kept out of run-all.sh, diagram-register.test.cjs:10-11"]
     CHK -.- D2
+    OPEN["Open-work CLI validates canonical register rows against the seam catalogue"]
+    OPEN --> VIEWS["Generate views with retired components labelled"]
 ```
+
+[Open-work register contract](https://github.com/DreamLab-AI/VisionFlow/blob/fdcb99c332f9b35b0edc12ae67deaf2a8f4f53c2/scripts/open-work/src/main.rs#L1-L8)
+
 
 - **What it shows:** what pipeline B gained by 3eb8575, superseding the frozen VF-06.1 overview: the repair-convention pass inside the index generator, the repository locator and partial-record refusal that let the generator run in the /projects workspace, and a committed generator for the VisionClaw register, which before PR #43 had no generator in the repository (`tests/gates/diagram-register.test.cjs:4-5`).
 - **Why it is this way:** PR #43 (72b18a2) committed the register generator; the convention arrived with ecbfedb; the locator and the partial-record rule arrived after e2ba627, so that a degraded local run reads as degraded rather than as a corpus defect (`scripts/diagram-index-gen.cjs:1085-1088`). The rest of VF-06.1 (pipeline A, the unwired scripts, the Pele invariants) holds at this stamp.
