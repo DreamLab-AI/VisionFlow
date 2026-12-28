@@ -5,6 +5,7 @@ area: solid-pod-rs
 governing: [../solid-pod-rs/README.md, ../solid-pod-rs/crates/solid-pod-rs/docs/explanation/ecosystem-integration.md]
 adrs: [ADR-2005, ADR-2006, ADR-2009, ADR-2010]
 sources:
+  - ../solid-pod-rs/crates/solid-pod-rs-activitypub/src/discovery.rs
   - ../solid-pod-rs/crates/solid-pod-rs-activitypub/src/actor.rs
   - ../solid-pod-rs/crates/solid-pod-rs-activitypub/src/inbox.rs
   - ../solid-pod-rs/crates/solid-pod-rs-activitypub/src/outbox.rs
@@ -80,6 +81,13 @@ sequenceDiagram
     participant I as handle_inbox_with<br/>solid-pod-rs-activitypub/src/inbox.rs:129
     participant S as Store<br/>solid-pod-rs-activitypub/src/store.rs:30
 
+    opt Federated discovery
+        R->>E: GET /.well-known/nodeinfo
+        E-->>R: NodeInfo 2.1 endpoint link<br/>solid-pod-rs-activitypub/src/discovery.rs:15-27
+        R->>E: GET /.well-known/nodeinfo/2.1
+        E-->>R: Protocols, supplied user and post counts<br/>solid-pod-rs-activitypub/src/discovery.rs:29-62
+    end
+    Note over R,E: WebFinger uses the core JRD renderer<br/>solid-pod-rs-activitypub/src/discovery.rs:6-11
     R->>E: POST an activity to the inbox
     E->>V: verify the HTTP Signature
     V->>V: parse_signature_header<br/>solid-pod-rs-activitypub/src/http_sig.rs:420

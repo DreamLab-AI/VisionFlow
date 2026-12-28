@@ -7,6 +7,7 @@ adrs: []
 sources:
   - ../THG-world-record-attempt/src/vfx_pipeline/pipeline.py
   - ../codescape/crates/codescape-hook/src/lib.rs
+  - ../codescape/crates/codescape-hook/src/main.rs
   - ../dream-machine/packages/ledger/src/index.ts
   - ../dream-machine/packages/memory/src/index.ts
   - ../dream-machine/packages/schedule/src/index.ts
@@ -90,6 +91,9 @@ flowchart TB
     subgraph Clients["Client boundaries"]
         Action["Generated typed agent action envelope<br/>../project/sdk/visionflow-contracts/bindings/AgentActionEnvelope.ts:1-9"]
         Hook["Codescape agent hook allowlists fields for network display<br/>../codescape/crates/codescape-hook/src/lib.rs:1-9"]
+        Input["Timestamp event and drain stdin, buffering at most 32 MiB<br/>../codescape/crates/codescape-hook/src/main.rs:36-47"] --> Hook
+        Hook --> Send["Send one activity POST to configured TCP or Unix target, without redirects<br/>../codescape/crates/codescape-hook/src/main.rs:64-98"]
+        Send --> Exit["Exit 0 on finish, panic or 900 ms deadline<br/>../codescape/crates/codescape-hook/src/main.rs:17-34"]
         Arm["Workspace viewer uses reference arm geometry, not calibration<br/>../visiontouch-rs/apps/workspace-viewer/geometry.mjs:1-9"]
         Image["Screenshot or GLB"] --> Film["Model import, video tracking and compositing<br/>../THG-world-record-attempt/src/vfx_pipeline/pipeline.py:1-9"]
     end

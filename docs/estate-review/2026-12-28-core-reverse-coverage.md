@@ -14,6 +14,14 @@ Full coverage remains unproven. The reverse scan found matching panel evidence f
 | [visiongraph dc2d5690](https://github.com/DreamLab-AI/visionGraph/tree/dc2d5690e6a600a6416fff4a5c37530df299ef89) | 418 | 26 | 0 | 392 | 1 / 3 |
 | [codescape 9c488108](https://github.com/DreamLab-AI/codescape/tree/9c4881087cc5d1cedc519ce9b43c02235f9fce94) | 158 | 52 | 0 | 106 | 1 / 3 |
 
+## Repairs after the snapshot
+
+- ES-91.2 now traces the Codescape hook from stdin through its single POST to the process deadline and exit status.
+- LM-05.2 now connects the Loom promotion CLI to the existing promotion sequence and records its usage, success and failure exits.
+- SP-08.5 now includes NodeInfo and WebFinger discovery alongside the signed inbox sequence.
+
+The tables below describe the original audit snapshot. The outstanding source checks and unresolved excerpts still need review.
+
 ## Review order
 
 Recheck VisionClaw binary codecs (VC-14.7), GPU bounds (VC-11.11), PageRank (VC-15.13) and XR halo rendering (VC-51.8) first. All four have source files with only unresolved excerpts. Across the nine repositories 382 files have at least one unresolved excerpt, including 360 that also have a match. A changed excerpt can reflect formatting, relocation ambiguity or a change in behaviour.

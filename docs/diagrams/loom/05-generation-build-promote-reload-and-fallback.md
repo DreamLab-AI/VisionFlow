@@ -15,6 +15,7 @@ sources:
   - ../loom/deploy/loom-generation-reload.service
   - ../loom/deploy/ontomark-release.env
   - ../loom/deploy/ontomark-pin.sh
+  - ../loom/crates/loom-facade/src/bin/promote_generation.rs
   - ../loom/crates/loom-facade/src/promote.rs
   - ../loom/crates/loom-facade/src/reload.rs
   - ../loom/crates/loom-facade/src/fallback.rs
@@ -79,6 +80,9 @@ flowchart TB
     REFUSE["refuse unless --allow-rollback<br/>loom-facade/src/promote.rs:178,184"]
     INSTALL["BundlePromoter: sentinel, swap artefacts, marker last<br/>with promoted_at, promoted_by, previous_generation<br/>loom-facade/src/promote.rs:197,205,206"]
     LOG["append and fsync one PromotionRecord line<br/>loom-facade/src/promote.rs:209,224"]
+    CLI{"Bundle, data directory and source repo supplied?<br/>loom-facade/src/bin/promote_generation.rs:27-66"}
+    CLI -->|invalid arguments| USAGE["Print usage error, exit 2"]
+    CLI -->|valid arguments| LOCK
     LOCK --> CAND
     CAND --> PARSE
     PARSE --> SAME
@@ -88,6 +92,9 @@ flowchart TB
     OLDER -->|yes, without allow-rollback| REFUSE
     OLDER -->|newer, or allow-rollback set| INSTALL
     INSTALL --> LOG
+    CUR --> OK["Print current or promoted generation, exit 0<br/>loom-facade/src/bin/promote_generation.rs:81-89"]
+    LOG --> OK
+    REFUSE --> FAIL["Print promotion error, exit 1<br/>loom-facade/src/bin/promote_generation.rs:90-94"]
     REPAIR["a same-id copy that fails verification is reinstalled without the ancestry check<br/>loom-facade/src/promote.rs:164,165,168,169,170"]
     SAME --- REPAIR
     SWAP["sentinel first, marker rename is the commit, sentinel cleared after<br/>loom-facade/src/bundle.rs:361,364,410,419,425"]
