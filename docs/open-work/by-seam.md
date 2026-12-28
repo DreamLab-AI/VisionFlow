@@ -333,7 +333,7 @@ How the ontology travels: authored pages, the build that turns them into publish
 
 Between: visiongraph, ontomark, loom, visionclaw, stratum.
 
-42 live, 0 unverified, 46 closed.
+40 live, 0 unverified, 50 closed.
 
 ### Live
 
@@ -343,7 +343,6 @@ Between: visiongraph, ontomark, loom, visionclaw, stratum.
 | ONTOMARK-H-0668 | Owner decision (ontomark): keep structural redaction (built on a recommendation), or choose another approach | ontomark, visiongraph | owner-decision | open | 2026-12-21 |
 | VC-H-0634 | Owner decision (VisionClaw): how a case recognises its own pull-request branch; accept or strengthen | visionclaw | owner-decision | open | 2026-12-21 |
 | VC-DELETED-PR-ELEVATING-FOREVER | Owner decision (VisionClaw): an `elevating` case whose pull request or repository was deleted stays `elevating` for ever (predates the branch). Accept knowingly, or ask for a change (no change designed) | visionclaw | owner-decision | open | 2026-12-21 |
-| ONTOMARK-H-0118 | Owner decision (ontomark and the corpus): what to do about names in ordinary prose; leave, reword or warn | ontomark, visiongraph | owner-decision | open | 2026-12-22 |
 | ONTOMARK-CONTEXT-PINS-OPT-IN | Owner decision (visionGraph): opt in to binding context pins or not. Opting in means committing `context_pins: required` in ontology/vocabulary.yaml, ontology/contexts.sha256 (the eight digests listed in the record), a CODEOWNERS entry for both files, and a branch protection rule requiring a code owner's review (a GitHub setting) | visiongraph, ontomark | owner-decision | open | 2026-12-21 |
 | VG-ADR-010-013-ACCEPT | Owner decision: accept or reject ADR-VG-010 to ADR-VG-013 (vocabulary 3), built and live since 25 November; recommended: accept | visiongraph, ontomark | owner-decision | open | 2026-12-20 |
 | VG-CORPUS-SYNC-DISPATCH-DEAD | Owner or operator act: VisionClaw's pod ontology has had no update path since a45077526 (16 November; it is still visionGraph a5b754af44); schedule scripts/ontology/build-local-release.sh on a host that writes the /vault volume (path A, the 16 November policy, recommended) or restore the GitHub corpus-sync dispatch (path B); instructions in the audit's corpus-sync note; the dead sender is removed on visionGraph's branch (9d9ff2905) | visiongraph, visionclaw, ontomark | owner-act | open | 2026-12-21 |
@@ -360,12 +359,9 @@ Between: visiongraph, ontomark, loom, visionclaw, stratum.
 | ABM-12 | The visionGraph corpus is embedded by three pipelines at different granularity | visionclaw, loom | untriaged | open | 2026-12-21 |
 | XR-12 | Ontology-page frontmatter is parsed independently in VisionClaw domain, ontomark, agentbox and visionGraph | visionclaw, ontomark, visiongraph | engineering | open | 2026-12-20 |
 | VG-IRI-BRACKET-UNPROMOTABLE | visionGraph and the Loom: an unescaped `[` in one source IRI has made every corpus build since 28 November unpromotable by the Loom | visiongraph, loom, ontomark | engineering | fixed on an unmerged branch: visionGraph fix/estate-audit-2026-12-20 (4654c3af0, 4654c3af0); ontomark fix/estate-audit-2026-12-20 (86196d8) | 2026-12-20 |
-| LOOM-NIGHTLY-FAILURE-UNVERIFIED | Loom: under the pinned ontomark 0.16.0 the graph store refused `[` in a source URL, so the nightly promotion stalled (shown by a test, bb9a395; fixed on the Loom branch, 7d41248); that the host's nightly has failed since 28 November still needs its logs | loom | deployment | open | 2026-12-20 |
 | VC-VOCAB2-PATHS-REMAIN | VisionClaw: vocabulary-2 paths remain after the temporal-contract work, and ADR-2022 cites a deleted path | visionclaw | engineering | open | 2026-12-22 |
 | ESTATE-OO-CERT-ONLY-VISIONGRAPH | VisionClaw: the `oo-cert` conformance run is dispatch-only (ontomark now runs it in CI and certifies one fixture with both producers, on a branch: 8761388) | ontomark, visionclaw, visiongraph | engineering | open | 2026-12-20 |
-| LOOM-ADVERSARIAL-TESTS-IGNORED | Loom: one adversarial-bundle test (no_read_path_exports_a_private_name) is still ignored until an ontomark release after 0.16.0 is pinned; the other passes since 7d41248 | loom, ontomark | engineering | open | 2026-12-20 |
 | VC-LOCAL-RELEASE-LEGACY-VAULT | VisionClaw: `scripts/ontology/build-local-release.sh` still builds with the legacy `vault` binary (`vault build`, `vault certify`) instead of ontomark (patch delivered, unapplied) | visionclaw, ontomark | engineering | open | 2026-12-21 |
-| LOOM-REVENDOR-ADVERSARIAL-BUNDLE | Loom: ontomark's adversarial bundle changed its recorded hashes again (86196d8, public-anchor), so the Loom's vendored copy must be re-vendored at the next ontomark release bump | loom, ontomark | engineering | open | 2026-12-21 |
 | ONTOMARK-H-0812 | Owner decision (ontomark and visionGraph): commit a list of retired pages so references to them are cleaned (recommended), or not | ontomark, visiongraph | owner-decision | open | 2026-12-21 |
 | ONTOMARK-UNPARSEABLE-PAGE-STOPS-SITE | ontomark: one page whose frontmatter does not parse stops the whole site build, even if it would never be published | ontomark, visiongraph | engineering | open | 2026-12-21 |
 | VC-ADR-NOTES-SIBLING-EVIDENCE | VisionClaw ADR-2137: make the ontomark compatibility check build each consumer at its own pin (the dated notes are written) | visionclaw, ontomark, loom | engineering | open | 2026-12-22 |
@@ -381,6 +377,8 @@ Between: visiongraph, ontomark, loom, visionclaw, stratum.
 | VC-DEFINED-CLASSES-NOT-INFERRED | VisionClaw: what follows from a defined class does not reach the inferred links (ADR-2124) | visionclaw | engineering | open | 2026-12-26 |
 | VC-ONTOLOGY-VERSION-NOT-COMPARED | VisionClaw: nothing compares the ontology version loaded here with the Loom's, and the status route does not name it (ADR-2128) | visionclaw, loom | engineering | open | 2026-12-26 |
 | VC-PROPOSE-BEHIND-GATE | VisionClaw: the retired proposal route tells callers that their credentials are at fault before it says that it is gone (ADR-2116) | visionclaw | engineering | open | 2026-12-26 |
+| LOOM-UNPUBLISHABLE-BUNDLE-ACCEPTED | Loom: refuse a bundle whose own manifest says that it is not publishable | loom, ontomark | engineering | open | 2026-12-28 |
+| LOOM-NO-EMBEDDER-AT-RUN-TIME | Loom: the running service reaches no embedding service, so questions are not matched by meaning | loom, stratum | engineering | open | 2026-12-28 |
 
 <a id="xr-presence"></a>
 
@@ -432,14 +430,14 @@ What one repository assumes about another's version: crate pins, submodule gitli
 
 Between: estate.
 
-24 live, 0 unverified, 28 closed.
+24 live, 0 unverified, 29 closed.
 
 ### Live
 
 | Id | Item | Components | Blocked by | State | Checked |
 |---|---|---|---|---|---|
 | ESTATE-PUSH-BRANCHES-2026-12-20 | Merge and push the audit branches in order (docs/open-work/branches-2026-12-20.md). Done: every branch but visionGraph, which must not be pushed before an ontomark release and its pin bump | estate | owner-decision | open | 2026-12-22 |
-| ONTOMARK-RELEASE-AND-PINS | Pins after ontomark 0.17.2 (released): the Loom's own compile pin, which re-enables its ignored private-name test and re-vendors the adversarial bundle, and the ontomark CLI Stratum bundles | ontomark, loom, visiongraph, stratum | engineering | open | 2026-12-27 |
+| ONTOMARK-RELEASE-AND-PINS | Pin after ontomark 0.17.2: the ontomark CLI that Stratum bundles is still 0.16.0 | stratum, ontomark | engineering | open | 2026-12-28 |
 | VF-DIAGRAM-GENERATOR-FORK | Owner decision: which diagram generator is canonical, VisionFlow's or Stratum's config-driven fork; the audit recommends parking until the next gate change in either copy (Stratum's looks the better base) | visionflow, stratum | owner-decision | open | 2026-12-20 |
 | VF-RELEASE-MANIFEST-ROSTER | Owner decision: what a release manifest covers after Agentbox: (1) rewrite `generate-release-manifest.sh` against `roster.json` and drop upstream-only repositories, or (2) keep two lists and document why (no recommendation) | visionflow, estate | owner-decision | open | 2026-12-20 |
 | VF-DIAGRAM-VC-STAMP-LOCAL-MAIN | VisionFlow: restamp the 24 diagram topics still at VisionClaw a33927b16 to its current `main` (the commit is now public) | visionflow, visionclaw | engineering | open | 2026-12-22 |
@@ -452,16 +450,16 @@ Between: estate.
 | SOLID-POD-RS-RELEASE-PIN | Live step: deploy the Stratum node and pod images together at 0.1.0-alpha.31, with solid-pod-rs 0.5.0-alpha.30 | solid-pod-rs, stratum | deployment | open | 2026-12-27 |
 | KIT-RELEASE-FOR-AGENT-COLUMNS | Cut the next kit release (after 1.0.0-beta.26), to carry the ADR-2035 contract | nostr-rust-forum, estate | owner-act | open | 2026-12-23 |
 | STRATUM-ONTOMARK-015-BUNDLED | Stratum: `deploy/workhorse/tools.toml` names no version for the ontomark CLI, so a workspace and the corpus can drift apart (they agree on 0.16.0 now) | stratum, ontomark | engineering | open | 2026-12-27 |
-| ESTATE-ONTOMARK-CONSUMER-MATRIX | Estate: ontomark consumers' pins have drifted (VisionClaw 0.6.3; the Loom 0.16.0; visionGraph 0.16); a consumer compatibility check now exists on ontomark's branch (8761388) | estate, ontomark, visionclaw, loom | engineering | open | 2026-12-22 |
+| ESTATE-ONTOMARK-CONSUMER-MATRIX | Estate: keep the pins of ontomark's consumers together; Stratum's bundled CLI is the one behind (0.16.0) | estate, ontomark, visionclaw, loom | engineering | open | 2026-12-28 |
 | ESTATE-ADR-HEADERS-CONTRADICT | Estate: 17 of the 30 decision records the census read in depth contradict their header or the code (VisionClaw 2037-2039, 2103, 2111, 2116, 2219, 2143; forum 2010, 2014, 2027; VisionFlow 2015, 2022, 2024; OM-005; Loom 135, 142) | estate | engineering | open | 2026-12-21 |
 | ESTATE-SHA12-GOLDENS | VisionClaw and ontomark: the `sha12` goldens survive after Agentbox ADR-2025 was superseded by Stratum D07 | visionclaw, ontomark | engineering | open | 2026-12-20 |
 | ESTATE-CARGO-DENY-RED | Estate: vowl-wasm and prose-sanitiser fail cargo-deny (RUSTSEC-2026-0649 and -0650 in serde_json; a curve25519 AVX-512 advisory in prose-sanitiser), and VisionClaw's XR Godot CI has failed | vowl-wasm, prose-sanitiser, visionclaw | engineering | open | 2026-12-20 |
-| VG-PUBLISH-PIN-BEFORE-PUSH | visionGraph: its branch calls ontomark commands the pinned 0.16.0 lacks, so pushing it before a newer ontomark release and pin stops every deploy at the gate (the live site keeps its last version) | visiongraph, ontomark | external | open | 2026-12-21 |
 | WEB-OPERATOR-CHECKOUT-CRONTAB | Owner act: when updating the website's operator checkout, keep the branch's path settings in both crontabs, or the nightly backup and search checks stop; and check whether the inbox watch already runs as a separate timer | dreamlab-ai-website | owner-act | open | 2026-12-21 |
 | FORUM-MESH-PUBLISHED | Owner decision (forum): keep `nostr-bbs-mesh` on crates.io, or yank it; it is already published, and the later recommendation is not to publish it as a reusable crate | nostr-rust-forum | owner-decision | open | 2026-12-22 |
 | DS-PODKEY-PIN-2027 | dreamlab-stratum: re-pin the Podkey artifact before 27 February 2027 | dreamlab-stratum, podkey | engineering | open | 2026-12-22 |
 | FORUM-CHANGELOG-PUBLISHED-SECTION-CHECK | forum CI: check that the newest published section of `CHANGELOG.md` is the same as at its tag | nostr-rust-forum | engineering | open | 2026-12-22 |
 | WEB-KIT-PIN-BETA26 | Owner act (website): merge pull request 187, which pins forum kit 1.0.0-beta.26, and deploy it in the order the runbook gives; first say whether a nightly search-index job runs anywhere | dreamlab-ai-website, nostr-rust-forum | owner-act | open | 2026-12-23 |
+| ESTATE-POD-PIN-GATE | Estate: nothing checks across repositories that the consumers of solid-pod-rs pin the same release | visionclaw, solid-pod-rs, nostr-rust-forum | engineering | open | 2026-12-28 |
 
 <a id="nightly-cycle"></a>
 
@@ -530,7 +528,7 @@ Between: agentbox (retired), stratum, dreamlab-stratum, sidestr-estate.
 
 The item concerns one component's own behaviour and no contract with another. Fixing it changes nothing a neighbour depends on.
 
-168 live, 0 unverified, 252 closed.
+168 live, 0 unverified, 254 closed.
 
 ### visionclaw
 
@@ -572,7 +570,6 @@ The item concerns one component's own behaviour and no contract with another. Fi
 | VC-OXIGRAPH-UPSTREAM | Owner decision (VisionClaw): report the log reuse that stops a store from opening to the Oxigraph project, or keep the patched copy to ourselves | visionclaw | owner-decision | open | 2026-12-26 |
 | VC-PRODUCTION-STOP-SIGNAL | Owner decision (VisionClaw): let the production start script pass a stop on to the server, so that it saves the layout (recommended before production next starts) | visionclaw | deployment | open | 2026-12-28 |
 | VC-ENV-LINE-UNREADABLE | Owner decision (VisionClaw): should a release build refuse to start when a line of `.env` cannot be read? Today it says which line and ignores the rest | visionclaw | owner-decision | open | 2026-12-26 |
-| VC-TRIAL-UPDATE-NINTH | Owner act (VisionClaw): say when the development trial takes the ninth set of changes; server and headset have to change together | visionclaw | owner-act | open | 2026-12-26 |
 | VC-LEVELS-ON-REAL-GRAPH | Owner act (VisionClaw): look at the graph in levels on the development trial after its update, with "Levels" at 1.0 in the panel | visionclaw | owner-act | open | 2026-12-26 |
 | VC-RECOVERY-FLAG-REDUNDANT | VisionClaw: the layout's breaker sets `recovery_due` to no effect; drop it, or test a busy card at that moment | visionclaw | engineering | open | 2026-12-26 |
 | VC-SETTINGS-DIAL-TESTS | VisionClaw: tests are missing for the hull outline taken from the fill and for the largest set the graph publishes; a dial does not move back past its end | visionclaw | engineering | open | 2026-12-26 |
@@ -610,6 +607,7 @@ The item concerns one component's own behaviour and no contract with another. Fi
 | VC-GPU-ANALYTICS-LIMITS | VisionClaw: silent limits in the GPU analytics, and a stream setting that is right by accident | visionclaw | engineering | open | 2026-12-26 |
 | VC-ADR-2110-PROBE-OLD-WORDING | VisionClaw: the activation probe of ADR-2110 looks for a boot line that the server no longer writes, so its elevation part cannot pass | visionclaw | engineering | open | 2026-12-26 |
 | VC-REVIEW-NOTES-208 | VisionClaw: four small points left by the review of the GPU fixes (#208) | visionclaw | engineering | open | 2026-12-26 |
+| VC-SETTLING-TIME-ON-A-LIVE-GRAPH | VisionClaw: measure how long the layout takes to come to rest on a live graph since the energy fix | visionclaw | deployment | open | 2026-12-28 |
 
 ### nostr-rust-forum
 
@@ -679,7 +677,7 @@ The item concerns one component's own behaviour and no contract with another. Fi
 | COV-B-F8 | the corpus and the model Dockerfile still name Qwen3.8-27B | loom | untriaged | open | 2026-12-21 |
 | COV-B-F10 | stale default paths | loom | untriaged | open | 2026-12-21 |
 | LOOM-ADR-135-136-REMAINING | Owner decision (Loom): ADR-135 decisions 1 to 3 and 6, and ADR-136 decisions 3, 4, 7 and 8, were never ruled. Rule them, or split the records so the built parts stop reading as expired proposals | loom | owner-decision | open | 2026-12-21 |
-| LOOM-DEPLOY-MAIN | Live step (Loom): deploy its `main`, which carries the merged fixes since the last deployment | loom | deployment | open | 2026-12-23 |
+| LOOM-CARGO-DENY-YANKED | Loom: cargo-deny fails on five yanked crates and no workflow runs it | loom | engineering | open | 2026-12-28 |
 
 ### ontomark
 

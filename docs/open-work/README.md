@@ -18,15 +18,15 @@ Items are filed by **seam**: the contract between components that would have to 
 
 | State | Items | Meaning |
 |---|---|---|
-| Live | 457 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
+| Live | 455 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
 | Live, due a re-check | 0 | Live items last checked more than 30 days before the register's newest check (2026-12-28). Included in Live |
 | Unverified | 1 | Recorded as open in an older list and not re-checked since. Not known to be open |
 | Parked | 31 | Deliberately set aside with a re-open trigger |
-| Closed | 601 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
+| Closed | 608 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
 
-## Waiting on the owner (143)
+## Waiting on the owner (141)
 
-One queue, in the order to take it: 111 decisions and 32 acts. The order is the order of the lines in the register; the "Blocked by" column says whether each row is a decision or an act.
+One queue, in the order to take it: 110 decisions and 31 acts. The order is the order of the lines in the register; the "Blocked by" column says whether each row is a decision or an act.
 
 | Id | Item | Seam | Components | Blocked by | State | Checked |
 |---|---|---|---|---|---|---|
@@ -60,7 +60,6 @@ One queue, in the order to take it: 111 decisions and 32 acts. The order is the 
 | VC-H-0826 | Owner decision (VisionClaw): timing around the pull-request call; accept or change it | governance-events | visionclaw, nostr-rust-forum | owner-decision | open | 2026-12-21 |
 | VC-DELETED-PR-ELEVATING-FOREVER | Owner decision (VisionClaw): an `elevating` case whose pull request or repository was deleted stays `elevating` for ever (predates the branch). Accept knowingly, or ask for a change (no change designed) | ontology-pipeline | visionclaw | owner-decision | open | 2026-12-21 |
 | VC-H-0829 | Owner decision (VisionClaw and forum, ADR-2233): cases the two sides count differently | governance-events | visionclaw, nostr-rust-forum | owner-decision | open | 2026-12-21 |
-| ONTOMARK-H-0118 | Owner decision (ontomark and the corpus): what to do about names in ordinary prose; leave, reword or warn | ontology-pipeline | ontomark, visiongraph | owner-decision | open | 2026-12-22 |
 | ONTOMARK-CONTEXT-PINS-OPT-IN | Owner decision (visionGraph): opt in to binding context pins or not. Opting in means committing `context_pins: required` in ontology/vocabulary.yaml, ontology/contexts.sha256 (the eight digests listed in the record), a CODEOWNERS entry for both files, and a branch protection rule requiring a code owner's review (a GitHub setting) | ontology-pipeline | visiongraph, ontomark | owner-decision | open | 2026-12-21 |
 | LOOM-CONTRADICTORY-SIGNED-DECISIONS | Owner decision (Loom): two contradictory signed decisions on one case from different roster signers. Choose: report both as conflicting (current); follow the forum contract's supersession chain (needs the Loom to read roles); or refuse a second first-order decision per case as the forum does | decision-attribution | loom, nostr-rust-forum | owner-decision | open | 2026-12-21 |
 | LOOM-EXPIRY-CASE-ID-FORM | Owner decision (Loom): the case-id form accepted on the expiry path. Choose: free-form (recommended, per the governance contract, whose case ids are any non-empty `d`); or 64-hex digests only (an independent review's suggestion) | decision-attribution | loom | owner-decision | open | 2026-12-21 |
@@ -167,7 +166,6 @@ One queue, in the order to take it: 111 decisions and 32 acts. The order is the 
 | VC-HEADSET-KEY-PERSON | Owner decision (VisionClaw): how a headset's own key is tied to the person who wears it, so that both have one name and one role | identity | visionclaw | owner-decision | open | 2026-12-26 |
 | VC-OXIGRAPH-UPSTREAM | Owner decision (VisionClaw): report the log reuse that stops a store from opening to the Oxigraph project, or keep the patched copy to ourselves | none | visionclaw | owner-decision | open | 2026-12-26 |
 | VC-ENV-LINE-UNREADABLE | Owner decision (VisionClaw): should a release build refuse to start when a line of `.env` cannot be read? Today it says which line and ignores the rest | none | visionclaw | owner-decision | open | 2026-12-26 |
-| VC-TRIAL-UPDATE-NINTH | Owner act (VisionClaw): say when the development trial takes the ninth set of changes; server and headset have to change together | none | visionclaw | owner-act | open | 2026-12-26 |
 | VC-LEVELS-ON-REAL-GRAPH | Owner act (VisionClaw): look at the graph in levels on the development trial after its update, with "Levels" at 1.0 in the panel | none | visionclaw | owner-act | open | 2026-12-26 |
 | VC-DEV-OWNER-KEY-SETTING | Owner act (VisionClaw): name an owner or power user in the development settings (`RBAC_OWNER_PUBKEY` or `POWER_USER_PUBKEYS`) | identity | visionclaw | owner-act | open | 2026-12-26 |
 | AGENTBOX-DECISION-TOOL-REMOVAL | Owner decision (Agentbox, retired): remove the decision tool that is registered without its server part, and the poster to a route VisionClaw no longer has | agentbox-retirement | agentbox (retired) | owner-decision | open | 2026-12-26 |
@@ -191,7 +189,7 @@ None. Every live item was checked within 30 days of the register's newest check 
 | [Pod storage](by-seam.md#pod-api) | solid-pod-rs, visionclaw, stratum, nostr-rust-forum, dreamlab-ai-website | 29 | 0 |
 | [Pods as Stratum ships them](by-seam.md#member-pods) | stratum, solid-pod-rs, dreamlab-stratum | 3 | 0 |
 | [Value transfer](by-seam.md#payments) | sidestr-rs, sidestr-estate, solid-pod-rs, nostr-rust-forum, visionclaw | 14 | 0 |
-| [Ontology from corpus to consumers](by-seam.md#ontology-pipeline) | visiongraph, ontomark, loom, visionclaw, stratum | 42 | 0 |
+| [Ontology from corpus to consumers](by-seam.md#ontology-pipeline) | visiongraph, ontomark, loom, visionclaw, stratum | 40 | 0 |
 | [XR, presence and the code view](by-seam.md#xr-presence) | visionclaw, codescape, stratum | 5 | 0 |
 | [Shared memory](by-seam.md#memory) | stratum, visionclaw | 7 | 0 |
 | [Versions and pins across repositories](by-seam.md#release-pins) | estate | 24 | 0 |
@@ -205,15 +203,15 @@ An item that touches two components is counted under both.
 
 | Component | Live, on a seam | Live, inside the component | Unverified |
 |---|---|---|---|
-| visionclaw | 111 | 74 | 1 |
+| visionclaw | 112 | 74 | 1 |
 | agentbox (retired) | 15 | 0 | 1 |
-| nostr-rust-forum | 93 | 24 | 0 |
+| nostr-rust-forum | 94 | 24 | 0 |
 | dreamlab-ai-website | 17 | 9 | 0 |
-| solid-pod-rs | 41 | 5 | 0 |
+| solid-pod-rs | 42 | 5 | 0 |
 | sidestr-rs | 5 | 2 | 0 |
-| loom | 18 | 9 | 0 |
-| ontomark | 32 | 4 | 0 |
-| visiongraph | 27 | 5 | 0 |
+| loom | 16 | 9 | 0 |
+| ontomark | 29 | 4 | 0 |
+| visiongraph | 24 | 5 | 0 |
 | knowledgegraph | 2 | 0 | 0 |
 | dream-engine | 2 | 2 | 0 |
 | codescape | 3 | 2 | 0 |
@@ -222,7 +220,7 @@ An item that touches two components is counted under both.
 | wasmvowl | 0 | 1 | 0 |
 | visionflow | 11 | 19 | 0 |
 | estate | 14 | 3 | 0 |
-| stratum | 42 | 10 | 0 |
+| stratum | 43 | 10 | 0 |
 | dreamlab-stratum | 13 | 4 | 0 |
 | sidestr-estate | 7 | 0 | 0 |
 | podkey | 1 | 0 | 0 |
@@ -233,12 +231,12 @@ An item that touches two components is counted under both.
 
 | Blocked by | Items |
 |---|---|
-| Waiting on an owner decision | 111 |
-| Waiting on an owner act | 32 |
-| Ordinary engineering: can start now | 202 |
-| Needs a live deployment | 29 |
+| Waiting on an owner decision | 110 |
+| Waiting on an owner act | 31 |
+| Ordinary engineering: can start now | 204 |
+| Needs a live deployment | 28 |
 | Needs a device | 4 |
-| Waiting on an external party | 4 |
+| Waiting on an external party | 3 |
 | Not yet triaged | 75 |
 
 ## Parked

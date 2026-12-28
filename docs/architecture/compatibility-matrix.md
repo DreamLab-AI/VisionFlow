@@ -31,7 +31,7 @@ Generated from each consumer's committed manifests and lock files (`git show <re
 | Consumer | Ref | Declared pins (files) | Cargo.lock resolves |
 |---|---|---|---|
 | VisionClaw | remote default origin/main | `ontomark-compile 0.6.3` (Cargo.toml, crates/vault/Cargo.toml)<br>`ontomark-parse 0.1.4` (crates/vault/Cargo.toml)<br>`ontomark-parse 0.1.5` (crates/vault-core/Cargo.toml) | ontomark-compile 0.6.3, ontomark-ngg1 0.1.0, ontomark-parse 0.1.5 |
-| loom | remote default origin/main | `ontomark-compile 0.16.0` (Cargo.toml)<br>`ontomark-parse 0.1.5` (Cargo.toml)<br>`ontomark-profile-estate =0.16.0` (crates/loom-facade/Cargo.toml) | ontomark-compile 0.16.0, ontomark-ngg1 0.1.0, ontomark-parse 0.1.4, ontomark-parse 0.1.5, ontomark-profile-estate 0.16.0, ontomark-reason 0.1.2 |
+| loom | remote default origin/main | `ontomark-compile 0.17.2` (Cargo.toml)<br>`ontomark-parse 0.1.6` (Cargo.toml)<br>`ontomark-profile-estate =0.17.0` (crates/loom-facade/Cargo.toml) | ontomark-compile 0.17.2, ontomark-ngg1 0.1.0, ontomark-parse 0.1.4, ontomark-parse 0.1.6, ontomark-profile-estate 0.17.0, ontomark-reason 0.1.2 |
 | visionGraph | remote default origin/main | `@dreamlab-ai/ontomark-graph 0.2.0` (publishing-tools/WasmVOWL/modern/package.json)<br>`ONTOMARK_RELEASE_TAG v0.17.2` (.github/workflows/publish.yml) | — |
 | stratum | remote default origin/main | `ontomark CLI, no version named` (deploy/workhorse/tools.toml) | — |
 | dream-engine | remote default origin/main | `ontomark-compile 0.16.0` (crates/dream-core/Cargo.toml) | ontomark-compile 0.16.0, ontomark-ngg1 0.1.0, ontomark-parse 0.1.5 |
