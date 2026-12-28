@@ -439,7 +439,10 @@ flowchart TB
     CHK -.- D2
     OPEN["Open-work CLI validates canonical register rows against the seam catalogue"]
     OPEN --> VIEWS["Generate views with retired components labelled"]
+    Inventory["Explicitly scoped repositories"] --> Ledger["Bind manual review claims to source bytes"]
 ```
+
+[Review ledger](https://github.com/DreamLab-AI/VisionFlow/blob/fdcb99c332f9b35b0edc12ae67deaf2a8f4f53c2/scripts/estate-review-ledger/src/main.rs#L1-L3)
 
 [Open-work register contract](https://github.com/DreamLab-AI/VisionFlow/blob/fdcb99c332f9b35b0edc12ae67deaf2a8f4f53c2/scripts/open-work/src/main.rs#L1-L8)
 

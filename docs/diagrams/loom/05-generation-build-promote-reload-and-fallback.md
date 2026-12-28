@@ -192,6 +192,7 @@ flowchart TB
     end
     W["write_serving_artifact: index law m 16, ef_construction 128, 384 dims<br/>loom-vector-ruvector/src/artifact.rs:67,95,96,64"]
     PROD --> W
+    PVB -->|CLI refuses bundle or arguments| Refusal["Exit 2 before reporting success"]
     subgraph STAGE["off-turn staging, pg-write"]
         BCR["build-concept-records: one JSONL record per class, pure<br/>loom-scaffold/src/bin/build_concept_records.rs:1,4,9"]
         STG["stage_corpus: embed and emit idempotent upsert SQL<br/>loom-vector-ruvector/src/bin/stage_corpus.rs:1,2,12,24"]
@@ -209,5 +210,7 @@ flowchart TB
     MUT["the open mutates the redb file, the entrypoint copies it first, see LM-06.2<br/>loom-facade/src/fallback.rs:108,109"]
     OPEN --- MUT
 ```
+
+[Portable bundle handoff](https://github.com/DreamLab-AI/loom/blob/c9613c1ecd5569b931bf9eb5dda2eea710786e27/crates/loom-vector-ruvector/src/bin/promote_vault_build.rs#L1-L28)
 
 **What it shows.** Readiness means the artefact passed its contract, not merely that it opened; the fallback stays off in both profiles until the recall bench clears. See ES-12.1 for what that bench has measured.

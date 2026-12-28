@@ -69,7 +69,21 @@ flowchart TB
     WSEG["Workspace proxy loads host and port policy"]
     WSBR["Workspace bridge exposes loopback ports for egress and model gateway"]
     WSBR --> WSEG
+    WSBR -->|model traffic| GT2
+    T1 -.-> POD
+    T1 -.-> SIGNAL["Gate, pod proxy and signer install stop handlers before binding"]
+    SIGNAL -->|gate starts| LISTEN["Log bound address and boot ID"]
+    SIGNAL -->|signer opens admin and app sockets| READY["Announce signer after both listeners start"]
+    SIGNAL -->|startup error| FAIL["Return failure to supervisor"]
+    SIGNAL -->|stop after startup| DOWN["Shut down service and release sockets"]
+    T2 -.-> RUN
+    T2 -.-> JOBEG
+    T2 -.-> REPORT["Report reads job environment and opens lease client"]
+    REPORT -->|invalid environment| BAD["Exit 1 before calling lease service"]
+    REPORT -->|completed| RESULT["Print result line and return its exit code"]
 ```
+
+[Gate](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-gate/src/main.rs#L98-L136) · [Pod proxy](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-pod-proxy/src/main.rs#L50-L84) · [Signer](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-signer/src/main.rs#L186-L221) · [Report](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-report/src/main.rs#L27-L47)
 
 [Gateway](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-gateway/src/main.rs#L39-L64) · [Runner](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-runner/src/main.rs#L1-L10) · [Start gate](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-start-gate/src/main.rs#L1-L14) · [Pod launcher](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-pod-launch/src/main.rs#L10-L19) · [Job egress](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-egress/src/bin/stratum_egress_jobs.rs#L1-L8) · [Workspace proxy](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-egress/src/bin/stratum_egress_proxy.rs#L1-L8) · [Workspace bridge](https://github.com/DreamLab-AI/stratum/blob/17f95bc36591edcc546185054c229570250d4833/crates/stratum-egress/src/bin/stratum_ws_bridge.rs#L1-L8)
 

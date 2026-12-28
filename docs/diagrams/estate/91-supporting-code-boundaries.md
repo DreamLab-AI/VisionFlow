@@ -58,25 +58,35 @@ verified_commit: {visioncraft: 515da140833cdf04cd913b42ee5a16bc544346c9, sealmap
 ```mermaid
 flowchart TB
     subgraph Build["Build and import"]
+        Config["Validate forum TOML"] -->|valid| Env["Emit JSON or merge into<br/>browser environment"]
+        Config -->|invalid| Halt["Exit 1 with empty<br/>standard output"]
+        Zone["Check deployed zone<br/>JSON"] -->|read or validation failure| Refuse["Exit 1 for validation,<br/>2 for input errors"]
         Import["Offline chat archive → forum deployment<br/>../nostr-rust-forum/crates/nostr-bbs-bulk-import/src/lib.rs:1-9"]
         Index["Harvest encrypted zone posts → sealed search index<br/>../nostr-rust-forum/crates/nostr-bbs-search-build/src/lib.rs:1-9"]
         Emoji["Emojibase → on-demand catalogue outside client WASM<br/>../nostr-rust-forum/crates/nostr-bbs-emoji-gen/src/lib.rs:1-9"]
     end
     subgraph Service["Service boundaries"]
-        Signer --> Pending["Persist pending request for owner review"]
-        Pending --> Check["Compare owner approval with the event ID recomputed from stored request"]
+        Signer --> Pending["Persist pending request<br/>for owner review"]
+        Pending --> Check["Compare owner approval<br/>with the event ID<br/>recomputed from stored<br/>request"]
         Check -->|match| Signed["Sign the approved event"]
         Draft["Agent draft"] --> Signer["NIP-46 process keeps key and applies signing policy<br/>../nostr-rust-forum/crates/nostr-bbs-agent-signer/src/lib.rs:1-9"]
         Worker["Forum Workers"] --> Jev["Opt-in semantic choices over System One<br/>../nostr-rust-forum/crates/nostr-bbs-jev/src/lib.rs:1-9"]
         Worker --> Preview["Isolated link preview fetcher<br/>../nostr-rust-forum/crates/nostr-bbs-preview-fetcher/src/main.rs:1-9"]
         Envelope["Zone envelope preserves a complete signed original<br/>../nostr-rust-forum/crates/nostr-bbs-sealed-original/src/lib.rs:1-9"]
     end
-    subgraph Chain["Sidechain responsibilities"]
+    subgraph Native["Native forum launchers"]
+        Citizen["Poker citizen starts a single-thread runtime"] -->|startup or run error| Fail["Print diagnostic and exit 1"]
+        Migrate["Encrypted zone history migration"] --> Delegate["Return migration CLI status"]
+    end
+    Build ~~~ Service ~~~ Native
+    subgraph Chain["Sidechain<br/>responsibilities"]
         Admin["Operator wallet for pinned kit chains<br/>../nostr-rust-forum/crates/nostr-bbs-sidestr-admin/src/lib.rs:1-9"] -.-> Wallet["Coin selection, spends and peg-out burns<br/>../sidestr-rs/sidestr-wallet/src/lib.rs:1-9"]
         Round["Threshold co-signing round for peg-outs<br/>../sidestr-rs/sidestr-round/src/lib.rs:1-9"] --> Relay["Nostr event transport and relay trust rules<br/>../sidestr-rs/sidestr-nostr/src/lib.rs:1-9"]
         Header["Interpret parent headers by family<br/>../sidestr-rs/sidestr-header/src/lib.rs:1-9"]
     end
 ```
+
+[Native launcher contracts](../../estate-review/2026-12-28-core-reverse-coverage.md#entry-point-review) · [Browser settings](https://github.com/DreamLab-AI/nostr-rust-forum/blob/3edb99551e66458f3f299dad9d03cf5571e1c661/crates/nostr-bbs-config/src/bin/forum-env.rs#L1-L38) · [Forum validation](https://github.com/DreamLab-AI/nostr-rust-forum/blob/3edb99551e66458f3f299dad9d03cf5571e1c661/crates/nostr-bbs-config/src/bin/validate-forum-config.rs#L1-L18) · [Channel pins](https://github.com/DreamLab-AI/nostr-rust-forum/blob/3edb99551e66458f3f299dad9d03cf5571e1c661/crates/nostr-bbs-config/src/bin/validate-zone-config.rs#L10-L39)
 
 [Owner approval records](https://github.com/DreamLab-AI/nostr-rust-forum/blob/3edb99551e66458f3f299dad9d03cf5571e1c661/crates/nostr-bbs-agent-signer/src/approvals.rs#L1-L9)
 
@@ -85,16 +95,26 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    subgraph Memory["Distinct inputs and outputs"]
+    subgraph Memory["Distinct inputs and<br/>outputs"]
         Triples["Collection triples"] --> Slots["Latent memory slots for a frozen model<br/>../project/crates/hooke-memory/src/lib.rs:1-9"]
         Sample["RuVector memory_entries"] --> Cloud["Sample projection to 3D and neighbour queries<br/>../project/crates/visionclaw-memory-cloud/src/lib.rs:1-9"]
         Typed["Relation types"] --> Eval["Learned layout forces with evaluation harness<br/>../project/crates/relational-field/src/lib.rs:1-9"]
     end
-    subgraph Persist["Recovery and external checks"]
+    subgraph Persist["Recovery and external<br/>checks"]
+        Store --> Refit["Temporal rewrite<br/>defaults to dry run"]
+        Refit -->|apply requires expected version and closure counts| Change["Rewrite provenance from<br/>v2 to v3"]
+        Store -->|live lock| Checkpoint["Use a checkpoint for<br/>backup and enforce age<br/>limit"]
+        Checkpoint --> Backup
         Store["Oxigraph store<br/>../project/crates/oxigraph/src/lib.rs:1-9"] --> Backup["Named graphs in N-Quads plus SQLite snapshots<br/>../project/crates/visionclaw-backup/src/lib.rs:1-9"]
         Probe["Network probes require a running VisionClaw server<br/>../project/crates/visionclaw-integration-tests/src/lib.rs:1-9"]
     end
+    Persist ~~~ Clients
     subgraph Clients["Client boundaries"]
+        Root{"Codescape page has a<br/>root element?"}
+        Root -->|yes| Session["Create one session<br/>outside React and mount<br/>App"]
+        Root -->|no| Missing["Throw before opening a<br/>session"]
+        Graph["WasmVOWL registers<br/>isolation worker and<br/>starts search"] --> Router["Mount router with query<br/>cache"]
+        Graph -->|search init fails| Log["Log error while UI<br/>mounts"]
         Action["Generated typed agent action envelope<br/>../project/sdk/visionflow-contracts/bindings/AgentActionEnvelope.ts:1-9"]
         Hook["Codescape agent hook allowlists fields for network display<br/>../codescape/crates/codescape-hook/src/lib.rs:1-9"]
         Input["Timestamp event and drain stdin, buffering at most 32 MiB<br/>../codescape/crates/codescape-hook/src/main.rs:36-47"] --> Hook
@@ -104,6 +124,10 @@ flowchart TB
         Image["Screenshot or GLB"] --> Film["Model import, video tracking and compositing<br/>../THG-world-record-attempt/src/vfx_pipeline/pipeline.py:1-9"]
     end
 ```
+
+[Codescape startup](https://github.com/DreamLab-AI/codescape/blob/9c4881087cc5d1cedc519ce9b43c02235f9fce94/client/src/main.tsx#L1-L15) · [WasmVOWL startup](https://github.com/DreamLab-AI/visionGraph/blob/dc2d5690e6a600a6416fff4a5c37530df299ef89/publishing-tools/WasmVOWL/modern/src/main.tsx#L10-L34)
+
+[Temporal migration](https://github.com/DreamLab-AI/VisionClaw/blob/4399b3b51149ce88a818fc28f31d035b7637585e/crates/visionclaw-adapters/src/bin/temporal-refit.rs#L1-L23) · [Backup inputs](https://github.com/DreamLab-AI/VisionClaw/blob/4399b3b51149ce88a818fc28f31d035b7637585e/crates/visionclaw-backup/src/main.rs#L16-L61)
 
 ## ES-91.3 Scheduled work, text policy and evaluation
 
@@ -143,6 +167,11 @@ flowchart LR
         Ontology["Local ontology"] --> MCP["Standalone stdio MCP server<br/>../project/loom/app/ontology-mcp/index.js:1-9"]
     end
     subgraph Checks["Evidence produced by each check"]
+        Rollup["Browser and physics worker module IDs"] --> Notices["Resolve licences and notices or fail the build"]
+        Ingest["Score labelled ingestion cases"] -->|model selected without endpoint| Usage["Usage error, exit 2"]
+        Ingest -->|oracle or configured model| Scores["JSON score report"]
+        Asset["Splat manifest and source"] --> Variants["Build SPZ variants on GPU host"]
+        Variants --> Admit["Admit to cache and verify against manifest"]
         WASM["Release WASM → web worker and Node test bindings<br/>../ontomark/scripts/build-plugin-engine.mjs:1-7"]
         Golden["Golden capture vs current engine output<br/>../ontomark/conformance/parity.sh:1-9"]
         Bench["KramaBench · compare arms with paired bootstrap within lake<br/>../loom/bench/kramabench-ontology-arms/analysis/analyse2.py:1-6"]
@@ -153,4 +182,31 @@ flowchart LR
     end
 ```
 
+[Attribution](https://github.com/DreamLab-AI/visionGraph/blob/dc2d5690e6a600a6416fff4a5c37530df299ef89/publishing-tools/WasmVOWL/modern/tools/runtime-notices/src/main.rs#L1-L6) · [Ingestion benchmark](https://github.com/DreamLab-AI/ontomark/blob/8389f7ede1f68be57aa7fa8f58b4a43cfad785c3/crates/ontomark-ingest-bench/src/main.rs#L27-L58) · [Splat admission](https://github.com/DreamLab-AI/VisionClaw/blob/4399b3b51149ce88a818fc28f31d035b7637585e/crates/visionclaw-splat/src/bin/splat_admit.rs#L1-L19)
+
 [Release workflow](https://github.com/DreamLab-AI/ontomark/blob/8389f7ede1f68be57aa7fa8f58b4a43cfad785c3/.github/workflows/release.yml#L47-L64) · [Lean build](https://github.com/DreamLab-AI/visionGraph/blob/dc2d5690e6a600a6416fff4a5c37530df299ef89/.github/workflows/proofs.yml#L30-L38)
+
+## ES-91.5 Stratum workspace commands and their execution boundaries
+
+```mermaid
+flowchart TB
+    Member["Member chooses a workspace tool"] --> Local["Local analysis, planning and conversion"]
+    Local -->|validate selected inputs| File["Return a report, model or evidence file"]
+    Local -->|invalid input| Stop["Return diagnostic to caller"]
+    Member --> Run["Candidate execution, diagram dispatch or private chain"]
+    Run --> Review{"Reviewed action or handoff still matches?"}
+    Review -->|yes| Action["Run the selected step or approved batch"]
+    Review -->|stale| Stop
+    Member --> Sandbox["Simulation and model rendering"]
+    Sandbox --> Spice["Run netlist in sandbox"]
+    Sandbox --> Shape["Write image only on matching geometry"]
+    Member --> Tools["URL context, ImageMagick, Reddit and web summary"]
+    Tools --> Stdio["Serve MCP over stdio and wait for completion"]
+    Stdio -->|startup or service error| Stop
+    Member --> Archive["Transcript archive delegates collection to its own command"]
+    Skills["Operator reviews skill dependencies"] --> Build["Build content-addressed store"]
+    Build --> Check["Check workspace capabilities and serve discoverable skills"]
+    Skills -->|member store full on add| Full["Exit 3"]
+```
+
+The [entry point review](../../estate-review/2026-12-28-core-reverse-coverage.md#entry-point-review) links each command to its pinned source and records its inputs, outputs and refusal conditions.

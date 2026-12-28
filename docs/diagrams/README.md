@@ -304,7 +304,7 @@ For a visual check, open an SVG from `rendered/` in a browser. Hero images regen
 ## Diagram index
 
 <!-- BEGIN GENERATED DIAGRAM INDEX -->
-_305 topic files, 1652 diagrams. Regenerate with_ `node scripts/diagram-index-gen.cjs docs/diagrams`.
+_305 topic files, 1653 diagrams. Regenerate with_ `node scripts/diagram-index-gen.cjs docs/diagrams`.
 
 ### visionflow
 
@@ -707,7 +707,7 @@ _305 topic files, 1652 diagrams. Regenerate with_ `node scripts/diagram-index-ge
 | ES-23 | [Governed change across the estate — the human-signed decision, where it binds and where it does not](estate/23-governed-change-across-the-estate.md) | 2 | flowchart | [README.md](../../README.md), [current-focus.md](../../docs/current-focus.md), [ADR-2010-durable-governance-outcome-receipts.md](https://github.com/DreamLab-AI/nostr-rust-forum/blob/9b551c1d4419f26fb6258607ea81ca5f2657216e/docs/adr/ADR-2010-durable-governance-outcome-receipts.md), [ADR-2011-operator-task-properties-set-the-escalation-boundary.md](https://github.com/DreamLab-AI/nostr-rust-forum/blob/9b551c1d4419f26fb6258607ea81ca5f2657216e/docs/adr/ADR-2011-operator-task-properties-set-the-escalation-boundary.md) | visionflow:ADR-2010, visionflow:ADR-2011, visionflow:ADR-2026, nostr-rust-forum:ADR-2010, nostr-rust-forum:ADR-2011, nostr-rust-forum:ADR-2013, visionclaw:ADR-2110, visionclaw:ADR-2006 |
 | ES-24 | [VisionClaw CI, publication, XR builds and ADR checks](estate/24-ci-and-publication-gates.md) | 4 | sequenceDiagram | [BASELINE-architecture.md](https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/docs/BASELINE-architecture.md) | visionclaw:ADR-2007, visionclaw:ADR-2037, visionclaw:ADR-2086, visionclaw:ADR-2113, visionclaw:ADR-2119 |
 | ES-90 | [Supporting repositories, evidence boundaries and closeout admission](estate/90-evidence-and-supporting-repositories.md) | 3 | flowchart, sequenceDiagram | [ADR-2007-estate-closeout-evidence-roadmap.md](../../docs/adr/ADR-2007-estate-closeout-evidence-roadmap.md), [repository-map.md](../../docs/architecture/repository-map.md) | visionflow:ADR-2020, visionflow:ADR-2004, visionflow:ADR-2006, visionflow:ADR-2007, dream-machine:ADR-0003, dream-machine:ADR-0005, dream-machine:ADR-0006, dream-machine:ADR-0007, WasmVOWL:ADR-001 |
-| ES-91 | [Tooling, data products and execution boundaries across supporting packages](estate/91-supporting-code-boundaries.md) | 4 | flowchart |  |  |
+| ES-91 | [Tooling, data products and execution boundaries across supporting packages](estate/91-supporting-code-boundaries.md) | 5 | flowchart |  |  |
 
 ### estate-today
 
