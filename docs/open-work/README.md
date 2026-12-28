@@ -18,11 +18,11 @@ Items are filed by **seam**: the contract between components that would have to 
 
 | State | Items | Meaning |
 |---|---|---|
-| Live | 467 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
+| Live | 462 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
 | Live, due a re-check | 0 | Live items last checked more than 30 days before the register's newest check (2026-12-28). Included in Live |
 | Unverified | 1 | Recorded as open in an older list and not re-checked since. Not known to be open |
 | Parked | 31 | Deliberately set aside with a re-open trigger |
-| Closed | 591 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
+| Closed | 596 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
 
 ## Waiting on the owner (143)
 
@@ -182,7 +182,7 @@ None. Every live item was checked within 30 days of the register's newest check 
 
 | Seam | Between | Live | Unverified |
 |---|---|---|---|
-| [Who decided](by-seam.md#decision-attribution) | nostr-rust-forum, stratum, visionclaw | 31 | 0 |
+| [Who decided](by-seam.md#decision-attribution) | nostr-rust-forum, stratum, visionclaw | 28 | 0 |
 | [Governance events](by-seam.md#governance-events) | nostr-rust-forum, stratum, visionclaw | 43 | 0 |
 | [Agent control and activity](by-seam.md#agent-control-api) | stratum, visionclaw | 10 | 1 |
 | [Identity checks](by-seam.md#identity) | nostr-rust-forum, solid-pod-rs, stratum, visionclaw, dreamlab-ai-website, podkey | 25 | 0 |
@@ -197,7 +197,7 @@ None. Every live item was checked within 30 days of the register's newest check 
 | [Versions and pins across repositories](by-seam.md#release-pins) | estate | 24 | 0 |
 | [The nightly cycle across repositories](by-seam.md#nightly-cycle) | dream-engine, stratum, dreamlab-stratum, visionflow | 3 | 0 |
 | [Retiring Agentbox](by-seam.md#agentbox-retirement) | agentbox (retired), stratum, dreamlab-stratum, sidestr-estate | 28 | 0 |
-| [Inside one component](by-seam.md#none) | one component | 172 | 0 |
+| [Inside one component](by-seam.md#none) | one component | 170 | 0 |
 
 ## By component
 
@@ -205,7 +205,7 @@ An item that touches two components is counted under both.
 
 | Component | Live, on a seam | Live, inside the component | Unverified |
 |---|---|---|---|
-| visionclaw | 117 | 78 | 1 |
+| visionclaw | 114 | 76 | 1 |
 | agentbox (retired) | 15 | 0 | 1 |
 | nostr-rust-forum | 93 | 24 | 0 |
 | dreamlab-ai-website | 17 | 9 | 0 |
@@ -236,7 +236,7 @@ An item that touches two components is counted under both.
 | Waiting on an owner decision | 111 |
 | Waiting on an owner act | 32 |
 | Ordinary engineering: can start now | 202 |
-| Needs a live deployment | 39 |
+| Needs a live deployment | 34 |
 | Needs a device | 4 |
 | Waiting on an external party | 4 |
 | Not yet triaged | 75 |
