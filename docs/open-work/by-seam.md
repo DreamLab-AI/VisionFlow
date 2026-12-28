@@ -12,7 +12,7 @@ A change to shared knowledge is applied only when it cites a decision signed by 
 
 Between: nostr-rust-forum, stratum, visionclaw.
 
-28 live, 0 unverified, 38 closed.
+27 live, 0 unverified, 39 closed.
 
 ### Live
 
@@ -45,7 +45,6 @@ Between: nostr-rust-forum, stratum, visionclaw.
 | VC-H-0397 | VisionClaw ADR-2234: second round of `vault apply` follow-ups | visionclaw | deployment | open | 2026-12-28 |
 | LOOM-LEDGER-REVIEW-NOTES | Loom: small notes from the last review of the decision ledger (pull request 13) | loom | engineering | open | 2026-12-22 |
 | VC-HEADSET-DECIDE-SCOPE | VisionClaw: a paired headset cannot sign off a proposal with its own key unless that key is an admin or power user (ADR-2233) | visionclaw | engineering | open | 2026-12-26 |
-| VC-ROSTER-GENERATOR-KIND | VisionClaw vault: a program filed under nobody counts as human if the roster says so (ADR-2221) | visionclaw | deployment | open | 2026-12-28 |
 
 <a id="governance-events"></a>
 
@@ -55,7 +54,7 @@ The shape of governance events (kinds 31400 to 31405): panel definitions, propos
 
 Between: nostr-rust-forum, stratum, visionclaw.
 
-43 live, 0 unverified, 60 closed.
+42 live, 0 unverified, 61 closed.
 
 ### Live
 
@@ -91,7 +90,6 @@ Between: nostr-rust-forum, stratum, visionclaw.
 | VC-H-0846 | VisionClaw: decision handling, superseding decisions | visionclaw, nostr-rust-forum | engineering | open | 2026-12-22 |
 | VC-H-0549 | VisionClaw and forum: one limit for how far ahead an event may be dated | visionclaw, nostr-rust-forum | engineering | open | 2026-12-21 |
 | VC-TWO-FINDINGS-NOT-REPRODUCED | VisionClaw: two faults an independent review found were never reproduced on the old code by a test (each needs the running elevation actor); they rest on tracing, and their tests pass only on the redesign, which removes their mechanism (no working set; the store drives application) | visionclaw | engineering | open | 2026-12-21 |
-| VC-GATE-BLOCK-NOW-FAILED-NOT-REJECTED | VisionClaw (behaviour change after the merge): when the EL++ consistency gate refuses an approved elevation, the refusal is recorded beside the human's approval and the case becomes failed, retryable through POST /api/broker/cases/{id}/retry, instead of rejected; an approval whose draft check fails is likewise recorded and then failed, not dropped | visionclaw | deployment | open | 2026-12-28 |
 | FORUM-H-0622 | forum: the rationale check when the database has an error | nostr-rust-forum | engineering | open | 2026-12-21 |
 | FORUM-CASE-HOLDING-AND-PROBE-REAL-D1-UNTESTED | forum: the later relay changes (the case-holding read before storage and withdrawal after a lost race, 58e9b8ee; the per-table projection probe, 268dbaa3; the in-flight schema gate, 1d056b2f) and the new admin route GET /api/admin/governance/unregistered-cases have been tested natively and against SQLite only, never against real D1 or a deployed relay | nostr-rust-forum | deployment | open | 2026-12-21 |
 | FORUM-H-0142 | Owner decision (forum KF-53 and VisionClaw): how VisionClaw treats a case after a moderator removes one of its decisions | nostr-rust-forum, visionclaw | owner-decision | open | 2026-12-21 |
@@ -335,7 +333,7 @@ How the ontology travels: authored pages, the build that turns them into publish
 
 Between: visiongraph, ontomark, loom, visionclaw, stratum.
 
-43 live, 0 unverified, 45 closed.
+42 live, 0 unverified, 46 closed.
 
 ### Live
 
@@ -379,7 +377,6 @@ Between: visiongraph, ontomark, loom, visionclaw, stratum.
 | VC-ONTOMARK-FIXTURE-BEHIND | VisionClaw: the vendored ontomark adversarial fixture is behind ontomark's main | visionclaw, ontomark | engineering | open | 2026-12-22 |
 | VC-DIRECT-QUERY-ACCESS | Owner decision (VisionClaw): who may run direct ontology queries. On hold; nothing changes until it is answered | visionclaw | owner-decision | open | 2026-12-26 |
 | VC-READ-ANSWERS-UNLABELLED | VisionClaw: two ontology answers for agents lack the basis of parent classes and the open-world label (ADR-2127) | visionclaw | engineering | open | 2026-12-26 |
-| VC-PUBLISH-CREDENTIAL-SCAN | VisionClaw vault: the search for credentials before publishing does not cover every part of a page (ADR-2113). To do first of the findings of 26 December | visionclaw | deployment | open | 2026-12-28 |
 | VC-VAULT-RULES-NOT-ENFORCED | VisionClaw vault: rules that the corpus format decides and the tool does not enforce, among them required keys, old markers, maturity and reverse links (ADR-2112, ADR-2113, ADR-2126) | visionclaw | engineering | open | 2026-12-27 |
 | VC-DEFINED-CLASSES-NOT-INFERRED | VisionClaw: what follows from a defined class does not reach the inferred links (ADR-2124) | visionclaw | engineering | open | 2026-12-26 |
 | VC-ONTOLOGY-VERSION-NOT-COMPARED | VisionClaw: nothing compares the ontology version loaded here with the Loom's, and the status route does not name it (ADR-2128) | visionclaw, loom | engineering | open | 2026-12-26 |
@@ -533,7 +530,7 @@ Between: agentbox (retired), stratum, dreamlab-stratum, sidestr-estate.
 
 The item concerns one component's own behaviour and no contract with another. Fixing it changes nothing a neighbour depends on.
 
-170 live, 0 unverified, 250 closed.
+168 live, 0 unverified, 252 closed.
 
 ### visionclaw
 
@@ -541,8 +538,7 @@ The item concerns one component's own behaviour and no contract with another. Fi
 |---|---|---|---|---|---|
 | 11-08 #7 | VisionClaw: clear the dependency-alert backlog | visionclaw | engineering | open | 2026-12-22 |
 | X-2 | Actor bypass audit (direct store reads, `execute_in_thread`) | visionclaw | engineering | open | 2026-12-22 |
-| L-3 | Live step: a clamp-fire receipt from the running VisionClaw | visionclaw | deployment | open | 2026-12-28 |
-| L-4 | Live step: a failure-path telemetry receipt from the running VisionClaw | visionclaw | deployment | open | 2026-12-28 |
+| L-3 | Live step: a clamp-fire receipt from the running VisionClaw | visionclaw | deployment | fixed on an unmerged branch: visionclaw sprint/hp-pod-delivery-20261228 (2c6b1d7b4) | 2026-12-28 |
 | CY-C | Bring-up runbook for a clean machine (was: fresh-host runbook and Trust letter) | visionclaw, stratum | engineering | open | 2026-12-22 |
 | W3-09 | A layout reset is undone by the next physics change, because the reset updates SQLite and the GPU but not the settings actor; and when the GPU refuses a physics update the actor already holds the new value while SQLite d | visionclaw | untriaged | open | 2026-12-26 |
 | W3-10 | The ADR-2049 production Dockerfile stage pipes the build into `tail` without pipefail, so a dependency that stops compiling cannot fail the stage; NVCC_CCBIN and CUDAHOSTCXX are missing from the build-input environment l | visionclaw | untriaged | open | 2026-12-20 |
@@ -596,7 +592,6 @@ The item concerns one component's own behaviour and no contract with another. Fi
 | VC-CHECKS-PROMISED-NOT-RUN | VisionClaw: checks that decision records promise and nothing runs: the release binary, the elevation gate's proof, the exact outlier set, the start of the whole program | visionclaw | engineering | open | 2026-12-26 |
 | VC-PROFILE-PINS-UNCHECKED | VisionClaw: two values that every security profile pins are not checked at the start, and the shipped compose file names no profile (ADR-2026, ADR-2038) | visionclaw | engineering | open | 2026-12-26 |
 | VC-IDS-BY-HAND | VisionClaw: some stored identifiers are put together by hand and do not have the form the parser accepts (ADR-2021) | visionclaw | engineering | open | 2026-12-26 |
-| VC-PROV-AGENT-MISSING | VisionClaw: provenance of decisions does not type its agent, so a query for agents misses those known from decisions only (ADR-2016) | visionclaw | deployment | open | 2026-12-28 |
 | VC-SYNC-LOG-NAMES | VisionClaw: names of unreadable pages still reach the server log above debug level, and a bare "https://" counts as a class marker (ADR-2040) | visionclaw | engineering | open | 2026-12-26 |
 | VC-BUILD-INPUTS-EMBEDDED | VisionClaw development image: a change to an embedded data file alone does not rebuild the server, and SKIP_RUST_REBUILD selects a binary the image does not have (ADR-2008) | visionclaw | engineering | open | 2026-12-26 |
 | VC-REVIEW-CARD-SCORES | VisionClaw: a proposal's own risk and confidence also stand above the decision buttons, where they can sway the reviewer (ADR-2110) | visionclaw | engineering | open | 2026-12-26 |
