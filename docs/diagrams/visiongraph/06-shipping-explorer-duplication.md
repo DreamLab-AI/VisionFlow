@@ -28,7 +28,7 @@ sources:
   - ../visionGraph/publishing-tools/WasmVOWL/modern/src/pages/GraphPage.tsx
   - ../knowledgeGraph/README.md
   - ../knowledgeGraph/LICENSING.md
-verified_commit: {visiongraph: 29d6a86dcda466977aeeb3d4faefaeba5f387c0a, knowledgegraph: e7120119a6538363b4516c14df4499dfc12097f4}
+verified_commit: {visiongraph: 29d6a86dcda466977aeeb3d4faefaeba5f387c0a, knowledgegraph: 10de34855788e0bbda051660664f911323305ec6}
 ---
 
 **28 Dec 2026 · [visiongraph](https://github.com/DreamLab-AI/visionGraph/compare/29d6a86dcda466977aeeb3d4faefaeba5f387c0a...cbb486f97fb1)** The publish workflow selects Ontomark 0.17.2. The earlier 0.16 pin records the previous build.
@@ -51,7 +51,7 @@ flowchart TB
     A --> B["Copy built shell/assets into www<br/>preserve authoritative machine trees"]
     %% Source: ../visionGraph/.github/workflows/publish.yml:679
     B --> C["Deploy assembled site to<br/>knowledgeGraph gh-pages"]
-    %% Source: ../knowledgeGraph/README.md:95
+    %% Source: ../knowledgeGraph/README.md:106
     %% Source: ../knowledgeGraph/LICENSING.md:28-29
     D["CHANGED at knowledgeGraph d77a41c (PR 6):<br/>explorer/ copy on vowl-wasm 0.1.1 removed from main<br/>last present at 7815bbc, FORMAT-NGG1.md and hero moved out"]
     %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/package.json:24-25
@@ -129,7 +129,7 @@ flowchart TB
     %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/src/site/mesh.ts:15
     %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/src/site/mesh.ts:22
     A["Publishing host: nine MESH_REPOS<br/>Loom and sidestr-rs included<br/>agentbox still listed, frozen at its stamp"]
-    %% Source: ../knowledgeGraph/README.md:95
+    %% Source: ../knowledgeGraph/README.md:106
     B["CHANGED at knowledgeGraph d77a41c:<br/>the sibling's seven-entry link table<br/>left main with explorer/"]
     A -.->|"one link table now"| B
     %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/src/router.tsx:64
@@ -156,7 +156,7 @@ flowchart TB
     A["Publishing host: ten ordered domain slugs<br/>index is NGG1 domain ID, domain 9 is fabrication"]
     %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/src/site/domains.ts:63-70
     A --> B["Descriptor table derives IDs, labels<br/>icons and tints from that order"]
-    %% Source: ../knowledgeGraph/README.md:95
+    %% Source: ../knowledgeGraph/README.md:106
     C["Removed sibling held six slugs, same first six IDs<br/>no second domain table on main now"]
     C -.->|"retired d77a41c"| A
     %% Source: ../visionGraph/publishing-tools/WasmVOWL/modern/src/stores/scopeStore.ts:522

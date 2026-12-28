@@ -35,7 +35,7 @@ sources:
   - ../vitrine-object-sidecar/tools_composed_proof.py
   - ../vitrine-object-sidecar/report/main.tex
   - ../vitrine-object-sidecar/report/sections/04-live-results.tex
-verified_commit: {vitrine-object-sidecar: 8011b32a57d183dd40af38fcf7bfcf952167603d}
+verified_commit: {vitrine-object-sidecar: 4c8b8b4e3b84d5fab8a9af2dcc3458197dadd8f0}
 ---
 
 ## VO-08.1 Two test tiers and what makes the slow tier skip
@@ -52,7 +52,7 @@ flowchart TB
     INI --> GAL --> SKIP
     INI --> GEN
     SKIP --> DRY
-    OPEN["OPEN: no CI workflow and no package metadata are tracked, the README names a venv rebuilt from requirements.lock as the environment<br/>README.md:36,44"]
+    OPEN["OPEN: no CI workflow and no package metadata are tracked, the README names a venv rebuilt from requirements.lock as the environment<br/>README.md:43 :51"]
     INI --- OPEN
 ```
 

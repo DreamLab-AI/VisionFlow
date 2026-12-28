@@ -21,7 +21,6 @@ sources:
   - ../project/crates/visionclaw-gpu/src/nvcc_toolchain.rs
   - ../project/docs/README.md
   - ../project/docs/GPU-wire-abi.md
-  - ../project/src/gpu/memory_manager.rs
   - ../project/src/utils/gpu_diagnostics.rs
   - ../project/src/gpu/mod.rs
   - ../project/src/physics/mod.rs
@@ -161,7 +160,6 @@ classDiagram
 
 ## VC-12.3 GPU core physics buffers: per-node, per-edge, per-grid-cell
 
-**Source update.** [1eb37f599](https://github.com/DreamLab-AI/VisionClaw/commit/1eb37f599) (`memory_manager.rs`) — The GPU cleanup removed the unused implementation.
 
 ```mermaid
 classDiagram
@@ -233,23 +231,9 @@ classDiagram
     class UnifiedGPUCompute {
         production struct construction.rs:32-290
     }
-    class PhysicsV2Gated {
-        +REMOVED_ADR_2055_PhysicsGpuBuffers
-        +never_shipped_in_a_build
-    }
-    class DeletedManager {
-        +dynamic_buffer_manager_rs_DELETED
-        +clippy_sweep_ADR_2054_L172
-    }
-    class MemoryBudgetTracker {
-        +GpuMemoryManager_live_separate
-        +own_GpuBufferT_wrapper_type
-    }
     UnifiedGPUCompute *-- PerNodeBuffers
     UnifiedGPUCompute *-- PerEdgeBuffers
     UnifiedGPUCompute *-- PerGridCellBuffers
-    PhysicsV2Gated ..> DeletedManager
-    DeletedManager ..> MemoryBudgetTracker
 
     note for PerNodeBuffers "stride 4B all fields except rand_states 48B<br/>count=allocated_nodes (construction.rs:47-288)"
     note for PerNodeBuffers "CHANGED ADR-2204 D4 - repulsion_strength is the FA2 repulsion factor<br/>minus one, one producer (buffers.rs:154-157); the old node_degrees<br/>buffer is now community_degrees, owned by community detection (buffers.rs:186)"
@@ -257,9 +241,6 @@ classDiagram
     note for PerEdgeBuffers "per-node constraint index CSR (ADR-2173), constraint_node_offsets<br/>allocated_nodes+1 and constraint_node_ids, read by the force kernels<br/>through g_constraint_index (construction.rs:142-145, visionclaw_unified.cu:157)"
     note for PerGridCellBuffers "max_grid_cells = 32768 fixed<br/>(construction.rs:448-450)"
     note for UnifiedGPUCompute "production per-node buffer owner<br/>(construction.rs:32-290)<br/>also owns semantic Option SemanticGpu and semantic_active, ADR-2140 (construction.rs:266-269)"
-    note for PhysicsV2Gated "DOC-DRIFT — no buffers.rs exists. REMOVED under ADR-2055 (src/gpu/mod.rs:10-15):<br/>PhysicsGpuBuffers was gated behind the physics-v2 feature, itself retired<br/>(src/physics/mod.rs:69-73). Never shipped in a build; UnifiedGPUCompute was<br/>always the sole per-node GPU buffer owner"
-    note for DeletedManager "DRIFT: module deleted (src/gpu/mod.rs:24-27 lists only memory_manager,<br/>ADR-2054:172) yet memory_manager.rs:5 still names it as a consolidated source"
-    note for MemoryBudgetTracker "memory_manager.rs:127-152 GpuBuffer, :382 GpuMemoryManager<br/>force_compute_actor.rs:812-848"
 ```
 
 ## VC-12.4 GPU analytics-adjacent buffers: cluster, community, block, scalar

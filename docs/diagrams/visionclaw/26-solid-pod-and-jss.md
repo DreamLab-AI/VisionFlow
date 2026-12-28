@@ -18,11 +18,7 @@ sources:
   - ../project/src/services/nostr_service.rs
   - ../project/client/src/services/SolidPodService.ts
   - ../project/client/src/services/solidPod/ldpClient.ts
-  - ../project/client/src/services/solidPod/agentMemory.ts
-  - ../project/client/src/services/solidPod/typeIndex.ts
-  - ../project/client/src/services/solidPod/wacManager.ts
   - ../project/client/src/services/solidPod/podNotifications.ts
-  - ../project/client/src/services/SolidGraphViewService.ts
   - ../project/client/src/features/ontology/services/jss/contextLoader.ts
   - ../project/client/src/features/solid/hooks/useSolidPod.ts
   - ../project/client/src/features/solid/hooks/useSolidContainer.ts
@@ -381,7 +377,6 @@ sequenceDiagram
 
 ## VC-26.12 Client component/hook tree
 
-**Source update.** [9ad34b234](https://github.com/DreamLab-AI/VisionClaw/commit/9ad34b234) (`SolidGraphViewService.ts`) — The client checks the owner before saving a view. The unused pod helpers were removed.
 
 ```mermaid
 flowchart TB
@@ -396,7 +391,6 @@ flowchart TB
     HRes["useSolidResource<br/>hooks/useSolidResource.ts:30"]
 
     Svc["SolidPodService singleton<br/>services/SolidPodService.ts:115"]
-    GVFacade["SolidGraphViewService<br/>services/SolidGraphViewService.ts:12,17-49"]
 
     Panel --> Tab
     Tab --> Settings
@@ -411,12 +405,18 @@ flowchart TB
     HPod --> Svc
     HCont --> Svc
     HRes --> Svc
+    Svc --> Own{"Same person after initPod?"}
+    %% https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/client/src/services/SolidPodService.ts#L148-L168
+    Own -->|no| Stop["Reject account change"]
+    Own -->|yes| Pod{"Pod available?"}
+    Pod -->|no| None["Return empty result"]
+    Pod -->|yes| Work["Use own pod structure for graph views"]
+    Work -->|read completes| Check{"Same person?"}
+    Check -->|no| Stop
+    Check -->|yes| Return["Return view"]
 
     Svc -->|"fetchWithAuth -> /solid/*"| Proxy["solid_proxy_handler.rs<br/>see VC-26.2"]
 
-    GVFacade -->|"saveGraphView/loadGraphView/listGraphViews/<br/>deleteGraphView/subscribeToGraphViewChanges"| Svc
-    NoteGV["INVARIANT: SolidGraphViewService holds no state of its own -<br/>every export is a 1:1 forward to the SolidPodService singleton<br/>(SolidGraphViewService.ts:12,17-49)"]
-    GVFacade -.-> NoteGV
 ```
 
 ## VC-26.13 Ontology boot pull — release directory (local file:// or GitHub) into the embedded pod (ADR-2106)

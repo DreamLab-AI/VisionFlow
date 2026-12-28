@@ -15,14 +15,11 @@ sources:
   - docs/adr/ADR-2017-haptic-input-device-is-a-supporting-study.md
   - docs/architecture/repository-map.md
   - ../project/client/src/features/graph/hooks/useGraphEventHandlers.ts
-  - ../project/client/src/features/visualisation/controls/SpacePilotController.ts
-  - ../project/client/src/features/graph/services/interactionModes/vrArMode.ts
   - ../project/xr-client/rust/src/selection.rs
   - ../project/src/handlers/socket_flow_handler/message_routing.rs
 verified_commit: {visiontouch-rs: a9e52b6154b44fb7afc158230c4ec26d4213c015, visionflow: a4a6c20c34c0e298bc4a6725e71e58e00685f64c, visionclaw: 2e7ecc2e731ed475982176d522877d9c89e3ff51}
 ---
 
-**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/2e7ecc2e731ed475982176d522877d9c89e3ff51...955f9744d959), [visionflow](https://github.com/DreamLab-AI/VisionFlow/compare/a4a6c20c34c0e298bc4a6725e71e58e00685f64c...88772e4da4ac)** The former browser VR interaction mode and SpacePilot controller are gone. Desktop input is covered by VC-37.4 and the headset runs in Godot.
 
 ## For developers
 
@@ -91,27 +88,21 @@ Orientation is not available from the SDK, so a world-space ray from the stylus 
 
 ## VT-07.3 Web client route, EXTERNAL and not built
 
-**Source update.** [378671258](https://github.com/DreamLab-AI/VisionClaw/commit/378671258) (`vrArMode.ts`) — The unused mode provider and innovations stack were removed. [8f75f3a32](https://github.com/DreamLab-AI/VisionClaw/commit/8f75f3a32) (`SpacePilotController.ts`) — The client no longer includes these unused modules.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant SP as SpacePilotController<br/>SpacePilotController.ts:138
     participant HK as useGraphEventHandlers<br/>useGraphEventHandlers.ts:28
     participant RT as handle_text_message<br/>message_routing.rs:18
-    SP->>SP: object mode edits position and quaternion directly<br/>(SpacePilotController.ts:458-479)
-    Note over SP,HK: DRIFT: no direct SpacePilot-to-pointer-handler call is present in these<br/>files
     HK->>HK: R3F pointer events drive the drag state<br/>(useGraphEventHandlers.ts:87)
     HK->>RT: nodeDragStart with node id and start position<br/>(useGraphEventHandlers.ts:159)
     HK->>RT: nodeDragUpdate, throttled, with timestamp<br/>(useGraphEventHandlers.ts:65)
     RT->>RT: route to the position update handlers<br/>(message_routing.rs:51-59)
     HK->>RT: nodeDragEnd<br/>(useGraphEventHandlers.ts:278)
-    Note over SP,RT: EXTERNAL: nothing in VisionClaw reads this device, the drag messages are<br/>produced by existing pointer input<br/>ADR-2017 anchors checked at the declared revision, see<br/>ADR-2017-haptic-input-device-is-a-supporting-study.md:29
-    Note over HK: EXTERNAL: VisionClaw settings already use the word haptic for VR<br/>controller feedback, that is a different feature<br/>vrArMode.ts:113
-    Note over SP,RT: OPEN: a loopback bridge in a browser must be authenticated like any<br/>other client input, which ADR-2017 leaves to a future VisionClaw record<br/>ADR-2017-haptic-input-device-is-a-supporting-study.md:39
+    Note over HK,RT: EXTERNAL: nothing in VisionClaw reads this device, the drag messages are<br/>produced by existing pointer input<br/>ADR-2017 anchors checked at the declared revision, see<br/>ADR-2017-haptic-input-device-is-a-supporting-study.md:29
+    Note over HK,RT: OPEN: a loopback bridge in a browser must be authenticated like any<br/>other client input, which ADR-2017 leaves to a future VisionClaw record<br/>ADR-2017-haptic-input-device-is-a-supporting-study.md:39
 ```
 
-A device that produced the same ray-and-drag events would need no new server message type. The pointer handlers and server routes exist. SpacePilot object manipulation is a separate path; sharing a future adapter requires explicit integration.
 
 ## VT-07.4 XR client route, EXTERNAL and not built
 

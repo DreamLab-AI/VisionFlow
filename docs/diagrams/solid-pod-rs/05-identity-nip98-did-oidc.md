@@ -2,6 +2,8 @@
 id: SP-05
 title: Identity — NIP-98, replay, did:nostr, did:key, WebID, Solid-OIDC and the IdP
 area: solid-pod-rs
+aliases:
+  SP-05.5: SP-05.4
 governing: [../solid-pod-rs/README.md, ../solid-pod-rs/crates/solid-pod-rs/docs/BASELINE-solid-pod-rs.md, ../solid-pod-rs/crates/solid-pod-rs/docs/explanation/ecosystem-integration.md]
 adrs: [ADR-2003, ADR-2006]
 sources:
@@ -52,6 +54,8 @@ verified_commit: a28a74832dd0a6e47a531e34e4adc46a3946dfd3
 ---
 
 **28 Dec 2026 · [solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs/compare/a28a74832dd0a6e47a531e34e4adc46a3946dfd3...09c9c47ad910)** replay accounting separates keys, addresses and networks. A full replay store is counted and logged.
+
+[Identity provider, credentials, key provisioning and client registration](18-identity-provider.md)
 
 ## SP-05.1 REST identity extraction and anonymous fallback
 
@@ -147,75 +151,27 @@ solid-pod-rs-server/src/lib.rs:5960"]
     GIT -.-> N4
 ```
 
-## SP-05.4 The single-use replay store (ADR-2006)
+## SP-05.4 Replay admission and storage tiers
 
 ```mermaid
-flowchart TD
-    START["check_and_record
-auth/replay.rs:265"] --> LOCK["one async mutex
-auth/replay.rs:269"]
-    LOCK --> SEEN{"id already stored?"}
-    SEEN -->|yes| LIVE{"age less than configured TTL?
-auth/replay.rs:277"}
-    LIVE -->|yes| REPLAY["Replayed, no expiry refresh"]
-    LIVE -->|no| REFRESH["overwrite same slot, accept
-auth/replay.rs:282"]
-    SEEN -->|no| FULL{"at capacity?
-auth/replay.rs:287"}
-    FULL -->|no| INSERT["insert and accept"]
-    FULL -->|yes| RECLAIM["remove entries at or beyond TTL
-auth/replay.rs:222"]
-    RECLAIM --> SPACE{"slot available?"}
-    SPACE -->|yes| INSERT
-    SPACE -->|no| REFUSE["CapacityExhausted, refuse new id
-auth/replay.rs:296"]
-    REFUSE -.-> KEEP["Never evict an unexpired entry.
-Size for rate times retention.
-auth/replay.rs:123"]
-    LIVE -.-> LIMIT["from_env raises any TTL below MIN_TTL_SECS to it,
-122 s, the whole freshness span (SP-ID-02).
-with_config still takes the TTL as given, zero included.
-auth/replay.rs:157
-auth/replay.rs:109
-auth/replay.rs:86
-auth/replay.rs:171"]
+flowchart TB
+    Verify["Check URL, method, signature and time once per request"] --> ID{"Canonical event ID still live?"}
+    ID -->|yes| Replay["Reject replay before accounting · never refresh expiry"]
+    ID -->|no| Policy{"Which implementation owns admission?"}
+    Policy -->|partitioned guard| Key["Bound entries per signing key"]
+    Key --> Address["Address · IPv4 or IPv6 /64"]
+    Address --> Network["Network · IPv4 /24 or IPv6 /48"]
+    Network --> Room{"Capacity available?"}
+    Policy -->|single cache| Cache["Atomic check_and_record under mutex<br/>auth/replay.rs:265-282"]
+    Cache --> Expire["Reuse expired entry or reclaim expired slots at capacity<br/>auth/replay.rs:287-296"]
+    Expire --> Room
+    Room -->|no| Full["Refuse new ID · no live eviction"]
+    Room -->|yes| Record["Retain through the freshness window"]
+    Cache -.-> Settings["Cache defaults · 10,000 entries and 122 seconds<br/>from_env floors TTL, with_config uses supplied value<br/>auth/replay.rs:86-98, :109, :157, :171"]
+    Record -.-> Limit["Process-local state ends at restart<br/>Replicas need a shared implementation wired through ReplayStore<br/>auth/replay_store.rs:34, :56, :75, :113, :120"]
 ```
 
-## SP-05.5 The ReplayStore seam and its tier limits
-
-```mermaid
-flowchart TD
-    TRAIT["ReplayStore: atomic check_and_record
-auth/replay_store.rs:95"]
-    CACHE["Nip98ReplayCache
-process-local reference implementation
-auth/replay.rs:265"]
-    ERROR["Replayed or CapacityExhausted
-non-exhaustive error enum
-auth/replay_store.rs:56
-auth/replay_store.rs:75"]
-    RETAIN["No live eviction and no refresh on rejection
-auth/replay_store.rs:113"]
-    DEFAULTS["Default: 122 seconds (the MIN_TTL_SECS floor), 10,000 entries
-auth/replay.rs:90
-auth/replay.rs:94"]
-    ENV["TTL and capacity environment overrides
-auth/replay.rs:97
-auth/replay.rs:98"]
-    LIMIT["Restart forgets ids, replicas do not share state.
-Reuse is possible while the token remains fresh.
-auth/replay_store.rs:120"]
-    SEAM["Another tier must implement and consume the trait.
-Pinning its crate alone does not integrate a shared store.
-auth/replay_store.rs:34"]
-    CACHE --> TRAIT
-    TRAIT --> ERROR
-    TRAIT --> RETAIN
-    CACHE --> DEFAULTS
-    CACHE --> ENV
-    CACHE --> LIMIT
-    TRAIT --> SEAM
-```
+[Partition accounting and deployment assumptions](https://github.com/DreamLab-AI/solid-pod-rs/blob/09c9c47ad910806f5f7faeaa75ff5138d4928ce8/crates/solid-pod-rs/src/auth/replay_guard.rs#L19-L69)
 
 ## SP-05.7 Solid-OIDC DPoP proof checks and replay admission
 
@@ -423,227 +379,3 @@ classDiagram
 **Drift:** at the previous stamp `validate_time_bounds` joined its two `iat` conditions with `&&`, so no `iat` was ever rejected and a JWT without `exp` had no time bound. Commit `7c3c4f4` (released in 0.5.0-alpha.23) made it `||` (`solid-pod-rs/src/auth/lws_cid.rs:338`), as did:key already had (`solid-pod-rs-didkey/src/jwt.rs:144`); with `exp`, the expiry and the one-hour lifetime cap still apply (`solid-pod-rs/src/auth/lws_cid.rs:345-358`).
 
 **Open:** the registry has no in-tree production consumer. `CidVerifier` is re-exported (`solid-pod-rs/src/lib.rs:216`), but no WAC issuer condition or server path builds one, and `lws-cid` is not a server feature. The verifier for NIP-98 here passes `body = None` and claims no replay slot (`solid-pod-rs/src/auth/nip98.rs:458`). Each defect above is latent until a consumer wires the registry in.
-
-## SP-05.16 The bundled IdP — authorisation-code flow with PKCE and DPoP
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant U as User agent
-    participant P as Provider<br/>solid-pod-rs-idp/src/provider.rs:85
-    participant CS as ClientStore::find<br/>solid-pod-rs-idp/src/registration.rs:213
-    participant SS as SessionStore<br/>solid-pod-rs-idp/src/session.rs:95
-    participant T as issue_access_token<br/>solid-pod-rs-idp/src/tokens.rs:88
-    participant J as Jwks<br/>solid-pod-rs-idp/src/jwks.rs:192
-
-    U->>P: authorize(AuthorizeRequest)<br/>solid-pod-rs-idp/src/provider.rs:177
-    P->>CS: resolve the client, response_type code, registered redirect_uri
-    P->>P: PKCE S256 challenge required for every client<br/>solid-pod-rs-idp/src/provider.rs:208
-    alt no session account
-        P-->>U: AuthorizeResponse NeedsLogin<br/>solid-pod-rs-idp/src/provider.rs:450
-    else session account present
-        P->>SS: issue_code with the PKCE challenge<br/>solid-pod-rs-idp/src/session.rs:158
-        P-->>U: AuthorizeResponse Redirect with code and iss
-    end
-    U->>P: token(TokenRequest)<br/>solid-pod-rs-idp/src/provider.rs:251
-    P->>P: verify_dpop_proof_unrecorded for POST issuer/idp/token, jti NOT yet spent<br/>solid-pod-rs-idp/src/provider.rs:272
-    P->>SS: take_code — removed on read, then TTL-checked<br/>solid-pod-rs-idp/src/session.rs:185
-    P->>P: client_id and redirect_uri must match the code, then pkce_s256<br/>solid-pod-rs-idp/src/provider.rs:288 and :303
-    P->>P: every grant check passed: PendingDpopProof.record spends the jti, a replay or full cache issues nothing<br/>solid-pod-rs-idp/src/provider.rs:323
-    P->>J: active_key, ES256<br/>solid-pod-rs-idp/src/jwks.rs:230
-    P->>T: mint the access token bound to the proof key
-    T-->>P: AccessToken with a cnf jkt claim<br/>solid-pod-rs-idp/src/tokens.rs:56
-    P-->>U: TokenResponse, token_type DPoP<br/>solid-pod-rs-idp/src/provider.rs:488
-    U->>P: userinfo, re-verified through the core verify_access_token<br/>solid-pod-rs-idp/src/provider.rs:358
-    Note over T: ath_hash (solid-pod-rs-idp/src/tokens.rs:126) computes the value a DPoP<br/>proof must echo — the other half of the binding verified in SP-05.7.
-```
-
-**What it shows:** `Provider` as a library. The DPoP proof at `/token` is verified first but its `jti` is spent only after the code, client, redirect URI and PKCE checks pass (`solid-pod-rs-idp/src/provider.rs:266-279`, `:317-327`), so an unauthenticated client cannot fill the replay cache with self-minted proofs; a replayed proof leaves the code consumed. `with_dpop_replay_cache` raises a short cache lifetime to the skew floor (`solid-pod-rs-idp/src/provider.rs:124-133`).
-
-**Open:** no in-tree router serves `authorize`, `token` or `userinfo`. The axum binder routes discovery, JWKS, registration, credentials and account deletion only (SP-05.17), so a consumer must wire these three methods itself.
-
-## SP-05.17 IdP key management and discovery
-
-```mermaid
-flowchart TD
-    GEN["SigningKey::generate_es256<br/>solid-pod-rs-idp/src/jwks.rs:89"]
-    PEM["SigningKey::from_pem<br/>solid-pod-rs-idp/src/jwks.rs:137"]
-    ROT["Jwks::rotate<br/>solid-pod-rs-idp/src/jwks.rs:236"]
-    PRUNE["prune_expired against the retention window<br/>solid-pod-rs-idp/src/jwks.rs:253"]
-    PUB["public_document — the JWKS endpoint body<br/>solid-pod-rs-idp/src/jwks.rs:264"]
-    DISC["build_discovery<br/>solid-pod-rs-idp/src/discovery.rs:72"]
-    ROUTER["axum router — discovery, jwks, registration,<br/>credentials, password change, account delete<br/>solid-pod-rs-idp/src/axum_binder.rs:92"]
-
-    GEN --> ROT --> PRUNE --> PUB --> ROUTER
-    PEM --> ROT
-    DISC --> ROUTER
-
-    N["with_retention (solid-pod-rs-idp/src/jwks.rs:224) keeps a rotated key<br/>publishable long enough for tokens signed under it to expire — pruning it<br/>immediately would invalidate live tokens."]
-    PRUNE -.-> N
-    N2["The axum binder is behind the default-off axum-binder feature (SP-01.9), so a<br/>consumer on a different framework wires Provider into its own router instead."]
-    ROUTER -.-> N2
-```
-
-**Drift:** `build_discovery` advertises endpoints and grants that nothing in the crate serves. It lists `/idp/auth`, `/idp/token`, `/idp/me`, introspection, revocation and end-session endpoints, plus the `refresh_token` and `client_credentials` grants (`solid-pod-rs-idp/src/discovery.rs:82-103`). `Provider::token` accepts only `authorization_code` (`solid-pod-rs-idp/src/provider.rs:252`), and the axum router serves five routes (`solid-pod-rs-idp/src/axum_binder.rs:92-102`).
-
-**Open:** nothing in-tree calls `Jwks::rotate` or `Jwks::prune_expired`; rotation cadence and pruning are the consumer's job. Retired keys stay published for a one-week default retention (`solid-pod-rs-idp/src/jwks.rs:218`).
-
-## SP-05.18 IdP credential surfaces
-
-```mermaid
-flowchart LR
-    PWD["login — rate limit, then Argon2id verify via UserStore<br/>solid-pod-rs-idp/src/credentials.rs:104"]
-    MINLEN["MIN_PASSWORD_LENGTH 8, checked by password change, not by login<br/>solid-pod-rs-idp/src/credentials.rs:31"]
-    RL["RATE_LIMIT_ROUTE idp_credentials<br/>solid-pod-rs-idp/src/credentials.rs:36"]
-    PK["PasskeyBackend trait plus WebauthnPasskey<br/>solid-pod-rs-idp/src/passkey.rs:123"]
-    TODO["PasskeyTodo — the null backend<br/>solid-pod-rs-idp/src/passkey.rs:157"]
-    SCH["SchnorrSso trait plus Nip07SchnorrSso<br/>solid-pod-rs-idp/src/schnorr.rs:123"]
-    STODO["SchnorrTodo — the null backend<br/>solid-pod-rs-idp/src/schnorr.rs:146"]
-    DIG["canonical_digest(token, user_id, pubkey)<br/>solid-pod-rs-idp/src/schnorr.rs:205"]
-    US["UserStore trait plus InMemoryUserStore<br/>solid-pod-rs-idp/src/user_store.rs:70"]
-    INV["Invite mint_token<br/>solid-pod-rs-idp/src/invites.rs:98"]
-    DEL["delete_account behind CONFIRMATION_PHRASE<br/>solid-pod-rs-idp/src/account_delete.rs:55"]
-
-    MINLEN -.-> PWC["validate_password_length callers: change_password only<br/>solid-pod-rs-idp/src/password_change.rs:101"]
-    PWD --> RL
-    PK --> TODO
-    SCH --> STODO
-    SCH --> DIG
-    US --> PWD
-    US --> INV
-    US --> DEL
-
-    N["PasskeyTodo and SchnorrTodo are null backends that return Unimplemented. Their<br/>modules compile only with the passkey and schnorr-sso features (SP-01.9),<br/>and no in-tree router mounts a passkey or Schnorr login route."]
-    TODO -.-> N
-    N2["delete_account requires the literal phrase DELETE MY ACCOUNT<br/>solid-pod-rs-idp/src/account_delete.rs:14"]
-    DEL -.-> N2
-```
-
-**Tension:** the axum binder calls `login` with `dpop_jkt = None` (`solid-pod-rs-idp/src/axum_binder.rs:158`), so a password login through it always returns a `Bearer` token, not a DPoP-bound one (`solid-pod-rs-idp/src/credentials.rs:170-174`). An unknown email returns before any Argon2 work (`solid-pod-rs-idp/src/credentials.rs:141-143`), so response time can distinguish an unknown account from a wrong password. The per-IP rate limit, which runs first, bounds the probing. The passkey and Schnorr modules are declared under `#[cfg(feature = ...)]` in the crate root (`solid-pod-rs-idp/src/lib.rs:78-82`), so without those features neither the real backends nor the null ones exist.
-
-## SP-05.19 Pod key provisioning — deliberately not an HTTP route
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant OP as Operator or library caller
-    participant PV as provision_pod_keys<br/>solid-pod-rs-idp/src/key_provisioning.rs:322
-    participant B32 as bech32_encode<br/>solid-pod-rs-idp/src/key_provisioning.rs:161
-    participant ACL as build_owner_only_acl<br/>solid-pod-rs-idp/src/key_provisioning.rs:186
-    participant S as pod Storage
-
-    OP->>PV: provision keys for a pod
-    PV->>PV: Schnorr keypair from the plan seed, else Generate::generate<br/>solid-pod-rs-idp/src/key_provisioning.rs:328-330
-    PV->>B32: encode the secret key as an nsec
-    PV->>S: write the private key document<br/>solid-pod-rs-idp/src/key_provisioning.rs:44
-    PV->>ACL: build an owner-only ACL for it
-    PV->>S: write the sidecar<br/>solid-pod-rs-idp/src/key_provisioning.rs:47
-    PV->>PV: patch_webid_with_nostr_pubkey<br/>solid-pod-rs-idp/src/key_provisioning.rs:253
-    PV->>S: update the profile card<br/>solid-pod-rs-idp/src/key_provisioning.rs:51
-    PV-->>OP: KeyProvisioningOutcome<br/>solid-pod-rs-idp/src/key_provisioning.rs:67
-    Note over PV: INVARIANT: no HTTP route mints keys. Returning a freshly generated nsec over<br/>HTTP is an owner-signoff decision, so this stays a library surface behind the<br/>default-off provision-keys feature — see SP-01.8.
-```
-
-**Drift:** the IdP manifest still says the provisioner's "function bodies are `todo!()`" (`solid-pod-rs-idp/Cargo.toml:84`). The bodies are implemented (`solid-pod-rs-idp/src/key_provisioning.rs:322-390`), and the crate root says so (`solid-pod-rs-idp/src/lib.rs:87-89`). The server only forwards the feature (`solid-pod-rs-server/Cargo.toml:154`) and calls no provisioner, so the invariant holds.
-
-## SP-05.21 Password change — the one credential-MUTATION path
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as authenticated user
-    participant P as change_password<br/>solid-pod-rs-idp/src/password_change.rs:75
-    participant L as RateLimiter<br/>solid-pod-rs/src/security/rate_limit.rs:143
-    participant U as UserStore<br/>solid-pod-rs-idp/src/user_store.rs:70
-    participant A as Argon2
-
-    C->>P: PasswordChangeRequest — current plus new<br/>solid-pod-rs-idp/src/password_change.rs:56
-    P->>L: check RateLimitKey keyed by route and source IP<br/>solid-pod-rs-idp/src/password_change.rs:83
-    alt Deny
-        L-->>P: retry_after_secs
-        P-->>C: PasswordChangeError::RateLimited<br/>solid-pod-rs-idp/src/password_change.rs:91
-    end
-    P->>P: both fields must be non-empty<br/>solid-pod-rs-idp/src/password_change.rs:95
-    P->>P: validate_password_length against MIN_PASSWORD_LENGTH<br/>solid-pod-rs-idp/src/password_change.rs:101
-    P->>U: find_by_id<br/>solid-pod-rs-idp/src/password_change.rs:108
-    U-->>P: the user, or InvalidRequest 'user not found'<br/>solid-pod-rs-idp/src/password_change.rs:112
-    P->>U: verify_password against the CURRENT password<br/>solid-pod-rs-idp/src/password_change.rs:116
-    P->>A: hash the NEW password with a fresh SaltString<br/>solid-pod-rs-idp/src/password_change.rs:126
-    P->>U: update_password<br/>solid-pod-rs-idp/src/password_change.rs:132
-    P-->>C: PasswordChangeResponse<br/>solid-pod-rs-idp/src/password_change.rs:63
-
-    Note over P: INVARIANT: the rate-limit gate runs FIRST, before any validation, lookup or<br/>hash. Argon2 verification is deliberately expensive, so checking credentials<br/>before rate-limiting would turn this endpoint into a CPU-amplification oracle.<br/>Its own route key keeps that budget separate from login<br/>(solid-pod-rs-idp/src/password_change.rs:24 vs credentials.rs:36).
-    Note over U: The current password is re-verified even though the caller is already<br/>authenticated — a stolen session must not be enough to change the password.
-    Note over P: Reached only through the axum binder's PUT /idp/credentials<br/>(solid-pod-rs-idp/src/axum_binder.rs:99). The native server's POST /account/password/change<br/>is a separate 501 stub that never calls this function (solid-pod-rs-server/src/lib.rs:4215).
-```
-
-**Drift:** this panel previously said the server's `POST /account/password/change` (SP-02.9) runs this function. At `9b6143c` that route is bound to `handle_password_change` (`solid-pod-rs-server/src/lib.rs:6663`), which declares its own `{token, new_password}` body and returns `501 Not Implemented` (`solid-pod-rs-server/src/lib.rs:4205-4220`). `change_password` is reachable only through the default-off axum binder.
-
-## SP-05.22 Cross-identity — a did:nostr caller presenting as its WebID too
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant G as enforce_write_ctx / enforce_read_inner<br/>solid-pod-rs-server/src/lib.rs:1443
-    participant LI as linked_identities<br/>solid-pod-rs-server/src/cross_identity.rs:114
-    participant R as PodCrossIdentity::linked_web_id<br/>solid-pod-rs-server/src/cross_identity.rs:92
-    participant L as local profile card<br/>solid-pod-rs-server/src/cross_identity.rs:77
-    participant D as remote DidNostrResolver (feature did-nostr)<br/>solid-pod-rs-server/src/cross_identity.rs:100
-    participant GI as grant_for_identities<br/>solid-pod-rs-server/src/lib.rs:1524
-
-    G->>LI: agent_uri from the verified NIP-98 pubkey
-    LI->>R: pubkey as 64 lowercase hex, else no link
-    R->>L: read /profile/card, compare the owner's nostr:pubkey
-    L-->>R: WebID card#me when the owner key matches
-    opt no local link, operator configured origins
-        R->>D: resolve each origin, alsoKnownAs plus back-link
-        D-->>R: WebID or nothing
-    end
-    R-->>LI: Some(webid) only for a bidirectionally verified link
-    LI-->>G: linked WebIDs, never the agent itself, http or https only
-    G->>GI: primary first, then each linked identity
-    Note over GI: The ACL is evaluated once per identity, so acl:agent naming either the<br/>did:nostr or the WebID matches (solid-pod-rs-server/src/lib.rs:1524).
-```
-
-**What it shows:** after NIP-98 succeeds, the server asks a resolver whether the pubkey is bound to a WebID and, if so, the caller presents as both.
-
-**Why it is this way:** JSS replaces the did:nostr agent with the WebID; keeping both is a deliberate superset (`solid-pod-rs-server/src/cross_identity.rs:11`), and a one-way link is never accepted (`solid-pod-rs-server/src/cross_identity.rs:7`).
-
-**Invariant:** `linked_web_id` returns a WebID only when the link is bidirectional, either through the pod's own profile card or through a remote origin with a back-link check (`solid-pod-rs-server/src/cross_identity.rs:92`).
-
-## SP-05.23 Dynamic client registration — opaque ids and Client Identifier Documents
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant App as Solid client app
-    participant B as registration_handler, POST /idp/reg<br/>solid-pod-rs-idp/src/axum_binder.rs:115
-    participant R as register_client<br/>solid-pod-rs-idp/src/registration.rs:374
-    participant CS as ClientStore::find<br/>solid-pod-rs-idp/src/registration.rs:213
-    participant F as fetch_client_document<br/>solid-pod-rs-idp/src/registration.rs:242
-
-    App->>B: JSON RegistrationRequest, RFC 7591 metadata<br/>solid-pod-rs-idp/src/registration.rs:41
-    B->>R: no caller identity is required to register
-    alt client_id given as an http or https URL
-        R->>CS: delegate to the Client Identifier Document path<br/>solid-pod-rs-idp/src/registration.rs:382
-        CS->>F: not registered and no cache entry younger than five minutes<br/>solid-pod-rs-idp/src/registration.rs:230
-        F->>F: resolve_and_check every address, pin the connection, no redirects<br/>solid-pod-rs-idp/src/registration.rs:286
-        F->>F: a declared client_id must equal the fetched URL<br/>solid-pod-rs-idp/src/registration.rs:313
-        F->>F: redirect_uris must be non-empty<br/>solid-pod-rs-idp/src/registration.rs:333
-        F-->>CS: ClientDocument with no secret, cached for CLIENT_CACHE_TTL
-        CS-->>R: document
-    else opaque registration
-        R->>R: redirect_uris required, else InvalidRequest<br/>solid-pod-rs-idp/src/registration.rs:393
-        R->>R: mint client_ base36 time _ eight random base36<br/>solid-pod-rs-idp/src/registration.rs:403
-        R->>R: auth method defaults to none, a secret only for any other method<br/>solid-pod-rs-idp/src/registration.rs:409
-        R->>R: default grants, response type code, scope openid webid<br/>solid-pod-rs-idp/src/registration.rs:416
-        R->>CS: insert into the in-memory registered map<br/>solid-pod-rs-idp/src/registration.rs:439
-    end
-    R-->>B: ClientDocument, or RegError
-    B-->>App: 201 Created with the document, any error as 400<br/>solid-pod-rs-idp/src/axum_binder.rs:121-122
-    Note over CS: DEBT: both maps are process memory with no bound or expiry sweep<br/>(solid-pod-rs-idp/src/registration.rs:160, :162), and the open POST adds to one,<br/>so registrations are lost on restart and grow with every caller.
-    Note over F: OPEN: a document that declares no client_id passes the equality check,<br/>which runs only when the field is present (solid-pod-rs-idp/src/registration.rs:313).
-```
-
-- **What it shows:** the IdP's registration step, the first leg of the flow SP-05.16 continues. A URL `client_id` is resolved as a Solid-OIDC Client Identifier Document through the SSRF-pinned fetch. Anything else gets a minted opaque id.
-- **Why it is this way:** the module mirrors JSS's `idFactory` and `fetchClientDocument` (`solid-pod-rs-idp/src/registration.rs:3-12`). The route exists only in the default-off axum binder (SP-05.17), so a consumer that wires `Provider` into another framework decides who may register.

@@ -19,7 +19,7 @@ sources:
   - ../project/codescape/crates/codescape-server/src/xr_presence.rs
   - ../project/xr-client/rust/src/presence.rs
   - ../project/xr-client/scripts/graph_scene.gd
-verified_commit: {codescape: a9c407af4fc556b8b054be8858601ed3bdf37ff7, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
+verified_commit: {codescape: 9c4881087cc5d1cedc519ce9b43c02235f9fce94, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
@@ -39,12 +39,12 @@ An avatar label is not authenticated identity here. Reconnects and slow readers 
 flowchart TD
     CFG{"require_auth?<br/>auth.rs:137"} -->|true| STOP["Refuse startup<br/>auth.rs:138"]
     CFG -->|false| OPEN["Open mode returns no pubkey<br/>auth.rs:124,127,142"]
-    OPEN --> WS["Common open: verifier, origin, repo and connection slot<br/>routes/ws.rs:192"]
+    OPEN --> WS["Common open: verifier, origin, repo and connection slot<br/>routes/ws.rs:232"]
     PEER["Forwarded host only when proxy trust applies<br/>disabled by default, optional peer restriction<br/>proxy.rs:267,283"] --> WS
-    WS --> CH["Challenge then auth envelope within 10 seconds<br/>routes/presence.rs:34,120,130"]
-    CH --> LABEL["Signature ignored, DID resolved as label<br/>routes/presence.rs:98,136"]
-    LABEL --> ROOM["Join hub and send initial roster<br/>routes/presence.rs:150,155"]
-    ROOM --> POSE["Decode finite pose and rate-limit before relay<br/>routes/presence.rs:175,178,181"]
+    WS --> CH["Challenge then auth envelope within 10 seconds<br/>routes/presence.rs:35 :110 :120"]
+    CH --> LABEL["Signature ignored, DID resolved as label<br/>routes/presence.rs:89 :126"]
+    LABEL --> ROOM["Join hub and send initial roster<br/>routes/presence.rs:140 :145"]
+    ROOM --> POSE["Decode finite pose and rate-limit before relay<br/>routes/presence.rs:165 :168 :171"]
 ```
 
 **What it shows.** Origin filtering and proxy trust do not establish a signed principal. Missing Origin is allowed for native clients (`origin.rs:127`); the audit confirms required-auth startup refusal and the separate ingest-token guard. **Why it is this way.** ADR-2143 A4 deliberately permits open dev-LAN access pending P6. This is a documented deployment boundary, not a newly discovered signature bypass.
@@ -53,16 +53,16 @@ flowchart TD
 
 ```mermaid
 sequenceDiagram
-    participant OLD as Old Membership<br/>xr_presence.rs:720
-    participant HUB as PresenceHub.join<br/>xr_presence.rs:613
-    participant NEW as Replacement Membership<br/>xr_presence.rs:681
-    participant OBS as Existing observer<br/>xr_presence.rs:526
-    HUB->>HUB: Remove entry with the same avatar (:625,626)
-    HUB-->>OLD: Close on the control queue, then cancel signal (:627,630)
-    HUB-->>OBS: AvatarLeft on the control queue (:631)
-    HUB->>NEW: Allocate a different local_id and store new entry (:639,668)
-    OLD->>HUB: relay finds its local_id absent and reaches no one (:746,750)
-    Note over OLD,HUB: Drop leaves by local_id, a no-op once replaced (:709)<br/>Replacement stays (:756)
+    participant OLD as Old Membership<br/>xr_presence.rs:702
+    participant HUB as PresenceHub.join<br/>xr_presence.rs:595
+    participant NEW as Replacement Membership<br/>xr_presence.rs:663
+    participant OBS as Existing observer<br/>xr_presence.rs:508
+    HUB->>HUB: Remove entry with the same avatar (:607 :608)
+    HUB-->>OLD: Close on the control queue, then cancel signal (:609 :612)
+    HUB-->>OBS: AvatarLeft on the control queue (:613)
+    HUB->>NEW: Allocate a different local_id and store new entry (:621 :650)
+    OLD->>HUB: relay finds its local_id absent and reaches no one (:728 :732)
+    Note over OLD,HUB: Drop leaves by local_id, a no-op once replaced (:691)<br/>Replacement stays (:738)
 ```
 
 **What it shows.** At `a9c407af4` `relay` forwards only while the sender's local id is still a member of the room, so the replaced handle reaches nobody; the test asserts zero recipients (`xr_presence.rs:1013`). The old inbox is told to close on both the control queue and the cancel signal, which `MemberInbox::recv` reads first (`xr_presence.rs:532,540`). **Why it is this way.** The repair `d2c3c3b` fences by membership rather than by room and avatar alone, which closes the defect VC-43.2 recorded.
@@ -73,16 +73,16 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    FILL["Poses go to the pose queue of 64<br/>xr_presence.rs:73,577,665"] --> SEND["send_all routes by message kind<br/>xr_presence.rs:576,578"]
-    JOIN["New join announces AvatarJoined<br/>xr_presence.rs:664"] --> SEND
-    LEAVE["Leave announces AvatarLeft<br/>xr_presence.rs:711"] --> SEND
-    SEND -->|"binary pose, lossy"| POSEQ["try_send drops when full<br/>xr_presence.rs:577"]
-    SEND -->|"text and close, reliable"| CTRL["Control queue of 2 x 64 members<br/>xr_presence.rs:666,578"]
-    CTRL -->|full| CANCEL["Set cancel signal for that peer<br/>xr_presence.rs:580,581"]
-    CANCEL --> CLOSE["Inbox yields Close roster overflow, reconnect<br/>xr_presence.rs:532,534,553"]
-    CTRL --> DRAIN["Inbox reads control before poses<br/>xr_presence.rs:538,541,557<br/>routes/presence.rs:198"]
+    FILL["Poses go to the pose queue of 64<br/>xr_presence.rs:73 :559 :647"] --> SEND["send_all routes by message kind<br/>xr_presence.rs:558 :560"]
+    JOIN["New join announces AvatarJoined<br/>xr_presence.rs:646"] --> SEND
+    LEAVE["Leave announces AvatarLeft<br/>xr_presence.rs:693"] --> SEND
+    SEND -->|"binary pose, lossy"| POSEQ["try_send drops when full<br/>xr_presence.rs:559"]
+    SEND -->|"text and close, reliable"| CTRL["Control queue of 2 x 64 members<br/>xr_presence.rs:648 :560"]
+    CTRL -->|full| CANCEL["Set cancel signal for that peer<br/>xr_presence.rs:562 :563"]
+    CANCEL --> CLOSE["Inbox yields Close roster overflow, reconnect<br/>xr_presence.rs:514 :516 :535"]
+    CTRL --> DRAIN["Inbox reads control before poses<br/>xr_presence.rs:520 :523 :539<br/>routes/presence.rs:188"]
     POSEQ --> DRAIN
-    CLOSE --> FRESH["Reconnect gets a fresh roster in Joined<br/>xr_presence.rs:676,679"]
+    CLOSE --> FRESH["Reconnect gets a fresh roster in Joined<br/>xr_presence.rs:658 :661"]
 ```
 
 **What it shows.** A pose flood can no longer displace a join, leave or replacement Close: the test fills the pose queue and still receives AvatarLeft first (`xr_presence.rs:1025`), and control overflow ends the session instead of leaving a silent hole (`xr_presence.rs:1082`). **Why it is this way.** The module header states the bounds and the close-on-saturation rule (`xr_presence.rs:24,28`), so the client never keeps an inconsistent roster, and its numeric-id fallback (`xr-client/rust/src/presence.rs:633,636`) is reached only after a reconnect has failed to deliver the join.

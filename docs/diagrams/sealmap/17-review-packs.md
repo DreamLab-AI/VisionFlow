@@ -13,7 +13,7 @@ sources:
   - ../sealmap/crates/sealmap-dense/src/lib.rs
   - ../sealmap/docs/DESIGN.md
   - ../sealmap/README.md
-verified_commit: 2b351367cab241aa7304d364aa37b52e65bb71f2
+verified_commit: 815fe0133b731b7ff77b2340fc797f3710ecdb2f
 ---
 ## For developers
 
@@ -73,15 +73,15 @@ or splits the request into whole topics. It never quietly drops content.
 Each pack also says which source files it was built from, so a reader can
 tell a pack of committed code from one of uncommitted edits. That identifies
 the inputs. It does not show that anything was built or deployed from them
-(`README.md:188`-`193`).
+(`README.md:194-199`).
 
 `sealmap pack --diff main` selects the topics whose cited files changed, and
 widens the list when build, configuration or dependency files changed or when
 a topic's sources cannot be attributed. The earlier rule compared cited
 symbols only and was dropped as the default because the evidence found it
 loses real changes: per-file selection caught all 29 labelled stale pairs in
-a sample, and symbol hashes caught 0.76 (`README.md:153`-`157`,
-`README.md:356`). `--diff` is therefore a conservative review queue, not a
+a sample, and symbol hashes caught 0.76 (`README.md:159-163`,
+`README.md:362`). `--diff` is therefore a conservative review queue, not a
 verdict that a topic is wrong. Naming the topics, for example every topic a
 per-file flag selects, remains the dependable way to build a pack.
 
@@ -145,7 +145,7 @@ cannot tell them apart.
 
 **Debt:** a failed write can leave a partial file at the fresh path, and the
 README tells the caller to respect the exit status
-(`README.md:173`-`174`, `crates/sealmap/src/main.rs:872`-`874`).
+(`README.md:179-180`, `crates/sealmap/src/main.rs:872-874`).
 
 ## SM-17.2 One topic's section
 
@@ -189,7 +189,7 @@ fail on size. The only budget is the pack's
 (`crates/sealmap-corpus/src/pack.rs:505`-`507`).
 
 **Open:** a topic that cites `path:line` rather than `sym:` ids packs as its
-text alone (`docs/DESIGN.md:260`-`261`, `README.md:159`-`161`). Every topic of
+text alone (`docs/DESIGN.md:260-261`, `README.md:165-167`). Every topic of
 this corpus is such a topic, and the seal work that would have migrated
 corpora to `sym:` citations is closed and will not be built
 (`docs/DESIGN.md:48`-`52`), so a pack of it carries no slices and no source
@@ -278,7 +278,7 @@ because it has no comparable baseline here
 costs a read and a wrong omission costs a missed change. The symbol-hash rule
 caught 0.76 of the labelled stale pairs where per-file selection caught all
 of them (`docs/DESIGN.md:44`-`47`), so the library keeps it as a diagnostic,
-not the default (`README.md:160`-`161`). The CLI tests change one function and
+not the default (`README.md:166-167`). The CLI tests change one function and
 find both topics that cite its file chosen, with the current code in the
 window, and find nothing chosen once the edit is committed
 (`crates/sealmap/tests/cli.rs:260`-`297`). A changed lockfile selects both

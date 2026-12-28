@@ -2,6 +2,9 @@
 id: VC-34
 title: Client feature directories — API and WebSocket surface
 area: visionclaw
+aliases:
+  VC-34.5: VC-34.4
+  VC-34.13: VC-34.1
 governing:
   - ../project/docs/BASELINE-architecture.md
 adrs: [ADR-2041, ADR-2115, ADR-2006, ADR-2074, ADR-2077, ADR-2142, ADR-2189]
@@ -24,17 +27,11 @@ sources:
   - ../project/client/scripts/emit-settings-manifest.ts
   - ../project/client/src/features/control-center/registry/settings-manifest.json
   - ../project/client/src/features/ontology/services/jss/contextLoader.ts
-  - ../project/client/src/features/ontology/services/JssOntologyService.ts
   - ../project/client/src/features/ontology/hooks/useOntologyStore.ts
   - ../project/client/src/features/ontology/services/jss/schemaParser.ts
-  - ../project/client/src/features/ontology/services/jss/classExtractor.ts
-  - ../project/client/src/features/ontology/services/jss/axiomHandler.ts
-  - ../project/client/src/features/ontology/services/jss/inferenceClient.ts
   - ../project/client/src/store/websocketStore.ts
-  - ../project/client/src/features/ontology/hooks/useInferenceService.ts
   - ../project/client/src/features/ontology/services/sparqlService.ts
   - ../project/client/src/features/ontology/services/inferredAxiomsService.ts
-  - ../project/client/src/features/ontology/hooks/useHierarchyData.ts
   - ../project/client/src/features/ontology/hooks/useConstraintStats.ts
   - ../project/client/src/features/ontology/hooks/useOntologyWebSocket.ts
   - ../project/src/handlers/socket_flow_handler/filter_auth.rs
@@ -58,19 +55,12 @@ sources:
   - ../project/client/src/features/bots/services/AgentPollingService.ts
   - ../project/client/src/features/bots/contexts/BotsDataContext.tsx
   - ../project/client/src/features/bots/services/BotsWebSocketIntegration.ts
-  - ../project/client/src/features/bots/hooks/useAgentActionFeed.ts
   - ../project/client/src/features/bots/components/AgentDetailPanel.tsx
   - ../project/client/src/services/WebSocketEventBus.ts
-  - ../project/client/src/features/monitoring/components/HealthDashboard.tsx
-  - ../project/client/src/features/monitoring/hooks/useHealthService.ts
-  - ../project/client/src/features/analytics/components/ShortestPathControls.tsx
-  - ../project/client/src/features/analytics/hooks/useSemanticService.ts
-  - ../project/client/src/features/analytics/store/analyticsStore.ts
   - ../project/client/src/features/analytics/store/nodeAnalyticsStore.ts
   - ../project/client/src/store/websocket/binaryProtocol.ts
   - ../project/client/src/features/graph/components/GemNodes.tsx
   - ../project/client/src/features/graph/components/ClusterHulls.tsx
-  - ../project/src/handlers/physics_handler.rs
   - ../project/src/handlers/layout_handler.rs
   - ../project/client/src/features/command-palette/CommandRegistry.ts
   - ../project/client/src/features/command-palette/hooks/useCommandPalette.ts
@@ -81,10 +71,7 @@ sources:
   - ../project/client/src/features/onboarding/components/OnboardingEventHandler.tsx
   - ../project/client/src/features/onboarding/hooks/useOnboarding.ts
   - ../project/client/src/features/onboarding/flows/defaultFlows.ts
-  - ../project/client/src/features/design-system/patterns/MarkdownRenderer.tsx
   - ../project/client/src/features/design-system/animations.ts
-  - ../project/client/src/api/workspaceApi.ts
-  - ../project/client/src/hooks/useWorkspaces.ts
   - ../project/client/src/features/solid/hooks/useSolidPod.ts
   - ../project/client/src/features/solid/hooks/useSolidContainer.ts
   - ../project/client/src/features/solid/hooks/useSolidResource.ts
@@ -102,16 +89,11 @@ sources:
   - ../project/client/src/features/visualisation/components/TransientBeamsLayer.tsx
   - ../project/client/src/features/visualisation/hooks/useTransientBeams.ts
   - ../project/client/src/store/transientBeamStore.ts
-  - ../project/client/src/features/voice/pttAgentBinding.ts
-  - ../project/client/src/features/voice/usePushToTalkAgentBinding.ts
-  - ../project/client/src/services/PushToTalkService.ts
-  - ../project/client/src/services/VoiceWebSocketService.ts
   - ../project/client/src/features/control-center/agents/AgentOpsSurface.tsx
   - ../project/client/src/features/control-center/primitives/SettingSlider.tsx
   - ../project/client/src/features/control-center/state/useControlCenterUI.ts
   - ../project/client/src/features/control-center/status/StatusSurface.tsx
   - ../project/client/src/features/design-system/components/SearchInput.tsx
-  - ../project/client/src/features/ontology/components/OntologyContribution.tsx
   - ../project/src/services/broker_events.rs
   - ../project/src/main.rs
   - ../project/docker-compose.unified.yml
@@ -136,7 +118,6 @@ verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 
 **Debt (parallel):** the chat clamp `EDGE_OPACITY_MAX` (`CommandInput.tsx:161`) restates `EDGE_OPACITY_SLIDER_MAX` (`edgeStyle.ts:96`) instead of importing it. A test pins the edgeStyle constant to the registry slider top (`edgeOpacity.test.ts:29-30`); nothing pins the chat copy.
 
-**Debt (parallel):** shortest path has two client callers on two routes, `analyticsStore.ts:356` (`/api/analytics/pathfinding/sssp`) and `useSemanticService.ts:200` (`/api/semantic/shortest-path`).
 
 ## For the business
 
@@ -219,111 +200,28 @@ flowchart TD
     ADR -.-> Out
     Note2["settingsStore.ts:59-63 keeps a receive-side migrateGraphSettingsKey<br/>shim for stored localStorage state - ADR-2115 retired only the<br/>server alias, not this client migration. ADR-2189 wraps it in<br/>stripRemovedPaths so menu-deleted paths are dropped on rehydrate"] -.-> Out
 ```
-## VC-34.3 ontology — JSS fetch, PATCH and WebSocket refresh (contextLoader is the shared base)
-
-**Source update.** [f428b0593](https://github.com/DreamLab-AI/VisionClaw/commit/f428b0593) (`JssOntologyService.ts`, `axiomHandler.ts`, `inferenceClient.ts`, `OntologyContribution.tsx`) — The client removed unused ontology modules.
+## VC-34.4 Ontology reports and validation results
 
 ```mermaid
-sequenceDiagram
-    autonumber
-    participant Svc as JssOntologyService<br/>client/src/features/ontology/services/JssOntologyService.ts:58
-    participant CL as contextLoader.fetchWithAuth<br/>client/src/features/ontology/services/jss/contextLoader.ts:37
-    participant SP as schemaParser.fetchJsonLd<br/>client/src/features/ontology/services/jss/schemaParser.ts:99
-    participant CE as classExtractor.buildHierarchyFromJsonLd<br/>client/src/features/ontology/services/jss/classExtractor.ts
-    participant AH as axiomHandler.patchOntology<br/>client/src/features/ontology/services/jss/axiomHandler.ts:39
-    participant IC as InferenceClient<br/>client/src/features/ontology/services/jss/inferenceClient.ts:26
-    participant WSS as webSocketService.connectSolid<br/>client/src/store/websocketStore.ts
-    participant JSS as JSS Solid server
-
-    Svc->>Svc: initialize() - loadIntoStore then connectWebSocket
-    Svc->>SP: fetchOntologyJsonLd(options)
-    SP->>SP: isCacheValid(cache) check TTL
-    alt cache miss or skipCache
-        SP->>CL: getOntologyJsonLdUrl() = getOntologyUrl() + "/ontology.jsonld"<br/>contextLoader.ts:29-31 (ADR-2106)
-        CL->>CL: nostrAuth.isAuthenticated - dev mode Bearer dev-session-token or NIP-98 signRequest
-        CL->>JSS: fetch GET credentials include
-        JSS-->>CL: 200 JSON-LD body
-    else cache hit
-        SP-->>Svc: cached JsonLdOntology
-    end
-    Note over SP,CL: RESOLVED ADR-2106 (2026-09-06): the embedded pod serves the ontology<br/>container as an LDP listing on a bare GET, not a negotiated single resource -<br/>fetchJsonLd/fetchTurtle now name the two resources explicitly via<br/>getOntologyJsonLdUrl/getOntologyTurtleUrl (see VC-26.13 for the server side<br/>that publishes them). patchOntology below still targets getOntologyUrl()<br/>directly - unchanged by this ADR.
-    Svc->>CE: buildHierarchyFromJsonLd(jsonLd)
-    CE-->>Svc: OntologyHierarchy
-    Svc->>Svc: useOntologyStore.getState().setHierarchy/setMetrics/setLoaded
-    Svc->>IC: connectWebSocket()
-    IC->>IC: connect - guard on JSS_WS_URL (VITE_JSS_WS_URL) else warn and return
-    IC->>WSS: webSocketService.connectSolid()
-    IC->>WSS: subscribeSolidResource(ontologyUrl, handleNotification)
-    WSS-->>IC: SolidNotification type pub on resource change
-    IC->>SP: invalidateCache then fetchJsonLd skipCache true
-    IC->>CE: buildHierarchyFromJsonLd(jsonLd)
-    IC->>Svc: useOntologyStore.setHierarchy - full_refresh event fanned to onResourceChange callbacks
-    Note over Svc,JSS: see VC-26 for the Solid pod data path and VC-33 for auth token issuance
-    opt patchOntology(cache, sparqlUpdate) is called
-        Svc->>AH: patchOntology(cache, sparqlUpdate) JssOntologyService.ts:146-147
-        AH->>CL: fetchWithAuth(getOntologyUrl(), method PATCH) axiomHandler.ts:43-46
-        CL->>JSS: PATCH content-type application/sparql-update axiomHandler.ts:47
-        JSS-->>AH: PatchResult status axiomHandler.ts:57
-    end
-    Note over Svc,AH: DEBT: nothing in client/src calls JssOntologyService.patchOntology, the PATCH path is unreachable. The axiom editor,<br/>OntologyContribution.tsx, creates proposals through useOntologyContributionStore (OntologyContribution.tsx:84), which POSTs<br/>/api/ontology/proposals with a plain fetch (useOntologyStore.ts:322, useOntologyStore.ts:336), not a JSS PATCH
-    Note over Svc,AH: OPEN: that plain fetch attaches no NIP-98 header in useOntologyStore.ts, so whether a proposal write is authorised<br/>depends on the server route's gate, which this panel does not trace
+flowchart TB
+    UI["InferencePanel"] -->|refresh| API["UnifiedApiClient · GET /api/ontology/inferred"]
+    API --> Page["Page whole axioms by offset until complete or page cap"]
+    Page --> Report["Group by axiom and render triples with provenance"]
+    API -->|refused| Empty["Empty report"]
+    WS["ontology_validation_update"] --> Gate{"Completed with job ID?"}
+    Gate -->|no| Ignore["Ignore"]
+    Gate -->|yes| Own{"Current job?"}
+    Own -->|yes| Read["Read job report · event carries only a count"]
+    Read -->|same job after await| Set["Set violations or failure"]
+    Own -->|no| Busy{"Local validation running?"}
+    Busy -->|yes| Ignore
+    Busy -->|no| Other["Fetch other job report"]
+    Other -->|readable and state unchanged| Swap["Replace job, ontology and violations together"]
+    Other -->|otherwise| Ignore
 ```
-## VC-34.4 ontology — inference REST, SPARQL console and reasoning report
 
-**Source update.** [f428b0593](https://github.com/DreamLab-AI/VisionClaw/commit/f428b0593) (`useHierarchyData.ts`) — The client removed unused ontology modules. [70815e3b3](https://github.com/DreamLab-AI/VisionClaw/commit/70815e3b3) (`useInferenceService.ts`) — The ontology controls now cover only operations the server supports.
+[Report pages](https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/client/src/features/ontology/services/inferredAxiomsService.ts#L193-L227) · [completion event](https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/client/src/features/ontology/hooks/useOntologyWebSocket.ts#L17-L29) · [job ownership](https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/client/src/features/ontology/store/useOntologyStore.ts#L34-L89)
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Panel as OntologyPanel / InferencePanel / SparqlConsole<br/>client/src/features/ontology/components/
-    participant UIS as useInferenceService<br/>client/src/features/ontology/hooks/useInferenceService.ts:49
-    participant Sparql as sparqlService.runSparqlSelect<br/>client/src/features/ontology/services/sparqlService.ts:73
-    participant Inferred as inferredAxiomsService<br/>client/src/features/ontology/services/inferredAxiomsService.ts:193
-    participant Hier as useHierarchyData<br/>client/src/features/ontology/hooks/useHierarchyData.ts:57
-    participant Stats as useConstraintStats<br/>client/src/features/ontology/hooks/useConstraintStats.ts:26
-    participant UAC as unifiedApiClient
-    participant SRV as Rust /api/inference and /api/ontology handlers
-
-    Panel->>UIS: runInference(request)
-    UIS->>UAC: POST /inference/run useInferenceService.ts:62-63
-    UAC->>SRV: HTTP POST
-    Panel->>UIS: validateOntology(request)
-    UIS->>UAC: POST /inference/validate useInferenceService.ts:94-95
-    Panel->>UIS: getInferenceResults / getClassification / getConsistencyReport
-    UIS->>UAC: GET /inference/results/{ontologyId}, /inference/classify/{ontologyId}, /inference/consistency/{ontologyId}<br/>useInferenceService.ts:127, useInferenceService.ts:158, useInferenceService.ts:189
-    opt cache clear
-        UIS->>UAC: DELETE /inference/cache/{ontologyId} useInferenceService.ts:219
-    end
-    Panel->>Sparql: runSparqlSelect(query)
-    Sparql->>Sparql: isReadOnlySelect(query) guard - rejects non-SELECT sparqlService.ts:60, sparqlService.ts:74
-    Sparql->>UAC: POST /ontology/sparql (SPARQL_ENDPOINT) sparqlService.ts:30, sparqlService.ts:80
-    UAC->>SRV: query executed against Oxigraph
-    Panel->>Inferred: fetchReasoningReport()
-    Inferred->>UAC: GET /ontology/inferred?offset&limit=500 (INFERRED_ENDPOINT) page by page while the reply says truncated,<br/>at most 40 pages, count is the server total and partial marks a capped fetch<br/>inferredAxiomsService.ts:43, inferredAxiomsService.ts:100-102, inferredAxiomsService.ts:175-178, inferredAxiomsService.ts:199-206, inferredAxiomsService.ts:214-221
-    Note right of Inferred: INVARIANT - urn:ngm:graph:ontology:inferred<br/>is a read-only projection, never hand-edited
-    Hier->>Hier: fetch(url) direct, not the shared API client, so no auth interceptor runs - hierarchy tree endpoint useHierarchyData.ts:96
-    loop every 5000ms (intervalMs default) useConstraintStats.ts:26, useConstraintStats.ts:46
-        Stats->>Stats: poll constraint stats while enabled
-    end
-```
-## VC-34.5 ontology — server-pushed validation over WebSocket
-```mermaid
-sequenceDiagram
-    autonumber
-    participant SRV as Rust ontology validation handler
-    participant WSS as webSocketService<br/>client/src/store/websocketStore.ts
-    participant WSHook as useOntologyWebSocket<br/>client/src/features/ontology/hooks/useOntologyWebSocket.ts:51
-    participant Store as useOntologyStore
-
-    SRV-->>WSS: ontology_validation_update message src/handlers/socket_flow_handler/filter_auth.rs:462, src/actors/ontology_actor.rs:368
-    WSS-->>WSHook: onMessage callback useOntologyWebSocket.ts:55-56
-    WSHook->>Store: setValidating / setViolations / setMetrics useOntologyWebSocket.ts:60-66
-    opt ontology_loaded message
-        WSHook->>Store: setLoaded(true) and setMetrics when data.success useOntologyWebSocket.ts:75-85
-    end
-    Note over SRV,WSHook: DEBT: no server code emits ontology_loaded (git grep over src and crates finds only ontology_validation_update),<br/>so the second subscription (useOntologyWebSocket.ts:75-87) never fires and setLoaded comes only from the REST and JSS loads (VC-34.3)
-    Note over SRV,Store: see VC-32 for the WebSocket frame/opcode machinery itself
-```
 ## VC-34.6 control-center — shell composition (SettingsPanel hosts Solid and Ontology panels)
 ```mermaid
 flowchart TD
@@ -405,9 +303,8 @@ sequenceDiagram
     Hook-->>Ctx: unmount -> Svc.stop() - subscriberCount-- only clears timer at zero AgentPollingService.ts:141-152, useAgentPolling.ts:267-270
     Note over Svc: DEBT: the max-retry stop() releases a subscriber slot no subscriber gave up. With two subscribers the count drops to one,<br/>isPolling stays true and no timer runs, so polling is dead, and a later start() sees count 2, not 1, and never restarts it<br/>(AgentPollingService.ts:126-128, AgentPollingService.ts:141-143, AgentPollingService.ts:324-327)
 ```
-## VC-34.10 bots — WebSocket integration, action feed and interrupt
+## VC-34.10 bots — WebSocket integration and interrupt
 
-**Source update.** [0c28f6cf4](https://github.com/DreamLab-AI/VisionClaw/commit/0c28f6cf4) (`useAgentActionFeed.ts`) — The agent display now reports when its source stops answering.
 
 ```mermaid
 sequenceDiagram
@@ -415,7 +312,6 @@ sequenceDiagram
     participant WSI as BotsWebSocketIntegration<br/>client/src/features/bots/services/BotsWebSocketIntegration.ts:9
     participant WSS as webSocketService<br/>client/src/store/websocketStore.ts
     participant Bus as webSocketEventBus<br/>client/src/services/WebSocketEventBus.ts
-    participant Feed as useAgentActionFeed<br/>client/src/features/bots/hooks/useAgentActionFeed.ts:78
     participant WSStore as useWebSocketStore<br/>client/src/store/websocketStore.ts
     participant Panel as AgentDetailPanel<br/>client/src/features/bots/components/AgentDetailPanel.tsx:58
     participant UAC as unifiedApiClient
@@ -426,8 +322,6 @@ sequenceDiagram
     WSI->>Bus: emit message:bots BotsWebSocketIntegration.ts:53
     WSI->>WSI: emit knowledge-graph-update / bots-graph-update / bots-full-update<br/>BotsWebSocketIntegration.ts:57, BotsWebSocketIntegration.ts:80, BotsWebSocketIntegration.ts:91
     Note over WSI,WSS: DEBT: the bots-position-update listener was removed from this class since the last<br/>stamp, and nothing else in client/src listens for it, yet the store still emits it for every<br/>frame with agent ids (store/websocket/binaryProtocol.ts:333, :388). Agents reach the scene<br/>only through the 0x23 registry (VC-32.11). See VC-32 for the frame layout
-    WSStore->>Feed: on(agent-action) - the decoded 0x23 batch emitted by the store useAgentActionFeed.ts:93
-    Feed->>Feed: drop state frames, newest first into a bounded ring,<br/>agentActionVerb(actionType) for the line useAgentActionFeed.ts:99-108, useAgentActionFeed.ts:22
     Panel->>UAC: POST /bots/interrupt {task_id, agent_id} AgentDetailPanel.tsx:104
     UAC->>SRV: HTTP POST
     alt the server resolves the id to a task and stops it
@@ -439,8 +333,6 @@ sequenceDiagram
 ```
 ## VC-34.12 Analytics buffers consumed by the graph renderer
 
-**Source update.** [e0388f962](https://github.com/DreamLab-AI/VisionClaw/commit/e0388f962) (`analyticsStore.ts`) — The node panel counts links in the delivered graph. The weighted store was removed.
-
 ```mermaid
 sequenceDiagram
     participant NAS as nodeAnalyticsStore<br/>client/src/features/analytics/store/nodeAnalyticsStore.ts:36
@@ -449,22 +341,6 @@ sequenceDiagram
     Gem->>NAS: getIndexedBuffer(nodeIdToIndexMap) on every 30th frame while an analytic colour scheme or quality gate is on (GemNodes.tsx:654-657),<br/>and every TICK_INTERVAL frames in ClusterHulls.tsx:253-257. nodeAnalyticsStore.ts:104
 ```
 
-## VC-34.13 physics — the live-simulation client hook is gone, settings persistence remains
-
-**Source update.** [d3f2cfbfe](https://github.com/DreamLab-AI/VisionClaw/commit/d3f2cfbfe) (`physics_handler.rs`) — The unused interface was withdrawn.
-
-```mermaid
-flowchart TB
-    GONE["REMOVED: usePhysicsService, the only client caller of /api/physics/*,<br/>was deleted with no importer left, so the client has no live-simulation control surface"]
-    SRV["the server still mounts scope /physics: start, stop, status, optimize, step,<br/>forces/apply, nodes/pin, nodes/unpin, parameters, reset, settle-mode<br/>src/handlers/physics_handler.rs:429-445"]
-    ADP["/api/physics/start and /parameters stay reachable but feed a private<br/>PhysicsOrchestratorActor with no GPU address, so nothing they send reaches the device<br/>src/handlers/layout_handler.rs:81-83"]
-    CFG["physics configuration persists through PUT /api/settings/physics (VC-34.1)<br/>client/src/api/settings/endpoints.ts:102"]
-    UAC["RESOLVED: the /api/api double prefix the hook would have hit is closed in the client:<br/>a path that already starts with the /api base is joined once<br/>client/src/services/api/UnifiedApiClient.ts:212-218"]
-    GONE -.-> SRV
-    SRV --> ADP
-    GONE -.-> CFG
-    GONE -.-> UAC
-```
 ## VC-34.14 command-palette, help and onboarding — CustomEvent dispatch chain
 ```mermaid
 sequenceDiagram
@@ -480,7 +356,7 @@ sequenceDiagram
 
     U->>CP: Ctrl+K opens palette, types query
     CP->>UCP: filter Reg.getCommands() by query/category
-    opt Jev palette-search enabled (server-driven, jevClient.ts:122-124, on under Compose via docker-compose.unified.yml:24, the server routes it through the shared agentbox proxy :7-11 by default, fail-open)
+    opt Jev palette-search enabled and endpoint available · retired Compose proxy default requires override
         UCP->>UCP: after a 350 ms debounce, jevRankPalette(query, enabled commands)<br/>client/src/features/command-palette/hooks/useCommandPalette.ts:47-60
         UCP-->>CP: suggestedCommands appended AFTER the lexical results under "Suggested (semantic)", never reordering them<br/>client/src/services/jev/jevClient.ts:156, :182
     end
@@ -507,7 +383,6 @@ sequenceDiagram
     Note over CP,Onb: help.tour is the only command-palette to onboarding link, and the only help command with a listener -<br/>onboarding otherwise self-contained via localStorage.onboarding.completedFlows
 ```
 
-**Debt:** the shared System One proxy named in VC-34.14 and VC-34.19 is Agentbox's: the compose default is still `http://agentbox:8094/v1/systemone` (`docker-compose.unified.yml:9`). Agentbox is retired and Stratum is now the runtime; the Agentbox side was not re-read. Only `STRATUM_DECISIONS=local` or `openjev` reroutes it, by adding a compose file from the separate Stratum extensions checkout (`scripts/launch.sh:414-422`); under the default `external` the route still names Agentbox.
 
 ## VC-34.15 design-system — presentational primitives, no network calls of its own
 ```mermaid
@@ -573,7 +448,7 @@ sequenceDiagram
         UAC->>SRV: HTTP POST
         CI->>CI: window.dispatchEvent visionclaw:status with injected count CommandInput.tsx:577
     else no deterministic keyword match
-        opt Jev command flow enabled (server-driven, jevClient.ts:122-124, on under Compose via docker-compose.unified.yml:24, server-side route is the shared agentbox proxy :7-11)
+        opt Jev command flow enabled and endpoint available · retired Compose proxy default requires override
             CI->>CI: planJevCommand(cmd, registry fields) -- a patch or intent suggestion held for the user's decision, null on flag off, error, timeout or low confidence<br/>client/src/features/visualisation/components/CommandInput.tsx:733, client/src/services/jev/commandFlow.ts:43
             CI->>U: Apply, Run, Ask the settings assistant instead, or Dismiss -- Apply also goes through applySettingWrites, Jev itself writes nothing<br/>client/src/features/visualisation/components/CommandInput.tsx:787-791
         end

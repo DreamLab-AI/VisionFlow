@@ -20,7 +20,7 @@ sources:
   - ../ontomark/crates/ontomark-cli/src/migrate_cmd.rs
   - ../ontomark/crates/ontomark-write/src/fs.rs
   - ../project/src/services/corpus_source/local.rs
-verified_commit: {ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55, visionclaw: d2780e26f870ce21fa92bccb29fa47f001015b16}
+verified_commit: {ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55, visionclaw: 955f9744d9598780c24da77488fbbe5e2079f201}
 ---
 
 ## For developers
@@ -67,12 +67,12 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    LIST["Default feature checks all roots before listing<br/>local.rs:230-232"] --> SHARED["Call owner resolve_roots<br/>local.rs:120-123"]
-    SHARED --> PREFIX["Resolve requested prefix within configured roots<br/>local.rs:94-108"]
-    PREFIX --> WALK["Skip child symlinks, including cycles<br/>local.rs:173-182"]
-    WALK --> MISSING["Missing optional source can still be skipped<br/>local.rs:235-245"]
-    FETCH["Fetch canonicalises the page path<br/>local.rs:262-267"] --> BOUND["Require membership in a configured root<br/>local.rs:268-278"]
-    BOUND --> READ["Read the resolved path<br/>local.rs:280-283"]
+    LIST["Default feature checks all roots before listing<br/>local.rs:263-265"] --> SHARED["Call owner resolve_roots<br/>local.rs:121-124"]
+    SHARED --> PREFIX["Resolve requested prefix within configured roots<br/>local.rs:95-109"]
+    PREFIX --> WALK["Skip child symlinks, including cycles<br/>local.rs:206-215"]
+    WALK --> MISSING["Missing optional source can still be skipped<br/>local.rs:268-278"]
+    FETCH["Fetch canonicalises the page path<br/>local.rs:307-312"] --> BOUND["Require membership in a configured root<br/>local.rs:313-323"]
+    BOUND --> READ["Read the resolved path<br/>local.rs:325-328"]
 ```
 
 **What it shows.** The server's default `shared-corpus-layout` feature uses the registry compiler without its default reasoner feature. The vault CLI separately enables `shared-layout`. The actual local module and real vault binary have regression tests; the full server has a compile check.

@@ -18,7 +18,7 @@ sources:
   - ../ontomark/crates/ontomark-compile/src/build/generation.rs
   - ../ontomark/crates/ontomark-compile/src/build/mod.rs
   - ../project/crates/vault/src/build/mod.rs
-verified_commit: {visiongraph: 29d6a86dcda466977aeeb3d4faefaeba5f387c0a, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55}
+verified_commit: {visiongraph: cbb486f97fb1215db36dd3339651a61c97a5ab6e, visionclaw: 955f9744d9598780c24da77488fbbe5e2079f201, ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55}
 ---
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
@@ -48,7 +48,7 @@ flowchart TB
     %% Source: docs/PUBLICATION-contract.md:14
     %% Source: crates/ontomark-compile/src/build/generation.rs:92
     %% Source: crates/ontomark-compile/src/build/generation.rs:95
-    %% Source: visionGraph/.github/workflows/publish.yml:505
+    %% Source: visionGraph/.github/workflows/publish.yml:522
     %% Source: scripts/ontology/pack-pod-resources.py:116
     %% Source: scripts/ontology/build-local-release.sh:84
     %% Source: src/services/ontology_pull.rs:250
@@ -57,7 +57,7 @@ flowchart TB
     %% Source: src/services/ontology_pull.rs:377
     %% Source: src/services/ontology_pull.rs:395-396
     %% Source: src/services/ontology_pull.rs:435
-    %% Source: src/services/ontology_generation.rs:127
+    %% Source: src/services/ontology_generation.rs:147
 ```
 
 **What it shows:** the source and build axes are both recorded and the puller compares both; a manifest with the same build SHA but a different source SHA is not treated as current (`pack-pod-resources.py:117`, `ontology_pull.rs:368-370`, test `ontology_pull.rs:869`). **Why it is this way:** the shortcut now skips a download only when build and source SHAs both match, so an unchanged consumer-code commit no longer hides new corpus bytes; generation publication and this freshness decision remain separate mechanisms (`ontology_pull.rs:368-370`, `ontology_pull.rs:435`).

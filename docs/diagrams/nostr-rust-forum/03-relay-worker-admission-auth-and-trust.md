@@ -179,7 +179,7 @@ flowchart TB
     H["Default band is 90 percent<br/>after about six months idle<br/>One transition need not mean one rung"]
     H -.-> G
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/trust.rs:238
-    R["Promotion checks a snapshot<br/>but its unguarded write can overwrite<br/>a concurrent TL3 grant - NF-24.3"]
+    R["Promotion compares the snapshot at write time<br/>and preserves a concurrent TL3 grant - NF-24.3"]
     TL3 -.-> R
 ```
 

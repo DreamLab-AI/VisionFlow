@@ -154,7 +154,7 @@ const REQUIRED = ['id', 'title', 'area', 'governing', 'adrs', 'sources', 'verifi
 
 function usage(msg) {
   if (msg) console.error(msg);
-  console.error('Usage: node scripts/diagram-index-gen.cjs <dir> [--check] [--render] [--cite-check] [--strict-citations] [--worktree-citations] [--check-verification] [--partial-verification] [--revisions-json PATH] [--no-source-paths] [--jobs N] [--only S] [--jev[=diagram]] [--jev-report PATH] [--jev-max N] [--report PATH] [--update-resolved-baseline] [--drift-report] [--drift-json PATH] [--drift-ref KEY=REF] [--max-drift N] [--min-measured N]');
+  console.error('Usage: node scripts/diagram-index-gen.cjs <dir> [--check] [--render] [--cite-check] [--strict-citations] [--worktree-citations] [--check-verification] [--partial-verification] [--revisions-json PATH] [--no-source-paths] [--jobs N] [--only S] [--jev[=diagram]] [--jev-report PATH] [--jev-max N] [--report PATH] [--update-resolved-baseline] [--drift-report] [--drift-json PATH] [--drift-ref KEY=REF] [--reject-deleted-sources] [--max-drift N] [--min-measured N]');
   process.exit(2);
 }
 
@@ -184,6 +184,7 @@ for (let i = 1; i < argv.length; i++) {
   else if (a === '--drift-json') { flags.drift = true; flags.driftJson = argv[++i]; if (!String(flags.driftJson || '').trim()) usage('--drift-json needs a path'); }
   else if (a === '--drift-ref') { flags.drift = true; (flags.driftRefs = flags.driftRefs || []).push(String(argv[++i] || '')); }
   else if (a === '--min-measured') { flags.drift = true; const n = argv[++i]; if (!/^\d+$/.test(String(n || ''))) usage('--min-measured needs a whole number of topics'); flags.minMeasured = Number(n); }
+  else if (a === '--reject-deleted-sources') { flags.drift = true; flags.rejectDeleted = true; }
   else if (a === '--max-drift') { flags.drift = true; const n = argv[++i]; if (!/^\d+$/.test(String(n || ''))) usage('--max-drift needs a whole number of commits'); flags.maxDrift = Number(n); }
   else usage(`unknown flag ${a}`);
 }
@@ -403,7 +404,7 @@ function parseTopic(file, errors) {
   proseLines -= pan.panels.filter((p) => p.banner).length;
   if (!narrative && proseLines > diagrams.length * 3) errors.push(`${rel}: ${proseLines} prose lines for ${diagrams.length} diagrams — this tree is diagrams-only (max 3 lines per diagram; narrative areas: ${[...NARRATIVE_AREAS].join(', ')})`);
   const lineCount = text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
-  return { file, rel, fm, diagrams, prose, panels: pan.panels, headings: pan.headings, lineCount, body };
+  return { file, rel, sourceDigest: sha256(text), fm, diagrams, prose, panels: pan.panels, headings: pan.headings, lineCount, body };
 }
 
 // ---------------------------------------------------------------- citation check
@@ -791,7 +792,7 @@ function citeCheck(topics) {
       FROZEN_SHA = d.frozenAt || null;
       const panel = d.kind === 'prose' ? `${t.fm.id}.prose` : d.id;
       const range = (a, b) => `${a}${b ? '-' + b : ''}`;
-      const check = (cited, a, b) => {
+      const check = (cited, a, b, offset) => {
         if (/^\d+(\.\d+)+$/.test(cited)) return; // host:port such as 127.0.0.1:8080, not a citation
         // Record the citation before anything can return early: the set must hold
         // every citation the topic makes, resolved or not, waived or not.
@@ -856,7 +857,7 @@ function citeCheck(topics) {
           CITE_STATS.checked++; bumpTopic(t, 'checked');
           // The drift report measures live panels against their topic's stamp; a
           // frozen panel is read at its own revision and is left out.
-          if (!d.frozenAt) DRIFT_CITES.push({ topic: t, src, a, b });
+          if (!d.frozenAt) DRIFT_CITES.push({ topic: t, panel, src, a, b, line: CITE_LINE, offset });
         }
         // Both endpoints must exist; only the anchor line's CONTENT is judged —
         // a range legitimately ends on a closing brace.
@@ -903,7 +904,7 @@ function citeCheck(topics) {
         const stripped = line.replace(CITE_RE, (m0, cited, a, b, off) => {
           paths.push({ cited, off });
           lastPath = cited;
-          check(cited, a, b);
+          check(cited, a, b, off + cited.length);
           return ' '.repeat(m0.length);
         });
         for (const bm of stripped.matchAll(BARE_RE)) {
@@ -913,7 +914,7 @@ function citeCheck(topics) {
           if (lc === 'UNBOUND') { entry.tokens.push(`${panel} ?unbound:${range(bm[2], bm[3])}`); warnings.push(`${t.rel}:${d.id} — bare :${bm[2]} on a message whose participant is declared without a path (bind the participant to a file, or qualify the ref)`); continue; }
           const ctx = before.length ? before[before.length - 1].cited : (lc || lastPath);
           if (!ctx) { entry.tokens.push(`${panel} ?bare:${range(bm[2], bm[3])}`); warnings.push(`${t.rel}:${d.id} — bare :${bm[2]} has no path anywhere before it in the diagram (qualify it, or reword if it is a port)`); continue; }
-          check(ctx, bm[2], bm[3]);
+          check(ctx, bm[2], bm[3], off);
         }
       }
     }
@@ -1308,6 +1309,13 @@ function writeReport(topics, result, errors, total) {
     try { overrides = drift.parseRefOverrides(flags.driftRefs); } catch (e) { usage(e.message); }
     const result = drift.measure({ topics, repoOf, shaFor: (t, k) => { FROZEN_SHA = null; return shaFor(t, k); }, citations: DRIFT_CITES, overrides, present: (d) => { try { return fs.statSync(d).isDirectory(); } catch { return false; } } });
     drift.printSummary(result);
+    if (flags.rejectDeleted) {
+      for (const t of result.topics) for (const r of t.repositories) {
+        if (r.status === 'frozen-part') continue;
+        if (r.status !== 'measured') errors.push(`${t.id}: cannot check deleted sources for ${r.repository} (${r.status})`);
+        for (const source of r.deletedSources) errors.push(`${t.id}: deleted source ${r.repository}/${source}`);
+      }
+    }
     if (!flags.only) { fs.writeFileSync(path.join(root, 'DRIFT.md'), drift.renderMarkdown(result)); console.log('wrote DRIFT.md'); }
     if (flags.driftJson) {
       const abs = path.resolve(flags.driftJson);

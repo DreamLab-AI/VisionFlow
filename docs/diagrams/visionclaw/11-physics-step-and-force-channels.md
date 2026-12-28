@@ -10,9 +10,7 @@ sources:
   - ../project/src/actors/gpu/force_compute_actor.rs
   - ../project/src/actors/gpu/physics_supervisor.rs
   - ../project/src/actors/gpu/gpu_manager_actor.rs
-  - ../project/src/actors/gpu/constraint_actor.rs
   - ../project/src/actors/gpu/ontology_constraint_actor.rs
-  - ../project/src/actors/gpu/stress_majorization_actor.rs
   - ../project/src/actors/physics_orchestrator_actor.rs
   - ../project/src/actors/messages/physics_messages.rs
   - ../project/src/models/force_channels.rs
@@ -24,7 +22,6 @@ sources:
   - ../project/src/utils/unified_gpu_compute/execution.rs
   - ../project/src/utils/unified_gpu_compute/semantic.rs
   - ../project/crates/visionclaw-domain/src/types/semantic_config.rs
-  - ../project/src/actors/gpu/domain_charge.rs
   - ../project/src/handlers/constraints_handler.rs
   - ../project/src/actors/gpu/gpu_resource_actor.rs
   - ../project/crates/vault-core/src/domains.rs
@@ -211,8 +208,6 @@ classDiagram
 
 ## VC-11.5 Constraint residency — upload and flag consequence
 
-**Source update.** [1beaf3970](https://github.com/DreamLab-AI/VisionClaw/commit/1beaf3970) (`constraint_actor.rs`) — Constraint settings remain stored. The actor is gone. [0c1ec6d03](https://github.com/DreamLab-AI/VisionClaw/commit/0c1ec6d03) (`domain_charge.rs`) — Domain repulsion now uses four stored settings.
-
 ```mermaid
 sequenceDiagram
     autonumber
@@ -235,13 +230,11 @@ sequenceDiagram
     end
     Note over CA,EX: INVARIANT ADR-2029 - enablement is owned by residency, never by settings
     Note over OCA: class_id, class_charge and class_mass are uploaded as separate per-node device buffers and passed to the non-stability force_pass_kernel variant and integrate_pass_kernel (execution.rs:806-808, :1016-1018), not carried in SimParams
-    Note over FCA: class_id = domain_class_id(source_domain) src/actors/gpu/force_compute_actor.rs:1095<br/>from the shared registry crates/vault-core/src/domains.rs:35 since 805219679 - 0 unknown,<br/>1-9 for the nine DOMAIN_ROOTS (domains.rs:4-15, supply chains and logistics added), legacy short names ai, bc, mv, rb, ngm, tc keep ids 1-6<br/>charge from domain_class_charge: 0.6 known, 1.2 unknown (src/actors/gpu/domain_charge.rs:16-22, :25-27), called at force_compute_actor.rs:1096
+    Note over FCA: class_id = domain_class_id(source_domain) src/actors/gpu/force_compute_actor.rs:1095<br/>from the shared registry crates/vault-core/src/domains.rs:35 since 805219679 - 0 unknown,<br/>1-9 for the nine DOMAIN_ROOTS (domains.rs:4-15, supply chains and logistics added), legacy short names ai, bc, mv, rb, ngm, tc keep ids 1-6<br/>four stored settings determine domain repulsion
     Note over FCA: RESOLVED (ER-25b, commit ad3c3ac58): the former second charge table (0.3 and 2.5 in GPUResourceActor) is gone,<br/>both uploads call the one helper - src/actors/gpu/gpu_resource_actor.rs:225 and force_compute_actor.rs:1096,<br/>so whichever upload_class_metadata call runs last writes the same charges (force_compute_actor.rs:1102, gpu_resource_actor.rs:230)
 ```
 
 ## VC-11.7 Semantic forces on the GPU
-
-**Source update.** [a4cae1ec6](https://github.com/DreamLab-AI/VisionClaw/commit/a4cae1ec6) (`stress_majorization_actor.rs`) — Stress layout and the unused constraint generator were withdrawn.
 
 ```mermaid
 sequenceDiagram

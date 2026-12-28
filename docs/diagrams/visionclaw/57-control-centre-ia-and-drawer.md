@@ -61,7 +61,6 @@ sources:
   - ../project/client/src/rendering/rendererFactory.ts
   - ../project/src/settings/api/settings_routes.rs
   - ../project/src/adapters/sqlite_settings_repository.rs
-  - ../project/docs/adr/ADR-2187-a-cosmos-gl-2d-overview-is-built-as-a-time-boxed-reference-spike.md
 ---
 
 **28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** Keyboard navigation reaches folded controls and keeps dock controls on screen. New graph data no longer forces a selection reset.

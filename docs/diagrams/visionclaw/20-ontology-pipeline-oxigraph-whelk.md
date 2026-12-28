@@ -27,8 +27,6 @@ sources:
   - ../project/src/actors/ontology_actor.rs
   - ../project/src/actors/messages/ontology_messages.rs
   - ../project/src/services/owl_validator.rs
-  - ../project/src/inference/mod.rs
-  - ../project/src/reasoning/mod.rs
   - ../project/src/services/github_sync_service.rs
   - ../project/crates/vault/src/main.rs
   - ../project/crates/vault/src/certificate.rs
@@ -271,8 +269,6 @@ sequenceDiagram
 
 ## VC-20.8 OntologyActor message set
 
-**Source update.** [b077e215f](https://github.com/DreamLab-AI/VisionClaw/commit/b077e215f) (`src/inference/mod.rs`, `src/reasoning/mod.rs`) — The unused enrichment stack and duplicate modules were removed.
-
 ```mermaid
 classDiagram
     class OntologyActor
@@ -302,7 +298,7 @@ classDiagram
     OntologyActor ..> GetCachedOntologies : Handler line 932
 
     note for LoadOntologyAxioms "LoadOntologyAxioms, ClearOntologyCaches,<br/>GetCachedOntologies, GetOntologyHealth now re-exported from<br/>visionclaw_actors::messages::ontology_messages<br/>(ontology_messages.rs:11-17), not defined in this webxr crate file"
-    note for ValidateOntology "fields ontology_id, graph_data, mode, job_id<br/>(ontology_messages.rs:37-46), rtype Result of ValidationReport<br/>or String. owl_validator (src/services/owl_validator.rs:2) is a<br/>shim: pub use visionclaw_ontology::services::owl_validator::*<br/>(ADR-090 Phase A4), mirrored by src/inference/mod.rs:2 and<br/>src/reasoning/mod.rs:2 into the same crate.<br/>RESOLVED ADR-2065 - the orphaned second definition<br/>src/services/owl_validator_stubs.rs (a CPU-only<br/>ValidationConfig/PropertyGraph/RdfTriple/ConstraintSummary/<br/>ValidationReport set, no mod declaration or use anywhere,<br/>never compiled) has been deleted; owl_validator is now the<br/>single validation definition."
+    note for ValidateOntology "fields ontology_id, graph_data, mode, job_id<br/>(ontology_messages.rs:37-46), rtype Result of ValidationReport<br/>or String. owl_validator (src/services/owl_validator.rs:2) is a<br/>shim: pub use visionclaw_ontology::services::owl_validator::*<br/>(ADR-090 Phase A4), validation is owned by visionclaw_ontology."
     note for ApplyInferences "fields rdf_triples, max_depth<br/>(ontology_messages.rs:52-55)"
     note for TriggerReasoning "fields ontology_id i64, source String<br/>(ontology_actor.rs:904-907), handler forwards to ReasoningActor<br/>per comment lines 918-920 which no longer exists"
     note for ApplyMaterializedAxioms "fields axioms, graph_data<br/>(ontology_messages.rs:76-79); NOT handled by OntologyActor -<br/>routed GPUManagerActor gpu_manager_actor.rs 651 to<br/>PhysicsSupervisor physics_supervisor.rs 748 to<br/>OntologyConstraintActor ontology_constraint_actor.rs 524"

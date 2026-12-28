@@ -36,7 +36,7 @@ flowchart TB
     REPO --> FCFG["forum-config/ overlay<br/>branding, zones, CF resource ids, kit pin<br/>CLAUDE.md:5-11"]
     REPO --> DOCS["docs/ — BASELINE, IDENTITY-zones,<br/>adr, api, security, deployment"]
     FCFG -. "cloned at KIT_REF" .-> KIT["nostr-rust-forum kit<br/>forum client, BBS client, 5 Workers<br/>see NF-*"]
-    REPO -. "published crates" .-> CRATES["Published kit crates<br/>core, config, mesh, rate-limit<br/>=1.0.0-beta.23<br/>forum-config/Cargo.toml:52-55"]
+    REPO -. "published crates" .-> CRATES["Published kit crates<br/>core, config, mesh, rate-limit<br/>=1.0.0-beta.29<br/>DW-01.10"]
     REPO -. "poker route" .-> POKER["/community/table<br/>practice + two asset tables, group tables<br/>DREAM and BLAKES7 house seats<br/>dreamlab.toml:325"]
 ```
 - "What this repo is" (BASELINE-architecture.md:35-41): a thin operator overlay — the forum source, Nostr crates, and five Workers all live upstream; this repo carries only the React site, `forum-config/`, and docs.
@@ -86,36 +86,26 @@ stateDiagram-v2
 - "SPA deep links depend on a 404-redirect shim" is called out as load-bearing in the Known-divergences section, not incidental (BASELINE-architecture.md:170-173, `deploy.yml:456-486`, `326-329`).
 - The React pickup script is deliberately external (`public/spa-redirect.js`), not an inline `<script>`, because `index.html`'s CSP (`script-src 'self'`, no `'unsafe-inline'`) would block an injected inline script — exactly the bug class that broke `/workshops` deep links (`deploy.yml:488-491`, the comment above the "Deploy" step).
 
-## DW-01.10 The pin rule at 4673039 — kit 9b551c1 at all four sites, crates at beta.23
+## DW-01.10 Kit source and library pins
+
 ```mermaid
 flowchart TB
-    RULE["dual-pin rule, four sites move together<br/>CLAUDE.md:250-261"]
-    subgraph SHAT["SHA track: the kit source the clients and workers build from"]
-        A["1. KIT_REF<br/>.github/workflows/deploy.yml:139"] --- SHA["9b551c1d4419f26fb6258607ea81ca5f2657216e<br/>kit main at 9b551c1 (kit #202 to #204),<br/>ahead of the beta.23 release commit 8cd5701<br/>kit-compatibility-record.md:26"]
-        B["2. KIT_REF<br/>.github/workflows/workers-deploy.yml:42"] --- SHA
-        C["3. KIT_REF<br/>.github/workflows/rust-ci.yml:20"] --- SHA
-        D["4. CANONICAL_KIT_SHA<br/>kit-compatibility-record.md:30"] --- SHA
-    end
-    subgraph VERT["Library track: the crates forum-config links"]
-        E["four exact = pins, no git rev<br/>forum-config/Cargo.toml:52-55"] --- VER["1.0.0-beta.23 from crates.io<br/>Cargo.lock:959-962 core registry source + checksum,<br/>same shape for config, mesh, rate-limit at 945-948, 988-991, 1005-1008"]
-        F["CANONICAL_KIT_VERSION<br/>kit-compatibility-record.md:31"] --- VER
-        G["the four resolved-crate checksum lines<br/>kit-compatibility-record.md:114-117"] --- VER
-    end
-    RULE --> SHAT
-    RULE -.->|"crates move only when the kit publishes<br/>CLAUDE.md:263-267"| VERT
-    SHA -.->|"runs ahead of the published crates by design<br/>BASELINE-architecture.md:177-183"| VER
-    SHA -.- DRIFT["DOC-DRIFT: the BASELINE snapshot still records KIT_REF 3307b8d and =1.0.0-beta.22,<br/>BASELINE-architecture.md:110,118, and CLAUDE.md:265 still says =1.0.0-beta.22"]
-    SHA -.- DRIFT2["DOC-DRIFT: workers-deploy.yml has no push trigger, workflow_dispatch only, workers-deploy.yml:16-18,<br/>so a re-pin ships no worker, yet BASELINE-architecture.md:126-129 says it fires on Cargo.lock and KIT_REF changes"]
+    Site["deploy.yml"] --> SHA["KIT_REF · a853cfe4705e4049702b1d35d1e7bb9a88d0fc86"]
+    Worker["workers-deploy.yml"] --> SHA
+    CI["rust-ci.yml"] --> SHA
+    SHA --> Match{"checkKitPins · equal across workflows<br/>and canonical compatibility record?"}
+    Match -->|no| Stop["Fail pin parity"]
+    Match -->|yes| Kit["Build clients and workers from identical kit source"]
+    Manifest["forum-config/Cargo.toml"] --> Libraries["Core, config, mesh and rate-limit<br/>exact crates.io version 1.0.0-beta.29"]
 ```
-- **What it shows:** successor to the frozen DW-01.9. Since 5dc4c64 the three `KIT_REF`s and `CANONICAL_KIT_SHA` moved together many times, to kit `9b551c1` (`.github/workflows/deploy.yml:139`, `kit-compatibility-record.md:30`), and the crate track moved from `=1.0.0-beta.20` to `=1.0.0-beta.23` (`forum-config/Cargo.toml:52-55`, `kit-compatibility-record.md:31`); the pin gate is drawn in DW-05.12.
-- **Drift:** the governing doc's pin snapshot and `CLAUDE.md:265` lag the crates by one release, and `CLAUDE.md:247-248` still says the workers workflow builds five worker crates when its matrix holds three (`workers-deploy.yml:66-75`); the register entry is DW-06.13.
-- The pin rule itself is unchanged: every site equals `CANONICAL_KIT_SHA` and the crate pins equal `CANONICAL_KIT_VERSION`, with provenance kept in the compatibility record, not in the pin-site comments (`deploy.yml:130-138`, `workers-deploy.yml:33-41`).
+
+[Workflow pins](https://github.com/DreamLab-AI/dreamlab-ai-website/tree/2ddf2e7598da3d07675cb5fbed74c4c92453e4ba/.github/workflows) · [library pins](https://github.com/DreamLab-AI/dreamlab-ai-website/blob/2ddf2e7598da3d07675cb5fbed74c4c92453e4ba/forum-config/Cargo.toml#L57-L60)
 
 ## DW-01.11 EXTERNAL — estate authority map at 4673039
 ```mermaid
 flowchart LR
     DW["dreamlab-ai-website<br/>this area"] -->|"clones at KIT_REF"| NF["nostr-rust-forum kit<br/>EXTERNAL, see NF-*"]
-    DW -->|"crates.io consumption, =1.0.0-beta.23<br/>forum-config/Cargo.toml:52-55"| NF
+    DW -->|"crates.io consumption, =1.0.0-beta.29<br/>DW-01.10"| NF
     DW -->|"[stratum] private member storage and mesh nodes,<br/>the browser calls the node directly<br/>forum-config/dreamlab.toml:249-263"| ST["Stratum node stratum.dreamlab-ai.com<br/>EXTERNAL, see the stratum area"]
     DW -->|"BrokerActor governance publisher,<br/>visionclaw-server key, governance only<br/>forum-config/dreamlab.toml:280-282"| VC["VisionClaw server<br/>EXTERNAL, see VC-*"]
     DW -->|"junkiejarvis website chat bridge<br/>the website records still say agentbox<br/>CLAUDE.md:17, deploy.yml:93"| AB["agentbox, as named by the website<br/>frozen private repository<br/>OPEN: replaced by Stratum"]

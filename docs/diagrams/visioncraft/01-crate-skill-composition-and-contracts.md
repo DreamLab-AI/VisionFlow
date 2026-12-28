@@ -22,7 +22,7 @@ sources:
   - ../visioncraft/docs/adr/0001-portable-quality-contract.md
   - ../visioncraft/docs/adr/0002-specialist-upstream-boundaries.md
   - ../visioncraft/docs/MIGRATION.md
-verified_commit: 6add68eebf1e8fb81a05eb86e2e27e732c4da1c3
+verified_commit: 515da140833cdf04cd913b42ee5a16bc544346c9
 ---
 
 ## VK-01.1 Three surfaces and who owns what
@@ -87,15 +87,15 @@ The pure library is `default-features = false`; the Deepsec adapter hangs off `c
 
 ```mermaid
 flowchart LR
-    QP["QualityPlan v1<br/>plan.rs:242"]
-    SJ["Subject: repository, revision, configuration, dirty, inputs<br/>plan.rs:24"]
-    CS["CheckSpec: id, required, invocation, evaluator, scope<br/>plan.rs:167"]
-    EX["Expectation: claim, category, checks, stabilizer, audit<br/>plan.rs:205"]
-    GP["GatePolicy: max_age_ms, require_observed_scope<br/>plan.rs:232"]
-    IV["Invocation: argv, cwd, env names, timeout, output bound<br/>plan.rs:96"]
-    EV["Evaluator: exit-code or reported adapter<br/>plan.rs:151"]
-    EC["EvidenceCategory: executable, partial, manual<br/>plan.rs:183"]
-    ST["Stabilizer: check_id plus test_id<br/>plan.rs:195"]
+    QP["QualityPlan v1<br/>plan.rs:254"]
+    SJ["Subject: repository, revision, configuration, dirty, inputs<br/>plan.rs:28"]
+    CS["CheckSpec: id, required, invocation, evaluator, scope<br/>plan.rs:179"]
+    EX["Expectation: claim, category, checks, stabilizer, audit<br/>plan.rs:217"]
+    GP["GatePolicy: max_age_ms, require_observed_scope<br/>plan.rs:244"]
+    IV["Invocation: argv, cwd, env names, timeout, output bound<br/>plan.rs:100"]
+    EV["Evaluator: exit-code or reported adapter<br/>plan.rs:163"]
+    EC["EvidenceCategory: executable, partial, manual<br/>plan.rs:195"]
+    ST["Stabilizer: check_id plus test_id<br/>plan.rs:207"]
     QP --> SJ
     QP --> CS
     QP --> EX
@@ -105,10 +105,10 @@ flowchart LR
     EX --> EC
     EX --> ST
     A1["Admission ceilings: 1024 checks, 4096 expectations,<br/>16384 inputs, one day of deadlines, one GiB of capture<br/>plan.rs:11-19"]
-    A2["INVARIANT: at least one required check, scope must name subject inputs<br/>plan.rs:315-318<br/>plan.rs:347-353"]
-    A3["INVARIANT: positive control must be a distinct declared check<br/>plan.rs:396-401"]
-    A4["INVARIANT: partial or manual evidence needs a stated limitation<br/>plan.rs:402-407"]
-    A5["digest = sha256 of the validated typed plan, a content binding not a signature<br/>plan.rs:419-423"]
+    A2["INVARIANT: at least one required check, scope must name subject inputs<br/>plan.rs:327-330<br/>plan.rs:359-365"]
+    A3["INVARIANT: positive control must be a distinct declared check<br/>plan.rs:408-413"]
+    A4["INVARIANT: partial or manual evidence needs a stated limitation<br/>plan.rs:414-419"]
+    A5["digest = sha256 of the validated typed plan, a content binding not a signature<br/>plan.rs:431-435"]
     QP --- A1
     QP --- A2
     EX --- A3
@@ -127,7 +127,7 @@ flowchart TB
     DU["unsupported version: unavailable, exit 78, never satisfies a required gate<br/>deepsec.json:7-11"]
     IC["include_str of the contract at compile time<br/>deepsec.rs:22-25"]
     SV["supported_version() reads package.version<br/>deepsec.rs:26-30"]
-    CK["runtime check: installed version must equal the contract<br/>deepsec.rs:859-864"]
+    CK["runtime check: installed version must equal the contract<br/>deepsec.rs:891-896"]
     AJ["contracts/agentic-qe.json<br/>protocol agentic-qe-mcp-3.15.10-v1<br/>agentic-qe.json:3"]
     AB["boundary: direct upstream MCP tools, no VisionCraft AQE executor<br/>agentic-qe.json:7"]
     A2["ADR 0002: AQE results describe observations and grant no gate<br/>0002-specialist-upstream-boundaries.md:34-37"]
@@ -138,7 +138,7 @@ flowchart TB
     SV --> CK
     AJ --> AB
     AB --> A2
-    N1["INVARIANT: unsupported Deepsec exits 78 and records UNAVAILABLE, not a pass<br/>deepsec.rs:1024"]
+    N1["INVARIANT: unsupported Deepsec exits 78 and records UNAVAILABLE, not a pass<br/>deepsec.rs:1056"]
     N2["DEBT: no source or test loads agentic-qe.json; it is a documentation-grade contract, unlike deepsec.json<br/>agentic-qe.json:7"]
     N3["EXTERNAL: Deepsec and AQE are separate upstream packages installed by the host<br/>0002-specialist-upstream-boundaries.md:21-25"]
     CK --- N1

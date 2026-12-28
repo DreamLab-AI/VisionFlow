@@ -49,7 +49,7 @@ sources:
   - ../nostr-rust-forum/.github/workflows/ci.yml
   - ../nostr-rust-forum/SECURITY.md
   - ../nostr-rust-forum/docs/adr/ADR-2045-stratum-node-replaces-native-pod-tier.md
-verified_commit: 9b551c1d4419f26fb6258607ea81ca5f2657216e
+verified_commit: 3edb99551e66458f3f299dad9d03cf5571e1c661
 ---
 
 ## NF-01.2 Build matrix — one target, one release profile
@@ -57,19 +57,19 @@ verified_commit: 9b551c1d4419f26fb6258607ea81ca5f2657216e
 ```mermaid
 flowchart LR
     TC["rust-toolchain.toml:2 channel stable<br/>rust-toolchain.toml:3 targets wasm32-unknown-unknown"]
-    PROF["release profile nostr-rust-forum/Cargo.toml:237<br/>opt-level z nostr-rust-forum/Cargo.toml:238<br/>panic abort nostr-rust-forum/Cargo.toml:242"]
+    PROF["release profile nostr-rust-forum/Cargo.toml:251<br/>opt-level z nostr-rust-forum/Cargo.toml:252<br/>panic abort nostr-rust-forum/Cargo.toml:256"]
     WB["worker-build --release<br/>nostr-bbs-auth-worker/wrangler.toml:6<br/>nostr-bbs-relay-worker/wrangler.toml:6<br/>nostr-bbs-pod-worker/wrangler.toml:6<br/>nostr-bbs-preview-worker/wrangler.toml:6<br/>nostr-bbs-search-worker/wrangler.toml:6"]
     SHIM["build/worker/shim.mjs entrypoint<br/>nostr-bbs-relay-worker/wrangler.toml:2"]
-    CIW["declared wasm-check set is three crates, jev joined it<br/>nostr-rust-forum/Cargo.toml:92"]
-    CIJOB["actual CI wasm job checks the whole workspace except the native preview-fetcher<br/>.github/workflows/ci.yml:194"]
+    CIW["declared wasm-check set is three crates, jev joined it<br/>nostr-rust-forum/Cargo.toml:99"]
+    CIJOB["actual CI wasm job checks the whole workspace except the native preview-fetcher<br/>.github/workflows/ci.yml:233"]
 
     TC --> PROF --> WB --> SHIM
     TC --> CIW
     TC --> CIJOB
 
-    N1["panic = abort is not a tuning choice - workers and WASM cannot unwind, so the unwinding tables are<br/>dead weight nostr-rust-forum/Cargo.toml:232-235"]
-    N2["DOC-DRIFT: workspace.metadata.ci.wasm-check-packages names three crates (config, preview-worker, jev) nostr-rust-forum/Cargo.toml:92<br/>with a comment saying to expand it as the secp256k1-sys cross-compile resolves nostr-rust-forum/Cargo.toml:90-91,<br/>but no workflow or script reads that key - the wasm job runs cargo check --workspace --exclude nostr-bbs-preview-fetcher<br/>.github/workflows/ci.yml:194, made possible by installing libc6-dev-i386 .github/workflows/ci.yml:191.<br/>The fetcher is excluded because it uses native TCP and DNS .github/workflows/ci.yml:173. The metadata is inert."]
-    N4["The same job then runs the pod worker serde_json key-order check, so legacy bytes cannot move .github/workflows/ci.yml:196-197"]
+    N1["panic = abort is not a tuning choice - workers and WASM cannot unwind, so the unwinding tables are<br/>dead weight nostr-rust-forum/Cargo.toml:246-249"]
+    N2["DOC-DRIFT: workspace.metadata.ci.wasm-check-packages names three crates (config, preview-worker, jev) nostr-rust-forum/Cargo.toml:99<br/>with a comment saying to expand it as the secp256k1-sys cross-compile resolves nostr-rust-forum/Cargo.toml:97-98,<br/>but no workflow or script reads that key - the wasm job runs cargo check --workspace --exclude nostr-bbs-preview-fetcher<br/>.github/workflows/ci.yml:233, made possible by installing libc6-dev-i386 .github/workflows/ci.yml:230.<br/>The fetcher is excluded because it uses native TCP and DNS .github/workflows/ci.yml:212. The metadata is inert."]
+    N4["The same job then runs the pod worker serde_json key-order check, so legacy bytes cannot move .github/workflows/ci.yml:235-236"]
     N3["compatibility_date 2025-09-01 is identical across all five templates, e.g. nostr-bbs-search-worker/wrangler.toml:3"]
 ```
 
@@ -77,7 +77,7 @@ flowchart LR
 
 ```mermaid
 stateDiagram-v2
-    [*] --> DependencyEnabled: nostr 0.44.7 with four NIP flags on<br/>nostr-rust-forum/Cargo.toml:105
+    [*] --> DependencyEnabled: nostr 0.44.7 with four NIP flags on<br/>nostr-rust-forum/Cargo.toml:112
     DependencyEnabled --> CanaryBuilt: nostr-bbs-upstream-canary compiles for wasm32<br/>crates/nostr-bbs-upstream-canary/Cargo.toml:2
     CanaryBuilt --> ShapeA: PASS - proceed to per-module absorption<br/>nostr-bbs-upstream-canary/src/lib.rs:17
     CanaryBuilt --> ShapeC: FAIL - patch-in-place fallback, file an upstream PR<br/>nostr-bbs-upstream-canary/src/lib.rs:19

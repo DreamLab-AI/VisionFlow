@@ -8,7 +8,6 @@ governing:
 adrs: [ADR-2026, ADR-2027, ADR-2028, ADR-2040]
 sources:
   - ../nostr-rust-forum/docs/adr/ADR-2028-zones-adopt-nip171-key-plane.md
-  - ../nostr-rust-forum/docs/adr/ADR-2026-zone-key-recovery-master.md
   - ../nostr-rust-forum/docs/adr/ADR-2040-removal-from-an-encrypted-zone-owes-a-key-rotation.md
   - ../nostr-rust-forum/docs/runbooks/deploy-phase-0-4.md
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/nip171.rs
@@ -29,7 +28,7 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-core/src/zone_rotation_sql.rs
   - ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/grants.rs
   - ../project/agentbox/management-api/lib/zone-keys.js
-verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+verified_commit: {nostr-rust-forum: 3edb99551e66458f3f299dad9d03cf5571e1c661, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-28. Agentbox is fully retired. Its pinned interfaces explain historical dependencies."
 ---
@@ -50,13 +49,13 @@ A recovery phrase and passing derivation tests do not yet constitute a recoverab
 flowchart TB
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/nip171.rs:19
     P["Derivation, records and owner backup helpers<br/>owner consumers explicitly deferred"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/tickets.rs:580
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/tickets.rs:612
     H["Register held group signer<br/>only a test caller on main"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/tickets.rs:611
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/tickets.rs:643
     I["Ticket issuer requires held signer<br/>and matching authoritative binding"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/auto_grant.rs:657
     F["Otherwise issue legacy 21453 grant"]
-    %% Source: ../nostr-rust-forum/docs/adr/ADR-2028-zones-adopt-nip171-key-plane.md:153
+    %% Source: ../nostr-rust-forum/docs/adr/ADR-2028-zones-adopt-nip171-key-plane.md:164
     B["Owner-only numbered binding required<br/>keep ZONE_GROUPS_ENABLED off"]
     P -. missing owner workflow .-> H --> I
     I --> F
@@ -67,17 +66,17 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/zone_groups.rs:79
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/zone_groups.rs:148
     C["Two zk claims<br/>same free epoch, different pubkeys"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:3704
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:4133
     P["Preflight reads stored rows<br/>both claims see no existing binding"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/zone_groups.rs:38
     A["First insert reserves key A"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/zone_groups.rs:118
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/zone_groups.rs:187
     R["Second insert finds existing binding<br/>lookup returns A; key B is refused"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:3720
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:4157
     S["Event rejected; key A remains reserved<br/>SQLite algorithm fixture confirms"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/recipient_keys.rs:409
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/recipient_keys.rs:396
     O["Admin recipient registration<br/>has no epoch number or sole-owner check"]
     C --> P --> A --> R --> S
     O -. does not replace this reservation path .-> P
@@ -87,13 +86,13 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/mod.rs:233
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/mod.rs:237
     S["Flag-on store id adds group and pubkey<br/>so competing keys for one epoch both persist"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/keyset.rs:101
     W["Selected send epoch is contested<br/>send_key refuses"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/keyset.rs:111
     L["Read lookup chooses one deterministic key<br/>message pubkey is not a lookup argument"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/mod.rs:642
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/mod.rs:646
     R["Message encrypted under the other held key<br/>read path fails despite usable key in store"]
     S --> W
     S --> L --> R
@@ -111,7 +110,7 @@ flowchart TB
     I["Imported random epoch keys<br/>self-encrypted to group identity"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/nip171.rs:788
     O["Opening imported history requires<br/>group identity secret held by owner"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/tickets.rs:145
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/tickets.rs:165
     M["Member ticket contains epoch secret<br/>does not convey group identity secret"]
     %% Source: ../nostr-rust-forum/docs/adr/ADR-2028-zones-adopt-nip171-key-plane.md:76
     H["Promised member history still needs<br/>owner-mediated delivery of authorised old keys"]
@@ -127,11 +126,11 @@ flowchart TB
 flowchart TB
     %% Source: ../nostr-rust-forum/docs/runbooks/deploy-phase-0-4.md:9
     D["Deploy dormant code<br/>all new feature flags off"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/tickets.rs:502
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/tickets.rs:522
     T["1014 arrives while browser flag is off<br/>route returns Ignore"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/store.rs:1735
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/store.rs:1907
     P["Wrap marked processed<br/>later activation needs explicit replay policy"]
-    %% Source: ../nostr-rust-forum/docs/runbooks/deploy-phase-0-4.md:90
+    %% Source: ../nostr-rust-forum/docs/runbooks/deploy-phase-0-4.md:198
     R["Runbook starts 30-day clock<br/>when dormant deployment lands"]
     %% Source: ../nostr-rust-forum/docs/adr/ADR-2028-zones-adopt-nip171-key-plane.md:128
     A["ADR starts clock at live Phase 4<br/>exact activation date still absent"]
@@ -144,7 +143,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/tickets.rs:362
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/tickets.rs:382
     B["Browser ticket reader<br/>bound group, member and usable epoch"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/grants.rs:178
     M["Migrator ticket reader<br/>explicit zone-to-group bindings"]

@@ -44,9 +44,6 @@ sources:
   - ../project/client/src/services/SolidPodService.ts
   - ../project/client/src/services/solidPod/ldpClient.ts
   - ../project/client/src/services/api/authInterceptor.ts
-  - ../project/client/src/services/solidPod/agentMemory.ts
-  - ../project/client/src/services/solidPod/wacManager.ts
-  - ../project/client/src/services/solidPod/typeIndex.ts
   - ../project/scripts/backup-sqlite.sh
   - ../solid-pod-rs/crates/solid-pod-rs/docs/adr/ADR-2008-port-bitcoin-tx-to-rust-bitcoin-and-make-the-web-ledger-a-chain-view.md
   - ../nostr-rust-forum/docs/adr/ADR-2012-d1-ledger-becomes-a-chain-view.md

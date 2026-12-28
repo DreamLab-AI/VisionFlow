@@ -56,7 +56,6 @@ sources:
   - ../project/src/services/corpus_source/local.rs
   - ../project/client/src/store/settings/settingsHelpers.ts
   - ../project/src/services/multi_mcp_agent_discovery.rs
-  - ../project/src/services/nostr_bead_publisher.rs
   - ../project/src/services/nostr_bridge.rs
   - ../project/src/services/nostr_service.rs
   - ../project/src/services/ontology_checkpoint.rs
@@ -64,7 +63,6 @@ sources:
   - ../project/src/services/proposal_spine.rs
   - ../project/src/services/ragflow_service.rs
   - ../project/src/services/speech_service.rs
-  - ../project/src/services/voice_intent_client.rs
   - ../project/src/utils/advanced_logging.rs
   - ../project/src/telemetry/agent_telemetry.rs
   - ../project/crates/visionclaw-jev/src/config.rs

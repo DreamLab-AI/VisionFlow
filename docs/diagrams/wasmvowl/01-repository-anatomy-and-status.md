@@ -21,7 +21,7 @@ sources:
   - ../WasmVOWL/modern/src/App.tsx
   - ../WasmVOWL/legacy/src/index.html
   - ../WasmVOWL/legacy/webpack.config.js
-verified_commit: {wasmvowl: 2bb54b3ee2dc3a7eda34b60d9f08fdb0fb535aab}
+verified_commit: {wasmvowl: bc3f841a74577e6402607b86e82cd1b1a2b9e473}
 ---
 
 ## WV-01.1 Three code bodies under one root, and the engine outside it
@@ -46,7 +46,7 @@ flowchart TB
     MPKG --> ENG
     MOD --> LEG
     LEG --> ORPH
-    N1["The Rust crate is no longer vendored, it lives in DreamLab-AI/vowl-wasm<br/>WasmVOWL/README.md:19-21, no Rust toolchain needed WasmVOWL/README.md:29-30"]
+    N1["The Rust crate is no longer vendored, it lives in DreamLab-AI/vowl-wasm<br/>WasmVOWL/README.md:25-27, no Rust toolchain needed WasmVOWL/README.md:35-36"]
     ENG --- N1
 ```
 
@@ -77,15 +77,15 @@ flowchart TB
 flowchart TB
     S1["STATUS.md:4 PRODUCTION READY, 100 percent complete<br/>STATUS.md:12 4-10x faster than legacy D3"]
     S2["STATUS.md:160-162 build the WASM in ../rust-wasm<br/>STATUS.md:303 rust-wasm/ in the directory tree"]
-    S3["TEST-RESULTS-SUMMARY.md:13 Rust/WASM tests 47/47 passed<br/>TEST-RESULTS-SUMMARY.md:121 location rust-wasm/"]
+    S3["TEST-RESULTS-SUMMARY.md:20 Rust/WASM tests 47/47 passed<br/>TEST-RESULTS-SUMMARY.md:128 location rust-wasm/"]
     S4["modern/README.md:1-3 Vite React template text"]
     A1["ADR-001 axes: decision proposed, implementation partial, activation inactive<br/>ADR-001-explorer-consumer-contract-closeout.md:5-7<br/>owner role unassigned :8"]
     A2["Prior native test counts describe the removed local engine, not the installed archive<br/>ADR-001-explorer-consumer-contract-closeout.md:39"]
-    A3["Standalone demo held, readiness and performance not re-certified<br/>WasmVOWL/README.md:83, CLAUDE.md:107"]
+    A3["Standalone demo held, readiness and performance not re-certified<br/>WasmVOWL/README.md:99, CLAUDE.md:107"]
     S1 --> D1["DOC-DRIFT: no production claim survives the ADR, the README or CLAUDE.md"]
     A1 --> D1
     A3 --> D1
-    S2 --> D2["DOC-DRIFT: rust-wasm/ is gone since the extraction, WasmVOWL/README.md:19-21"]
+    S2 --> D2["DOC-DRIFT: rust-wasm/ is gone since the extraction, WasmVOWL/README.md:25-27"]
     S3 --> D2
     A2 --> D2
     S4 --> D3["DEBT: modern/ has no README of its own beyond the scaffold"]

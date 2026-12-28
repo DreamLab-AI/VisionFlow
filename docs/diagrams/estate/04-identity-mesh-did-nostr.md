@@ -68,7 +68,7 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/crypto.rs
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs
   - ../nostr-rust-forum/crates/nostr-bbs-pod-worker/src/auth.rs
-verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
+verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, stratum: c164cb2aed42ae4207ba0bafa2a6151f1bcd039f, nostr-rust-forum: 3edb99551e66458f3f299dad9d03cf5571e1c661, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and Agentbox is fully retired. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
@@ -182,7 +182,7 @@ sequenceDiagram
         end
     end
     Note over G,R: INVARIANT — replay is reserved after every other check, as in ES-04.3.<br/>The gate cache is in memory and keeps an event 60 seconds, so after a restart the<br/>gate refuses events dated before its start, stratum-gate/src/replay.rs:16, :26.
-    Note over C,P: CONTROLLER MUTATIONS DIFFER — a replayed event is answered with the stored response,<br/>not refused: context.rs:106-121 looks up stored_response by event id after authorising.<br/>FORUM ORDER — kind, pubkey spelling, window, signature, u, method, payload, then replay,<br/>nostr-bbs-core/src/nip98.rs:444-499, :590. VISIONCLAW — ES-04.3.
+    Note over C,P: CONTROLLER MUTATIONS DIFFER — a replayed event is answered with the stored response,<br/>not refused: context.rs:106-121 looks up stored_response by event id after authorising.<br/>FORUM ORDER — kind, pubkey spelling, window, signature, u, method, payload, then replay,<br/>nostr-bbs-core/src/nip98.rs:478-533, :624. VISIONCLAW — ES-04.3.
 ```
 
 **Tension:** three verifiers, three orders and three replay answers: VisionClaw checks freshness before the signature and rejects a replay (ES-04.3), the forum checks the window before the signature and records the id in D1 (`../nostr-rust-forum/crates/nostr-bbs-core/src/nip98.rs:458`, `:467`, `:590`), Stratum verifies the signature first and the controller answers a replayed mutation from its store (`../stratum/crates/stratum-node-core/src/request.rs:541`, `../stratum/crates/stratum-controller/src/api/context.rs:106`). Each is internally consistent; no shared test pins them to one profile.
@@ -202,7 +202,7 @@ sequenceDiagram
     PP->>S: sign(app key, lease, method, URL, payload hash)<br/>stratum-pod-proxy/src/handler.rs:527-545
     S->>S: method in GET HEAD PUT DELETE, payload hash exactly for PUT<br/>custody.rs:814-826
     S->>S: node key refused — custody.rs:827
-    S->>S: URL is the key origin plus a non-ACL path in the owner pod — custody.rs:1162
+    S->>S: URL is the key origin plus a non-ACL path in the owner pod — custody.rs:1171
     S->>S: key enabled and a window open for this lease by the signer clock<br/>custody.rs:833-850
     alt any check fails
         S-->>PP: key_disabled, no_window or outside_pod
@@ -229,10 +229,10 @@ flowchart LR
     MIR["per-turn session mirror to a phone, hook ES-04.6<br/>no Stratum counterpart<br/>docs/diagrams/agentbox-to-stratum.md:23"]
     GAP["GAP: nothing mirrors a session turn to a recipient"]
     CTRL["controller federation message"]
-    WRAP["signer wrap: rumor, seal kind 13 under the node key,<br/>gift wrap 1059 under a fresh ephemeral key<br/>custody.rs:1012-1085"]
+    WRAP["signer wrap: rumor, seal kind 13 under the node key,<br/>gift wrap 1059 under a fresh ephemeral key<br/>custody.rs:1021-1094"]
     CLI["AdminClient wrap_federation<br/>client.rs:330"]
     REL["federation relay<br/>EXTERNAL here"]
-    UNW["inbound: signer unwrap, then the controller commits<br/>federation.rs:782, custody.rs:1094"]
+    UNW["inbound: signer unwrap, then the controller commits<br/>federation.rs:782, custody.rs:1103"]
 
     MIR -.-> GAP
     CTRL --> CLI --> WRAP --> REL --> UNW

@@ -11,14 +11,14 @@ sources:
   - ../prose-sanitiser/crates/server/README.md
   - ../prose-sanitiser/CHANGELOG.md
   - ../prose-sanitiser/docs/prose-sanitiser-external-review-2026-09-03.md
-verified_commit: 0e2641a7030de880371d4bfb904af323688f8fbb
+verified_commit: b70fc4f5cb64cbc2dd0121ab09bed3fdd3270635
 ---
 ## For developers
 
 `prose-sanitiser-server` exposes the cleaning pipeline over HTTP so an agent
 skill or a web app can call it instead of running the binaries. It has six routes:
 `GET /health`, `/capabilities`, `/openapi.json` and `/rules`, and `POST /inspect`
-and `/clean` (`../prose-sanitiser/crates/server/src/lib.rs:723`-`736`). It binds
+and `/clean` (`../prose-sanitiser/crates/server/src/lib.rs:745-758`). It binds
 loopback by default and takes an optional bearer key
 (`../prose-sanitiser/crates/server/src/lib.rs:1`-`7`).
 
@@ -53,13 +53,13 @@ check off, because a hostile page cannot present the key.
 
 ```mermaid
 flowchart TB
-    APP["app state: builds the Router<br/>lib.rs:723"]
-    R1["GET health, capabilities, openapi.json, rules<br/>lib.rs:726"]
-    R2["POST inspect, clean<br/>lib.rs:730"]
-    FB["fallback: 404 not found, JSON body<br/>lib.rs:732"]
-    BL["DefaultBodyLimit: max_body_bytes<br/>lib.rs:733"]
-    HG["host_guard middleware, the last .layer call, so by axum layer order it wraps the routes and fallback added before it<br/>lib.rs:734"]
-    ST["state: api_key and bind in an Arc<br/>lib.rs:735"]
+    APP["app state: builds the Router<br/>lib.rs:745"]
+    R1["GET health, capabilities, openapi.json, rules<br/>lib.rs:748"]
+    R2["POST inspect, clean<br/>lib.rs:752"]
+    FB["fallback: 404 not found, JSON body<br/>lib.rs:754"]
+    BL["DefaultBodyLimit: max_body_bytes<br/>lib.rs:755"]
+    HG["host_guard middleware, the last .layer call, so by axum layer order it wraps the routes and fallback added before it<br/>lib.rs:756"]
+    ST["state: api_key and bind in an Arc<br/>lib.rs:757"]
     MB["max_body_bytes: input cap plus half again<br/>lib.rs:100"]
     APP --> R1
     APP --> R2
@@ -70,7 +70,7 @@ flowchart TB
     MB --> BL
     BL --> HG
     ST --> HG
-    NOTE["INVARIANT: no route is registered outside this Router,<br/>so by axum layer order the Host guard covers every route and the 404<br/>lib.rs:734"]
+    NOTE["INVARIANT: no route is registered outside this Router,<br/>so by axum layer order the Host guard covers every route and the 404<br/>lib.rs:756"]
     HG --> NOTE
 ```
 
@@ -85,7 +85,7 @@ key.
 
 **Invariant:** `host_guard` is applied to the whole router with a single
 `.layer` call, so a route added before it is covered without any further wiring
-(`../prose-sanitiser/crates/server/src/lib.rs:734`). That the layer wraps the routes
+(`../prose-sanitiser/crates/server/src/lib.rs:756`). That the layer wraps the routes
 and the fallback is axum's documented layer order, not something a line of this
 repository shows: the test that refuses a foreign Host with status 421 on a POST
 and on a GET sends them to two real routes, with no key configured
@@ -246,11 +246,11 @@ flowchart TB
     KIND["classify_bytes: by extension, then magic bytes<br/>lib.rs:592"]
     OPT{"every option key is on the allowlist?<br/>lib.rs:602"}
     BAD["400 unknown option<br/>lib.rs:604"]
-    BIN{"text kind but the bytes look like a binary container?<br/>lib.rs:619"}
-    BAD2["400 refusing to clean bytes as text<br/>lib.rs:620"]
-    PX{"remove_pixel is ctrlregen or diffusion?<br/>lib.rs:645"}
-    BAD3["400 remove_pixel must be one of<br/>lib.rs:650"]
-    WORK["clean_text, clean_image or clean_container<br/>lib.rs:617"]
+    BIN{"text kind but the bytes look like a binary container?<br/>lib.rs:641"}
+    BAD2["400 refusing to clean bytes as text<br/>lib.rs:642"]
+    PX{"remove_pixel is ctrlregen or diffusion?<br/>lib.rs:667"}
+    BAD3["400 remove_pixel must be one of<br/>lib.rs:672"]
+    WORK["clean_text, clean_image or clean_container<br/>lib.rs:639"]
     IN --> NUL
     NUL -->|yes| BADN["400 filename contains NUL<br/>lib.rs:317"]
     NUL -->|no| SN --> TP --> KIND --> OPT

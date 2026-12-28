@@ -24,7 +24,7 @@ sources:
   - ../dreamlab-ai-website/docs/adr/ADR-2002-split-hosting-pages-workers.md
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/agent_disclosure.rs
-verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
+verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, nostr-rust-forum: 3edb99551e66458f3f299dad9d03cf5571e1c661}
 ---
 
 **28 Dec 2026 · [dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website/compare/46730393c543b832f7b379ab4dc3cb4144b266e2...2ddf2e7598da)** Use the deployed zone configuration and the static admin interface for administration. The kit pin includes the pod worker rollout.
@@ -93,13 +93,13 @@ sequenceDiagram
 ## DW-04.5 Anonymous website ingress — threat register
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1191
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1224
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1193
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1232
     A["Write-auth mode gate, then gift-wrap admission<br/>configured ingress or whitelisted recipient"]
     %% Source: ../dreamlab-ai-website/docs/security/SECURITY_OVERVIEW.md:282
     A --> B["Operator docs flag spam risk<br/>IP and structural limits, client validation"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:4170-4176
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:4600
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:4631-4637
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:5089
     A --> C["Member kind-5 refused unless every target is theirs<br/>recipient path for a wrap only with RECIPIENT_KEYS_ENABLED,<br/>unset in this deployment"]
     %% Source: ../dreamlab-ai-website/docs/security/SECURITY_OVERVIEW.md:284
     A --> D["Docs flag model-cost abuse<br/>client throttling and operator kill switch"]

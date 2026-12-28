@@ -40,7 +40,7 @@ sources:
   - ../WasmVOWL/modern/src/components/UI/TopMenuBar.tsx
   - ../WasmVOWL/modern/src/components/Canvas/Nodes/ClassNode.tsx
   - ../WasmVOWL/modern/src/lib/owl2vowl.ts
-verified_commit: {wasmvowl: 2bb54b3ee2dc3a7eda34b60d9f08fdb0fb535aab}
+verified_commit: {wasmvowl: bc3f841a74577e6402607b86e82cd1b1a2b9e473}
 ---
 
 ## WV-05.1 Two bundles, two globals, one boot call
@@ -55,7 +55,7 @@ flowchart TB
     BOOT --> INIT["app.initialize: selection modules focuser, details, pickAndPin<br/>legacy/src/app/js/app.js:179-192"]
     INIT --> FM["filter modules in order: empty literal, statistics, degree, datatype,<br/>object property, subclass, disjoint, set operator, scaling, compact, externals<br/>legacy/src/app/js/app.js:194-205"]
     FM --> START["graph.start<br/>legacy/src/app/js/app.js:279"]
-    N1["INVARIANT: legacy is archived, DO NOT MODIFY, CLAUDE.md:33<br/>kept for reference and comparison, WasmVOWL/README.md:17"]
+    N1["INVARIANT: legacy is archived, DO NOT MODIFY, CLAUDE.md:33<br/>kept for reference and comparison, WasmVOWL/README.md:23"]
     START --- N1
 ```
 

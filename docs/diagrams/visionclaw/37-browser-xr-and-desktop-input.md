@@ -9,16 +9,10 @@ adrs: [ADR-2032, ADR-2081, ADR-2169, ADR-2180, ADR-2189]
 sources:
   - ../project/docs/BASELINE-architecture.md
   - ../project/docs/adr/ADR-2081-remove-dead-browser-xr-surface.md
-  - ../project/client/src/services/platformManager.ts
-  - ../project/client/src/contexts/ApplicationModeContext.tsx
   - ../project/client/src/services/SpaceDriverService.ts
-  - ../project/client/src/features/visualisation/hooks/useSpacePilot.ts
   - ../project/client/src/features/control-center/status/useSpacePilot.ts
-  - ../project/client/src/features/visualisation/controls/SpacePilotController.ts
   - ../project/client/src/features/visualisation/components/SpacePilotSimpleIntegration.tsx
   - ../project/client/src/features/settings/config/settings.ts
-  - ../project/client/src/hooks/useHeadTracking.ts
-  - ../project/client/src/features/visualisation/components/HeadTrackedParallaxController.tsx
   - ../project/client/src/features/graph/components/GraphCanvas.tsx
   - ../project/client/src/rendering/rendererFactory.ts
   - ../project/client/src/features/graph/hooks/useCameraAutoFit.ts
@@ -30,7 +24,6 @@ sources:
   - ../project/client/package.json
   - ../project/xr-client/project.godot
   - ../project/client/src/app/App.tsx
-  - ../project/client/src/services/remoteLogger.ts
   - ../project/client/src/features/graph/contexts/NodePositionContext.tsx
   - ../project/client/src/features/graph/hooks/useGraphEventHandlers.ts
   - ../project/client/src/features/graph/hooks/dragHeartbeat.ts
@@ -156,7 +149,6 @@ sequenceDiagram
 
 **What it shows.** The HID decode is unchanged and sound; what consumes it at this pin is `SpacePilotSimpleIntegration`, mounted inside the canvas (client/src/features/graph/components/GraphCanvas.tsx:398), which drives the camera directly with fixed tuning. **Why it is this way.** The integration hands off with OrbitControls lazily so releasing the puck does not snap the view level (client/src/features/visualisation/components/SpacePilotSimpleIntegration.tsx:61-71).
 
-**Debt:** `client/src/features/visualisation/hooks/useSpacePilot.ts` (the hook with camera, object and navigation modes, client/src/features/visualisation/hooks/useSpacePilot.ts:39) has no importer at this pin, and `SpacePilotController` is imported only by that hook (client/src/features/visualisation/hooks/useSpacePilot.ts:4), so the controller has no production importer. The earlier drawing of this panel routed every event through them.
 
 ## VC-37.7 How desktop camera input shares state with the R3F path
 

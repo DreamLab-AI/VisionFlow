@@ -26,7 +26,7 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/mod.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/choices.rs
-verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, agentbox: 76ad253ae575d61eb43a2bdefeb163f8247cabb8}
+verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, nostr-rust-forum: 3edb99551e66458f3f299dad9d03cf5571e1c661, agentbox: 76ad253ae575d61eb43a2bdefeb163f8247cabb8}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and Agentbox is fully retired. What this topic says of Agentbox records it at its stamped commit (agentbox 76ad253) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
@@ -42,25 +42,25 @@ The house no longer promises the same chips twice: each hand held against the ho
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs:771
-    A["sit stores what the member chose for the hand:<br/>opponent, blinds and buy-in (agreed_for, live.rs:313)"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs:903
+    A["sit stores what the member chose for the hand:<br/>opponent, blinds and buy-in (agreed_for, live.rs:382)"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/choices.rs:22
-    B["choices are kept in localStorage per commitment<br/>for a day and reloaded on open (live.rs:570)"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs:1702
+    B["choices are kept in localStorage per commitment<br/>for a day and reloaded on open (live.rs:639)"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs:1876
     C["Done reply arrives with settlement, root and opponent"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs:1816
-    D["browser replays the record against its own nonce<br/>(live.rs:1803-1806)"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs:1992
+    D["browser replays the record against its own nonce<br/>(live.rs:1979-1982)"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-poker/src/bind.rs:151
     E["bind_settlement checks opponent, root, blinds and buy-in<br/>against the choice (bind.rs:166-192)"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-poker/src/bind.rs:193
     F["amount and payee come from the replay, and a different<br/>reported settlement is refused (bind.rs:195-212)"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs:1867
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs:2043
     G["no stored choice means no payment"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs:1895
-    H["a payment is refused if the record charges the member<br/>for an action this page never sent (live.rs:1898-1899)"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs:328
-    I["pay_from refuses a house script that is not its key's (live.rs:347-353)<br/>and auto-pay needs a verified hand (live.rs:1959)"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs:1123
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs:2071
+    H["a payment is refused if the record charges the member<br/>for an action this page never sent (live.rs:2074-2075)"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs:397
+    I["pay_from refuses a house script that is not its key's (live.rs:416-422)<br/>and auto-pay needs a verified hand (live.rs:2135)"]
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs:1255
     J["wallet checks for an existing payment for the root<br/>before it sends another"]
     A --> B
     A --> E

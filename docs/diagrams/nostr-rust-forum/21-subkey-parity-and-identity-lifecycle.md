@@ -14,7 +14,7 @@ sources:
   - ../project/agentbox/config/hooks/nostr-live-mirror.cjs
   - ../project/agentbox/config/nostr-gateway/nostr-send.cjs
   - ../project/agentbox/config/nostr-gateway/gateway.cjs
-verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+verified_commit: {nostr-rust-forum: 3edb99551e66458f3f299dad9d03cf5571e1c661, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and Agentbox is fully retired. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
@@ -39,7 +39,7 @@ flowchart TB
     C["Rust validates child scalar<br/>no modular reduction"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/tests/identity_subkey_vectors.rs:151
     D["Rust checks shared vectors"]
-    %% Source: ../nostr-rust-forum/scripts/identity-vector-parity.mjs:106
+    %% Source: ../nostr-rust-forum/scripts/identity-vector-parity.mjs:67
     E["Node separately mirrors primitive<br/>and checks the same fixture"]
     %% Source: ../project/agentbox/config/hooks/nostr-live-mirror.cjs:69
     F["Consumer envFirst trims tags<br/>before derivation"]

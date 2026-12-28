@@ -68,21 +68,25 @@ flowchart LR
 
 At the earlier stamp the native fixture reproduced starvation at a smaller configurable cap, because each tick restarted with no cursor. At 6064622 a truncated or aborted sweep stores its resume cursor and the next tick reads it back (`../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/trust_sweep.rs:544-557`, `../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/trust_sweep.rs:560-564`), so a held or failed prefix no longer hides the tail. No real membership population was inspected.
 
-## NF-24.3 Promotion can overwrite a grant made after its read
+## NF-24.3 Promotion preserves concurrent administrator changes
 
 ```mermaid
 sequenceDiagram
     participant P as check_promotion
-    participant D as whitelist
-    participant A as Concurrent admin change
-    participant L as admin_log
-    P->>D: Read TL0 with qualifying counters trust.rs:207
-    P->>P: Snapshot is not TL3, compute TL2 trust.rs:221 trust.rs:225
-    A->>D: Selected fixture schedule grants TL3
-    P->>D: UPDATE by pubkey only, writes TL2 trust.rs:238
-    P->>L: Separate INSERT claims TL0 to TL2 trust.rs:252
-    Note over P,L: Execution errors are ignored, returns planned level trust.rs:268<br/>SQLite fixtures also cover failed writes and deleted rows<br/>No live Worker race was executed
+    participant D as D1 whitelist and admin_log
+    P->>D: Read current level, update time and moderation count
+    P->>P: Compute candidate and proceed only for a promotion
+    P->>D: Batch conditional update and audit insert
+    alt Same pubkey, level, update time and moderation count
+        D->>D: Set level and timestamp
+        D->>D: changes() equals one, append audit row in the same transaction
+    else Concurrent change, including a new administrator grant
+        D->>D: Keep newer row and skip audit insert
+    end
+    Note over P,D: A failed batch cannot leave a promotion without its audit row
 ```
+
+[Promotion and transactional guard](https://github.com/DreamLab-AI/nostr-rust-forum/blob/3edb99551e66458f3f299dad9d03cf5571e1c661/crates/nostr-bbs-relay-worker/src/trust.rs#L198-L291)
 
 ## NF-24.4 Inactivity opens a gate; it does not age the counters
 

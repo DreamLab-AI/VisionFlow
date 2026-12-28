@@ -13,8 +13,6 @@ sources:
   - ../project/src/services/kpi_compute.rs
   - ../project/src/adapters/sqlite_kpi_repository.rs
   - ../project/src/handlers/kpi_handler.rs
-  - ../project/src/services/briefing_service.rs
-  - ../project/src/handlers/briefing_handler.rs
   - ../project/src/services/natural_language_query_service.rs
   - ../project/src/services/jev_nlq.rs
   - ../project/src/handlers/natural_language_query_handler.rs
@@ -22,12 +20,9 @@ sources:
   - ../project/src/services/semantic_analyzer.rs
   - ../project/src/services/semantic_type_registry.rs
   - ../project/crates/visionclaw-domain/src/relations.rs
-  - ../project/src/services/edge_classifier.rs
-  - ../project/src/actors/semantic_processor_actor.rs
   - ../project/src/actors/messages/physics_messages.rs
   - ../project/src/actors/messages/analytics_messages.rs
   - ../project/crates/visionclaw-actors/src/messages/analytics_messages.rs
-  - ../project/src/actors/metadata_actor.rs
   - ../project/crates/visionclaw-actors/src/messages/graph_messages.rs
   - ../project/src/services/file_service.rs
   - ../project/src/services/graph_serialization.rs
@@ -38,11 +33,8 @@ sources:
   - ../project/src/services/github_sync_service.rs
   - ../project/src/services/liveness_harness.rs
   - ../project/src/services/management_api_client.rs
-  - ../project/src/services/nostr_bead_publisher.rs
-  - ../project/src/services/ontology_enrichment_service.rs
   - ../project/src/main.rs
   - ../project/src/test_helpers.rs
-  - ../project/src/adapters/actix_semantic_adapter.rs
   - ../project/src/handlers/semantic_handler.rs
   - ../project/src/handlers/graph_access.rs
   - ../project/src/services/schema_service.rs
@@ -60,11 +52,11 @@ verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 
 ## For developers
 
-This topic covers the read-side analytics: the insight loop trace, KPI compute and lineage, natural-language queries to SPARQL, and the semantic processor and edge classifier. At ec785afa9 the `/api/semantic` routes filter their answers per caller. At 809a859aa a gated caller's communities and shortest paths are computed over that caller's view instead; centrality is still filtered after a whole-graph run, which is sound only while the analyser returns empty results, as a tripwire test enforces (VC-25.14). Re-read at a33927b16 (local `main`): citations re-anchored. `RelationSchema` now builds its committed JSON projection with sorted keys whatever the serde_json feature set, and the corpus sync stops on a vocabulary that will not load, neither of which changes the typing drawn in VC-25.9.
+Follow insight and KPI lineage, NLQ translation and the caller-scoped CPU analysis in VC-25.14.
 
 ## For the business
 
-These features turn the graph into answers: health indicators and plain-English questions. The community and importance views on the semantic routes return nothing yet, so they are safe to expose but not yet useful.
+Community membership, importance and routes reflect only the graph the person may see. Unsupported algorithms return an explicit error.
 
 ## VC-25.1 Insight loop trace assembly (REC-10, compute-on-read)
 
@@ -275,8 +267,6 @@ sequenceDiagram
 
 ## VC-25.9 Relation-schema classification
 
-**Source update.** [79e92f375](https://github.com/DreamLab-AI/VisionClaw/commit/79e92f375) (`semantic_processor_actor.rs`) — Semantic queries run over the caller’s graph on the CPU. Unsupported algorithms return HTTP 501.
-
 ADR-2114 unified corpus reads (local vault + GitHub via one `CorpusSource`) so `relation_edges` now
 takes a `ParsedPage` and vault-core `Vocabulary`; since ADR-2204 D1 it types edges from the relation
 schema, not the registry.
@@ -346,31 +336,19 @@ sequenceDiagram
     Note over GSS: DEBT: download_url is /api/graph/download/id (graph_serialization.rs:85), a route nothing mounts -<br/>the export scope has no download route (src/handlers/graph_export_handler.rs:351-363)
 ```
 
-## VC-25.14 /api/semantic routes: gated callers computed over their own view
+## VC-25.14 Semantic analysis operates on the caller’s visible graph
 
-**Source update.** [79e92f375](https://github.com/DreamLab-AI/VisionClaw/commit/79e92f375) (`actix_semantic_adapter.rs`) — Semantic queries run over the caller’s graph on the CPU. Unsupported algorithms return HTTP 501.
-
-<!-- 2026-11-06 restamp ec785afa9: new. 84ccd9aaa gates the semantic routes per caller, 14c429baf adds the M2 tripwire test -->
-<!-- 2026-11-06 restamp 809a859aa: redrawn. 405edcfe1 - communities and shortest paths for a gated caller are computed over the caller's view on the CPU, never a filtered whole-graph run -->
 ```mermaid
-flowchart TB
-    R["routes communities, centrality, shortest-path, constraints/generate, statistics, cache/invalidate<br/>src/handlers/semantic_handler.rs:401-413"]
-    R --> CG{"caller_gate: None when the view hides nothing<br/>src/handlers/semantic_handler.rs:252-260, graph_access.rs:120"}
-    CG -->|"gated, communities"| VC["visible_communities over the view: numbering, sizes, modularity<br/>src/handlers/semantic_handler.rs:89-90, :269-274, visible_analytics.rs:331"]
-    CG -->|"gated, shortest-path"| VS["Dijkstra over the view from the source slot<br/>src/handlers/semantic_handler.rs:191-192, :314-321, pathfinding.rs:180"]
-    CG -->|"gated, centrality"| CF["full-graph analysis, no top-k cut, then gate_centrality filters<br/>src/handlers/semantic_handler.rs:132, :158, :163, :294"]
-    CG -->|"ungated"| SS["SemanticService.initialize(full graph) then the adapter<br/>src/handlers/semantic_handler.rs:92, :200, src/main.rs:849-854"]
-    CF --> SS
-    SS --> AD["ActixSemanticAdapter port handlers return empty data, modularity 0.0<br/>src/adapters/actix_semantic_adapter.rs:264, :267-273"]
-    AD --> EMPTY["shortest paths, SSSP and importance also empty<br/>src/adapters/actix_semantic_adapter.rs:290-297, :309, :371"]
-    GEN["constraints/generate takes no caller and runs on the full graph<br/>src/handlers/semantic_handler.rs:220-229"] --> SS
-    AD -.-> INV["INVARIANT: centrality filtering is sound only while the analyser is empty,<br/>tripwire actix_semantic_adapter.rs:460, :482-497"]
+flowchart LR
+    Req["/api/semantic"] --> D{"Supported operation?"}
+    D -->|unknown algorithm or constraint generation| E["501 · name the missing operation"]
+    D -->|supported| View["caller_view_for · project BEFORE CPU analysis"]
+    View --> L["Louvain · communities and modularity"]
+    View --> P["PageRank · bounded iterations and visible top K"]
+    View --> S{"Source node ID in view?"}
+    S -->|no| Missing["Hidden and missing sources have the same outcome"]
+    S -->|yes| Path["Shortest paths cannot use hidden shortcuts"]
+    Path -->|distances only| Omit["Omit paths"]
 ```
 
-**Invariant:** filtering per caller after the analysis is sound only while the analyser returns nothing. `semantic_analyses_still_return_nothing_so_response_filtering_is_sound` (`src/adapters/actix_semantic_adapter.rs:460`) fails as soon as communities, centrality, shortest paths or SSSP distances return data (`src/adapters/actix_semantic_adapter.rs:482-497`). Communities and shortest paths no longer depend on it for gated callers (`src/handlers/semantic_handler.rs:89-90`, `:191-192`); centrality still does (`src/handlers/semantic_handler.rs:163`).
-
-**Debt (loose end):** the port handlers return empty results for communities, shortest paths, SSSP and importance (`src/adapters/actix_semantic_adapter.rs:267-273`, `:290-297`, `:309`, `:371`). The shortest-path stub builds a `ComputeShortestPaths` message and drops it (`src/adapters/actix_semantic_adapter.rs:285-288`). The GPU-backed `ComputeShortestPaths` handler (`src/actors/semantic_processor_actor.rs:1564`) is never reached from `/api/semantic`, so an ungated caller gets 200 with empty data while a gated caller gets real CPU results.
-
-**Tension (parallel):** centrality is the one gated semantic route still filtered after a whole-graph run (`src/handlers/semantic_handler.rs:132`, `:163`), while the analytics PageRank already has a view-local `visible_pagerank` (`src/handlers/api_handler/analytics/visible_analytics.rs:408`). The day the adapter returns scores, a gated caller's visible scores will have been shaped by hidden nodes.
-
-**Open (risk):** the NLQ prompt context lists up to ten `owl_class_iri` values and a total drawn from the whole graph (`src/services/schema_service.rs:145-146`, `:83-89`), sent to the LLM for every translation (`src/services/natural_language_query_service.rs:80`), and Jev templates query the ontology graph directly (`src/services/jev_nlq.rs:56`). SECURITY-profiles 0.1.6 names `jev_nlq` and `natural_language_query_service` as outside the ontology deny-list (`../project/docs/SECURITY-profiles.md:111`).
+[Dispatch](https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/src/handlers/semantic_handler.rs#L113-L197) · [visibility tests](https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/src/handlers/semantic_handler.rs#L417-L494)

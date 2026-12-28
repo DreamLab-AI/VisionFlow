@@ -26,7 +26,7 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/poker_schedule.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/relay.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/dm/mod.rs
-verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+verified_commit: {dreamlab-ai-website: 2ddf2e7598da3d07675cb5fbed74c4c92453e4ba, nostr-rust-forum: 3edb99551e66458f3f299dad9d03cf5571e1c661, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and Agentbox is fully retired. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
@@ -44,15 +44,15 @@ Members have practice chips and two configured asset tables, with the house acti
 flowchart TB
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/table.rs:175
     A["Schedule button requires client is_admin<br/>rather than an explicit moderator predicate"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/poker_schedule.rs:159
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/poker_schedule.rs:162
     B["Create calendar event with poker hashtag,<br/>chain tag and invited participant keys"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/relay.rs:1128
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/relay.rs:1258
     C["Register event ACK callback<br/>then queue publication"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/poker_schedule.rs:200
     D["Immediately start individual invitation DMs<br/>without awaiting event acceptance"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/poker_schedule.rs:203
     E["DEBT: count synchronous DM acceptance<br/>as invitations sent, then close modal"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/dm/mod.rs:573
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/dm/mod.rs:577
     F["DM submission first updates local state<br/>before its asynchronous encrypted delivery"]
     A --> B
     B --> C
@@ -68,11 +68,11 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    %% Source: ../dreamlab-ai-website/scripts/seed/provision-poker-citizen.mjs:62
-    A["Profile provisioner sends AUTH<br/>then delays kind-0 publication"]
-    %% Source: ../dreamlab-ai-website/scripts/seed/provision-poker-citizen.mjs:63
-    B["DEBT: first OK resolves the run<br/>without matching the kind-0 event ID"]
     %% Source: ../dreamlab-ai-website/scripts/seed/provision-poker-citizen.mjs:67
+    A["Profile provisioner sends AUTH<br/>then delays kind-0 publication"]
+    %% Source: ../dreamlab-ai-website/scripts/seed/provision-poker-citizen.mjs:68
+    B["DEBT: first OK resolves the run<br/>without matching the kind-0 event ID"]
+    %% Source: ../dreamlab-ai-website/scripts/seed/provision-poker-citizen.mjs:72
     C["DEBT: rejected publication still resolves<br/>instead of returning a failed exit status"]
     %% Source: ../dreamlab-ai-website/scripts/seed/test-poker-citizen.mjs:96
     D["Live-hand probe sits on the newest offer and remembers its commitment<br/>but the Done check does not compare against it"]

@@ -68,7 +68,7 @@ sources:
   - ../dreamlab-ai-website/forum-config/deploy/search-worker.wrangler.toml
   - ../dreamlab-ai-website/.github/workflows/workers-deploy.yml
   - ../dreamlab-ai-website/.github/workflows/deploy.yml
-verified_commit: {stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
+verified_commit: {stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, loom: a5413c1ea342e051be0390e23993b95fd117c1b4, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
 ---
 
 **28 Dec 2026 · [dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website/compare/46730393c543b832f7b379ab4dc3cb4144b266e2...2ddf2e7598da), [stratum](https://github.com/DreamLab-AI/stratum/compare/76de8fc0bb927991114d760a21ddc57ab3edd379...c164cb2aed42), [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301...955f9744d959), [visionflow](https://github.com/DreamLab-AI/VisionFlow/compare/3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab...88772e4da4ac)** Use DreamLab-AI/visionGraph for publication, Stratum for the agent runtime and forum kit a853cfe4 for the website. Health totals describe individual nightly snapshots.
@@ -266,7 +266,7 @@ flowchart TB
 ```mermaid
 flowchart LR
     subgraph LOOMREPO["loom repository, deployment profiles"]
-        PA["profile A: host network, façade port 8084<br/>deploy/compose.profile-a.yml:21,23<br/>model behind it on host loopback port 8085, :70"]
+        PA["profile A: host network, façade port 8084<br/>deploy/compose.profile-a.yml:21 :23<br/>model behind it on host loopback port 8085, :75"]
         PB["profile B: sidecar on visionclaw_network, port 8080<br/>deploy/compose.profile-b.yml:17-20,22<br/>model service loom-model port 8085, :40"]
     end
     VCL["VisionClaw loom service is the profile B shape<br/>docker-compose.unified.yml:401 LOOM_FACADE_PORT 8080, :402 profile b<br/>image built on the host, :389-393"]

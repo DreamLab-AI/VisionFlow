@@ -19,7 +19,7 @@ sources:
   - ../project/agentbox/scripts/hp-loom-reconcile.sh
   - ../loom/crates/loom-facade/src/lib.rs
   - ../loom/crates/loom-facade/src/bundle.rs
-verified_commit: {knowledgegraph: 22c9bb8f54eafbc68faa3c0f2186bbae40364a93, visiongraph: dbc50f2f1075cab9fe108d4dcf917c4917d6f454, visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, loom: 355946dd2deacfdef21171d53eafd025887e447e}
+verified_commit: {knowledgegraph: 22c9bb8f54eafbc68faa3c0f2186bbae40364a93, visiongraph: dbc50f2f1075cab9fe108d4dcf917c4917d6f454, visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, loom: a5413c1ea342e051be0390e23993b95fd117c1b4}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-28. Agentbox is fully retired. Its pinned interfaces explain historical dependencies."
 ---
@@ -72,13 +72,13 @@ flowchart TB
     REMOTE["GitHubSource lists Markdown<br/>Trees API, Contents API fallback"]
     %% src/services/github_sync_service.rs:352
     INGEST["GitHubSyncService filters page identities<br/>under configured base paths<br/>Full listing builds the vault index<br/>github_sync_service.rs:378-384"]
-    %% loom/crates/loom-facade/src/lib.rs:164
+    %% loom/crates/loom-facade/src/lib.rs:185
     BUNDLE["Loom activates local generation data<br/>LoadedBundle before lexical and graph loading"]
     %% loom/crates/loom-facade/src/bundle.rs:125
     VERIFY["Commit marker present: verify artefacts<br/>Absent marker: unattested degraded identity<br/>In-flight promotion: reject"]
-    %% loom/crates/loom-facade/src/lib.rs:176
-    LOAD["Load lexical index and local Oxigraph data<br/>Unavailable adapters degrade separately<br/>lib.rs:199"]
-    FALL["Activation fails or marker is not valid JSON:<br/>a retained generation that activates strictly is served<br/>as a reported fallback, never advanced to served<br/>lib.rs:80,99,124 and bundle.rs:214"]
+    %% loom/crates/loom-facade/src/lib.rs:197
+    LOAD["Load lexical index and local Oxigraph data<br/>Unavailable adapters degrade separately<br/>lib.rs:220"]
+    FALL["Activation fails or marker is not valid JSON:<br/>a retained generation that activates strictly is served<br/>as a reported fallback, never advanced to served<br/>lib.rs:83 :102 :127 and bundle.rs:214"]
     SELECT -->|"github selected"| REMOTE --> INGEST
     SELECT -->|"local selected"| INGEST
     BUNDLE --> VERIFY --> LOAD

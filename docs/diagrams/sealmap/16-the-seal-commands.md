@@ -10,7 +10,7 @@ sources:
   - ../sealmap/crates/sealmap-corpus/src/seal/check.rs
   - ../sealmap/docs/DESIGN.md
   - ../sealmap/README.md
-verified_commit: 2b351367cab241aa7304d364aa37b52e65bb71f2
+verified_commit: 815fe0133b731b7ff77b2340fc797f3710ecdb2f
 ---
 ## For developers
 
@@ -167,6 +167,6 @@ always means the command could not run.
 **Why it is this way.** `stale` is a report, not a gate, so a skill can call
 it on every commit without failing the build; the design gives it exit 0
 (`docs/DESIGN.md:227`). `resolve` fails when the id is not found so a script
-that checks diagram edges can branch on it (`README.md:419`-`423`); the codes
+that checks diagram edges can branch on it (`README.md:392-396`); the codes
 are pinned end to end (`crates/sealmap/tests/cli.rs:74`,
 `crates/sealmap/tests/cli.rs:115`).

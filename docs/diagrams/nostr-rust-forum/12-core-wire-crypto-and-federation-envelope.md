@@ -26,7 +26,6 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-core/src/thread.rs
   - ../nostr-rust-forum/crates/nostr-bbs-core/src/wasm_bridge.rs
   - ../nostr-rust-forum/crates/nostr-bbs-core/src/feature_gate.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-core/src/boot_profile.rs
   - ../nostr-rust-forum/crates/nostr-bbs-core/tests/identity_subkey_vectors.rs
   - ../nostr-rust-forum/crates/nostr-bbs-mesh/src/lib.rs
   - ../nostr-rust-forum/crates/nostr-bbs-mesh/src/envelope.rs
@@ -38,7 +37,6 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-mesh/tests/federation.rs
   - ../nostr-rust-forum/Cargo.toml
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/Cargo.toml
-  - ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs
   - ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/engine.rs
   - ../nostr-rust-forum/crates/nostr-bbs-core/src/push.rs
@@ -54,7 +52,7 @@ sources:
   - ../nostr-rust-forum/docs/adr/ADR-2028-zones-adopt-nip171-key-plane.md
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/dm/requests.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/zone_groups.rs
-verified_commit: 9b551c1d4419f26fb6258607ea81ca5f2657216e
+verified_commit: 3edb99551e66458f3f299dad9d03cf5571e1c661
 ---
 
 ## NF-12.2 Event identity and the signing path
@@ -63,27 +61,27 @@ verified_commit: 9b551c1d4419f26fb6258607ea81ca5f2657216e
 sequenceDiagram
     autonumber
     participant A as Author
-    participant U as UnsignedEvent<br/>nostr-bbs-core/src/event.rs:77
-    participant ID as compute_event_id<br/>nostr-bbs-core/src/event.rs:93
-    participant S as sign_event<br/>nostr-bbs-core/src/event.rs:137
+    participant U as UnsignedEvent<br/>nostr-bbs-core/src/event.rs:85
+    participant ID as compute_event_id<br/>nostr-bbs-core/src/event.rs:101
+    participant S as sign_event<br/>nostr-bbs-core/src/event.rs:145
     participant R as Relay
-    participant V as verify_event_strict<br/>nostr-bbs-core/src/event.rs:220
+    participant V as verify_event_strict<br/>nostr-bbs-core/src/event.rs:232
 
     A->>U: kind, tags, content, created_at
     U->>ID: canonical serialisation
-    ID->>ID: SHA-256 nostr-bbs-core/src/event.rs:103
+    ID->>ID: SHA-256 nostr-bbs-core/src/event.rs:111
     ID-->>S: 32-byte id
-    S->>S: BIP-340 Schnorr sign nostr-bbs-core/src/event.rs:156
-    S-->>R: NostrEvent nostr-bbs-core/src/event.rs:65
+    S->>S: BIP-340 Schnorr sign nostr-bbs-core/src/event.rs:164
+    S-->>R: NostrEvent nostr-bbs-core/src/event.rs:73
     R->>V: on admission
-    V->>V: rebuild the id and compare, then Schnorr verify nostr-bbs-core/src/event.rs:225 nostr-bbs-core/src/event.rs:256
+    V->>V: rebuild the id and compare, then Schnorr verify nostr-bbs-core/src/event.rs:237 nostr-bbs-core/src/event.rs:280
 
-    Note over V: The single verification the WHOLE estate leans on - verify_event is a thin wrapper over it nostr-bbs-core/src/event.rs:212-213. The relay calls it before any side effect nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1166 (NF-03.4 step 4)
-    Note over V: NIP-42 AUTH calls it nostr-bbs-relay-worker/src/relay_do/nip42.rs:208 (NF-03.2), and the shared client core re-runs it on every new inbound event rather than trusting the relay nostr-bbs-client-core/src/relay.rs:1809 (NF-05.5)
-    Note over V: Since 9e3a175 the client keeps a per-session verified set, so an exact re-delivery<br/>of an event it already verified skips only the Schnorr check nostr-bbs-client-core/src/relay.rs:1807-1808.<br/>Any field that differs means a full verify
+    Note over V: The single verification the WHOLE estate leans on - verify_event is a thin wrapper over it nostr-bbs-core/src/event.rs:220-221. The relay calls it before any side effect nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1168 (NF-03.4 step 4)
+    Note over V: NIP-42 AUTH calls it nostr-bbs-relay-worker/src/relay_do/nip42.rs:208 (NF-03.2), and the shared client core re-runs it on every new inbound event rather than trusting the relay nostr-bbs-client-core/src/relay.rs:2229 (NF-05.5)
+    Note over V: Since 9e3a175 the client keeps a per-session verified set, so an exact re-delivery<br/>of an event it already verified skips only the Schnorr check nostr-bbs-client-core/src/relay.rs:2227-2228.<br/>Any field that differs means a full verify
     Note over V: Since 7df61ae an AUTH whose relay tag cannot be checked,<br/>because neither RELAY_URL nor RELAY_URL_ALIASES is set,<br/>is REFUSED, never skipped nostr-bbs-relay-worker/src/relay_do/nip42.rs:226-228.<br/>RESOLVED at 4a73a7a: the evaluate_auth_event doc comment now<br/>says the caller builds the set from those vars only, never<br/>from the request host nostr-bbs-relay-worker/src/relay_do/nip42.rs:190-193
-    Note over S: sign_event_deterministic nostr-bbs-core/src/event.rs:175 exists for test vectors
-    Note over S: sign_event_upstream nostr-bbs-core/src/event.rs:334 is the absorption seam onto the upstream nostr crate
+    Note over S: sign_event_deterministic nostr-bbs-core/src/event.rs:183 exists for test vectors
+    Note over S: sign_event_upstream nostr-bbs-core/src/event.rs:358 is the absorption seam onto the upstream nostr crate
     Note over U: The Signer trait nostr-bbs-core/src/signer.rs:78 lets a NIP-07 extension, a passkey key or a pasted nsec share one call site - see NF-05.4
 ```
 
@@ -94,29 +92,29 @@ sequenceDiagram
     autonumber
     participant SD as Sender
     participant RU as rumor kind 14<br/>nostr-bbs-core/src/gift_wrap.rs:316
-    participant SE as seal kind 13<br/>nostr-bbs-core/src/gift_wrap.rs:373
-    participant WR as wrap kind 1059<br/>nostr-bbs-core/src/gift_wrap.rs:424
+    participant SE as seal kind 13<br/>nostr-bbs-core/src/gift_wrap.rs:387
+    participant WR as wrap kind 1059<br/>nostr-bbs-core/src/gift_wrap.rs:438
     participant RC as Recipient
 
     SD->>RU: create_rumor - UNSIGNED, carries the recipient p tag gift_wrap.rs:335
     RU->>SE: seal_rumor - signed by the sender's REAL key, NIP-44 encrypted
-    SE->>WR: wrap_seal - a fresh THROWAWAY keypair gift_wrap.rs:426
-    WR->>WR: NIP-44 encrypt the seal JSON, throwaway sk to recipient pk gift_wrap.rs:445
-    WR->>WR: outer p tag names the recipient gift_wrap.rs:453
+    SE->>WR: wrap_seal - a fresh THROWAWAY keypair gift_wrap.rs:440
+    WR->>WR: NIP-44 encrypt the seal JSON, throwaway sk to recipient pk gift_wrap.rs:459
+    WR->>WR: outer p tag names the recipient gift_wrap.rs:467
     WR-->>RC: kind 1059
-    RC->>RC: unwrap_gift gift_wrap.rs:526
-    RC->>RC: verify the OUTER wrap's own id and signature BEFORE any decrypt, ADR-2025 gift_wrap.rs:564
-    RC->>RC: verify the SEAL's Schnorr signature before trusting seal.pubkey gift_wrap.rs:587
-    RC->>RC: rumor.pubkey MUST equal the verified seal.pubkey gift_wrap.rs:609
-    RC->>RC: rumor kind must be a NIP-17 RumorKind - 14 chat, 7 reaction, 5 deletion or 15 file, since 75e48b4 gift_wrap.rs:531 gift_wrap.rs:599
+    RC->>RC: unwrap_gift gift_wrap.rs:540
+    RC->>RC: verify the OUTER wrap's own id and signature BEFORE any decrypt, ADR-2025 gift_wrap.rs:578
+    RC->>RC: verify the SEAL's Schnorr signature before trusting seal.pubkey gift_wrap.rs:601
+    RC->>RC: rumor.pubkey MUST equal the verified seal.pubkey gift_wrap.rs:623
+    RC->>RC: rumor kind must be a NIP-17 RumorKind - 14 chat, 7 reaction, 5 deletion or 15 file, since 75e48b4 gift_wrap.rs:545 gift_wrap.rs:613
 
     Note over RC: INVARIANT every parse and decrypt error is a fixed string, never serde text,<br/>because serde quotes the offending value and that would copy decrypted bytes<br/>into a log line gift_wrap.rs:288-289. Kind numbers and the two pubkeys still<br/>appear in InvalidKind and AuthorMismatch gift_wrap.rs:54 gift_wrap.rs:90.<br/>A signed rumor is tolerated rather than refused, since wraps from foreign<br/>clients are already stored, and the author binding above is what protects<br/>the recipient gift_wrap.rs:303
     Note over WR: The ephemeral author is why relay admission cannot key on the author - it keys on the outer p tag instead, see NF-03.5, and delivery keys on the AUTHENTICATED session, see NF-11.5
-    Note over RC: INVARIANT author binding: the rumor's claimed author must match the signature-verified seal author gift_wrap.rs:606-609 - without this check a seal could carry any rumor
-    Note over RU: create_rumor still mints kind 14 only. A caller-built<br/>rumor of another kind goes through gift_wrap_rumor_with_signer,<br/>which refuses a rumor whose pubkey is not the signer's<br/>gift_wrap.rs:831 gift_wrap.rs:838. An exact-kind unwrap remains<br/>for callers that need one gift_wrap.rs:537 - the mesh uses it, see NF-12.8
+    Note over RC: INVARIANT author binding: the rumor's claimed author must match the signature-verified seal author gift_wrap.rs:620-623 - without this check a seal could carry any rumor
+    Note over RU: create_rumor still mints kind 14 only. A caller-built<br/>rumor of another kind goes through gift_wrap_rumor_with_signer,<br/>which refuses a rumor whose pubkey is not the signer's<br/>gift_wrap.rs:845 gift_wrap.rs:852. An exact-kind unwrap remains<br/>for callers that need one gift_wrap.rs:551 - the mesh uses it, see NF-12.8
     Note over SE: Kind constants: seal 13 gift_wrap.rs:31, wrap 1059 gift_wrap.rs:34. NIP-44 wire format is version || nonce 32 || ciphertext || mac 32 nostr-bbs-core/src/nip44.rs:11
     Note over WR: INVARIANT the wrap timestamp is backdated PAST ONLY,<br/>never the future gift_wrap.rs:260. The wrap created_at is<br/>the only timestamp a relay can see, and relays refuse events<br/>dated ahead, so the old symmetric jitter silently dropped<br/>about half of all outbound DMs at admission gift_wrap.rs:250
-    Note over WR: The throwaway secret is held in Zeroizing so it scrubs<br/>on drop and on every early return gift_wrap.rs:434. The previous<br/>copy-then-zeroize left the original binding live, so that<br/>defence-in-depth scrub was a no-op
+    Note over WR: The throwaway secret is held in Zeroizing so it scrubs<br/>on drop and on every early return gift_wrap.rs:448. The previous<br/>copy-then-zeroize left the original binding live, so that<br/>defence-in-depth scrub was a no-op
 ```
 
 **Debt:** the seal's plaintext is not reproducible across builds. `rumor_json_with_id` turns the rumor into a JSON value, inserts `id` and serialises it, so where `id` lands depends on whether serde_json's `preserve_order` feature is unified into the build (`../nostr-rust-forum/crates/nostr-bbs-core/src/gift_wrap.rs:342-356`). Receivers parse the JSON, so interop holds; the agent-intent path fixed the same class of fault (NF-06).
@@ -129,23 +127,23 @@ sequenceDiagram
 
 ```mermaid
 flowchart TB
-    T["verify_token_full<br/>nostr-bbs-core/src/nip98.rs:417"]
-    C1["Authorization must start with the Nostr prefix<br/>nostr-bbs-core/src/nip98.rs:427 constant nip98.rs:77"]
-    C2["token and decoded JSON both capped at 64 KiB<br/>nostr-bbs-core/src/nip98.rs:432 nip98.rs:438 constant nip98.rs:74"]
-    C3["kind must be 27235<br/>nostr-bbs-core/src/nip98.rs:444 constant nip98.rs:62"]
-    C4["pubkey must be 64 LOWER-case hex nostr-bbs-core/src/nip98.rs:453<br/>then created_at within the tolerance window<br/>nostr-bbs-core/src/nip98.rs:458, default 60 s nip98.rs:65"]
-    C5["Schnorr signature and id integrity<br/>nostr-bbs-core/src/nip98.rs:467"]
-    C6["u tag present and EXACTLY equal to the expected URL<br/>nostr-bbs-core/src/nip98.rs:472 nip98.rs:473"]
-    C7["method tag present, compared case-insensitively<br/>nostr-bbs-core/src/nip98.rs:482 nip98.rs:483"]
-    C8["payload tag REQUIRED when a body is present<br/>nostr-bbs-core/src/nip98.rs:496"]
-    C9["payload hash must equal SHA-256 of the body<br/>nostr-bbs-core/src/nip98.rs:498"]
+    T["verify_token_full<br/>nostr-bbs-core/src/nip98.rs:451"]
+    C1["Authorization must start with the Nostr prefix<br/>nostr-bbs-core/src/nip98.rs:461 constant nip98.rs:77"]
+    C2["token and decoded JSON both capped at 64 KiB<br/>nostr-bbs-core/src/nip98.rs:466 nip98.rs:472 constant nip98.rs:74"]
+    C3["kind must be 27235<br/>nostr-bbs-core/src/nip98.rs:478 constant nip98.rs:62"]
+    C4["pubkey must be 64 LOWER-case hex nostr-bbs-core/src/nip98.rs:487<br/>then created_at within the tolerance window<br/>nostr-bbs-core/src/nip98.rs:492, default 60 s nip98.rs:65"]
+    C5["Schnorr signature and id integrity<br/>nostr-bbs-core/src/nip98.rs:501"]
+    C6["u tag present and EXACTLY equal to the expected URL<br/>nostr-bbs-core/src/nip98.rs:506 nip98.rs:507"]
+    C7["method tag present, compared case-insensitively<br/>nostr-bbs-core/src/nip98.rs:516 nip98.rs:517"]
+    C8["payload tag REQUIRED when a body is present<br/>nostr-bbs-core/src/nip98.rs:530"]
+    C9["payload hash must equal SHA-256 of the body<br/>nostr-bbs-core/src/nip98.rs:532"]
 
     T --> C1 --> C2 --> C3 --> C4 --> C5 --> C6 --> C7 --> C8 --> C9
 
     N1["INVARIANT: the URL and method are bound into the SIGNATURE, so a token minted for one endpoint cannot<br/>be replayed against another. The payload hash extends that binding to the body."]
     N2["Replay is a SEPARATE concern layered on top: REPLAY_CACHE_TTL_SECS is twice the tolerance, a safe<br/>upper bound for cache entries nostr-bbs-core/src/nip98.rs:71. The single-use INSERT OR IGNORE lives in<br/>nostr-bbs-rate-limit - see NF-02.5 and NF-07.8"]
-    N3["The ten checks live once, in verify_token_full: verify_nip98 nostr-bbs-core/src/nip98.rs:314 and the<br/>replay path nostr-bbs-core/src/nip98.rs:580 both call it. Workers enter through<br/>nostr_bbs_rate_limit::verify_nip98, which delegates to that replay path nostr-bbs-rate-limit/src/replay.rs:165. EXTERNAL: agentbox terminates NIP-98 at its own proxy with an independent<br/>single-use cache - see AB-10"]
-    N4["INVARIANT one key, one spelling: NIP-01 allows only lower-case hex, and every consumer compares<br/>verified pubkeys as strings, so an upper-case spelling of a real, correctly signed key is refused rather<br/>than becoming a second identity nostr-bbs-core/src/nip98.rs:448-454. The same rule is exported as<br/>is_canonical_pubkey for callers that take a key from a path or body nostr-bbs-core/src/nip98.rs:608"]
+    N3["The ten checks live once, in verify_token_full: verify_nip98 nostr-bbs-core/src/nip98.rs:348 and the<br/>replay path nostr-bbs-core/src/nip98.rs:614 both call it. Workers enter through<br/>nostr_bbs_rate_limit::verify_nip98, which delegates to that replay path nostr-bbs-rate-limit/src/replay.rs:165. EXTERNAL: agentbox terminates NIP-98 at its own proxy with an independent<br/>single-use cache - see AB-10"]
+    N4["INVARIANT one key, one spelling: NIP-01 allows only lower-case hex, and every consumer compares<br/>verified pubkeys as strings, so an upper-case spelling of a real, correctly signed key is refused rather<br/>than becoming a second identity nostr-bbs-core/src/nip98.rs:482-488. The same rule is exported as<br/>is_canonical_pubkey for callers that take a key from a path or body nostr-bbs-core/src/nip98.rs:641"]
 ```
 
 ## NF-12.6 Domain kinds this crate owns
@@ -159,8 +157,8 @@ classDiagram
         REPORT 30913 : moderation_events.rs:39
         MODERATION_ACTION 30914 : moderation_events.rs:42
         REPORT_NIP56 1984 : moderation_events.rs:53
-        ADMIN_ONLY_MOD_KINDS : moderation_events.rs:67
-        enforcement : moderation_events.rs:261
+        ADMIN_ONLY_MOD_KINDS : moderation_events.rs:83
+        enforcement : moderation_events.rs:269
     }
     class Calendar {
         DATE_EVENT 31922 : calendar.rs:34
@@ -186,7 +184,7 @@ classDiagram
         group_threads : thread.rs:171
     }
 
-    note for Moderation "REPORT is DELIBERATELY absent from<br/>ADMIN_ONLY_MOD_KINDS - members may report,<br/>only admins may act moderation_events.rs:67.<br/>The relay ban gate is the enforcement twin,<br/>see NF-03.6"
+    note for Moderation "REPORT is DELIBERATELY absent from<br/>ADMIN_ONLY_MOD_KINDS - members may report,<br/>only admins may act moderation_events.rs:83.<br/>The relay ban gate is the enforcement twin,<br/>see NF-03.6"
     note for Groups "The relay requires h on admin-submitted 39000-39002.<br/>The legacy metadata builder emits h, the newer builder d.<br/>Every group builder is now deprecated as having no caller,<br/>the room dialect being a-scoped groups.rs:261.<br/>See the current NF-13 audit and anomaly O2,<br/>see NF-03.4 and NF-10.3"
     note for Thread "MAX_PARENT_HOPS caps the reply walk so a<br/>malicious cycle cannot hang the client thread.rs:40"
 ```
@@ -235,7 +233,7 @@ flowchart TB
     TRANS["MeshSocket nostr-bbs-mesh/src/transport.rs:238 | MeshTransport nostr-bbs-mesh/src/transport.rs:251<br/>RelayTransport generic over any socket nostr-bbs-mesh/src/transport.rs:325"]
     ONLY["The ONLY MeshSocket implementation in the tree is the in-memory MockSocket<br/>nostr-bbs-mesh/src/mock.rs:249, public on purpose for loopback tests, not cfg-gated nostr-bbs-mesh/src/mock.rs:11"]
     TEST["End-to-end federation tests DO exercise the full crypto stack<br/>nostr-bbs-mesh/tests/federation.rs:1"]
-    CFG["MeshConfig nostr-bbs-mesh/src/config.rs:53 | MeshMode nostr-bbs-mesh/src/config.rs:98<br/>mesh_anchor_tags nostr-bbs-mesh/src/lib.rs:69"]
+    CFG["MeshConfig nostr-bbs-mesh/src/config.rs:53 | MeshMode nostr-bbs-mesh/src/config.rs:98<br/>mesh_anchor_tags nostr-bbs-mesh/src/lib.rs:71"]
 
     JCS --> WHY --> ID --> DEDUP
     JCS --> HONEST
@@ -243,7 +241,7 @@ flowchart TB
     CFG --> TRANS
 
     N1["This is the crate's real value today: the envelope, its DID canonicality rules and its JCS encoding are<br/>a CONTRACT another repo can implement against, independent of whether this repo ships a transport."]
-    N2["The transport half is genuinely absent - see NF-03.13 and NF-09.8. The relay declares the dependency<br/>nostr-bbs-relay-worker/Cargo.toml:27 but its own wiring is allow(dead_code) nostr-bbs-relay-worker/src/mesh.rs:48."]
+    N2["The transport half is genuinely absent - see NF-03.13 and NF-09.8. The relay declares the dependency<br/>nostr-bbs-relay-worker/Cargo.toml:28 but its own wiring is allow(dead_code) nostr-bbs-relay-worker/src/mesh.rs:48."]
     N3["EXTERNAL: agentbox speaks the same gift-wrap envelope shape on its own relay - see AB-13 and ES-03"]
     N4["The mesh unwraps an incoming envelope with the EXACT kind-14 unwrap, because the generic unwrap now<br/>also admits reaction, deletion and file rumors nostr-bbs-mesh/src/transport.rs:474-476"]
     N5["Kind 30033 is one constant with two meanings, the service list and the mesh-anchor broadcast,<br/>told apart by their tags nostr-bbs-mesh/src/envelope.rs:75-78"]
@@ -254,20 +252,20 @@ flowchart TB
 ```mermaid
 sequenceDiagram
     autonumber
-    participant SD as gift_wrap_pair_with_signer<br/>nostr-bbs-core/src/gift_wrap.rs:769
+    participant SD as gift_wrap_pair_with_signer<br/>nostr-bbs-core/src/gift_wrap.rs:783
     participant RU as create_rumor<br/>nostr-bbs-core/src/gift_wrap.rs:316
-    participant SR as seal_rumor_with_signer<br/>nostr-bbs-core/src/gift_wrap.rs:680
-    participant WS as wrap_seal<br/>nostr-bbs-core/src/gift_wrap.rs:424
+    participant SR as seal_rumor_with_signer<br/>nostr-bbs-core/src/gift_wrap.rs:694
+    participant WS as wrap_seal<br/>nostr-bbs-core/src/gift_wrap.rs:438
     participant RL as relay
 
-    SD->>RU: ONE rumor, shared by both seals gift_wrap.rs:779
-    SD->>SR: seal encrypted to the recipient gift_wrap.rs:782
-    SR->>WS: wrap it under a fresh throwaway key gift_wrap.rs:783
-    SD->>SR: seal encrypted to the SENDER's own pubkey gift_wrap.rs:789
-    SR->>WS: wrap that one under a different throwaway key gift_wrap.rs:790
-    SD-->>RL: publish BOTH kind 1059 events gift_wrap.rs:760
+    SD->>RU: ONE rumor, shared by both seals gift_wrap.rs:793
+    SD->>SR: seal encrypted to the recipient gift_wrap.rs:796
+    SR->>WS: wrap it under a fresh throwaway key gift_wrap.rs:797
+    SD->>SR: seal encrypted to the SENDER's own pubkey gift_wrap.rs:803
+    SR->>WS: wrap that one under a different throwaway key gift_wrap.rs:804
+    SD-->>RL: publish BOTH kind 1059 events gift_wrap.rs:774
 
-    Note over SD: With one wrap everything you send is write-only - encrypted to the recipient, authored by a throwaway key, p-tagged to the recipient alone, so neither an authors nor a p filter ever finds it gift_wrap.rs:743-745
-    Note over SD: INVARIANT one rumor, two seals - calling the single-wrap path twice would mint two rumors with two created_at values and the sender's copy would drift from the recipient's gift_wrap.rs:766-768
-    Note over RL: The two wraps are independent events with distinct ids and distinct throwaway authors, by design, so an observer cannot link them to each other or to the sender gift_wrap.rs:760-762
+    Note over SD: With one wrap everything you send is write-only - encrypted to the recipient, authored by a throwaway key, p-tagged to the recipient alone, so neither an authors nor a p filter ever finds it gift_wrap.rs:757-759
+    Note over SD: INVARIANT one rumor, two seals - calling the single-wrap path twice would mint two rumors with two created_at values and the sender's copy would drift from the recipient's gift_wrap.rs:780-782
+    Note over RL: The two wraps are independent events with distinct ids and distinct throwaway authors, by design, so an observer cannot link them to each other or to the sender gift_wrap.rs:774-776
 ```

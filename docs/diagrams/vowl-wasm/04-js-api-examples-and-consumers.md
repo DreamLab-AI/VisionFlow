@@ -29,7 +29,7 @@ sources:
   - ../visionGraph/publishing-tools/WasmVOWL/modern/src/workers/physics.worker.ts
   - ../visionGraph/publishing-tools/WasmVOWL/modern/src/workers/protocol.ts
   - ../visionGraph/publishing-tools/WasmVOWL/modern/src/workers/positionTransport.ts
-verified_commit: {vowl-wasm: 0779174612a3942b15331356422f58bf8379912b, visiongraph: dbc50f2f1075cab9fe108d4dcf917c4917d6f454, wasmvowl: 2bb54b3ee2dc3a7eda34b60d9f08fdb0fb535aab}
+verified_commit: {vowl-wasm: 7d3c945cd13783c41ce4ffe616340963fa5d3d71, visiongraph: dbc50f2f1075cab9fe108d4dcf917c4917d6f454, wasmvowl: 2bb54b3ee2dc3a7eda34b60d9f08fdb0fb535aab}
 ---
 
 **Repair note — 2026-11-03:** selected counterexamples below have a [scoped successor verification](06-layout-and-release-repairs.md). Historical probe receipts retain their original revisions; source references were refreshed on 14 November 2026 after reviewing the plain-array loader, documentation and lint changes. The successor states the repaired contracts and acceptance boundaries.
@@ -164,11 +164,11 @@ flowchart TB
 ## VW-04.10 Where the usage examples live — README snippets and one native Rust example
 ```mermaid
 flowchart TB
-    README["README.md usage blocks, the only JavaScript examples the repository carries"] --> RSU["Rust usage<br/>README.md:52-74"]
-    README --> JSU["JavaScript: load, simulate, statistics<br/>README.md:78-89<br/>calls loadOntology, initSimulation, runSimulation, getStatistics, getMetadata, see VW-04.1"]
-    README --> POS["Reading positions back: getNodeIds once, then getNodePositions per frame<br/>README.md:98-108<br/>or writePositionsInto into a caller buffer, README.md:114-118, see VW-04.2"]
-    README --> WRK["NggExplorer for a rendering worker<br/>README.md:125-141, see VW-04.6"]
-    README --> NGG["decodeNgg1, encodeNgg1, ngg1Constants<br/>README.md:229-241, see VW-04.8"]
+    README["README.md usage blocks, the only JavaScript examples the repository carries"] --> RSU["Rust usage<br/>README.md:49-71"]
+    README --> JSU["JavaScript: load, simulate, statistics<br/>README.md:75-86<br/>calls loadOntology, initSimulation, runSimulation, getStatistics, getMetadata, see VW-04.1"]
+    README --> POS["Reading positions back: getNodeIds once, then getNodePositions per frame<br/>README.md:95-105<br/>or writePositionsInto into a caller buffer, README.md:111-115, see VW-04.2"]
+    README --> WRK["NggExplorer for a rendering worker<br/>README.md:122-138, see VW-04.6"]
+    README --> NGG["decodeNgg1, encodeNgg1, ngg1Constants<br/>README.md:226-238, see VW-04.8"]
     EX["examples/barnes_hut_benchmark.rs, native Rust, not JavaScript<br/>run with cargo run --release --example barnes_hut_benchmark<br/>examples/barnes_hut_benchmark.rs:3, Cargo.toml:145-146"]
     EX --> BENCH["times the exact O(n squared) force pass against Barnes-Hut at theta 0.5, 0.9 and 1.2, for 100 to 2000 nodes, ten iterations each<br/>examples/barnes_hut_benchmark.rs:60-67, examples/barnes_hut_benchmark.rs:89-90, examples/barnes_hut_benchmark.rs:110"]
     DEBT["DEBT: Cargo.toml:29 excludes /examples/*.html from the published package, but the repository tracks no HTML or JavaScript example,<br/>so a JS consumer's only worked code is the README snippets. No file under tests/ reads README.md, and the one built-WASM test covers NGG1 round trips, tests/ngg1_wasm.test.mjs:1-3"]

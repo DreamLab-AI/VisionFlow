@@ -1,0 +1,140 @@
+---
+id: ES-91
+title: Tooling, data products and execution boundaries across supporting packages
+area: estate
+governing: []
+adrs: []
+sources:
+  - ../THG-world-record-attempt/src/vfx_pipeline/pipeline.py
+  - ../codescape/crates/codescape-hook/src/lib.rs
+  - ../dream-machine/packages/ledger/src/index.ts
+  - ../dream-machine/packages/memory/src/index.ts
+  - ../dream-machine/packages/schedule/src/index.ts
+  - ../dream-machine/packages/witness/src/index.ts
+  - ../dreamlab-ai-website/marketing/clickthrough-residential/build.mjs
+  - ../dreamlab-ai-website/public/spa-redirect.js
+  - ../loom/bench/kramabench-ontology-arms/analysis/analyse2.py
+  - ../loom/tools/grounded-task/src/main.rs
+  - ../loom/tools/routing-eval/src/lib.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-agent-signer/src/lib.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-bulk-import/src/lib.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-emoji-gen/src/lib.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-jev/src/lib.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-preview-fetcher/src/main.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-sealed-original/src/lib.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-search-build/src/lib.rs
+  - ../nostr-rust-forum/crates/nostr-bbs-sidestr-admin/src/lib.rs
+  - ../ontomark/conformance/parity.sh
+  - ../ontomark/crates/ontomark-ingest-bench/src/lib.rs
+  - ../ontomark/profiles/estate/src/lib.rs
+  - ../ontomark/scripts/build-plugin-engine.mjs
+  - ../project/crates/hooke-memory/src/lib.rs
+  - ../project/crates/oxigraph/src/lib.rs
+  - ../project/crates/relational-field/src/lib.rs
+  - ../project/crates/visionclaw-backup/src/lib.rs
+  - ../project/crates/visionclaw-integration-tests/src/lib.rs
+  - ../project/crates/visionclaw-memory-cloud/src/lib.rs
+  - ../project/loom/app/ontology-mcp/index.js
+  - ../project/sdk/visionflow-contracts/bindings/AgentActionEnvelope.ts
+  - ../prose-sanitiser/crates/uk/src/lib.rs
+  - ../prose-sanitiser/crates/unicode/src/lib.rs
+  - ../sealmap/bench/e0/src/main.rs
+  - ../sidestr-rs/sidestr-header/src/lib.rs
+  - ../sidestr-rs/sidestr-nostr/src/lib.rs
+  - ../sidestr-rs/sidestr-round/src/lib.rs
+  - ../sidestr-rs/sidestr-wallet/src/lib.rs
+  - ../visionGraph/planning/space-science-and-geo-sensing/research/audit-eo-staged.py
+  - ../visionGraph/static/contact/nostr-contact.js
+  - ../visionGraph/transcripts/apply_enrichment.py
+  - ../visioncraft/tools/skill-eval/run_eval.py
+  - ../visiontouch-rs/apps/workspace-viewer/geometry.mjs
+  - ../visiontouch-rs/tools/audio-analysis/test_motor_audio.py
+verified_commit: {visioncraft: 515da140833cdf04cd913b42ee5a16bc544346c9, sealmap: 815fe0133b731b7ff77b2340fc797f3710ecdb2f, visiongraph: cbb486f97fb1215db36dd3339651a61c97a5ab6e, dreamlab-ai-website: 2ddf2e7598da3d07675cb5fbed74c4c92453e4ba, codescape: 9c4881087cc5d1cedc519ce9b43c02235f9fce94, dream-machine: b77093e564ef689923fb523b0e0b18d2bb4a21a4, loom: a5413c1ea342e051be0390e23993b95fd117c1b4, nostr-rust-forum: 3edb99551e66458f3f299dad9d03cf5571e1c661, ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55, prose-sanitiser: b70fc4f5cb64cbc2dd0121ab09bed3fdd3270635, sidestr-rs: a11ebaa67323e35cb2e32f40fc98707952f1bda6, thg-world-record-attempt: 9647b5e92c8fc386b8238688319df07dee4c1da6, visionclaw: 955f9744d9598780c24da77488fbbe5e2079f201, visiontouch-rs: de27e9a43a6728326ba6f06395fdb1eb3e079c14}
+---
+
+## ES-91.1 Forum tools and sidechain boundaries
+
+```mermaid
+flowchart TB
+    subgraph Build["Build and import"]
+        Import["Offline chat archive → forum deployment<br/>../nostr-rust-forum/crates/nostr-bbs-bulk-import/src/lib.rs:1-9"]
+        Index["Harvest encrypted zone posts → sealed search index<br/>../nostr-rust-forum/crates/nostr-bbs-search-build/src/lib.rs:1-9"]
+        Emoji["Emojibase → on-demand catalogue outside client WASM<br/>../nostr-rust-forum/crates/nostr-bbs-emoji-gen/src/lib.rs:1-9"]
+    end
+    subgraph Service["Service boundaries"]
+        Draft["Agent draft"] --> Signer["NIP-46 process keeps key and applies signing policy<br/>../nostr-rust-forum/crates/nostr-bbs-agent-signer/src/lib.rs:1-9"]
+        Worker["Forum Workers"] --> Jev["Opt-in semantic choices over System One<br/>../nostr-rust-forum/crates/nostr-bbs-jev/src/lib.rs:1-9"]
+        Worker --> Preview["Isolated link preview fetcher<br/>../nostr-rust-forum/crates/nostr-bbs-preview-fetcher/src/main.rs:1-9"]
+        Envelope["Zone envelope preserves a complete signed original<br/>../nostr-rust-forum/crates/nostr-bbs-sealed-original/src/lib.rs:1-9"]
+    end
+    subgraph Chain["Sidechain responsibilities"]
+        Admin["Operator wallet for pinned kit chains<br/>../nostr-rust-forum/crates/nostr-bbs-sidestr-admin/src/lib.rs:1-9"] -.-> Wallet["Coin selection, spends and peg-out burns<br/>../sidestr-rs/sidestr-wallet/src/lib.rs:1-9"]
+        Round["Threshold co-signing round for peg-outs<br/>../sidestr-rs/sidestr-round/src/lib.rs:1-9"] --> Relay["Nostr event transport and relay trust rules<br/>../sidestr-rs/sidestr-nostr/src/lib.rs:1-9"]
+        Header["Interpret parent headers by family<br/>../sidestr-rs/sidestr-header/src/lib.rs:1-9"]
+    end
+```
+
+## ES-91.2 Runtime storage, models and observable outputs
+
+```mermaid
+flowchart TB
+    subgraph Memory["Distinct inputs and outputs"]
+        Triples["Collection triples"] --> Slots["Latent memory slots for a frozen model<br/>../project/crates/hooke-memory/src/lib.rs:1-9"]
+        Sample["RuVector memory_entries"] --> Cloud["Sample projection to 3D and neighbour queries<br/>../project/crates/visionclaw-memory-cloud/src/lib.rs:1-9"]
+        Typed["Relation types"] --> Eval["Learned layout forces with evaluation harness<br/>../project/crates/relational-field/src/lib.rs:1-9"]
+    end
+    subgraph Persist["Recovery and external checks"]
+        Store["Oxigraph store<br/>../project/crates/oxigraph/src/lib.rs:1-9"] --> Backup["Named graphs in N-Quads plus SQLite snapshots<br/>../project/crates/visionclaw-backup/src/lib.rs:1-9"]
+        Probe["Network probes require a running VisionClaw server<br/>../project/crates/visionclaw-integration-tests/src/lib.rs:1-9"]
+    end
+    subgraph Clients["Client boundaries"]
+        Action["Generated typed agent action envelope<br/>../project/sdk/visionflow-contracts/bindings/AgentActionEnvelope.ts:1-9"]
+        Hook["Codescape agent hook allowlists fields for network display<br/>../codescape/crates/codescape-hook/src/lib.rs:1-9"]
+        Arm["Workspace viewer uses reference arm geometry, not calibration<br/>../visiontouch-rs/apps/workspace-viewer/geometry.mjs:1-9"]
+        Image["Screenshot or GLB"] --> Film["Model import, video tracking and compositing<br/>../THG-world-record-attempt/src/vfx_pipeline/pipeline.py:1-9"]
+    end
+```
+
+## ES-91.3 Scheduled work, text policy and evaluation
+
+```mermaid
+flowchart TB
+    subgraph Night["Dream Machine"]
+        Schedule["Compiled prompt → schedule body for manual submission<br/>../dream-machine/packages/schedule/src/index.ts:1-9"] --> Nightly["Nightly run"]
+        Nightly --> Ledger["Append one durable row to LEDGER.md<br/>../dream-machine/packages/ledger/src/index.ts:1-9"]
+        Nightly --> Witness["Bind report bytes to the source commit<br/>../dream-machine/packages/witness/src/index.ts:1-9"]
+        Earlier["Earlier nights"] --> Recall["Optional semantic recall<br/>../dream-machine/packages/memory/src/index.ts:1-9"]
+    end
+    subgraph Language["Text and extraction"]
+        Unicode["Invisible characters and homoglyphs<br/>../prose-sanitiser/crates/unicode/src/lib.rs:1-9"]
+        UK["Sense-aware British spelling<br/>../prose-sanitiser/crates/uk/src/lib.rs:1-9"]
+        Rules["Estate profile as versioned rules<br/>../ontomark/profiles/estate/src/lib.rs:1-9"]
+        Cases["Labelled note extraction benchmark<br/>../ontomark/crates/ontomark-ingest-bench/src/lib.rs:1-9"]
+    end
+    subgraph Evaluation["Offline measurement"]
+        Routing["Labelled routing cases → backend evaluation<br/>../loom/tools/routing-eval/src/lib.rs:1-9"]
+        Task["Local Loom generation → deterministic analytical tasks<br/>../loom/tools/grounded-task/src/main.rs:1-9"]
+    end
+```
+
+## ES-91.4 What the tools build and what the checks establish
+
+```mermaid
+flowchart LR
+    subgraph Publishing["Publication and local tooling"]
+        Flyer["Residential campaign build<br/>../dreamlab-ai-website/marketing/clickthrough-residential/build.mjs:1-9"] --> QR["QR artwork and A4 flyer"]
+        Error["404 page stores requested path"] --> Restore["Restore SPA deep link from session storage<br/>../dreamlab-ai-website/public/spa-redirect.js:1-8"]
+        Contact["Website Nostr client"] --> Embed["Vendored contact embed<br/>../visionGraph/static/contact/nostr-contact.js:1-5"]
+        Transcript["Transcript enrichment"] --> Tables["Add Sources Mentioned tables to Markdown<br/>../visionGraph/transcripts/apply_enrichment.py:1-7"]
+        Ontology["Local ontology"] --> MCP["Standalone stdio MCP server<br/>../project/loom/app/ontology-mcp/index.js:1-9"]
+    end
+    subgraph Checks["Evidence produced by each check"]
+        WASM["Release WASM → web worker and Node test bindings<br/>../ontomark/scripts/build-plugin-engine.mjs:1-7"]
+        Golden["Golden capture vs current engine output<br/>../ontomark/conformance/parity.sh:1-9"]
+        Bench["KramaBench · compare arms with paired bootstrap within lake<br/>../loom/bench/kramabench-ontology-arms/analysis/analyse2.py:1-6"]
+        E0["Replay pinned history → count stale diagram topics per commit<br/>../sealmap/bench/e0/src/main.rs:1-8"]
+        Skill["Frozen skill comparison → aggregate results only<br/>../visioncraft/tools/skill-eval/run_eval.py:1-8"]
+        EO["Research pages → current and staged YAML review<br/>../visionGraph/planning/space-science-and-geo-sensing/research/audit-eo-staged.py:1-5"]
+        Motor["Synthetic audio → acoustic feature checks only<br/>../visiontouch-rs/tools/audio-analysis/test_motor_audio.py:1-6"]
+    end
+```

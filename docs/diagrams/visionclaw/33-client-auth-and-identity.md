@@ -1,6 +1,6 @@
 ---
 id: VC-33
-title: Browser-client identity — NIP-07, NIP-98, passkeys, RBAC gating
+title: Browser-client identity — NIP-07, NIP-98, RBAC gating
 area: visionclaw
 governing:
   - ../project/docs/IDENTITY-authority-chain.md
@@ -11,8 +11,6 @@ sources:
   - ../project/client/src/hooks/useNostrAuth.ts
   - ../project/client/src/services/api/authInterceptor.ts
   - ../project/client/src/api/settings/endpoints.ts
-  - ../project/client/src/services/passkeyService.ts
-  - ../project/client/src/components/OnboardingWizard.tsx
   - ../project/client/src/services/SolidPodService.ts
   - ../project/client/src/services/solidPod/ldpClient.ts
   - ../project/client/src/app/App.tsx
@@ -31,7 +29,6 @@ sources:
   - ../project/client/src/app/main.tsx
   - ../project/client/src/features/graph/managers/dataManager/restClient.ts
   - ../project/client/src/features/ontology/services/jss/contextLoader.ts
-  - ../project/client/src/services/VoiceWebSocketService.ts
   - ../project/client/src/services/api/UnifiedApiClient.ts
   - ../project/src/services/nostr_service.rs
   - ../project/src/utils/auth.rs
@@ -45,11 +42,11 @@ verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 
 ## For developers
 
-How the browser client proves who the user is. NIP-07 extension login, per-request NIP-98 signing through the one header helper (ADR-2074), the dev-token realm, passkey ceremonies, the Solid login boundary, and UI gating that knows only `isPowerUser` while the server holds the roles (ADR-2075). Re-read at 4900ec60b: since 010e110 a sign-in binds one browser session key that signs later requests (ADR-2205), and dev-token mode needs a loopback origin. The settings row now also carries a storage-scope badge beside the power-user lock, and the settings read path strips retired paths at the boundary; both belong to VC-57.
+How the browser client proves who the user is. NIP-07 extension login, per-request NIP-98 signing through the one header helper (ADR-2074), the dev-token realm, the Solid login boundary, and UI gating that knows only `isPowerUser` while the server holds the roles (ADR-2075). Re-read at 4900ec60b: since 010e110 a sign-in binds one browser session key that signs later requests (ADR-2205), and dev-token mode needs a loopback origin. The settings row now also carries a storage-scope badge beside the power-user lock, and the settings read path strips retired paths at the boundary; both belong to VC-57.
 
 ## For the business
 
-A person signs in with a Nostr browser extension or a passkey, and every request the app sends after that is signed by that identity. The app greys out power-user settings for everyone else, but that is a courtesy: the server decides who may change what, so a tampered browser gains nothing. A local development mode skips sign-in entirely and must never reach the live site.
+A person signs in with a Nostr browser extension, and every request the app sends after that is signed by that identity. The app greys out power-user settings for everyone else, but that is a courtesy: the server decides who may change what, so a tampered browser gains nothing. A local development mode skips sign-in entirely and must never reach the live site.
 
 ## VC-33.1 NIP-07 extension login (client-asserted, no server verify round-trip)
 ```mermaid
@@ -256,7 +253,6 @@ sequenceDiagram
 
 ## VC-33.9 Identity-bearing types held by the browser client
 
-**Source update.** [258f38d20](https://github.com/DreamLab-AI/VisionClaw/commit/258f38d20) (`passkeyService.ts`) — The sign-in card no longer offers this passkey service.
 
 ```mermaid
 classDiagram
@@ -274,12 +270,6 @@ classDiagram
         storage in-memory only, never sessionStorage
         lifetime cleared on logout, tab close beforeunload
         definedAt nostrAuthService.ts:15,246
-    }
-    class PasskeyPubkeyMarker {
-        +string pubkey hex
-        storage sessionStorage key nostr_passkey_pubkey
-        lifetime tab session, verified against derived pubkey on restore
-        definedAt nostrAuthService.ts:798,851
     }
     class DevSessionToken {
         +string literal Bearer dev-session-token
@@ -299,13 +289,6 @@ classDiagram
         lifetime re-derived from current Nostr identity on every pod operation
         definedAt SolidPodService.ts:87,95,104
     }
-    class PasskeyCredentialId {
-        +string id base64url
-        +ArrayBuffer rawId
-        storage held only in the WebAuthn PublicKeyCredential object during ceremony
-        lifetime ceremony-scoped, not persisted by this client
-        definedAt passkeyService.ts:49-52
-    }
     class LegacySessionBearer {
         +string X-Nostr-Token header value
         +UUID minted at login, plain-equality check vs token_expiry
@@ -314,13 +297,11 @@ classDiagram
         definedAt ADR-2009 verified_paths list, nostr_service.rs:647-656
     }
 
-    SimpleNostrUser --> LocalPrivateKeyMaterial : signs with when passkey path chosen
-    SimpleNostrUser --> PasskeyPubkeyMarker : cross-checked on restore
+    SimpleNostrUser --> LocalPrivateKeyMaterial : signs with for local key login
     LocalPrivateKeyMaterial --> Nip98EventToken : produces via signWithLocalKey
     SimpleNostrUser --> Nip98EventToken : produces via window.nostr signEvent
     SimpleNostrUser --> DevSessionToken : substitutes in dev builds
     SimpleNostrUser --> WebIdUrl : bootstraps did-nostr issuer for
-    PasskeyCredentialId --> LocalPrivateKeyMaterial : PRF output HKDF-derives
 
     note for SimpleNostrUser "DOC-DRIFT-adjacent co-storage risk. The taxonomy makes the owner pubkey 64-char<br/>lowercase hex (IDENTIFIER-taxonomy.md:60) and npub display-only (IDENTIFIER-taxonomy.md:113-114), yet<br/>nostr_user persists BOTH together. Not a breach - invariant 1 scopes hex-canonical to persisted URN, DID<br/>and ACL entries (IDENTIFIER-taxonomy.md:239-240), not a browser-local UI cache - but it is exactly the<br/>mixing pattern the taxonomy warns about (IDENTIFIER-taxonomy.md:205-208)."
     note for LegacySessionBearer "DOC-DRIFT-adjacent. ADR-2009 lists authInterceptor, restClient, endpoints,<br/>ldpClient and contextLoader as client dependents of this realm, but none of them<br/>builds an X-Nostr-Token header. They emit only Bearer dev-session-token or a<br/>NIP-98 Nostr token. Verified by reading every cited client file in this diagram<br/>set. ADR-2009 itself now records the realm as opt-in, default off."

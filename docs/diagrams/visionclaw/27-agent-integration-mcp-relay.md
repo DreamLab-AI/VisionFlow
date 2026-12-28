@@ -10,15 +10,11 @@ sources:
   - ../project/src/services/bots_client.rs
   - ../project/src/actors/graph_service_supervisor.rs
   - ../project/src/utils/mcp_tcp_client.rs
-  - ../project/src/client/mod.rs
-  - ../project/src/client/mcp_tcp_client.rs
-  - ../project/src/services/mcp_relay_manager.rs
   - ../project/src/handlers/mcp_relay_handler.rs
   - ../project/src/handlers/consolidated_health_handler.rs
   - ../project/src/actors/client_coordinator_actor.rs
   - ../project/src/services/multi_mcp_agent_discovery.rs
   - ../project/src/handlers/multi_mcp_websocket_handler.rs
-  - ../project/src/actors/multi_mcp_visualization_actor.rs
   - ../project/src/actors/mod.rs
   - ../project/src/actors/agent_monitor_actor.rs
   - ../project/src/actors/task_orchestrator_actor.rs
@@ -50,6 +46,8 @@ This topic maps how VisionClaw reaches the agent estate: the legacy MCP-TCP poll
 
 Agents working in the background show up in the graph as live participants, with what they touch and when. The topic also records which older integration routes are superseded.
 
+[Socket admission table](https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/src/handlers/socket_flow_handler/ws_upgrade.rs#L87-L161)
+
 ## VC-27.3 MCPRelayActor — `/ws/mcp-relay` session lifecycle (connect/retry/teardown)
 
 ```mermaid
@@ -61,13 +59,10 @@ sequenceDiagram
     participant O as Orchestrator WS<br/>ORCHESTRATOR_WS_URL default ws://multi-agent-container:3002/ws (:78-79)
 
     Client->>H: GET /ws/mcp-relay (upgrade) - main.rs:1133
-    H->>H: header_token = Authorization Bearer - :475-480 (the ?token= carrier is dev-only :482-494, a release build drops it :496-505)
-    alt no token
-        H-->>Client: 401 "Authentication required" via the unauthorised closure - :459-467, :507-510
-    else NostrService absent or get_session finds no live session
-        H-->>Client: 401 fail-closed - :514-516, :518-520
-        Note over H: RESOLVED ADR-2090 - the old note here said the token check was logged but not enforced.<br/>The upgrade now resolves the token through NostrService::get_session before ws::start (:445-452), see VC-05.12
-    else token names a live session
+    H->>H: Validate origin if supplied, require signed upgrade and WriteGraph
+    alt Admission fails or caller offers only a session
+        H-->>Client: Reject before actor startup
+    else Admitted
         H->>A: ws::start(MCPRelayActor::new()) - :523
         A->>A: started() - register the orchestrator health endpoint :209-219, run_interval 30s ping+check (:221-232)
         A->>A: run_interval 60s circuit-breaker stats log (:234-250)
@@ -102,7 +97,7 @@ sequenceDiagram
     Note over Client: EXTERNAL: the agent services this path reaches were Agentbox services, drawn here at their Agentbox-era defaults.<br/>Agentbox is retired, Stratum is now the agent runtime, and the default hosts named here are not part of it (not re-read)
 ```
 
-## VC-27.5 MultiMcpVisualizationWs — `/multi-mcp/ws` session and opcodes
+## VC-27.5 MultiMcpVisualizationWs — `/api/multi-mcp/ws` session and opcodes
 
 ```mermaid
 sequenceDiagram
@@ -112,8 +107,8 @@ sequenceDiagram
     participant Ws as MultiMcpVisualizationWs<br/>multi_mcp_websocket_handler.rs:410 (Actor::started)
     participant DS as MultiMcpAgentDiscovery<br/>src/services/multi_mcp_agent_discovery.rs:101
 
-    Client->>H: GET /multi-mcp/ws (upgrade) - configure_multi_mcp_routes :867-878
-    H->>H: require Authorization Bearer and a live session or 401 - :783-858
+    Client->>H: GET /api/multi-mcp/ws (upgrade) - configure_multi_mcp_routes :867-878
+    H->>H: Signed upgrade only, ReadOnly, validate origin if supplied
     H->>Ws: ws::start(MultiMcpVisualizationWs::new(app_state.multi_mcp_discovery.clone())) - :860-864
     Ws->>Ws: started() - start_heartbeat :413, discovery.attach() :419, spawn sync_running :421, start_health_monitor :422 (ADR-2094), start_position_updates :439 - :410-439
     Note over Ws: started() snapshots discovery.cycle_count() into last_frame_cycle (multi_mcp_websocket_handler.rs:426), so only a cycle that completes after this socket attached can produce a frame -<br/>a stale or empty cache is never replayed as the first frame
@@ -181,6 +176,7 @@ sequenceDiagram
     participant Proc as AgentVisualizationProcessor<br/>services/agent_visualization_processor.rs:162, new() :168
 
     Client->>H: GET /api/visualization/agents/ws - configure_routes :472-488
+    H->>H: Require origin and ReadOnly access, sessions allowed
     H->>Ws: ws::start(AgentVisualizationWs::new) - :209
     Ws->>Ws: started() - do_send(InitConnection), start_heartbeat, start_position_updates - :96-104
     Ws->>Ws: handle(InitConnection) -> send_init_state(ctx) - :132-134
@@ -213,7 +209,7 @@ sequenceDiagram
         Ws->>Ws: warn "Unknown client action" - :180-182
     end
     Note over Ws,Proto: PROPOSED ADR-2066 addendum: send_init_state still reports an empty roster, now explicit rather than<br/>disguised - the fake get_real_agent_data() helper is deleted. A real source exists (bots_client.get_agents_snapshot,<br/>bots_client.rs:233) but Agent lacks the profile, task counts, success_rate and timestamp AgentStatus requires, so the<br/>mapping needs a decided contract rather than invented defaults.
-    Note over Client,H: OPEN: the upgrade carries no token check of its own (bots_visualization_handler.rs:204-210), unlike /ws/mcp-relay<br/>and /multi-mcp/ws - the /api RbacGate passes public reads through (src/main.rs:1149-1155), so any client can open it.<br/>Today it only ever streams an empty roster, so nothing is exposed - it matters once a real source is wired.
+    Note over Client,H: OPEN: the upgrade carries no token check of its own (bots_visualization_handler.rs:204-210), unlike /ws/mcp-relay<br/>and /api/multi-mcp/ws - the /api RbacGate passes public reads through (src/main.rs:1149-1155), so any client can open it.<br/>Today it only ever streams an empty roster, so nothing is exposed - it matters once a real source is wired.
     Note over Ws: RESOLVED ADR-2066 addendum: the actor now carries a paused flag - pause_updates and resume_updates<br/>set it and the 16ms run_interval returns early while it is set, so the opcodes do what they advertise.
     Note over Proto: agent_visualization_protocol::AgentVisualizationMessage is internally tagged<br/>(serde(tag="type"), agent_visualization_protocol.rs:6-23) - the wire "type" field is the serde rename, not the<br/>Rust variant name: Initialize->"init", PositionUpdate->"positions", StateUpdate->"state",<br/>ConnectionUpdate->"connections", MetricsUpdate->"metrics". AgentStateUpdate (agent_visualization_protocol.rs:107-123)<br/>is a partial differential update - every field but id is Option~T~, and its status string's recognised values<br/>(idle/busy/active/initializing/terminating/offline/error, plus XR-swarm blocked/done) map to the XR client's<br/>status halo via render_store::agent_status_code (xr-client/rust/src/render_store.rs:415-423: busy/active/working/running->working,<br/>blocked/error->blocked, done/terminating/offline->done, else idle)
 ```
@@ -223,7 +219,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     autonumber
-    participant AB as agentbox management-api<br/>Note: see ES-02
+    participant AB as External event producer · see ES-14
     participant H as agent_events_ws()<br/>src/agent_events/ingest.rs:297-318
     participant Ws as AgentEventsIngestWs<br/>ingest.rs:155, Actor :193
     participant Sch as AgentActionNotification<br/>agent_events/schema.rs
@@ -231,20 +227,9 @@ sequenceDiagram
     participant Hub as agent_events::hub<br/>agent_events/hub.rs:22 (HUB_CAPACITY=256)
 
     rect rgb(240,230,255)
-    Note over AB,H: TRUST BOUNDARY - server-to-server ingest (agentbox pushes notifications/agent_action)
-    AB->>H: GET /wss/agent-events (upgrade), subprotocol vc-agent-events.v1 - ingest.rs:54,297-318
-    H->>H: authenticate() - Bearer or ?token= via NostrService::get_session - :257-294
-    alt token valid
-        H->>H: session_pubkey = Some(user.pubkey) - :275
-    else token invalid and ALLOW_INSECURE_DEFAULTS unset
-        H-->>AB: 401 Invalid or expired authentication token - :283-285
-    else token invalid and ALLOW_INSECURE_DEFAULTS set (debug/dev-auth builds only)
-        H-->>H: warn, accept unauthenticated (session_pubkey=None) - :276-282
-    else no token or no NostrService, and ALLOW_INSECURE_DEFAULTS set
-        H-->>H: warn, accept unauthenticated - :287-290
-    else no token or no NostrService, insecure defaults disallowed
-        H-->>AB: 401 Authentication required - :291-293
-    end
+    AB->>H: GET /wss/agent-events with vc-agent-events.v1
+    H->>H: Check supplied origin, require signed upgrade and WriteGraph
+    Note over AB,H: Session alone cannot open this route. Proceed only after admission
     end
     H->>Ws: WsResponseBuilder::new(AgentEventsIngestWs, harness).start() - :311-317
     AB->>Ws: Text frame (JSON-RPC notifications/agent_action) - :207
@@ -265,9 +250,7 @@ sequenceDiagram
     end
     Ws->>Ws: Ping/Pong/Close handled - pong echo, ctx.close+stop - :239-246
     Note over Ws,Hub: RESOLVED ADR-2084: ingest.rs module doc (ingest.rs:16-20) once carried stale framing about<br/>this socket relationship to the legacy port-9500 bots_client snapshot path (VC-27.1) - the doc now correctly<br/>states that path is untouched by design (state snapshots, polled every 2s) while this socket carries the<br/>disjoint agent_action payload - no replacement for the port-9500 path exists yet
-    Note over AB,H: TENSION: the ?token= query carrier is accepted here in every build (ingest.rs:267-271), while /ws/mcp-relay<br/>compiles it out of release builds under ADR-2058 (mcp_relay_handler.rs:496-505, VC-27.3). The insecure-default<br/>escape is compiled out of release (ingest.rs:64-68), so this is a log-leak exposure, not an auth bypass.
     Note over Prov: SECURITY: ProvenanceStatus::Attributed means a well-formed pubkey was asserted,<br/>NOT that a signature was verified - the wire carries no sig field (provenance.rs:29-38)
-    Note over AB: EXTERNAL: the agent services this path reaches were Agentbox services, drawn here at their Agentbox-era defaults.<br/>Agentbox is retired, Stratum is now the agent runtime, and the default hosts named here are not part of it (not re-read)
 ```
 
 ## VC-27.14 AgentDemoDirector — one server-side synthetic producer (ADR-2142)

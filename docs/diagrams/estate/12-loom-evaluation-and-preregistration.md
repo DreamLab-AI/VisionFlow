@@ -16,7 +16,7 @@ sources:
   - ../project/agentbox/skills/email-search/SKILL.md
   - ../stratum/crates/stratum-gateway/src/server/mcp.rs
   - docs/diagrams/agentbox-to-stratum.md
-verified_commit: {loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9, agentbox: 720e0d89656a4360998b3a716d0f3ee8cac66f93, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, stratum: 1cef32058feffe5a6c69add38b68809b861247d9}
+verified_commit: {loom: a5413c1ea342e051be0390e23993b95fd117c1b4, agentbox: 720e0d89656a4360998b3a716d0f3ee8cac66f93, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, stratum: c164cb2aed42ae4207ba0bafa2a6151f1bcd039f}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and Agentbox is fully retired. What this topic says of Agentbox records it at its stamped commit (agentbox 720e0d8) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
@@ -256,12 +256,12 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    PLAN["ADR-140 phase P1 'measure': arms 3 and 4 on the pilot corpus,<br/>to start only after the planning cycle exits<br/>../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md:449,628"]
-    DEC["2026-10-13 operator decision: run it now as a small directional pilot,<br/>no rationale asserted<br/>../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md:638"]
-    RUN["40 questions, arm 3 against arm 4 through the one door,<br/>preregistered in bench/p1-pilot/PREREGISTRATION.md<br/>../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md:640"]
-    COST["cost: arm 4 uses 4 to 7 times arm 3's tokens on lookup and cross,<br/>about twice on path<br/>../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md:640"]
-    QUAL["quality: lookup tied 0.93 vs 0.94, cross tied at a 1.00 ceiling,<br/>path 0.90 vs 0.50 for arm 4, clustered CI plus 0.06 to plus 0.67<br/>pooled plus 0.11, CI includes zero<br/>../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md:640"]
-    CAVEAT["caveats: gold derived from the tool under test, arm 3 truncated<br/>on 6 of 10 path answers, not PRD-028's powered design,<br/>status stays Proposed<br/>../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md:640"]
+    PLAN["ADR-140 phase P1 'measure': arms 3 and 4 on the pilot corpus,<br/>to start only after the planning cycle exits<br/>../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md:466 :645"]
+    DEC["2026-10-13 operator decision: run it now as a small directional pilot,<br/>no rationale asserted<br/>../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md:655"]
+    RUN["40 questions, arm 3 against arm 4 through the one door,<br/>preregistered in bench/p1-pilot/PREREGISTRATION.md<br/>../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md:657"]
+    COST["cost: arm 4 uses 4 to 7 times arm 3's tokens on lookup and cross,<br/>about twice on path<br/>../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md:657"]
+    QUAL["quality: lookup tied 0.93 vs 0.94, cross tied at a 1.00 ceiling,<br/>path 0.90 vs 0.50 for arm 4, clustered CI plus 0.06 to plus 0.67<br/>pooled plus 0.11, CI includes zero<br/>../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md:657"]
+    CAVEAT["caveats: gold derived from the tool under test, arm 3 truncated<br/>on 6 of 10 path answers, not PRD-028's powered design,<br/>status stays Proposed<br/>../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md:657"]
     PLAN --> DEC --> RUN
     RUN --> COST
     RUN --> QUAL
@@ -281,8 +281,8 @@ flowchart TB
 flowchart LR
     AGENT["a member's agent in a Stratum workspace<br/>speaks the Model Context Protocol to the gateway"]
     subgraph GW["Stratum model gateway, the mcp route"]
-        PASS["four JSON-RPC methods are carried:<br/>initialize, ping, tools/list, tools/call<br/>mcp.rs:21-22"]
-        LOCAL["two notifications are answered by the gateway itself,<br/>the Loom does nothing with them, mcp.rs:23-26"]
+        PASS["four JSON-RPC methods are carried:<br/>initialize, ping, tools/list, tools/call<br/>mcp.rs:27-28"]
+        LOCAL["two notifications are answered by the gateway itself,<br/>the Loom does nothing with them, mcp.rs:29-32"]
         CUT["a tools/list answer is cut to the tools the route names,<br/>mcp.rs:7-9"]
     end
     LOOM["EXTERNAL: the Loom, the grounding facade<br/>the subject of ES-12.1 to ES-12.8, see LM-01"]

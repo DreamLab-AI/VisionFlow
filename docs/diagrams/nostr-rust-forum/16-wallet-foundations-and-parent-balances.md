@@ -16,7 +16,7 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/wallet.rs
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/tip_button.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/parent.rs
-verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
+verified_commit: {nostr-rust-forum: 3edb99551e66458f3f299dad9d03cf5571e1c661}
 ---
 
 ## For developers
@@ -39,7 +39,7 @@ flowchart TB
     C["Wallet-only unlock checks the member pubkey<br/>stores zeroising bytes in tab memory"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/mod.rs:715
     D["Without a tab key, use capable extension<br/>extension response is validated"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/mod.rs:826
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/mod.rs:858
     E["Logout clears keys and storage, then a full page load<br/>owner binding clears wallet unlock"]
     A --> B
     A --> C
@@ -58,13 +58,13 @@ flowchart TB
 flowchart TB
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/mod.rs:943
     A["Plain sends select coins carrying no asset<br/>asset sends preserve carrier tallies"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/chain.rs:653
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/chain.rs:723
     B["Starter pack builds asset carriers<br/>plus plain sats in one transaction"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/chain.rs:733
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/chain.rs:803
     C["Asset-view check runs before return<br/>local signing may already have occurred"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/wallet.rs:598
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/wallet.rs:652
     D["Review shows a fixed about-250-sat hint<br/>not the built transaction fee"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/chain.rs:717
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/chain.rs:787
     E["Native synthetic fragmented-input pack:<br/>21 inputs, 1500-sat fee"]
     A --> B
     B --> C
@@ -78,13 +78,13 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/tip_button.rs:130
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/tip_button.rs:142
     A["UI knows the post author<br/>and selects that recipient script"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/mod.rs:812
     B["Send asset with tip memo<br/>through the selected wallet"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/chain.rs:462
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/chain.rs:532
     C["Replay reads the memo event ID<br/>and first non-record output asset amount"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/chain.rs:474
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/chain.rs:544
     D["DEBT: replay tally has no post-author input<br/>recipient binding is not checked here"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/mod.rs:655
     E["Display adds this browser pending tips<br/>so optimistic totals can differ by viewer"]
@@ -107,9 +107,9 @@ flowchart TB
     B["GET address, then optional UTXOs<br/>then tip height and pair response"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/parent.rs:263
     C["No explicit fetch deadline or abort<br/>errors on optional routes become absent data"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/wallet.rs:261
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/wallet.rs:315
     D["Effect launches request for current account<br/>completion writes one shared signal"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/wallet.rs:269
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/wallet.rs:323
     E["DEBT: no current-account generation check<br/>a late earlier response can overwrite the result"]
     A --> D
     D --> B
@@ -132,7 +132,7 @@ flowchart TB
     C["Spendable equals confirmed balance<br/>minus that immature subtotal"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/parent.rs:168
     D["DEBT: empty list plus balance 100<br/>reports 100 spendable"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/wallet.rs:719
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/wallet.rs:772
     E["UI labels the result spendable now<br/>despite unvalidated backend state"]
     A --> B
     B --> C
@@ -155,7 +155,7 @@ flowchart TB
     C["Pair parser reads branch subtotals<br/>and sums value from both entries"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/parent.rs:249
     D["DEBT: no outpoint deduplication<br/>and no checked pair total"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/wallet.rs:735
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/wallet.rs:788
     E["UI says coins on both are spendable on either<br/>pair membership does not check maturity"]
     A --> B
     A --> C

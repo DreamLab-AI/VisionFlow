@@ -18,7 +18,7 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/poker_schedule.rs
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/tip_button.rs
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/thread_view.rs
-verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
+verified_commit: {nostr-rust-forum: 3edb99551e66458f3f299dad9d03cf5571e1c661}
 ---
 
 ## For developers
@@ -33,15 +33,15 @@ Members can use the same identity on two configured testnet chains. Reliable rec
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/chain.rs:38
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/chain.rs:45
     A["Two compiled pins<br/>DREAM and dreamlab-txbt4"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/profile.rs:188
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/profile.rs:198
     B["Runtime selects known pins<br/>unknown chains are ignored"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/profile.rs:215
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/profile.rs:225
     C["DEBT: asset override also changes DREAM<br/>while its default ticker stays DREAM"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/profile.rs:279
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/profile.rs:289
     D["Typed entry parse failure drops the entry<br/>if no entries survive, use DREAM"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/profile.rs:136
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/profile.rs:146
     E["DEBT: URL checks only inspect prefixes<br/>invalid hosts can pass"]
     A --> B
     B --> C
@@ -58,7 +58,7 @@ flowchart TB
 flowchart TB
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/mod.rs:426
     A["Load mirror blocks with cache disabled<br/>and a time-bucket query"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/chain.rs:345
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/chain.rs:415
     B["Replay against the compiled document<br/>dispatch Stock or Blake2bV2"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/mod.rs:444
     C["Successful replay replaces snapshot<br/>loaded_at records download time"]
@@ -108,9 +108,9 @@ flowchart TB
     B["Asset and house key create a table<br/>bound to that chain wallet"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-poker-citizen/src/chain.rs:177
     C["House verifies producer document equality<br/>and replays the compiled pin"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/poker_schedule.rs:160
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/poker_schedule.rs:163
     D["Calendar event adds the chain tag<br/>events link to its table fragment"]
-    %% Source: ../nostr-rust-forum/docs/adr/ADR-2021-two-pinned-sidestr-chains-dreamlab-and-dreamlab-txbt4.md:70
+    %% Source: ../nostr-rust-forum/docs/adr/ADR-2021-two-pinned-sidestr-chains-dreamlab-and-dreamlab-txbt4.md:76
     E["Protocol 1 still names the asset dream<br/>chain and asset binding depend on the seat"]
     A --> B
     B --> C
@@ -125,15 +125,15 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/tip_button.rs:126
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/tip_button.rs:138
     A["Offer one token row per asset profile<br/>default highlight follows wallet selection"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/tip_button.rs:156
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/tip_button.rs:168
     B["Load each asset chain for tip totals<br/>selection can differ from wallet page"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/tip_button.rs:97
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/tip_button.rs:109
     C["Keep totals separate by asset<br/>display configured tickers"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/thread_view.rs:185
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/thread_view.rs:191
     D["Tip control sits at right of reply row<br/>or reply footer"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/tip_button.rs:421
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/components/tip_button.rs:433
     E["Hide own-post tip button<br/>send via selected token wallet"]
     A --> B
     B --> C

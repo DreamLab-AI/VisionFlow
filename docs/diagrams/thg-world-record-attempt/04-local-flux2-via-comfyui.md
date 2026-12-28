@@ -16,7 +16,7 @@ sources:
   - ../THG-world-record-attempt/configs/workflows/nano-banana-repose.json
   - ../THG-world-record-attempt/configs/workflows/veo3-branded-video.json
   - ../THG-world-record-attempt/configs/workflows/sam3-video-segmentation.json
-verified_commit: {thg-world-record-attempt: e79525441acff60a4e3ca4a0c1111535a39cc1e9}
+verified_commit: {thg-world-record-attempt: 9647b5e92c8fc386b8238688319df07dee4c1da6}
 ---
 
 ## TH-04.1 Submit, poll and download one Flux 2 image
@@ -61,7 +61,7 @@ flowchart TB
     KS --> DEC
     VAE --> DEC
     WHY["why the split: a one-off agent notice records GPU 0 nearly full under the Mistral encoder and asks for the encoder on GPU 1, it says nothing of the VAE<br/>AGENT_NOTICE.md:4,34"]
-    VAEW["the VAE on GPU 1 is the script's own placement, as the README reports it<br/>_generate_flux2_riffs.py:72,75<br/>README.md:209"]
+    VAEW["the VAE on GPU 1 is the script's own placement, as the README reports it<br/>_generate_flux2_riffs.py:72 :75<br/>README.md:219"]
     CLIP --- WHY
     VAE --- VAEW
     TENS["TENSION: there is no LoadImage node, so garment fidelity rests on the prompt text alone<br/>_generate_flux2_riffs.py:159,160,161"]
@@ -94,7 +94,7 @@ flowchart TB
     G2 --> USERS
     V1 --> USERS
     S1 --> USERS
-    DRIFT["DOC-DRIFT: the README table lists four workflows as agent-generated and loadable, the folder holds seven and no script names any of them<br/>README.md:186,219,223,226"]
+    DRIFT["DOC-DRIFT: the README table lists four workflows as agent-generated and loadable, the folder holds seven and no script names any of them<br/>README.md:196 :229 :233 :236"]
     USERS --- DRIFT
 ```
 

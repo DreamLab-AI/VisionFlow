@@ -13,7 +13,7 @@ sources:
   - ../sealmap/crates/sealmap-extract/src/fingerprint.rs
   - ../sealmap/docs/DESIGN.md
   - ../sealmap/README.md
-verified_commit: 2b351367cab241aa7304d364aa37b52e65bb71f2
+verified_commit: 815fe0133b731b7ff77b2340fc797f3710ecdb2f
 ---
 ## For developers
 
@@ -51,7 +51,7 @@ The values are deliberately blind to formatting and comments, so a
 reformatting commit never changes them. The tooling that acts on the split
 (seals, `sealmap verify` and `sealmap stale`, SM-15) exists but is frozen as
 experimental: per-symbol hashes missed about a quarter of the changes that
-made a topic wrong (`README.md:356`). The hashes themselves stay, as the
+made a topic wrong (`README.md:362`). The hashes themselves stay, as the
 identity and change signal of the code lens (`docs/DESIGN.md:33`-`39`).
 
 ## SM-02.1 The two hash types
@@ -240,7 +240,7 @@ reported as holding or absent (`crates/sealmap-corpus/src/seal/check.rs:146`,
 which is what makes a rename detectable by body
 (`crates/sealmap-extract/src/fingerprint.rs:26`-`27`); the README says for users
 only that the signature and body fingerprints ignore formatting and comments
-(`README.md:365`-`366`).
+(`README.md:371-372`).
 
 The crate-surface table records that an optional `flow_hash` was considered
 and not built (`docs/DESIGN.md:200`); the model has only the two
