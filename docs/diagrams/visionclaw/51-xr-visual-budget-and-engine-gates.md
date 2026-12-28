@@ -36,6 +36,8 @@ sources:
 verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/4900ec60bc1ba9075343fe848c62e64434126c7e...955f9744d959)** The headset limits link fading and reports why a layout has stopped or a source has fallen silent.
+
 ## For developers
 
 The [XR budget audit](../../estate-review/2026-11-01-xr-budget-and-engine-qualification.md) traces ADR-2167 and ADR-2165 in full. Native arithmetic and isolated headless controller tests are separate from full-client, renderer and headset qualification. VC-51.6 to VC-51.8 add the ADR-2188 overview tier (2026-11-06): pixel-floored impostors and screen-width ribbons, the per-volume edge limit with its HUD count, and the Rust highlight mask; their evidence is headless GUT and Rust units only.

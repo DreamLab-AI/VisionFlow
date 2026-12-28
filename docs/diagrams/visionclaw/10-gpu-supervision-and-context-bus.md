@@ -31,6 +31,9 @@ sources:
   - ../project/src/handlers/api_handler/analytics/mod.rs
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** Only one layout engine starts per launch. Missing hardware triggers increasingly spaced retries and a visible reason for a stationary layout.
+
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
@@ -43,6 +46,8 @@ Physics and the graph analytics only run once the GPU is up. If it fails, layout
 
 ## VC-10.1 GPU supervision tree
 
+**Source update.** [a4cae1ec6](https://github.com/DreamLab-AI/VisionClaw/commit/a4cae1ec6) (`stress_majorization_actor.rs`) — Stress layout and the unused constraint generator were withdrawn. [1beaf3970](https://github.com/DreamLab-AI/VisionClaw/commit/1beaf3970) (`constraint_actor.rs`) — Constraint settings remain stored. The actor is gone.
+
 ```mermaid
 flowchart TD
     APP["AppState::new<br/>src/app_state.rs:945 starts GPUManagerActor"]
@@ -53,8 +58,6 @@ flowchart TD
     GAS["GraphAnalyticsSupervisor<br/>graph_analytics_supervisor.rs"]
     GRA["GPUResourceActor<br/>gpu_resource_actor.rs:451 InitializeGPU"]
     FCA["ForceComputeActor<br/>force_compute_actor.rs:1972 ComputeForces"]
-    SMA["StressMajorizationActor<br/>stress_majorization_actor.rs:311"]
-    CA["ConstraintActor<br/>constraint_actor.rs:199"]
     OCA["OntologyConstraintActor<br/>ontology_constraint_actor.rs:453"]
     CLA["ClusteringActor<br/>clustering_actor.rs:1173 RunKMeans"]
     ADA["AnomalyDetectionActor<br/>anomaly_detection_actor.rs:143"]
@@ -73,8 +76,6 @@ flowchart TD
     RS -->|"SetSharedGPUContext try_send :196"| AS
     RS -->|"SetSharedGPUContext try_send :215"| GAS
     PS --> FCA
-    PS --> SMA
-    PS --> CA
     PS --> OCA
     AS --> CLA
     AS --> ADA
@@ -88,8 +89,6 @@ flowchart TD
     N2["ADR-2007 GPUManagerActor is a coordinator not a God Actor - it owns no CUDA handle, only supervisor addresses (gpu_manager_actor.rs:113-118)"]
     GM -.- N1
     GM -.- N2
-    N4["SemanticForcesActor was REMOVED (ADR-2140, commit 929fb32c1) - PhysicsSupervisor now spawns exactly four children, ForceComputeActor, StressMajorizationActor, ConstraintActor and OntologyConstraintActor (physics_supervisor.rs:154-185)"]
-    PS -.- N4
     N5["The semantic forces are the physics.semantic settings group applied by ForceComputeActor, not a supervised actor, see VC-11.7"]
     FCA -.- N5
 ```
@@ -301,7 +300,7 @@ sequenceDiagram
     Note over PS: a child mailbox disconnects, the 5 s health check calls handle_actor_failure (physics_supervisor.rs:515-531, :304)
     PS->>PS: restart_actor drops every child address and marks them stopped (physics_supervisor.rs:385-414), AllForOne because the children share one SharedGPUContext mutex (:379-384)
     PS->>FCA: Actor::create via force_compute_factory, mailbox capacity 2048 (physics_supervisor.rs:423-428)
-    PS->>PS: re-spawn StressMajorization, Constraint and OntologyConstraint actors, re-wire SetForceComputeAddr (physics_supervisor.rs:433-455)
+    PS->>PS: re-spawn the OntologyConstraint actor, re-wire SetForceComputeAddr (physics_supervisor.rs:433-455)
     FCA->>FCA: started calls initialize_own_gpu_context (force_compute_actor.rs:1945), the new actor starts on compiled-in defaults
     PS->>FCA: restore_saved_physics loads the saved physics row and pushes it (physics_supervisor.rs:461, :204-220),<br/>and also sends the saved ontology-constraint policy to the OntologyConstraintActor (:215-217, see VC-61)
     PS->>PO: ForceComputeActorReplaced{addr} to each live subscriber (physics_supervisor.rs:466-470)
@@ -312,12 +311,13 @@ sequenceDiagram
 
 ## VC-10.10 GPU-absent and CPU-fallback behaviour per actor
 
+**Source update.** [a4cae1ec6](https://github.com/DreamLab-AI/VisionClaw/commit/a4cae1ec6) (`stress_majorization_actor.rs`) — Stress layout and the unused constraint generator were withdrawn.
+
 ```mermaid
 sequenceDiagram
     autonumber
     participant PO as PhysicsOrchestratorActor<br/>src/actors/physics_orchestrator_actor.rs:387
     participant FCA as ForceComputeActor<br/>force_compute_actor.rs:1691
-    participant SMA as StressMajorizationActor<br/>stress_majorization_actor.rs:95
     participant CCA as ConnectedComponentsActor<br/>connected_components_actor.rs:82
     participant OCA as OntologyConstraintActor<br/>ontology_constraint_actor.rs:363
     participant GRA as GPUResourceActor<br/>gpu_resource_actor.rs:137
@@ -332,8 +332,6 @@ sequenceDiagram
     Note over FCA: initialize_own_gpu_context is retried, and if there is still no context<br/>the handler tells the orchestrator the step was skipped and returns<br/>Err "GPU context not initialized" (force_compute_actor.rs:2033-2050)<br/>the frame is DROPPED, not computed on CPU
     FCA->>FCA: recover_from_divergence with no context
     Note over FCA: warn "recover_from_divergence called with no GPU context" (force_compute_actor.rs:1691)
-    SMA->>SMA: stress majorization requested
-    Note over SMA: returns Err "GPU not available for stress majorization" (stress_majorization_actor.rs:95) - hard failure, no CPU path
     CCA->>CCA: GPU kernel failed
     Note over CCA: DOC-DRIFT — the CPU fallback described here and in the execution_path doc comment<br/>of ConnectedComponentsResult (connected_components_actor.rs:52-55) was REMOVED under ADR-2054 (:213-220): it ran<br/>compute_components_cpu against cached_edges, a field only ever populated by the<br/>UpdateComponentEdges message, which had zero senders tree-wide — a fabricated singleton-<br/>per-node result, not a real fallback. GPU failure now returns Err directly (:221-224),<br/>same hard-fail posture as StressMajorization, not a degrade
     OCA->>OCA: constraints arrive before GPU
@@ -342,7 +340,7 @@ sequenceDiagram
     Note over GRA: warn "Failed to load APSP/landmark PTX" (gpu_resource_actor.rs:137), apsp_ptx = None<br/>the comment at :120-125 says there is no CPU fallback to report<br/>(ComputeAPSP refuses under NFR-7)
     Note over CCA: SemanticForcesActor no longer exists (ADR-2140, commit 929fb32c1)<br/>its kernel_bridge stubs and CPU twins were removed, and the semantic forces<br/>run in ForceComputeActor with no CPU fallback by decision (VC-11.7)
     Note over CCA: POLICY: ComputeSSP returns Err without a GPU context or on GPU failure<br/>shortest_path_actor.rs:208-215, :222-226, there is no SSSP CPU fallback in the actor.<br/>ComputeAPSP separately refuses all dense all-pairs requests under NFR-7<br/>shortest_path_actor.rs:284-301, the removed fallback named at :291 was APSP.
-    Note over PO,GRA: DIVERGENCE: coverage is uneven but no actor now degrades to a CPU implementation<br/>ConnectedComponents and StressMajorization hard-fail (ADR-2054 removed CC's fabricated CPU path)<br/>ComputeForces drops the frame, the orchestrator logs once and skips<br/>SSSP refuses without GPU, dense APSP is deliberately disabled
+    Note over PO,GRA: DIVERGENCE: coverage is uneven but no actor now degrades to a CPU implementation<br/>ConnectedComponents can fail (ADR-2054 removed CC's fabricated CPU path)<br/>ComputeForces drops the frame, the orchestrator logs once and skips<br/>SSSP refuses without GPU, dense APSP is deliberately disabled
 ```
 
 **Tension (parallel):** "no SSSP CPU fallback" holds for the actors, but the analytics routes now answer a caller whose view hides nodes on the CPU over that view whether or not a GPU exists (`src/handlers/api_handler/analytics/mod.rs:84-89`, `src/handlers/api_handler/analytics/pathfinding.rs:193-211`), so without a GPU a gated caller gets communities and shortest paths while a full-access caller gets "GPU analytics not available" (`src/handlers/api_handler/analytics/community.rs:58-59`).

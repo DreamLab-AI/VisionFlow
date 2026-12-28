@@ -2,6 +2,21 @@
 id: ET-03
 title: How the forum relay admits a governance event, and when one has taken effect
 area: estate-today
+aliases:
+  ES-13.1: ET-03.1
+  ES-05.13: ET-03.1
+  NF-11.9: ET-03.2
+  NF-11.1: ET-03.2
+  NF-10.8: ET-03.2
+  NF-06.13: ET-03.1
+  NF-06.11: ET-03.2
+  NF-06.6: ET-03.2
+  NF-06.4: ET-03.1
+  NF-06.3: ET-03.2
+  NF-03.10: ET-03.2
+  NF-03.4: ET-03.1
+  ES-23.7: ET-03.1
+  ES-23.4: ET-03.1
 governing:
   - README.md
 adrs: [nostr-rust-forum:ADR-2010, nostr-rust-forum:ADR-2011]

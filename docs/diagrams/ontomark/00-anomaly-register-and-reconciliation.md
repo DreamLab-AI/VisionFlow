@@ -69,7 +69,7 @@ sources:
   - docs/engineering/sovereign-corpus-contracts.md
 verified_commit: {ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, visionflow: fdeab5dc36a859b3b881d7d587af067c88795217, agentbox: 3a2c59764028e1fd8475abfda61bb3bcefab46d5}
 frozen_repositories: [agentbox]
-frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. What this topic says of Agentbox records it at its stamped commit (agentbox 3a2c597) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
+frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and Agentbox is fully retired. What this topic says of Agentbox records it at its stamped commit (agentbox 3a2c597) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
@@ -200,8 +200,7 @@ flowchart LR
     G1 --> REDC
     X1 --> REDC
     X2 --> REDC
-```
-- INVARIANT: after 8d654d1 the in-tree copies of the public gate, the walk, `vault_kinds`, the sibling loader and the credential scan agree; an edge labelled DIVERGENCE is a copy whose output still differs from the canonical rule for some input.
+``` Invariant — after 8d654d1 the in-tree copies of the public gate, the walk, `vault_kinds`, the sibling loader and the credential scan agree; an edge labelled DIVERGENCE is a copy whose output still differs from the canonical rule for some input.
 - DIVERGENCE: `slug.rs` and `mint.rs` are equivalent (`[^a-z0-9]+` at `input/slug.rs:14-16` vs ASCII-alnum at `ontomark-model/src/mint.rs:77`); the real fork is `target_slug` at `input/slug.rs:65-75`.
 - **Debt:** the list of furniture folders that are not pages is written twice across the producers: `EXCLUDED_DIRS = [templates, bases, assets, journals]` (`ontomark-compile/src/input/page.rs:59`) and VisionClaw's `FURNITURE_DIRS` with the same four names (`../project/crates/vault-core/src/page.rs:50`), both introduced when the `pages/` folder was retired (ADR-OM-007).
 - **Open:** is the held-back `misc` rule meant to stay in `HELD_BACK_DIRS` beside the `UNPUBLISHED_DIRS` it no longer restates? The two lists are disjoint since 95208e8 and applied together by `held_back` (`ontomark-compile/src/build/publish.rs:134`, `ontomark-compile/src/build/publish.rs:138-148`).
@@ -255,51 +254,8 @@ flowchart TB
     F4 -.- N1
     A1 -.- N2
     A3 -.- N3
-```
-- INVARIANT: S2.1 changed the contract, not only the code: exit 2 now covers the unsatisfiable corpus beside credentials, collisions and reasoner-cap refusals, recorded in the crate doc (`ontomark-cli/src/main.rs:29-42`) and the ADR-OM-005 amendment.
+``` Invariant — S2.1 changed the contract, not only the code: exit 2 now covers the unsatisfiable corpus beside credentials, collisions and reasoner-cap refusals, recorded in the crate doc (`ontomark-cli/src/main.rs:29-42`) and the ADR-OM-005 amendment.
 - The test files' header comments now say they were written red against ffe06e4 and green since 8d654d1 (`ontomark-compile/tests/register_sev2.rs:6-8`), so the earlier divergence between header and outcome is closed at 07f4c1c.
-
-## OM-00.3 Revert, reconcile or keep — origin of each SEV-1..3 item and what shipped
-
-> **Superseded** by ET-14.2 at f91dcad (frozen at f91dcad33db1).
-
-```mermaid
-flowchart LR
-    VC["VisionClaw crates/vault, the legacy producer,<br/>relocated by 2bb20ec WIP relocate legacy pipeline into ontomark-compile<br/>and d7863ff Relocate the vault pipeline: byte parity"]
-    S11["S1.1 fail-open redactor<br/>INHERITED vault/src/projection.rs:239"]
-    S12["S1.2 body-only scan, frontmatter published<br/>INHERITED vault/src/build/publish.rs:159-160, vault/src/build/publish.rs:198;<br/>d5c1188 EXP-04 wrapped link redaction round render, not the scan"]
-    S13["S1.3 lenient vs strict public<br/>INHERITED vault-core/src/page.rs:265-267, vault/src/projection.rs:120<br/>lenient had been pinned by the conformance row C03"]
-    S14["S1.4 records.jsonl absent<br/>VisionClaw has --with-rvdb vault/src/main.rs:298-301; never ported until 8d654d1;<br/>deferral DEPRECATION.md:151; C3 line added by VisionFlow 6443781 sovereign-corpus-contracts.md:115"]
-    S15["S1.5 gate/conflicts first vault only<br/>INHERITED vault/src/main.rs:643-646 via d7863ff"]
-    S21["S2.1 unsatisfiable exit 1<br/>INHERITED vault/src/build/mod.rs:364 via 2bb20ec"]
-    S22["S2.2 narrow digest<br/>INHERITED vault/src/build/mod.rs:563 via 2bb20ec"]
-    S23["S2.3 non-atomic publish_out<br/>INHERITED vault/src/build/publish.rs:286"]
-    S24["S2.4 free-text --tier/--severity<br/>INHERITED vault/src/gate.rs:42, vault/src/conflicts.rs:48 via 2bb20ec"]
-    S31["S3.1 NGG1 relation collapse<br/>INHERITED vault/src/build/graph_tiers.rs:450-452;<br/>format published as ontomark-ngg1 0.1.0, 6c71ebc"]
-    S32["S3.2 silent symlink skip<br/>INHERITED vault-core/src/page.rs:576-578 via 2bb20ec"]
-    S33["S3.3 unclosed fence<br/>INHERITED vault-core/src/frontmatter.rs:153-157 via 2bb20ec"]
-    S34["S3.4 compat path without held_back<br/>d5c1188 EXP-04 added the compat branch to keep legacy bytes; e96f726 merge put held_back on the redacted path only"]
-    VC --> S11 & S12 & S13 & S14 & S15 & S21 & S22 & S23 & S24 & S31 & S32 & S33
-    S11 --> RC1["Resolved 8d654d1: ProseRedactor::new returns Result, the build refuses on failure (fail closed)<br/>ir/projection.rs:483, ir/projection.rs:606"]
-    S12 --> RC2["Resolved 8d654d1: the rendered frontmatter is scanned beside the body in validate and in staging<br/>check/validate.rs:330, ontomark-compile/src/build/publish.rs:254"]
-    S13 --> RC3["Resolved 8d654d1: the strict rule is canonical; validate reports INVALID_PUBLIC_FLAG; row C03 rewritten<br/>input/page.rs:272, check/validate.rs:361, conformance/evidence/standards.md:179"]
-    S14 --> RC4["Resolved 8d654d1: contract first (C3 marks the file VisionClaw-only), then the optional emitter behind --with-rvdb; never an empty file<br/>ontomark-compile/src/build/mod.rs:1156-1160, ontomark-cli/src/main.rs:454"]
-    S15 --> RC5["Resolved 8d654d1: gate and conflicts loop every selected vault as validate does<br/>ontomark-cli/src/main.rs:737, ontomark-cli/src/main.rs:780, ontomark-cli/src/main.rs:846"]
-    S21 --> RC6["Resolved 8d654d1 by ADR: typed Unsatisfiable, exit 2 beside ReasoningError, crate doc amended<br/>ontomark-compile/src/build/mod.rs:235, ontomark-cli/src/main.rs:962"]
-    S22 --> RC7["Resolved 8d654d1: digest of the hashes taken as each page was parsed, every loaded vault plus the vocabulary, a read error refuses<br/>ontomark-compile/src/build/mod.rs:1171-1192"]
-    S23 --> RC8["Resolved 8d654d1: publish_out staged beside the target and swapped; promote doc says two renames<br/>ontomark-compile/src/build/publish.rs:352-370, ontomark-compile/src/build/mod.rs:304"]
-    S24 --> RC9["Resolved 8d654d1: clap value_parser as VAULT_VALUES does<br/>ontomark-cli/src/main.rs:235-238"]
-    S31 --> KP1["KEEP in NGG1 v1, DIVERGENCE recorded: EDGE_RELATION ontomark-ngg1/src/lib.rs:144 is a published wire value; per-relation edge types need an NGG2 format bump; TTL keeps them turtle.rs:352-356"]
-    S32 --> RC10["Resolved 8d654d1: SkipReason::NotARegularFile, honouring input/page.rs:111-113<br/>input/page.rs:626-636"]
-    S33 --> RC11["Resolved 8d654d1: an unclosed fence is an invalid_input census count, not a private page<br/>input/frontmatter.rs:164-169, ir/projection.rs:123-126"]
-    S34 --> KP2["KEEP: the compat flag is the parity comparison mechanism, docs/HANDOFF.md:28-29;<br/>default build takes the redacted path ontomark-compile/src/build/mod.rs:794"]
-    NOREV["DIVERGENCE: no SEV-1..3 item was a regression of an earlier ontomark copy, so REVERT applied to none;<br/>reverting 2bb20ec or d7863ff would have removed the whole port"]
-    RC1 -.- NOREV
-    EXT["EXTERNAL: VisionClaw's vault build job still ships S1.1, S1.2, S1.5, S2.3 and S3.1 unchanged<br/>until VC-60 retires under its four gates<br/>ADR-OM-005-estate-alignment-one-producer-explicit-projections.md:38"]
-    VC -.- EXT
-```
-- INVARIANT: the closure-vs-Whelk split is KEEP, pinned by `the_closure_and_the_reasoner_agree_on_the_taxonomy` (`ontomark-compile/src/build/mod.rs:1896`); the NGG1 category ancestry walk at `ontomark-compile/src/build/graph_tiers.rs:154` has no such test.
-- DIVERGENCE: `reason.rs:79` gained `refusals.is_empty()` in 6c040a5 together with `checked` (`reason.rs:590-597`); reverting it would let refusals pass, so it stays.
 
 ## OM-00.4 Canonical run() — as built at 07f4c1c
 
@@ -330,25 +286,4 @@ flowchart TD
     VAL -.- I3
     RS -.- I4
     RP -.- I1
-```
-- INVARIANT: the parity receipt is over the complete committed corpus through the compat flag (`docs/HANDOFF.md:27-29`), so S3.4 stays byte-identical to the legacy payload (the parity test now strips only the ADR-2024 provenance additions before comparing, `ontomark-cli/tests/conformance.rs:150-178`, and checks the marker's `built_by` at `ontomark-cli/tests/conformance.rs:240-242`; the compiler identity is stamped at `ontomark-compile/src/build/generation.rs:279-282`, per `ADR-OM-013-content-bound-review-and-build-provenance.md:38-39`); the census at `ir/projection.rs:96` runs on every build, compat included, so a passing corpus holds only real booleans.
-- INVARIANT: the census refusal keeps exit 2 and stages nothing (`ontomark-compile/src/build/publish.rs:278-280`, `ontomark-cli/src/main.rs:940-946`).
-## OM-00.5 Open items carried out of the register
-
-> **Superseded** by ET-14.2 at f91dcad (frozen at f91dcad33db1).
-
-```mermaid
-flowchart TB
-    PH3["Phase 3: 19 red reproduction tests, commit 93c78a8<br/>register_sev1/2/3.rs and register_sev1_cli/2_cli.rs; two passing controls"]
-    PH4["Phase 4: one fix commit 8d654d1; the amendments cd93750 and the machine scope cd2ff4b, ee9e04a followed"]
-    PH3 --> PH4
-    OPEN1["OPEN S3.1: per-predicate NGG1 collapse. KEEP at v1 because EDGE_RELATION is a published wire byte; closing it is an NGG2 format bump, a per-edge property IRI left undecided in ADR-OM-005<br/>ontomark-compile/src/build/graph_tiers.rs:313-315, ontomark-ngg1/src/lib.rs:144"]
-    OPEN2["OPEN S3.4: the compat projection. KEEP, the explicit parity flag, default builds take the redacted path<br/>ontomark-compile/src/build/mod.rs:794-805"]
-    OPEN3["OPEN ADR D-name: ADR-OM-005 decision 4 named the private mode --vault all; resolved by a separate flag, build --scope machine, see OM-06.1<br/>ontomark-cli/src/main.rs:215-233"]
-    OPEN4["AB-P6 wording: the pod-resource pack is produced from build --scope machine, and agentbox ADR-2136 now says so; only the provisional DEPRECATION input-set recipe still names a flag that does not exist<br/>DEPRECATION.md:468, ADR-2136-pin-the-shared-ontology-toolchain.md:106, DEPRECATION.md:470, see OM-06.5"]
-    PH4 --> OPEN1 & OPEN2 & OPEN3 & OPEN4
-    PAR["Parity: estate-small golden retains its legacy bytes; the two generation markers compare structurally, and only the named ADR-2024 additions are admitted (built_by, api/v3, context v3, review_binding, generated and verified attestations)<br/>ontomark-cli/tests/conformance.rs:228, ontomark-cli/tests/conformance.rs:275"]
-    PH4 --> PAR
-```
-- INVARIANT: every register row is closed or carries a KEEP with its pinning test; the rows still open are S3.1 and S3.4; the AB-P6 wording is settled in ADR-2136 and survives only as the stale DEPRECATION recipe.
-- **Open (ADR-OM-005 reconciliation, 2026-11-02, after this register closed):** the record now names acceptance gaps outside the S-rows: the single-page amendment path did not compare old and new resource IRIs, and grouped-proposal compatibility and digest checks belong to the governance consumers (`../ontomark/docs/adr/ADR-OM-005-estate-alignment-one-producer-explicit-projections.md:27`). Its 2026-11-03 repair entry closes the first: `prepare` now refuses an amendment whose parsed resource IRI differs from the page's original identity with `IRI_MISMATCH` (`../ontomark/crates/ontomark-compile/src/write/apply.rs:309-316`, regression `../ontomark/crates/ontomark-compile/src/write/apply.rs:642`), and says grouped signing, admission and digest checks remain consumer contracts not implemented by this guard (`{ADR}:21`). So the register's "still open are S3.1 and S3.4" holds for its own rows only.
+``` Invariant — the parity receipt is over the complete committed corpus through the compat flag (`docs/HANDOFF.md:27-29`), so S3.4 stays byte-identical to the legacy payload (the parity test now strips only the ADR-2024 provenance additions before comparing, `ontomark-cli/tests/conformance.rs:150-178`, and checks the marker's `built_by` at `ontomark-cli/tests/conformance.rs:240-242`; the compiler identity is stamped at `ontomark-compile/src/build/generation.rs:279-282`, per `ADR-OM-013-content-bound-review-and-build-provenance.md:38-39`); the census at `ir/projection.rs:96` runs on every build, compat included, so a passing corpus holds only real booleans. Invariant — the census refusal keeps exit 2 and stages nothing (`ontomark-compile/src/build/publish.rs:278-280`, `ontomark-cli/src/main.rs:940-946`).

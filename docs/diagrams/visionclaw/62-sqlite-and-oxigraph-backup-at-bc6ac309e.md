@@ -2,6 +2,9 @@
 id: VC-62
 title: SQLite and Oxigraph backup at visionclaw bc6ac309e — successors to VC-22.7 and VC-22.11
 area: visionclaw
+aliases:
+  VC-22.11: VC-62.2
+  VC-22.7: VC-62.1
 governing:
   - ../project/docs/DATA-authority-erasure.md
 adrs: [ADR-2017, ADR-2069, ADR-2103]
@@ -15,6 +18,9 @@ sources:
   - ../project/docker-compose.unified.yml
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** Backup manifests report exclusions. The headset signer database is intentionally outside the SQLite backup set.
+
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## VC-62.1 SQLite online backup (`scripts/backup-sqlite.sh`, ADR-2017) — ADR-2103 activation live
@@ -55,7 +61,7 @@ sequenceDiagram
     Note over SH: Oxigraph is backed up outside this script: the visionclaw-backup crate is a workspace member on main (Cargo.toml:21)<br/>and the server checkpoints its own store on a timer (main.rs:755-759, ontology_checkpoint.rs:80-95), compose default dir<br/>and 21600 s interval (docker-compose.unified.yml:27-28), the repository schedules nothing, the host runs a nightly timer<br/>(DATA-authority-erasure.md:118-121)
 ```
 
-**What it shows.** Successor to the frozen VC-22.7, written at visionclaw bc6ac309e and re-read at a33927b16, where none of its cited lines changed. The SQLite path is unchanged; ADR-2103 is no longer drawn as proposed and partial only: its activation axis moved to live on 2026-11-23, on a running six-hourly checkpoint and the host's nightly timer and timed restore (`../project/docs/adr/ADR-2103-oxigraph-point-in-time-backup.md:218-232`), while the decision stays proposed and implementation partial.
+**What it shows.** Successor to the former VC-22.7, written at visionclaw bc6ac309e and re-read at a33927b16, where none of its cited lines changed. The SQLite path is unchanged; ADR-2103 is no longer drawn as proposed and partial only: its activation axis moved to live on 2026-11-23, on a running six-hourly checkpoint and the host's nightly timer and timed restore (`../project/docs/adr/ADR-2103-oxigraph-point-in-time-backup.md:218-232`), while the decision stays proposed and implementation partial.
 
 ## VC-62.2 SQLite membership contract vs KPI/enrichment sole-source risk — the Oxigraph backup text now matches main
 ```mermaid
@@ -71,4 +77,4 @@ flowchart TD
     Verify -.-> NoSchema["shares.sqlite3 has an expected_tables_for arm (since visionclaw 46edc196),<br/>so its restore check runs against shared_graphs and schema_migrations<br/>scripts/backup-sqlite.sh:97-106, :102, :114"]
 ```
 
-**What it shows.** Successor to the frozen VC-22.11. The DRIFT it recorded is closed: VisionClaw PR #50 corrected the governing doc, which now says the `visionclaw-backup` tool and the checkpoint task are on main since `4f02b817c`, checkpointing is on by default in compose and the host runs a nightly timer (`../project/docs/DATA-authority-erasure.md:110-128`). The doc keeps the remaining gap: no cross-store consistent restore and no ratified RPO/RTO (`../project/docs/DATA-authority-erasure.md:127-128`).
+**What it shows.** Successor to the former VC-22.11. The DRIFT it recorded is closed: VisionClaw PR #50 corrected the governing doc, which now says the `visionclaw-backup` tool and the checkpoint task are on main since `4f02b817c`, checkpointing is on by default in compose and the host runs a nightly timer (`../project/docs/DATA-authority-erasure.md:110-128`). The doc keeps the remaining gap: no cross-store consistent restore and no ratified RPO/RTO (`../project/docs/DATA-authority-erasure.md:127-128`).

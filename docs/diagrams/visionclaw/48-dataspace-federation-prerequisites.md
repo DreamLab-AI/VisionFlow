@@ -23,7 +23,7 @@ verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 
 ## For developers
 
-The [audit](../../estate-review/2026-10-31-portals-and-federation.md) traces current upgrade and identifier code against ADR-2161. Proposed nodes below are requirements, not implemented services; no live federation session was run. Re-read on 20 December 2026 at VisionClaw local `main` `a33927b16` (not yet on the remote): the federation kind contract is now a frozen copy inside VisionClaw, since Agentbox is retired and Stratum is now the runtime, and the corpus-history writer moved to `visionclaw-adapters`.
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301...955f9744d959)** Headset connections use encrypted transport with trust on first use. The server applies the shared socket admission and text visibility checks.<br/>The [audit](../../estate-review/2026-10-31-portals-and-federation.md) traces current upgrade and identifier code against ADR-2161. Proposed nodes below are requirements, not implemented services; no live federation session was run. Re-read on 20 December 2026 at VisionClaw local `main` `a33927b16` (not yet on the remote): the federation kind contract is now a frozen copy inside VisionClaw, since Agentbox is retired and Stratum is now the runtime, and the corpus-history writer moved to `visionclaw-adapters`.
 
 ## For the business
 

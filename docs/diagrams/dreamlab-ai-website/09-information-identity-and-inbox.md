@@ -23,7 +23,7 @@ verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2,
 
 ## For developers
 
-**Repair follow-up, 2026-11-03:** [DW-11](11-watch-publication-and-inbox-repairs.md)
+**28 Dec 2026 · [dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website/compare/46730393c543b832f7b379ab4dc3cb4144b266e2...2ddf2e7598da)** Both gift-wrap readers follow the kit’s NIP-59 test vectors. The earlier inline unwrap implementation was removed.<br/>**Repair follow-up, 2026-11-03:** [DW-11](11-watch-publication-and-inbox-repairs.md)
 records registry-presence, privilege-health and seen/display accounting repairs.
 The source stamp below remains historical and unrelated findings remain open.
 

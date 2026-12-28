@@ -32,6 +32,8 @@ sources:
 verified_commit: {loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9}
 ---
 
+**28 Dec 2026 · [loom](https://github.com/DreamLab-AI/loom/compare/7350f79ca6f12aa4619b9114796c1a92ec48f5d9...a5413c1ea342)** The ledger distinguishes signed decisions, their expiry and the decision in force. Attestation depends on a checked decision.
+
 ## LM-02.1 Process start: security settings and activation fatal, every accelerator fail-open
 
 ```mermaid
@@ -186,100 +188,3 @@ flowchart TB
 ```
 
 **What it shows.** The table encodes ADR-135's rule that a missing accelerator is never a client error; a bounded SPARQL query that is stopped or never started is not a degrade, so it is reported (see LM-03.7). The chat path wraps backend failures with the grounding contract before this table is reached (see LM-04.1).
-
-## LM-02.6 The governance ledger behind POST /loom/attest
-
-> **Superseded** by ET-17.1 at d2312dc (frozen at 7350f79ca6f1).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as caller
-    participant H as attest handler<br/>loom-facade/src/routes/attest.rs:153
-    participant L as ChainedLedger attest<br/>loom-attest-proofgate/src/lib.rs:319
-    participant D as ledger.jsonl and its .head file
-    C->>H: case_id, digest, outcome, signer, at, optional decision_event, loom-facade/src/routes/attest.rs:90,93,95,99,101,105
-    H->>H: refuse an empty case_id or digest, loom-facade/src/routes/attest.rs:154,155
-    H->>H: with LOOM_ATTEST_SIGNERS the signed event is verified first, see LM-02.8, loom-facade/src/routes/attest.rs:161,164,171
-    H->>H: one async gate from lookup to append, a ledgered event id is answered 200 with its row, loom-facade/src/routes/attest.rs:188,190,191
-    H->>H: passed is true only for promote, loom-facade/src/routes/attest.rs:81,82,199
-    H->>L: GateVerdict with the case as subject, signed rows add event id and hash, loom-facade/src/routes/attest.rs:197,206,209,202
-    L->>L: hold the write lock, read the tail, next seq and prev hash, loom-attest-proofgate/src/lib.rs:322,327,328
-    L->>L: sha256 of prev hash then canonical JSON, loom-attest-proofgate/src/lib.rs:152,156,157
-    L->>D: append one line, then tmp-and-rename the head checkpoint, loom-attest-proofgate/src/lib.rs:370,375,242,244
-    L-->>H: entry id
-    H-->>C: 201 with entry_id and chain_head, loom-facade/src/routes/attest.rs:210,255,256,257
-    Note over H,D: GET /loom/attest/verify also lists the signed rows for checking against the relay, loom-facade/src/routes/attest.rs:292,301,319
-    Note over L,D: verify_chain re-hashes every entry and requires the tail to equal the head, catching truncation, loom-attest-proofgate/src/lib.rs:380,385,389,402,412,416
-    Note over L,D: OPEN: the hash is unkeyed and the head sits beside the ledger, so a writer of both files can rewrite them consistently, loom-attest-proofgate/src/lib.rs:152,155
-    Note over L,D: DEBT: appends use write_all with no fsync, loom-attest-proofgate/src/lib.rs:370
-```
-
-**What it shows.** The ledger records who admitted what after the decision was made elsewhere; it is not an approval step (`loom-facade/src/routes/attest.rs:8,10,11`). Both profiles move it off the read-only data mount onto a named volume (`../loom/deploy/compose.profile-a.yml:27,126`).
-
-## LM-02.7 The configuration surface: one Config read once from env, plus adapter-local reads
-
-> **Superseded** by ET-17.1 at d2312dc (frozen at 7350f79ca6f1).
-
-```mermaid
-flowchart TB
-    FE["Config from_env, every knob keeps its Python env name<br/>loom-facade/src/config.rs:9,134,135"]
-    subgraph CFG["Config groups, loom-facade/src/config.rs:15"]
-        T["transport: LOOM_FACADE_PORT, LOOM_FACADE_BIND, LOOM_TIMEOUT, LOOM_MAX_BODY_BYTES,<br/>LOOM_DEPLOY_PROFILE<br/>loom-facade/src/config.rs:17,22,23,24,25,137,138,139,140,141"]
-        BK["backend: DISTILL_BACKEND_URL, LOOM_MIN_MAX_TOKENS<br/>loom-facade/src/config.rs:28,29,142,143"]
-        SC["scaffold: ONTOLOGY_INDEX, ONTOLOGY_PROSE_INDEX, ONTOLOGY_BUDGET,<br/>LOOM_MAX_SEEDS, LOOM_SCAFFOLD_HOPS, LOOM_SCAFFOLD_PROSE<br/>loom-facade/src/config.rs:32,33,34,35,36,37,144,149"]
-        SE["semantic: LOOM_SEMANTIC_FALLBACK, LOOM_HNSW_ARTIFACT, LOOM_SEMANTIC_K,<br/>LOOM_SEMANTIC_MIN_INJECT, LOOM_SEMANTIC_SCORE_SCALE, LOOM_SEMANTIC_DEBUG_SURFACE<br/>loom-facade/src/config.rs:40,41,42,43,44,93,150,155"]
-        FX["F1 to F3: LOOM_VERBATIM_MODE, LOOM_VERBATIM_THRESHOLD, LOOM_EXPOSURE_APPEND,<br/>LOOM_BACKEND_NO_THINK, LOOM_THINK_TOKEN_FLOOR<br/>loom-facade/src/config.rs:50,59,65,72,86,159,163"]
-        LG["ledger and fallback: LOOM_LEDGER_PATH, LOOM_RETAINED_BUNDLES_DIR<br/>loom-facade/src/config.rs:100,109,164,165"]
-        JV["Jev: LOOM_JEV and the LOOM_JEV_* family<br/>loom-facade/src/config.rs:114,168"]
-        SEC["security, all unset by default: LOOM_AUTH_TOKENS_FILE, LOOM_CORS_ORIGINS,<br/>LOOM_ATTEST_SIGNERS, empty reads as unset<br/>loom-facade/src/config.rs:121,125,128,169,170,171"]
-    end
-    FE --> CFG
-    subgraph OUT["read outside Config"]
-        O1["gate: LOOM_CONFIDENCE_INJECTION and three thresholds<br/>loom-scaffold/src/policy.rs:61,68,69,70"]
-        O2["embedder: XINFERENCE_URL<br/>loom-embed-xinference/src/lib.rs:74"]
-        O3["SPARQL: LOOM_SPARQL_LIMIT, LOOM_SPARQL_MAX_ROWS,<br/>LOOM_SPARQL_TIMEOUT_MS, LOOM_SPARQL_MAX_CONCURRENT<br/>loom-graph-oxigraph/src/lib.rs:156,157,159,161"]
-        O4["artefact contract from env<br/>loom-vector-ruvector/src/hnsw.rs:117"]
-    end
-    CFG --> OUT
-    INV["INVARIANT: max_seeds defaults to 4 and prose to false, the Python facade values,<br/>not the domain's 6 and true, or byte-parity breaks<br/>loom-facade/src/config.rs:4,5,6,7,199,201"]
-    SC --- INV
-    BOOL["truthiness: unset keeps the default, 0, false, no or empty is false<br/>loom-facade/src/config.rs:244,246,247,248"]
-    FE --- BOOL
-    DEBT["DEBT: the backend adapter re-reads DISTILL_BACKEND_URL, LOOM_TIMEOUT and<br/>LOOM_MIN_MAX_TOKENS itself, LOOM_TIMEOUT as a float where Config parses an integer<br/>loom-backend-openai/src/lib.rs:73,74,75,77<br/>loom-facade/src/config.rs:139"]
-    BK --- DEBT
-```
-
-**What it shows.** Most behaviour is set by environment at start and fixed for the process; nothing is reloaded. `Config` holds only the token file's path: the hashes never enter it, because it is printed in receipts (`loom-facade/src/config.rs:119,120`). The gate thresholds and the adapter endpoints live outside `Config`, so `/health` and `--build-info` are the places to read what a node actually resolved (`loom-facade/src/main.rs:24`).
-
-## LM-02.8 Caller tokens and the signed-decision check, both opt-in
-
-> **Superseded** by ET-17.1 at d2312dc (frozen at 7350f79ca6f1).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as caller
-    participant G as require_caller<br/>loom-facade/src/routes/guard.rs:31
-    participant S as require_attest_scope<br/>loom-facade/src/routes/guard.rs:70
-    participant T as CallerTokens<br/>loom-facade/src/access.rs:179
-    participant V as decision_event verify<br/>loom-facade/src/routes/decision_event.rs:229
-    Note over G: start-up: the token file must be a regular file with no group or other bits, else the process stops, loom-facade/src/access.rs:110,115,206,210
-    C->>G: any request
-    G->>G: tokens off passes everything, GET /health always passes, loom-facade/src/routes/guard.rs:37,46,92
-    G->>T: Authorization Bearer token, loom-facade/src/routes/guard.rs:49,97
-    T->>T: SHA-256 of the token against every entry in constant time, no early exit, loom-facade/src/access.rs:180,182,183
-    T-->>G: caller name and scope, or none, then 401 with WWW-Authenticate Bearer, loom-facade/src/routes/guard.rs:51,103,106
-    G->>S: POST /loom/attest only
-    S-->>C: 403 unless the scope is attest, loom-facade/src/routes/guard.rs:79,82
-    S->>V: with LOOM_ATTEST_SIGNERS, the complete kind-31403 event
-    V->>V: id is the NIP-01 hash, BIP-340 signature valid, loom-facade/src/routes/decision_event.rs:272,277,319,326
-    V->>V: kind 31403 and pubkey on the roster, loom-facade/src/routes/decision_event.rs:236,242
-    V->>V: exactly one d tag equal to case_id and to digest, signed action means the outcome, loom-facade/src/routes/decision_event.rs:349,354,360,369,370
-    V-->>C: refusals: 422 malformed, 401 unverified, 403 not authorised, loom-facade/src/routes/attest.rs:266,268,269,270
-    Note over G,V: INVARIANT: a setting configured but never loaded refuses with 503, never serves open, loom-facade/src/routes/guard.rs:39,43,124<br/>loom-facade/src/routes/attest.rs:163,279
-    Note over V: only promote, approve, demote and reject map to an outcome, so with signers on an expired row cannot be ledgered, loom-facade/src/routes/decision_event.rs:407,409,410,411,412
-    Note over V: EXTERNAL: the route and Profile A name Agentbox as the party that sends the event and holds the signer set, loom-facade/src/routes/attest.rs:7<br/>../loom/deploy/compose.profile-a.yml:32,45
-```
-
-**What it shows.** Two independent switches: caller tokens decide who may call and what scope they hold; the signer roster decides whether a ledger row needs the human's own signed decision. With signers on, the row's signer comes from the verified key, not from the request (`loom-facade/src/routes/attest.rs:218,221`). Agentbox is retired and the estate runtime is now Stratum, so the named counterpart no longer exists.

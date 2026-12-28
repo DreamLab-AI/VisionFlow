@@ -58,6 +58,9 @@ sources:
   - ../project/docs/SECURITY-profiles.md
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55}
 ---
+
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** Class visibility follows hidden pages even when a class name occurs inside an IRI. Text outside the graph uses the same link policy. See VC-19.7.
+
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
@@ -266,51 +269,9 @@ sequenceDiagram
     Note over Handler: ADR-2004 - handler-level fence mirrors adapter fence sparql_select_json (crates/visionclaw-adapters/src/oxigraph_ontology_repository.rs:895)
 ```
 
-## VC-20.7 ontology HTTP route families
-
-> **Superseded** by ET-10.4 at 57e2960 (frozen at 3105227a63aa).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Client
-    participant Rbac as RbacGate on /api scope<br/>project/src/main.rs:1155
-    participant OntScope as /api/ontology scope<br/>src/handlers/api_handler/ontology/mod.rs:1742
-    participant DerivedScope as /api/ontology/derived scope<br/>src/handlers/ontology_derived_handler.rs:228
-    participant CountScope as /api/ontology/class-count scope<br/>src/handlers/ontology_class_count_handler.rs:76
-    participant AgentScope as /api/ontology-agent scope<br/>src/handlers/ontology_agent_handler.rs:468
-
-    Client->>Rbac: any /api/* request
-    Note over Rbac: required_level (rbac_gate.rs:147-189): safe GETs are public only when RBAC_PUBLIC_READS=1<br/>(fail-closed default, rbac_gate.rs:135-141), every other POST PUT DELETE needs WriteGraph (rbac_gate.rs:188)<br/>BEFORE any scope below is reached. Only /api/auth, client-logs and health probes are exempt (rbac_gate.rs:55-61)
-    rect rgb(230,255,230)
-    Note over OntScope: registration order matters - derived and class-count scopes register before this broader /ontology scope<br/>(project/src/main.rs:1165-1180), the single-scope collapse is recorded at ontology/mod.rs:1710-1726
-    OntScope->>OntScope: POST graph classes properties axioms inference query sparql load load-axioms validate mapping apply, PUT classes iri and properties iri, DELETE cache axioms iri classes iri (ontology/mod.rs:1747-1767)
-    OntScope->>OntScope: GET graph inferred classes properties axioms inference validate metrics inferences hierarchy state-at provenance reports id report health ws (ontology/mod.rs:1769-1794)
-    Note over OntScope: power_user().mutations_only() gate ontology/mod.rs:1745 - POST PUT DELETE gated at power_user, GETs pass this scope<br/>(still subject to the RbacGate read rule, state-at and provenance also take the AuthenticatedUser extractor, ontology/mod.rs:1784-1790)
-    Note over OntScope: GET state-at takes view=subjects since 9fd0e85cc and ab1e636ff (ontology/mod.rs:1452, :1575) - subject IRIs plus the<br/>earliest validFrom (map_state_at_subjects :1464). The SPARQL builders now live in visionclaw-adapters and are re-exported<br/>(ontology/mod.rs:30-33, build_state_at_subjects_sparql crates/visionclaw-adapters/src/provenance_writer.rs:877), reading temporal v3<br/>closure records with two MINUS groups (provenance_writer.rs:949, :954). Corpus history feeds it, see VC-22.13
-    end
-    rect rgb(255,230,230)
-    DerivedScope->>DerivedScope: POST derived, POST derived/regenerate, GET derived which (ontology_derived_handler.rs:231-233)<br/>regenerate now replays every committed approved write-back after clearing (ontology_derived_handler.rs:127, :146-160)
-    Note over DerivedScope: RequireAuth::power_user() whole scope (ontology_derived_handler.rs:230), fence detail see VC-22
-    end
-    rect rgb(230,230,255)
-    CountScope->>CountScope: GET class-count (line 77)
-    Note over CountScope: no scope-level auth by design (ontology_class_count_handler.rs:25) - public only while RbacGate public reads are on
-    end
-    rect rgb(255,245,230)
-    AgentScope->>AgentScope: POST discover read query traverse validate check, GET status (ontology_agent_handler.rs:471-477)
-    AgentScope->>AgentScope: POST ontology-agent/propose, always 410 Gone (ontology_agent_handler.rs:481, handler defn :305)
-    Note over AgentScope: ADR-2116 - the scope carries no auth middleware of its own. The /propose sub-scope and its<br/>RequireAuth+RateLimit middleware are gone with the write path they guarded (ontology_agent_handler.rs:298-299, :463-467) —<br/>propose() answers 410 Gone naming vault propose as the replacement. The governed<br/>write door moved to POST /decisions/record - see VC-24. ADR-2127 added /check with the tri-valued<br/>relation check and open-world scope fields on every answer.
-    Note over Rbac,AgentScope: CORRECTED - not anonymous: the scope is mounted inside the RbacGate-wrapped /api scope<br/>(project/src/main.rs:1155, :1219), so every POST here, /propose included, needs WriteGraph (Editor+) before the<br/>handler runs (rbac_gate.rs:188), and GET /status is public only while RBAC_PUBLIC_READS=1
-    end
-    rect rgb(245,245,245)
-    Note over OntScope: Resolved ADR-2066 - the /api/inference scope is gone. Its seven handlers extracted a web::Data InferenceService<br/>that was never constructed or registered, so every route 500'd at the extractor. inference_handler.rs,<br/>application/inference_service.rs, events/inference_triggers.rs and the main.rs registration were all removed<br/>(project/src/main.rs:1196-1200). The live reasoning path is GitHubSyncService::run_post_sync_reasoning - see VC-20.3
-    end
-```
-
-**Drift:** ADR-2116 and the handler comment call every `/ontology-agent` route anonymous (`src/handlers/ontology_agent_handler.rs:463-467`), but the scope is mounted inside the `RbacGate`-wrapped `/api` scope (`../project/src/main.rs:1155`, `../project/src/main.rs:1219`) and `required_level` demands `WriteGraph` for every non-safe method outside the auth/health allowlist (`src/middleware/rbac_gate.rs:179-189`). In practice an unsigned caller is refused, while any signed caller passes, because an unassigned pubkey defaults to Editor (`src/services/role_store.rs:366`). Two comments disagree with the code: `src/middleware/rbac_gate.rs:200` calls `RBAC_PUBLIC_READS` default-on against the fail-closed `src/middleware/rbac_gate.rs:135-141`, and `../project/src/main.rs:1222` still says `/decisions/record` is authed like `/propose`.
-
 ## VC-20.8 OntologyActor message set
+
+**Source update.** [b077e215f](https://github.com/DreamLab-AI/VisionClaw/commit/b077e215f) (`src/inference/mod.rs`, `src/reasoning/mod.rs`) — The unused enrichment stack and duplicate modules were removed.
 
 ```mermaid
 classDiagram

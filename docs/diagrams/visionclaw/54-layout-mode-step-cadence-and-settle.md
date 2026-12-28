@@ -32,6 +32,8 @@ sources:
 verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/4900ec60bc1ba9075343fe848c62e64434126c7e...955f9744d959)** Physics settings tolerate out-of-range stored values. Force changes wake settled layouts and startup selects a single layout engine.
+
 ## For developers
 
 Drawn for the [2026-11-01 duplication audit](52-drag-holds-and-observation-gates.md). It covers ADR-2140's single `physics.layoutMode` write path, what bounds the step rate as opposed to the ack-paced position stream (ADR-2141), and the three separate mechanisms called "settle". `live_physics_settings.json` is a test fixture captured from the live store, not the store itself. Restamped on 2026-11-06 at `ec785afa9`: citations moved with the hold-owner map and slot-id changes, and VC-54.5 adds the three surfaces that write the one shared layout document.

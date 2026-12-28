@@ -2,6 +2,8 @@
 id: TH-01
 title: Repository anatomy, external boundaries and the absent build path
 area: thg-world-record-attempt
+aliases:
+  TH-01.2: TH-01.4
 governing: [../THG-world-record-attempt/README.md]
 adrs: []
 sources:
@@ -35,7 +37,6 @@ sources:
   - ../THG-world-record-attempt/reports/world-record-report.tex
   - ../THG-world-record-attempt/.gitignore
 verified_commit: {thg-world-record-attempt: 27262fa0e91f2b0d78c94b3b3fe248c7c53dba1c}
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/THG-world-record-attempt`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 23 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## TH-01.1 What the repository holds, and which files run
@@ -75,44 +76,6 @@ flowchart TB
 ```
 
 **What it shows.** Two unrelated programmes share the tree: the February 2026 campaign scripts and the March 2026 VFX tracking package; everything else is records.
-
-## TH-01.2 External services and how each is reached
-
-> **Superseded** by TH-01.4 at 27262fa (frozen at e795254).
-
-```mermaid
-flowchart LR
-    subgraph LOCALSIDE["Local scripts"]
-        direction TB
-        GEM_CALLERS["Gemini image callers<br/>generate_composites.py:9<br/>clean_scenes.py:24<br/>batch1_repose.py:12"]
-        VEO_CALLER["Veo submitter and poller<br/>generate_veo_branded.py:31,32"]
-        FLUX_CALLER["Flux 2 riffs, ComfyUI host comfyui port 8188<br/>_generate_flux2_riffs.py:9"]
-        VFX_CALLER["VFX pipeline clients, ComfyUI port 8188 and Blender MCP port 8765<br/>comfyui_client.py:16<br/>blender_client.py:11"]
-        TOOLS["ffprobe, ffmpeg and curl as subprocesses<br/>generate_veo_branded.py:290,322,371"]
-    end
-    subgraph REMOTE["Remote endpoints"]
-        direction TB
-        GAPI["Google generativelanguage v1beta generateContent"]
-        VAPI["Google generativelanguage v1beta predictLongRunning and operations"]
-        COMFY["ComfyUI container"]
-        BLENDER["Blender with a Unified Blender MCP addon"]
-    end
-    GEM_CALLERS --> GAPI
-    VEO_CALLER --> VAPI
-    FLUX_CALLER --> COMFY
-    VFX_CALLER --> COMFY
-    VFX_CALLER --> BLENDER
-    KEY["credential from the environment, sent as a key query parameter<br/>generate_composites.py:8<br/>generate_veo_branded.py:30"]
-    KEY --> GEM_CALLERS
-    DEBT["DEBT: one script did not take its credential from the environment, since fixed"]
-    VEO_CALLER --- DEBT
-    DRIFT["DOC-DRIFT: the PRD says all API keys come from the environment and are never hardcoded<br/>campaign-generator-v3.md:75"]
-    DEBT --- DRIFT
-    OPEN["OPEN: the config declares Imagen 4, Perplexity and a Salad API engine, no script in the tree calls any of them<br/>topshop.json:91,106,116"]
-    REMOTE --- OPEN
-```
-
-**What it shows.** Every remote call is a raw HTTP request from a script; the only credential path is `GOOGLE_API_KEY`, which every script now reads.
 
 ## TH-01.3 Build, test and release path
 

@@ -27,6 +27,8 @@ sources:
 verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
 ---
 
+**28 Dec 2026 · [dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website/compare/46730393c543b832f7b379ab4dc3cb4144b266e2...2ddf2e7598da)** Use the deployed zone configuration and the static admin interface for administration. The kit pin includes the pod worker rollout.
+
 ## DW-04.1 Identity is raw-hex Schnorr, not a DID document
 ```mermaid
 flowchart TB

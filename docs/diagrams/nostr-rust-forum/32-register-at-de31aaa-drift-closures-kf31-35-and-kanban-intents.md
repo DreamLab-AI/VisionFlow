@@ -124,8 +124,21 @@ sources:
   - ../nostr-rust-forum/docs/adr/ADR-2012-d1-ledger-becomes-a-chain-view.md
 verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2}
 aliases:
+  NF-32.9: NF-32.15
+  NF-32.7: NF-32.14
+  NF-26.8: NF-32.11
+  NF-10.16: NF-32.5
+  NF-10.11: NF-32.2
+  NF-10.6: NF-32.12
+  NF-10.4: NF-32.1
+  NF-06.18: NF-32.13
+  NF-04.10: NF-32.10
+  NF-03.11: NF-32.15
+  NF-03.2: NF-32.8
   NF-32.6: NF-32.8
 ---
+
+**28 Dec 2026 · [dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website/compare/46730393c543b832f7b379ab4dc3cb4144b266e2...2ddf2e7598da), [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** The kit now derives Kanban intent identifiers and stores agent columns. Standing checks cover the pod worker and reports.
 
 ## For developers
 
@@ -219,24 +232,6 @@ flowchart TB
 
 **Debt:** each limit ends in the keys-timed-out copy or an unverified walk, never a false absence. KF-31's relay-wide blind spot is narrowed in code, not in the record: a failed read now leaves the REQ unanswered for the watchdog instead of the table's proposed `CLOSED` (`../nostr-rust-forum/docs/security/known-findings.md:108`). **Open (KF-34 vs ADR-2028):** the capped store for Unbound tickets is still a prerequisite for `ZONE_GROUPS_ENABLED` (`../nostr-rust-forum/docs/adr/ADR-2028-zones-adopt-nip171-key-plane.md:158-165`), whose note still cites line 580 of the pre-move forum-client `tickets.rs`.
 
-## NF-32.4 Sealed originals, client and UX items after the grant backlog pages
-
-> **Superseded** by ET-13.4 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-flowchart TB
-    O19["O19 / KF-19, NARROWED: a member cannot delete their own migrated post - refusal nip_handlers.rs:4184, the sealed flag is read<br/>before the tombstone flag nip_handlers.rs:4275. The purge DOES write (id, original author) tombstones admin_events.rs:283 through<br/>nostr-bbs-relay-worker/src/lib.rs:1019; they guard re-insert at ingest, but the member gate never reaches them."]
-    O21["O21 / KF-23 - CLOSED by kit #98, merged as fd31193: Lookup::decide_with_keys, now in client-core, waits on the grant backlog once the relay<br/>has answered nostr-bbs-client-core/src/utils/lookup.rs:137-154, and the thread page pages/thread.rs:605-616 pages/thread.rs:635 and the section page<br/>pages/section.rs:479 pages/section.rs:495 use it. The table reads Closed docs/security/known-findings.md:91. DRIFT, line numbers only: the governing doc's<br/>ADR-2034 section still cites lookup.rs line 134, thread.rs lines 645 to 675 and section.rs lines 318 to 340 docs/BASELINE-architecture.md:345-347.<br/>Since #95 the backlog it waits on is through only when no scope gave up and no wrap is in flight or retrying<br/>zone_crypto/grant_backlog.rs:328-338. See NF-30.9."]
-    O21r["O21 residue, NARROWED by kit PR #95: the grant sync pages past the 1000-wrap filter zone_crypto/store.rs:2240-2246, page 0 plus at most 50<br/>zone_crypto/grant_paging.rs:108, so an account with more wraps than one page no longer misses its oldest grants. The code's 28.6 s figure now only<br/>sizes the 120 s cap zone_crypto/grant_backlog.rs:42-49. A member with no key settles too nostr-bbs-client-core/src/utils/lookup.rs:164-165,<br/>so a sealed-original topic they cannot open is NotFound once keys settle utils/lookup.rs:150. Limits KF-31 to KF-33 in NF-32.3."]
-    O22["O22 / KF-24: a write made while the socket is closed bypasses the AUTH deferral, which holds writes only on an open<br/>unauthenticated socket nostr-bbs-client-core/src/relay.rs:1102-1118; it is buffered relay.rs:1200 and flushed on reopen<br/>relay.rs:633-641 relay.rs:665-667, before AUTH, where the relay refuses it."]
-    O23["O23 / KF-25: deletion paging gives up at MAX_PAGES nostr-bbs-client-core/src/stores/deletion_sync.rs:123, on a full page with<br/>no progress or on an empty page, keeping the old marker with no resume cursor deletion_sync.rs:30-33, next_page deletion_sync.rs:424."]
-    O24["O24 / KF-26, accepted limit: zone-key rows written before per-identity scoping zone_crypto/key_owner.rs:13-19 and pre-#92<br/>bookmarks nostr-bbs-forum-client/src/components/bookmarks_modal.rs:9-11 stay visible to every account on the browser;<br/>same-origin storage is no boundary against the device zone_crypto/key_owner.rs:21-22."]
-    O25["O25 / KF-27: the client cannot identify TL3 moderators nostr-bbs-client-core/src/stores/tombstones.rs:19-21, and check-whitelist sets<br/>isAdmin from the D1 row alone nostr-bbs-relay-worker/src/whitelist.rs:181 while the relay's own check honours static<br/>ADMIN_PUBKEYS first nostr-bbs-relay-worker/src/auth.rs:185 - so T3 in NF-10.13 is narrower than relay admin standing."]
-    O26["O26 / KF-28, MOVED: the Pod Browser mesh card is gone with the native pod tier (ADR-2045); the version-history card<br/>nostr-bbs-forum-client/src/pages/pod_browser.rs:944-946 and the pod-fetch card pod_browser.rs:1070-1072 still print the error string<br/>verbatim under Details. DRIFT: KF-28 still names the mesh card at pod_browser.rs lines 1052 to 1059 docs/security/known-findings.md:96."]
-    O19 --> O21 --> O21r --> O22
-    O23 --> O24 --> O25 --> O26
-```
-
 ## NF-32.5 Resolved history R1 to R9, re-checked at 9b551c1
 
 ```mermaid
@@ -253,33 +248,6 @@ flowchart TB
     R1 --> R2 --> R3 --> R4 --> R5
     R6 --> R7 --> R8 --> R9
 ```
-
-## NF-32.7 The kind-38000 agent intent names its agent (ADR-2035, proposed)
-> **Superseded** by NF-32.14 at 9b551c1 (frozen at de31aaa).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/board.rs:920
-    UI["Send to agent on a card builds the intent in the client"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/kanban.rs:802
-    FN["create_agent_intent_signer, kind KIND_AGENT_INTENT 38000 kanban.rs:59"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/kanban.rs:812
-    TAGS["tags p agent, actor agent, a card coordinate, board, card_d<br/>kanban.rs:811-815"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/kanban.rs:1174
-    TEST["unit test: actor equals p, never the card d-tag kanban.rs:1191-1193"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:86
-    RELAY["relay: the intent is a ban-gated kind, no other intent-specific check"]
-    %% Source: ../nostr-rust-forum/docs/adr/ADR-2035-kanban-agent-columns-close-the-dispatch-loop-through-a-governed-case.md:5
-    ADR["ADR-2035 proposed, implementation partial, inactive<br/>ADR-2035-kanban-agent-columns-close-the-dispatch-loop-through-a-governed-case.md:6-7"]
-    %% Source: ../nostr-rust-forum/docs/adr/ADR-2035-kanban-agent-columns-close-the-dispatch-loop-through-a-governed-case.md:50
-    NOT["OPEN: only the actor tag is built - agent column, registry,<br/>prompt tag and return path are not"]
-    UI --> FN --> TAGS --> TEST
-    TAGS --> RELAY
-    ADR --> NOT
-    TAGS -.-> ADR
-```
-
-**What it shows.** Kit PR #102 (`3e66d40`): before it, a consumer that fell back to the `a` coordinate read the card's own d-tag as the actor (`../nostr-rust-forum/docs/adr/ADR-2035-kanban-agent-columns-close-the-dispatch-loop-through-a-governed-case.md:23`). **Open:** the relay still holds no approval-column check, and ADR-2035 depends on the unmerged ADR-2024 (`../nostr-rust-forum/docs/adr/ADR-2035-kanban-agent-columns-close-the-dispatch-loop-through-a-governed-case.md:27`, `:47`).
 
 ## NF-32.8 NIP-42 AUTH verdict table at 9b551c1 - the console error says every AUTH is refused
 ```mermaid
@@ -310,28 +278,7 @@ sequenceDiagram
     Note over EV: canonical_relay_url absorbs scheme, case and a trailing slash but keeps host identity nip42.rs:163, asserted nip42.rs:438-449
 ```
 
-**What it shows.** Successor to the frozen NF-03.2. Kit #100 closed the console-error DOC-DRIFT (`../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip42.rs:288`); at 9b551c1 the verdict logic in `nip42.rs` is unchanged above its new lookup-failure reason (`nip42.rs:330-334`), and only the handler's line numbers moved. KF-29, the blank template, stays open.
-
-## NF-32.9 Structural validation limits at de31aaa - the drift cap comes from core
-> **Superseded** by NF-32.15 at 9b551c1 (frozen at de31aaa).
-```mermaid
-flowchart LR
-    V["validate_event<br/>nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1728"]
-    L1["id 64, pubkey 64, sig 128 hex chars<br/>nip_handlers.rs:1729"]
-    L2["content cap - registration kinds 0 and 9024 get 8 KiB<br/>nip_handlers.rs:1733 nip_handlers.rs:1739 nip_handlers.rs:41"]
-    L3["max 2000 tags nip_handlers.rs:1743 nip_handlers.rs:42"]
-    L4["max 1024 bytes per tag value nip_handlers.rs:1748 nip_handlers.rs:43"]
-    L5["created_at drift cap 7 days, now read from core: MAX_TIMESTAMP_DRIFT is nostr_bbs_core::event::MAX_CREATED_AT_DRIFT_SECS<br/>nip_handlers.rs:44, nostr-bbs-core/src/event.rs:28; sealed originals exempt from the PAST bound only (ADR-2017) nip_handlers.rs:1754 nip_handlers.rs:1794"]
-    L6["max 20 subscriptions per socket, decided by subscription_cap_reached on REQ<br/>nip_handlers.rs:45 nip_handlers.rs:52-53 nip_handlers.rs:1862"]
-    L7["#91: a REQ reusing an id the session holds is a REPLACEMENT and is never refused - an AUTH replay<br/>re-sends every held id, and at a full session it used to be refused wholesale nip_handlers.rs:47-51"]
-
-    V --> L1 & L2 & L3 & L4 & L5
-    V -.-> L6 --> L7
-
-    N1["OPEN (NF-10 O20, KF-22): the cap is read and the borrow released at nip_handlers.rs:1862, the subscription<br/>is inserted only at nip_handlers.rs:1929-1931, after the D1 awaits at nip_handlers.rs:1907 and nip_handlers.rs:1908.<br/>Two REQs with different ids on one session can both pass, so the cap is a resource bound, not a security boundary"]
-```
-
-**What it shows.** Successor to the frozen NF-03.11: the seven-day drift limit is no longer a relay-local literal but core's constant (`../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:44`, `../nostr-rust-forum/crates/nostr-bbs-core/src/event.rs:28`), the value unchanged. The subscription-cap race (O20, KF-22) is unchanged.
+**What it shows.** Successor to the former NF-03.2. Kit #100 closed the console-error DOC-DRIFT (`../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip42.rs:288`); at 9b551c1 the verdict logic in `nip42.rs` is unchanged above its new lookup-failure reason (`nip42.rs:330-334`), and only the handler's line numbers moved. KF-29, the blank template, stays open.
 
 ## NF-32.10 The three wasm32-unreachable Phase-1 surfaces at 9b551c1 - the feature comment matches the deleted shims
 ```mermaid
@@ -355,7 +302,7 @@ flowchart TB
     STATE -.- TEN["TENSION ADR-2012 vs Cargo.toml: decision 4 speaks of the exact pin, bumped in lockstep with the host,<br/>ADR-2012-d1-ledger-becomes-a-chain-view.md:76-80, while the workspace dependency is a caret range<br/>at 0.5.0-alpha.27 by owner decision, nostr-rust-forum/Cargo.toml:207-211"]
 ```
 
-**What it shows.** Successor to the frozen NF-04.10: the feature comment names `export.rs` as the only gated module and says the alias builds natively only (`../nostr-rust-forum/crates/nostr-bbs-pod-worker/Cargo.toml:20-24`). At 9b551c1 the pod worker grew (media tickets, zone media, WebID layouts), so the `lib.rs` anchors sit seven lower; the Phase-1 picture is unchanged.
+**What it shows.** Successor to the former NF-04.10: the feature comment names `export.rs` as the only gated module and says the alias builds natively only (`../nostr-rust-forum/crates/nostr-bbs-pod-worker/Cargo.toml:20-24`). At 9b551c1 the pod worker grew (media tickets, zone media, WebID layouts), so the `lib.rs` anchors sit seven lower; the Phase-1 picture is unchanged.
 
 ## NF-32.11 Open items on sealed-original deletion at 9b551c1 - ADR-2017 carries the dated note
 ```mermaid
@@ -390,7 +337,7 @@ flowchart TB
     DRIFT2 --> DRIFT4
 ```
 
-**What it shows.** Successor to the frozen NF-26.8: DRIFT3 is closed by ADR-2017's dated note (`../nostr-rust-forum/docs/adr/ADR-2017-sealed-original-history-migration.md:265-267`), whose `nip_handlers.rs` line 2941 is its own stated revision; at 9b551c1 the comment sits at `nip_handlers.rs:4160`. The comments' wording still holds, but their paths predate the client-core move (DRIFT4).
+**What it shows.** Successor to the former NF-26.8: DRIFT3 is closed by ADR-2017's dated note (`../nostr-rust-forum/docs/adr/ADR-2017-sealed-original-history-migration.md:265-267`), whose `nip_handlers.rs` line 2941 is its own stated revision; at 9b551c1 the comment sits at `nip_handlers.rs:4160`. The comments' wording still holds, but their paths predate the client-core move (DRIFT4).
 
 ## NF-32.12 Doc-drift register DD1 to DD10 at 9b551c1 - BASELINE's gift-wrap anchors are all stale
 ```mermaid
@@ -407,7 +354,7 @@ flowchart TB
     DD10["Since 4a73a7a the client tombstone doc says that since the member gate the relay refuses a kind-5 naming a<br/>restored sealed original unless the signer is an admin or TL3+, and that kind-5s stored before the gate can still name one<br/>nostr-bbs-client-core/src/stores/tombstones.rs:11-15, matching nip_handlers.rs:4184 nip_handlers.rs:4275. See NF-10.15."]
 ```
 
-**What it shows.** Successor to the frozen NF-10.6. DD9 has widened: all three of BASELINE's gift-wrap line numbers (`../nostr-rust-forum/docs/BASELINE-architecture.md:176-179`) now miss, because the EVENT path grew; the verdict function is at `../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:3433`. DD8 gained a second stale clause with the native pod tier's removal; the other entries hold at 9b551c1.
+**What it shows.** Successor to the former NF-10.6. DD9 has widened: all three of BASELINE's gift-wrap line numbers (`../nostr-rust-forum/docs/BASELINE-architecture.md:176-179`) now miss, because the EVENT path grew; the verdict function is at `../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:3433`. DD8 gained a second stale clause with the native pod tier's removal; the other entries hold at 9b551c1.
 
 ## NF-32.13 The M4 probe suite at 9b551c1, with the website kit pin at 4673039
 ```mermaid
@@ -433,7 +380,7 @@ flowchart TB
     N5["The kit record pins 9b551c1 in its SHA column and CANONICAL_KIT_SHA; its branch/tag column now carries the release notes<br/>of kit #202 to #204 and the earlier pins instead of a branch or tag. The 9c36b60 paragraph still describes the env-driven Jev local-only switches<br/>that pin brought; see DW-05.11 ../dreamlab-ai-website/docs/architecture/kit-compatibility-record.md:26, :90"]
 ```
 
-**What it shows.** Successor to the frozen NF-06.18: the website pins kit 9b551c1, the forum head this topic is stamped at (`../dreamlab-ai-website/docs/architecture/kit-compatibility-record.md:26`, `kit-compatibility-record.md:30`), and still a descendant of the correlation fix a5b809e; the probe suite and both ADRs are unchanged since de31aaa. NF-06 keeps its website key at e255b2b, marked as a frozen part, because the frozen NF-06.18 is its only website citation.
+**What it shows.** Successor to the former NF-06.18: the website pins kit 9b551c1, the forum head this topic is stamped at (`../dreamlab-ai-website/docs/architecture/kit-compatibility-record.md:26`, `kit-compatibility-record.md:30`), and still a descendant of the correlation fix a5b809e; the probe suite and both ADRs are unchanged since de31aaa. NF-06 keeps its website key at e255b2b, marked as a frozen part, because the frozen NF-06.18 is its only website citation.
 
 ## NF-32.14 Kanban at 9b551c1 - the agent intent names its agent, and the relay now checks approval columns
 ```mermaid
@@ -469,7 +416,7 @@ flowchart TB
     GATE -.-> DR
 ```
 
-**What it shows.** Successor to the frozen NF-32.7. Kit #103 added the relay approval-column gate (KF-36), so the frozen panel's "no relay check" no longer holds in code; whether a deployment refuses or only logs depends on `KANBAN_APPROVAL_GATE` (`../nostr-rust-forum/crates/nostr-bbs-relay-worker/wrangler.toml:29`). **Open:** ADR-2035 still depends on the unmerged ADR-2024 (`../nostr-rust-forum/docs/adr/ADR-2035-kanban-agent-columns-close-the-dispatch-loop-through-a-governed-case.md:27`).
+**What it shows.** Successor to the former NF-32.7. Kit #103 added the relay approval-column gate (KF-36), so the frozen panel's "no relay check" no longer holds in code; whether a deployment refuses or only logs depends on `KANBAN_APPROVAL_GATE` (`../nostr-rust-forum/crates/nostr-bbs-relay-worker/wrangler.toml:29`). **Open:** ADR-2035 still depends on the unmerged ADR-2024 (`../nostr-rust-forum/docs/adr/ADR-2035-kanban-agent-columns-close-the-dispatch-loop-through-a-governed-case.md:27`).
 
 ## NF-32.15 Structural validation limits at 9b551c1 - the subscription cap is re-checked at insert
 ```mermaid
@@ -495,4 +442,4 @@ flowchart LR
     N1["DRIFT (NF-10 O20, KF-22): the race this panel's predecessor recorded - two REQs with different ids passing the first check<br/>across the awaits at nip_handlers.rs:2301 - is now closed by the insert-time re-check, but the table still lists KF-22 as open<br/>docs/security/known-findings.md:90"]
 ```
 
-**What it shows.** Successor to the frozen NF-32.9: the limits are unchanged in value, two size bounds were added with the NIP-11 frame and tag limits, and the subscription-cap race is closed in code by 6b33cc8 while the security table still lists it open.
+**What it shows.** Successor to the former NF-32.9: the limits are unchanged in value, two size bounds were added with the NIP-11 frame and tag limits, and the subscription-cap race is closed in code by 6b33cc8 while the security table still lists it open.

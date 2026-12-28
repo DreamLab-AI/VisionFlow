@@ -30,8 +30,9 @@ sources:
   - ../vitrine-object-sidecar/tools_score_bakeoff.py
   - ../vitrine-object-sidecar/requirements.lock
 verified_commit: {vitrine-object-sidecar: 8011b32a57d183dd40af38fcf7bfcf952167603d}
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/vitrine-object-sidecar`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 28 August 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
+
+**28 Dec 2026 · [vitrine-object-sidecar](https://github.com/DreamLab-AI/vitrine-object-sidecar/compare/8011b32a57d183dd40af38fcf7bfcf952167603d...4c8b8b4e3b84)** The README now follows the estate navigation format. The implementation still determines the sidecar contract.
 
 ## VO-01.1 The two systems meet at the filesystem
 

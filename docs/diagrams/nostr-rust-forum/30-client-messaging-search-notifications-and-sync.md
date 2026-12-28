@@ -37,22 +37,22 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/category.rs
   - ../nostr-rust-forum/docs/adr/ADR-2027-nip17-overlay-for-nostr-chat-interop.md
   - ../nostr-rust-forum/docs/adr/ADR-2028-zones-adopt-nip171-key-plane.md
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/search_client.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/lookup.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/stores/channels.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/store.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/grant_backlog.rs
 verified_commit: 9b551c1d4419f26fb6258607ea81ca5f2657216e
 aliases:
+  NF-30.5: NF-30.11
+  NF-30.4: NF-30.10
   NF-05.9: NF-30.1
   NF-05.10: NF-30.2
   NF-05.13: NF-30.3
-  NF-05.14: NF-30.4
-  NF-05.15: NF-30.5
+  NF-05.14: NF-30.10
+  NF-05.15: NF-30.11
   NF-05.18: NF-30.6
   NF-05.19: NF-30.7
-  NF-05.20: NF-30.8
+  NF-05.20: ET-12.3
 ---
+
+**28 Dec 2026 · [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** Search and sign-in expose bounded waits. Extension prompts follow user action. Sealed originals use the workspace-only crate.
+
 Split from NF-05 on 2026-11-23: the client's messaging and relay-facing behaviour (formerly NF-05.9, NF-05.10, NF-05.13 to NF-05.15 and NF-05.18 to NF-05.20). Boot, identity, transport, config and signup stay in NF-05. Old panel IDs resolve through the `aliases:` map above. Re-verified at 9b551c1: under ADR-2036 the relay connection, DM, notification, deletion-sync, lookup and zone-key code moved into `nostr-bbs-client-core`; search over encrypted zones is now sealed and on the device (NF-30.10 supersedes NF-30.4), and a deep link opens the TOPIC-PAGE page holding the post (NF-30.11 supersedes NF-30.5). The `nostr-bbs-forum-client` paths left in `sources:` serve the frozen panels only.
 
 ## NF-30.1 Direct messages — two wraps per message, and why history exists
@@ -172,65 +172,6 @@ stateDiagram-v2
     end note
 ```
 
-## NF-30.4 Search from the client — relay text search first, the worker as semantic layer
-> **Superseded** by NF-30.10 at 9b551c1 (frozen at de31aaa).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant U as Member
-    participant GS as GlobalSearch<br/>nostr-bbs-forum-client/src/components/global_search.rs:223
-    participant R as relay
-    participant SC as search_api_base<br/>nostr-bbs-forum-client/src/utils/search_client.rs:109
-    participant SW as search-worker
-
-    U->>GS: type a query, debounced
-    GS->>R: kind-40 channel names over the relay global_search.rs:467
-    GS->>R: relay_text_search - REQ kind-42, NIP-50 search field global_search.rs:744-753
-    R-->>GS: matching posts, up to RELAY_TEXT_LIMIT, 1.2s wait then unsubscribe global_search.rs:744-760
-    GS->>GS: zone-encrypted hits (zk tag) are discarded client-side global_search.rs:733-742
-
-    alt semantic mode OR relay returned nothing
-        GS->>SC: resolve the worker base at RUNTIME search_client.rs:109
-        SC-->>GS: one base for both entry points, window.__ENV__ first then a compile-time fallback search_client.rs:73-88
-        GS->>SW: POST /search global_search.rs:811
-        SW-->>GS: only labels the worker considers public - see NF-07.4
-    end
-
-    Note over GS: DRIFT resolved: the worker's index is fed only by an admin-gated /ingest call, so a<br/>non-admin's own post was unfindable through it alone. The relay holds every post and matches<br/>content directly, so it is now the authoritative text path global_search.rs:336-345
-    Note over SC: resolve_search_base tries runtime, then compile-time, then a working fallback<br/>search_client.rs:73-81, search_api_base is resolved fresh on every call, never cached, precisely<br/>so a runtime window.__ENV__ value wins over anything baked in at build time search_client.rs:109-110
-    Note over SW: The worker request body's result-count field is k - serde discards any other key<br/>(a plausible-looking limit is silently dropped) search_client.rs:119-126
-```
-
-## NF-30.5 Message deep-link — /go/:event_id resolves a bare id to a reader position
-> **Superseded** by NF-30.11 at 9b551c1 (frozen at de31aaa).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant U as Member
-    participant MJ as MessageJumpPage<br/>nostr-bbs-forum-client/src/pages/message_jump.rs:102
-    participant R as relay
-    participant CS as ChannelStore
-    participant TP as ThreadPage<br/>nostr-bbs-forum-client/src/pages/thread.rs:379
-
-    U->>MJ: navigate to /go/:event_id (search hit, or any shared link)
-    MJ->>R: subscribe ids=[event_id] message_jump.rs:147-153
-    R-->>MJ: the target event
-    MJ->>CS: ensure_subscribed(&relay, channel_of(event)) message_jump.rs:177
-    MJ->>MJ: focus = edit_target_of(event) else event.id - an edit renders as its original message_jump.rs:180
-    MJ->>MJ: topic_root_of walks the reply chain (e-tag reply/root markers) up to 64 hops message_jump.rs:85-98 message_jump.rs:189
-    MJ->>MJ: resolve the topic's zone via section_to_zone message_jump.rs:194-202
-    MJ->>TP: navigate to /forums/:zone/:section/:topic?focus=:id, replace=true message_jump.rs:203-208
-
-    TP->>TP: landing_target - focus post if loaded, else the newest reply thread.rs:269-285
-    TP->>TP: scroll_into_view + flash, re-applied while replies stream in for LANDING_SETTLE_MS=2500ms thread.rs:209 thread.rs:709 thread.rs:300
-
-    Note over MJ: If an ancestor is still streaming in, topic_root_of returns None and the Effect simply<br/>re-runs on the next store update - no retry loop, no timer message_jump.rs:85-98 message_jump.rs:189
-    Note over MJ: RESOLVE_TIMEOUT_MS=6000: if the topic can never be resolved (unscoped channel, withheld<br/>parent, relay timeout) the page falls back to the single-note view /view/:id instead of hanging message_jump.rs:32 message_jump.rs:157-162
-    Note over TP: The 2.5s settle window exists because a reply can still be en route when the page first<br/>paints, re-landing during that window is what keeps the reader ON the target post thread.rs:208-209
-```
-
 ## NF-30.6 NIP-42 AUTH acceptance, held writes and the per-subscription REQ ledger (kit #91)
 
 ```mermaid
@@ -293,81 +234,6 @@ flowchart TB
     N1["INVARIANT: a kind-5 the relay accepts after a marker-advancing sync is at or above that marker,<br/>because the relay refuses created_at more than 7 days from its clock deletion_sync.rs:54-58 deletion_sync.rs:110"]
     N2["Only tombstones that hide a restored sealed original persist, the relay hard-deletes ordinary targets.<br/>An unmarked first sync takes the newest 1000 and never pages deletion_sync.rs:25-28"]
 ```
-
-## NF-30.8 Page lookup states: loading, keys loading, found, not found, timed out (kit #91, kit #98)
-> **Superseded** by NF-30.9 at de31aaa (frozen at 4a73a7a).
-
-```mermaid
-flowchart TB
-    URL(["deep link /forums/zone/section/topic"])
-    GATED["zone_is_gated: a non-public zone needs an authenticated receipt<br/>nostr-bbs-forum-client/src/utils/lookup.rs:234 nostr-bbs-forum-client/src/utils/lookup.rs:63"]
-    SEC{"thread page: channel found, or channel_receipt settles?<br/>thread.rs:661-665, the zone page applies<br/>the same rule to its sections category.rs:148"}
-    TOP{"topic root found among the channel's kind-42 by id?<br/>thread.rs:487 thread.rs:504"}
-    HIST["history receipt from ensure_subscribed<br/>nostr-bbs-forum-client/src/stores/channels.rs:761 thread.rs:670"]
-    KEYS["key_state_memo: encrypted zone and a zone-key store, phase from key_phase_for<br/>thread.rs:645-656 nostr-bbs-forum-client/src/utils/lookup.rs:195 nostr-bbs-forum-client/src/zone_crypto/store.rs:173"]
-    BACK["GrantBacklog: settled once every grant subscription reached EOSE and no wrap is in flight, latched<br/>stalled after 20 s without progress or 120 s from the start of the sync<br/>nostr-bbs-forum-client/src/zone_crypto/grant_backlog.rs:153-159 nostr-bbs-forum-client/src/zone_crypto/grant_backlog.rs:35 nostr-bbs-forum-client/src/zone_crypto/grant_backlog.rs:42 nostr-bbs-forum-client/src/zone_crypto/grant_backlog.rs:164-176"]
-    DEC["Lookup.decide_with_keys: presence, then relay answer, then keys, 15 s deadline re-armed per target<br/>nostr-bbs-forum-client/src/utils/lookup.rs:134-151 nostr-bbs-forum-client/src/utils/lookup.rs:38 thread.rs:639 thread.rs:668"]
-    LOADING(["Loading topic, or Fetching your keys for this zone<br/>thread.rs:1199-1203"])
-    NF(["Topic Not Found<br/>thread.rs:1208"])
-    TO(["Topic Unavailable: no relay answer, or keys too slow<br/>thread.rs:1212 thread.rs:1215-1217"])
-    FOUND(["render the topic"])
-
-    URL --> GATED --> SEC
-    SEC -->|found| TOP
-    TOP --> DEC
-    HIST --> DEC
-    BACK --> KEYS --> DEC
-    DEC -->|found| FOUND
-    DEC -->|answered, keys settled or not needed| NF
-    DEC -->|no answer by the deadline, or keys stalled| TO
-    DEC -->|no answer yet, or keys pending or progressing| LOADING
-
-    CLOSED["CLOSED O21 / KF-23 by kit #98 = fd31193: an answered relay no longer means Not Found while keys arrive nostr-bbs-forum-client/src/utils/lookup.rs:146-149.<br/>Why keys matter: a sealed original sits under its envelope id until a key opens it nostr-bbs-forum-client/src/zone_crypto/store.rs:449-451,<br/>and redecrypt restores it in place when a key lands nostr-bbs-forum-client/src/zone_crypto/store.rs:486-488. The section page applies the same rule to its topic list<br/>section.rs:318 section.rs:334 section.rs:575-579 section.rs:603-606. Operator observation 2026-11-22, same cold device:<br/>Fetching your keys from 9.2 s, the topic at 28.4 s, no Topic Not Found; before the fix Not Found showed from 12.2 s to 28.6 s."]
-    OPEN["STILL OPEN: keys still take about 28 s on a cold device - the code records 28.6 s to the first usable key nostr-bbs-forum-client/src/zone_crypto/grant_backlog.rs:38-39.<br/>The grant filter asks for at most 1000 wraps, newest first, shared with DMs nostr-bbs-forum-client/src/zone_crypto/store.rs:1138-1148 nostr-bbs-forum-client/src/stores/channels.rs:963, so an account<br/>with more wraps can miss its oldest grants; paging them is kit PR #95, a draft. A member who holds no key settles too nostr-bbs-forum-client/src/utils/lookup.rs:161-163,<br/>so a sealed-original topic they cannot open is Not Found once keys settle nostr-bbs-forum-client/src/utils/lookup.rs:147."]
-    CLOSED -.-> DEC
-    OPEN -.-> NF
-```
-
-**What it shows.** Kit #91 made a deep-linked page wait for the subscription that would carry the topic; kit #98 (fd31193) adds the member's zone-key backlog as an input, so an encrypted zone shows "Fetching your keys" rather than "Topic Not Found" until the grant backlog settles or stalls.
-
-## NF-30.9 Page lookup states after the grant backlog pages (kit #91, #98, #95)
-
-> **Superseded** by ET-12.3 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-flowchart TB
-    URL(["deep link /zone/section/topic, or the legacy /forums/ form"])
-    GATED["zone_is_gated: a non-public zone needs an authenticated receipt<br/>nostr-bbs-client-core/src/utils/lookup.rs:238 nostr-bbs-client-core/src/utils/lookup.rs:63"]
-    SEC{"thread page: channel found, or channel_receipt settles?<br/>thread.rs:617-625, the zone page applies<br/>the same rule to its sections category.rs:185-188"}
-    TOP{"topic root held? thread.rs:501<br/>else the section's root list, a reply naming it, then the channel paged back thread.rs:655-719"}
-    HIST["history receipt settles AND the paged walk reached the start of history<br/>thread.rs:628-634, ensure_subscribed nostr-bbs-client-core/src/stores/channels.rs:1042"]
-    KEYS["key_state_memo: encrypted zone and a zone-key store, phase from key_phase_for<br/>thread.rs:605-616 nostr-bbs-client-core/src/utils/lookup.rs:199 nostr-bbs-client-core/src/zone_crypto/store.rs:303"]
-    BACK["GrantBacklog: settled once every grant scope paged to its end, no wrap is in flight or left to retry, and no scope gave up, latched<br/>stalled after 20 s without progress, 120 s from the later of the sync start and the last scope delivery, or at once after a give-up<br/>nostr-bbs-client-core/src/zone_crypto/grant_backlog.rs:328-338 nostr-bbs-client-core/src/zone_crypto/grant_backlog.rs:40 nostr-bbs-client-core/src/zone_crypto/grant_backlog.rs:49 nostr-bbs-client-core/src/zone_crypto/grant_backlog.rs:343-360"]
-    DEC["Lookup.decide_with_keys: presence, then relay answer, then keys, 15 s deadline re-armed per target<br/>nostr-bbs-client-core/src/utils/lookup.rs:137-154 nostr-bbs-client-core/src/utils/lookup.rs:38 thread.rs:599 thread.rs:635-640"]
-    LOADING(["Loading topic, status Fetching your keys for this zone<br/>thread.rs:1877-1879 thread.rs:330-331"])
-    NF(["Topic Not Found<br/>thread.rs:1913-1915"])
-    TO(["Topic Unavailable: no relay answer, or keys could not all be fetched or checked<br/>thread.rs:1917-1924"])
-    FOUND(["open the topic page, NF-30.11"])
-
-    URL --> GATED --> SEC
-    SEC -->|found| TOP
-    TOP --> DEC
-    HIST --> DEC
-    BACK --> KEYS --> DEC
-    DEC -->|found| FOUND
-    DEC -->|answered, keys settled or not needed| NF
-    DEC -->|no answer by the deadline, or keys stalled| TO
-    DEC -->|no answer yet, or keys pending or progressing| LOADING
-
-    KEYWAIT["Since kit #98 = fd31193: an answered relay no longer means Not Found while keys arrive nostr-bbs-client-core/src/utils/lookup.rs:149-153.<br/>Why keys matter: a sealed original stays an envelope until a key opens it nostr-bbs-client-core/src/zone_crypto/store.rs:828-834,<br/>and redecrypt restores it in place when a key lands nostr-bbs-client-core/src/zone_crypto/store.rs:978-983. The section page applies the same rule to its topic list<br/>section.rs:474-502 section.rs:214-215 section.rs:230-233. KF-23 reads Closed in the table docs/security/known-findings.md:91."]
-    PAGED["Kit PR #95: each grant page still asks for at most 1000 wraps, newest first nostr-bbs-client-core/src/zone_crypto/store.rs:2236-2247 nostr-bbs-client-core/src/stores/channels.rs:2865,<br/>but every scope pages to its end, page 0 plus at most 50 grant_paging.rs:108 (NF-27.8). A grant left to retry keeps the backlog open<br/>nostr-bbs-client-core/src/zone_crypto/grant_backlog.rs:337, so the page shows the keys copy, never Not Found. A member who holds no key settles too<br/>nostr-bbs-client-core/src/utils/lookup.rs:164-166, so a sealed-original topic they cannot open is Not Found once keys settle nostr-bbs-client-core/src/utils/lookup.rs:150."]
-    LIMITS["OPEN KF-31 a failed relay query reads as empty, KF-32 the 51,000-wrap bound, KF-33 junk wraps sharing one timestamp<br/>docs/security/known-findings.md:108-110 - each ends in the keys-timed-out copy, never Not Found"]
-    KEYWAIT -.-> DEC
-    PAGED -.-> NF
-    LIMITS -.-> TO
-```
-
-**What it shows.** The decision is unchanged since kit #98 (`../nostr-rust-forum/crates/nostr-bbs-client-core/src/utils/lookup.rs:137-154`); kit PR #95 changed what it waits on (`../nostr-rust-forum/docs/adr/ADR-2034-absence-is-reported-only-after-an-authenticated-answer.md:75-80`), and since paged history a receipt alone no longer settles absence: the channel walk must reach the start of history. Live, 2026-11-24 at de31aaa: a fresh device on a Family topic link showed "Fetching your keys" at 4.5 to 5.4 s and the topic at 11.7 to 13.0 s, never "Topic Not Found"; an operator observation, not re-run at 9b551c1.
 
 ## NF-30.10 Search from the client — relay text search, local lists and sealed per-zone search on the device
 

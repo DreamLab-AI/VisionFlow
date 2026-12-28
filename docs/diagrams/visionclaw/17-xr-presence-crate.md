@@ -18,6 +18,8 @@ sources:
 verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/4900ec60bc1ba9075343fe848c62e64434126c7e...955f9744d959)** Room authentication binds the server and room. The room timer sends the newest pose. Desktop and headset clients share the room protocol.
+
 ## For developers
 
 The `visionclaw-xr-presence` crate holds the presence wire types and validation. The server's `presence_handler` and `PresenceActor` use it to authenticate a headset session, relay its pose to peers on the 0x43 frame and carry agent co-presence on the sibling 0x44 channel. Re-stamped at ec785afa9: no presence source changed, and the only drift is in the governing XR-client and PROTOCOL-registry docs and in `main.rs` line positions.
@@ -204,6 +206,6 @@ classDiagram
 
 **Drift:** before this restamp the topic credited room bounds to `with_bounds`; production rooms are created with `PresenceActor::new` (`src/handlers/presence_handler.rs:285`) and keep the defaults at `src/actors/presence_actor.rs:284-285`.
 
-**Open:** the XR client gained a Codescape backend mode (ADR-2143 A6) in which the same presence socket targets a Codescape server that "serves the graph stream, presence, voice" itself (`../project/docs/XR-client.md:1339`), so the `PresenceSession` and `PresenceActor` above are the VisionClaw backend only. See [VC-43](43-codescape-presence-lifecycle.md) for the separate Codescape lifecycle audit.
+**Open:** the XR client gained a Codescape backend mode (ADR-2143 A6) in which the same presence socket targets a Codescape server that "serves the graph stream, presence, voice" itself (`../project/docs/XR-client.md:1339`), so the `PresenceSession` and `PresenceActor` above are the VisionClaw backend only. See VC-43 for the separate Codescape lifecycle audit.
 
 The [1 November admission review](../../estate-review/2026-11-01-room-admission-and-voice.md) traces the current join handler and proposed membership controls in [VC-49](49-room-admission.md). The historical nonce-authentication diagrams above do not imply membership admission or a room cap.

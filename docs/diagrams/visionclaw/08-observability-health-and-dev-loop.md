@@ -35,6 +35,8 @@ sources:
 verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301...955f9744d959)** The retired push-to-talk canary is gone. Readiness reports degraded state even when liveness answers successfully. See VC-64.3.
+
 ## For developers
 
 How the server reports on itself: what `/healthz` and `/readyz` actually check (VC-08.1), the knowledge-graph watchdog that drives the `kg_backend_up` gauge (VC-08.2), the liveness canary register and its Nostr tap (VC-08.3 to VC-08.5), and the ADR-2008 development restart loop with its build-input inventory (VC-08.9, VC-08.10). Image builds and the ADR-2037 dev-auth exclusion are in VC-08.11. At 809a859aa `/api/health` and `/api/health/physics` state the caller's view counts rather than the whole graph's (VC-08.1); nothing else in this topic changed mechanism. At 4900ec60 `/api/metrics` loses its event-bus counters with the deleted bus (VC-08.3). Re-read at a33927b16 (local `main`): citations re-anchored. The build-input globs now also count `federation-kinds.json`, the frozen copy the URI translator embeds now that neither the image nor the dev mounts carry `agentbox/schema` (VC-08.10).
@@ -42,38 +44,6 @@ How the server reports on itself: what `/healthz` and `/readyz` actually check (
 ## For the business
 
 This is how operators know the server is alive and its knowledge graph reachable, and how each part of the estate proves it still works end to end. It also covers how a developer's code change reaches the running development server, and where that loop can miss a change and leave stale code running.
-
-## VC-08.1 Health and readiness — what each probe actually asserts
-```mermaid
-sequenceDiagram
-    autonumber
-    participant K as probe caller
-    participant L as liveness_probe<br/>src/handlers/consolidated_health_handler.rs
-    participant R as readiness_probe<br/>src/handlers/consolidated_health_handler.rs
-    participant AS as AppState::get_degraded_reason<br/>src/app_state.rs
-    participant U as unified_health_check<br/>src/handlers/consolidated_health_handler.rs:81
-
-    K->>L: GET /healthz
-    L-->>K: 200 {"status":"alive"} — unconditional, no state read
-    Note over L: liveness answers even while every subsystem is down — it proves only that the process runs
-    K->>R: GET /readyz
-    R->>AS: get_degraded_reason()
-    alt Some(reason)
-        AS-->>R: degraded
-        R-->>K: 503 {"status":"not_ready","reason":reason}
-        Note over R,AS: doc comment — 503 if critical subsystems (e.g. the Oxigraph store) are unavailable
-    else None
-        AS-->>R: healthy
-        R-->>K: 200 {"status":"ready"}
-    end
-    K->>U: GET /api/health, OptionalAuth caller (consolidated_health_handler.rs:83-85)
-    U->>U: check_service_metrics, nodes, edges and metadata through caller_graph_counts (consolidated_health_handler.rs:200-210)
-    Note over U: ADR-060: a caller whose view hides nodes gets the counts of that view, a full-access caller the<br/>whole-graph numbers and the store's row count (consolidated_health_handler.rs:65-79). GET /health/physics does the same (:353)
-    U-->>K: composed health JSON with a `status` field, which the counts never change (consolidated_health_handler.rs:111-124)
-    Note over U: DEBT: caller_graph_counts builds the caller's view twice, once in gate_for_graph_with<br/>and again in visible_counts (consolidated_health_handler.rs:74-77)
-    Note over U: this is the endpoint the KG watchdog self-polls — see VC-08.2
-    Note over K,U: registration — root /healthz and /readyz at src/main.rs:1127-1128 (outside /api, so no<br/>RbacGate and no PublicDemoGuard) — a second /api/healthz and /api/readyz pair for back-compat<br/>at src/handlers/consolidated_health_handler.rs:520-521. See VC-01.7
-```
 
 ## VC-08.2 KG watchdog — the self-poll that drives kg_backend_up
 ```mermaid
@@ -143,7 +113,7 @@ sequenceDiagram
     Note over LH: current_sha() (:278) stamps each observation, from VISIONCLAW_GIT_SHA (:279)
     Note over API: VISIONCLAW_AGENT_KEY is read by the handler at src/handlers/liveness_harness_handler.rs:41 and checked by<br/>crate::utils::agent_key::check_agent_key (handler :46, src/utils/agent_key.rs:13) — fail closed, subtle::ConstantTimeEq (ADR-2093).<br/>The handler's former local constant_time_eq fold is gone. Env register see VC-09.10
     Note over API: OPT-IN — when the Jev health-triage item is on (VISIONCLAW_JEV_HEALTH_TRIAGE, crates/visionclaw-jev/src/config.rs:134) and the state<br/>is degraded and Jev answers confidently, status_body (src/handlers/liveness_harness_handler.rs:213) adds a jev_triage field beside the unchanged probe fields.<br/>It is labelled a hypothesis for an operator, never a verdict (jev_health in liveness_harness_handler.rs:175, off in the library, on under Compose via docker-compose.unified.yml:24 and routed through the shared agentbox proxy (docker-compose.unified.yml:7-11), ADR-2148)
-    Note over B: sibling boot-time singleton — AgentTelemetryLogger (src/telemetry/agent_telemetry.rs:20) lives<br/>in a OnceCell (:303), init_telemetry_logger(log_dir, 100) called once from main.rs:282 (returns early without creating<br/>a sink when TELEMETRY_ENABLED is set to anything but 1 or true, src/telemetry/agent_telemetry.rs:309-311, telemetry_enabled :326), and every<br/>caller reaches it via src/telemetry/agent_telemetry.rs:335-336 get_telemetry_logger() Option —<br/>client_coordinator_actor.rs, gpu/gpu_manager_actor.rs, gpu/force_compute_actor.rs,<br/>services/mcp_relay_manager.rs and handlers/client_log_handler.rs all silently no-op if it is never initialised or telemetry is disabled
+    Note over B: sibling boot-time singleton — AgentTelemetryLogger (src/telemetry/agent_telemetry.rs:20) lives<br/>in a OnceCell (:303), init_telemetry_logger(log_dir, 100) called once from main.rs:282 (returns early without creating<br/>a sink when TELEMETRY_ENABLED is set to anything but 1 or true, src/telemetry/agent_telemetry.rs:309-311, telemetry_enabled :326), and every<br/>caller reaches it via src/telemetry/agent_telemetry.rs:335-336 get_telemetry_logger() Option —<br/>client_coordinator_actor.rs, gpu/gpu_manager_actor.rs, gpu/force_compute_actor.rs,<br/>and handlers/client_log_handler.rs all silently no-op if it is never initialised or telemetry is disabled
     Note over API: GET /api/metrics (handlers/metrics_handler.rs:26) composes uptime and active_connections (:30-31)<br/>plus a circuit_breakers field that is HARDCODED EMPTY (:33-36) — no global breaker registry is wired<br/>into AppState yet, so that part of the response can never be non-empty today. REMOVED (VisionClaw 745a46f12):<br/>the event_bus counters and collect_event_bus_metrics went with the deleted event bus (MetricsResponse, :16-20)
 ```
 

@@ -52,6 +52,8 @@ sources:
 verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301...955f9744d959)** A connection streams only nodes in its computed scope. Slow clients can be evicted independently. Browser frames and the 21-byte ACK are detailed in VC-32.5 and VC-32.8.
+
 ## For developers
 
 Positions are streamed per client and paced by acknowledgements (ADR-2141). ForceComputeActor publishes every step, and ClientCoordinatorActor sends each client the nodes it has not acknowledged, after the entitlement drop-set and the client's node filter. At 809a859aa the initial graph load and the `filter_update` reply both use the same visible_subgraph gate as the REST reads, the per-client node filter removes nodes only on an explicit server_remove opt-in, and every copy of the filter defaults is pinned to one fixture. Re-read at a33927b16 (local `main`): citations re-anchored. The protocol registry gained only a proposed ADR-2232 section and the baseline two unrelated notes, so nothing drawn here changed and the broadcast-path drift in VC-13.3 still holds.
@@ -73,10 +75,10 @@ sequenceDiagram
 
     rect rgb(225,228,245)
     PO->>FC: ComputeForces each physics step, 16ms target in Continuous mode, 0ms in FastSettle,<br/>0ms while any node is held (effective_interval, src/actors/physics_orchestrator_actor.rs:314-319)<br/>src/actors/physics_orchestrator_actor.rs:268-281, :593-596
-    Note over FC: one GPU step per ComputeForces, nothing in this actor paces, throttles or caps a broadcast<br/>src/actors/gpu/force_compute_actor.rs:1972,2528-2442
+    Note over FC: one GPU step per ComputeForces, nothing in this actor paces, throttles or caps a broadcast<br/>src/actors/gpu/force_compute_actor.rs:1972,2528-2531
     alt frame is bad (NaN/Inf, coordinate beyond MAX_COORD, speed beyond 1000, or KE beyond 1e9)<br/>src/actors/gpu/force_compute_actor.rs:2387-2417
         FC->>GSS: UpdateNodePositions with the last-known-good layout, display-projected the same way<br/>src/actors/gpu/force_compute_actor.rs:2432-2455
-        Note right of FC: MAX_CONSECUTIVE_BAD_FRAMES=5 trips the circuit breaker and halts stepping<br/>src/actors/gpu/force_compute_actor.rs:60,2458-2379
+        Note right of FC: MAX_CONSECUTIVE_BAD_FRAMES=5 trips the circuit breaker and halts stepping<br/>src/actors/gpu/force_compute_actor.rs:60,2458-2464
     else healthy frame
         Note over FC: snapshot last_good_positions, then project_display (ADR-2135) rewrites the<br/>broadcast buffer for DISPLAY ONLY, pinned nodes are shown at their pin<br/>src/actors/gpu/force_compute_actor.rs:2490-2515
         FC->>FC: complete_snapshot, one entry per node in node order, a non-finite row is omitted and logged as a physics fault<br/>src/actors/gpu/force_compute_actor.rs:2531-2537, :5110-5135
@@ -114,119 +116,6 @@ sequenceDiagram
 
 
 **Tension (parallel):** the disconnect path releases the GPU by holder, because its authors note that releasing by list misses a hold that arrives late (`src/handlers/socket_flow_handler/types.rs:471-473`). The orchestrator is still released by that list (`src/handlers/socket_flow_handler/types.rs:474`, `:481`). Whether a `Dragged` can reach it after its node left `dragged_nodes` is not shown: drag start inserts the node before it spawns the send (`src/handlers/socket_flow_handler/position_updates.rs:229`, `:232-233`). A stale entry would keep the 0 ms step and block the auto-pause (`src/actors/physics_orchestrator_actor.rs:314-315`, `:680`).
-
-## VC-13.1 WS connect, upgrade and authentication
-
-> **Superseded** by ET-11.1 at 57e2960 (frozen at a33927b16f6c).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Client
-    participant HH as socket_flow_handler<br/>src/handlers/socket_flow_handler/http_handler.rs:49
-    participant NS as NostrService get_session<br/>src/handlers/socket_flow_handler/http_handler.rs:222
-    participant N98 as nip98::validate_nip98_token<br/>src/utils/nip98.rs:431
-    participant WSS as SocketFlowServer actor<br/>src/handlers/socket_flow_handler/types.rs:359
-    participant FA as filter_auth::handle_authenticate<br/>src/handlers/socket_flow_handler/filter_auth.rs:54
-
-    rect rgb(225,228,245)
-    Note over C,HH: process boundary — HTTP/WS upgrade at /wss
-    C->>HH: GET /wss (Upgrade: websocket)
-    HH->>HH: WEBSOCKET_RATE_LIMITER.is_allowed(client_ip)<br/>src/handlers/socket_flow_handler/http_handler.rs:56
-    alt rate limited
-        HH-->>C: 429 create_rate_limit_response<br/>src/handlers/socket_flow_handler/http_handler.rs:58
-    else Origin header check
-        HH->>HH: validate Origin against CORS_ALLOWED_ORIGINS or same-host<br/>src/handlers/socket_flow_handler/http_handler.rs:67-111
-        alt Origin invalid and not same-host
-            HH-->>C: 403 Forbidden<br/>src/handlers/socket_flow_handler/http_handler.rs:118-121
-        else Origin missing (release build)
-            HH-->>C: 400 Origin header required<br/>src/handlers/socket_flow_handler/http_handler.rs:138-140
-        else Origin OK
-            HH->>HH: read Sec-WebSocket-Protocol, nip98::websocket_auth_header takes the single nostr. subprotocol<br/>src/handlers/socket_flow_handler/http_handler.rs:146-154
-            Note right of HH: browsers cannot set Authorization on a WebSocket upgrade, so the signed NIP-98 event rides as an<br/>unpadded URL-safe nostr.TOKEN subprotocol and only the neutral visionclaw protocol is echoed<br/>src/utils/nip98.rs:642-661,src/handlers/socket_flow_handler/http_handler.rs:10
-            opt signed subprotocol present
-                HH->>NS: verify_nip98_auth(header, signed_upgrade_url, GET) single-use<br/>src/handlers/socket_flow_handler/http_handler.rs:156-161
-                alt NostrService absent, or invalid or replayed
-                    HH-->>C: 401 Invalid or replayed WebSocket signature<br/>src/handlers/socket_flow_handler/http_handler.rs:158-167
-                else verified
-                    HH->>HH: signed_user = Some(user)<br/>src/handlers/socket_flow_handler/http_handler.rs:162
-                end
-            end
-            Note right of HH: Resolved (estate register ER-25) the upgrade-time URL is now signed_upgrade_url, which delegates to nip98_request_url,<br/>the same single reconstruction the post-connect authenticate frame uses, a test pins them equal when a proxy sends both<br/>Forwarded and X-Forwarded-* headers<br/>src/handlers/socket_flow_handler/http_handler.rs:40-46, :503-519,src/utils/auth.rs:228-258
-            opt no signed user, so the Authorization Bearer token is the carrier
-                HH->>HH: read Authorization Bearer token<br/>src/handlers/socket_flow_handler/http_handler.rs:178-184
-                Note right of HH: Resolved ADR-2058 the ?token= query-string fallback is compiled<br/>in only for dev builds (http_handler.rs:187-202), release builds<br/>log and ignore it (http_handler.rs:204-214) and use the header alone
-                alt token present
-                    HH->>NS: nostr_service.get_session(token)<br/>src/handlers/socket_flow_handler/http_handler.rs:222
-                    alt session valid
-                        NS-->>HH: Some(session)
-                        HH->>HH: signed_user = session, so the header-token client is attributed like the signed one<br/>src/handlers/socket_flow_handler/http_handler.rs:258-262
-                        Note right of HH: Resolved 0d636fd0e (S-7f, verified in VC-03.2) the validated session used to be checked and then dropped<br/>so a header-session client reached the pubkey and is_power_user assignment below as anonymous.<br/>Authorization is therefore NOT the only carrier, the signed subprotocol is the browser path
-                    else session invalid
-                        NS-->>HH: None
-                        alt release build (or dev without ALLOW_INSECURE_DEFAULTS)
-                            HH-->>C: 401 Invalid or expired authentication token<br/>src/handlers/socket_flow_handler/http_handler.rs:250-251
-                        else dev build with ALLOW_INSECURE_DEFAULTS=1
-                            Note right of HH: dev-only bypass, compile-gated out of release, connection stays anonymous<br/>src/handlers/socket_flow_handler/http_handler.rs:226-231
-                        end
-                    end
-                    opt NostrService absent
-                        HH-->>C: 401 Authentication service unavailable (dev builds allow it only with ALLOW_INSECURE_DEFAULTS)<br/>src/handlers/socket_flow_handler/http_handler.rs:265-292
-                    end
-                else no token at all
-                    alt release build
-                        HH-->>C: 401 Authentication required<br/>src/handlers/socket_flow_handler/http_handler.rs:321-322
-                    else dev build with ALLOW_INSECURE_DEFAULTS=1
-                        Note right of HH: unauthenticated WS permitted, dev only<br/>src/handlers/socket_flow_handler/http_handler.rs:308-312
-                    end
-                end
-            end
-            HH->>WSS: ws_server = SocketFlowServer::new(...)<br/>src/handlers/socket_flow_handler/http_handler.rs:384
-            HH->>WSS: per-connection heartbeat timings from system.websocket, and a closer for the raw TCP socket<br/>src/handlers/socket_flow_handler/http_handler.rs:390-409
-            HH->>WSS: signed user, if any, sets pubkey and is_power_user (signed subprotocol and header session alike)<br/>src/handlers/socket_flow_handler/http_handler.rs:412-415
-            HH->>WSS: connection_url = nip98_request_url(req) for the post-connect authenticate frame<br/>src/handlers/socket_flow_handler/http_handler.rs:427
-            Note over HH: INVARIANT: X-Forwarded-Proto and X-Forwarded-Host win over connection_info in nip98_request_url,<br/>and nginx forwards X-Forwarded-Host $http_host for /wss so the dialled port survives<br/>src/utils/auth.rs:239-257,nginx.production.conf:248
-            opt ?token= present a second time (dev builds only, src/handlers/socket_flow_handler/http_handler.rs:371-379)
-                HH->>NS: nostr_service.get_session(token_from_qs)<br/>src/handlers/socket_flow_handler/http_handler.rs:432
-                NS-->>HH: user with pubkey, is_power_user
-                HH->>WSS: ws_server.pubkey = Some(user.pubkey)<br/>src/handlers/socket_flow_handler/http_handler.rs:433-434
-                Note right of HH: DEBT redundant since 0d636fd0e, the first extraction already routes a dev query token<br/>through get_session into signed_user, see VC-03.2<br/>src/handlers/socket_flow_handler/http_handler.rs:187-202, :262
-            end
-            Note over HH: DRIFT the registry's /wss row says NIP-98 Bearer or a ?token= query with the handler at http_handler.rs:139-150 and the Origin<br/>requirement at :130, the query token is dev-build only, the Bearer path is 178-184 and the Origin rejections are 118-121 and 138-140<br/>docs/PROTOCOL-registry.md:265,src/handlers/socket_flow_handler/http_handler.rs:118-121, :138-140, :178-214
-            HH->>C: 101 Switching Protocols (WsResponseBuilder, PUBLIC_WS_PROTOCOLS echoed)<br/>src/handlers/socket_flow_handler/http_handler.rs:447-450
-            WSS->>WSS: started registers anonymous ClientRecipients with the coordinator, which gives the session a fresh position stream, see VC-13.6<br/>src/handlers/socket_flow_handler/types.rs:372-386,src/actors/client_coordinator_actor.rs:1267-1269
-            WSS->>WSS: SetClientId forwards an upgrade-time pubkey to the coordinator as AuthenticateClient<br/>src/handlers/socket_flow_handler/actor_messages.rs:14-30
-            Note right of WSS: before this forward the coordinator held a session authenticated at the upgrade as anonymous<br/>so the same-user relay and per-user filters missed it until an authenticate frame arrived<br/>src/handlers/socket_flow_handler/actor_messages.rs:17-21
-            WSS->>WSS: ping timer from the heartbeat settings, then send_full_state_sync (JSON topology only, no positions) and connection_established<br/>src/handlers/socket_flow_handler/types.rs:413-458
-        end
-    end
-    end
-
-    rect rgb(225,245,230)
-    Note over C,WSS: post-connect NIP-98 "authenticate" message (kind 27235, ADR-2009 primary realm)
-    C->>WSS: text message type=authenticate, event=base64 kind-27235 event<br/>src/handlers/socket_flow_handler/message_routing.rs:36-38
-    WSS->>FA: handle_authenticate(act, msg, ctx)<br/>src/handlers/socket_flow_handler/filter_auth.rs:54
-    alt VISIONCLAW_DEV_MODE full bypass (dev builds only)
-        FA-->>C: authenticate_success (DEV_MODE_PUBKEY, power_user)<br/>src/handlers/socket_flow_handler/filter_auth.rs:70-103
-    else event field present (NIP-98 path)
-        FA->>N98: verify_nip98_auth auth_header=Nostr plus event_b64, ws_url, method=GET<br/>src/handlers/socket_flow_handler/filter_auth.rs:111-118
-        N98->>N98: check kind==27235<br/>src/utils/nip98.rs:20,465
-        N98->>N98: freshness ±TOKEN_MAX_AGE_SECONDS=60s<br/>src/utils/nip98.rs:169,470-484
-        N98->>N98: url and method match, body binding, then Schnorr signature<br/>src/utils/nip98.rs:515,523,531,565-565
-        N98->>N98: claim event id in replay cache (TTL=120s, cap 100000, 1000 per signer, fail-closed ReplayCacheFull)<br/>src/utils/nip98.rs:178,198,215,258-262,322-324,573 (ADR-2002)
-        alt validation and single-use claim succeed
-            N98-->>FA: Ok(user)
-            FA-->>C: authenticate_success{pubkey, is_power_user}<br/>src/handlers/socket_flow_handler/filter_auth.rs:148-156
-            FA->>WSS: AuthenticateClient to the coordinator, bump_sync_generation, then send_full_state_sync re-push of the topology filtered by the new pubkey, positions follow from the stream<br/>src/handlers/socket_flow_handler/filter_auth.rs:136-167
-        else signature/URL/method/freshness/replay fails
-            N98-->>FA: Err(e)
-            FA-->>C: error NIP-98 WebSocket authentication failed<br/>src/handlers/socket_flow_handler/filter_auth.rs:168-176
-        end
-    else legacy token+pubkey fields (ADR-2009 secondary realm)
-        Note right of FA: legacy { token, pubkey, ephemeral? } path, get_session must return the same pubkey<br/>src/handlers/socket_flow_handler/filter_auth.rs:181-189, :257-260
-    end
-    end
-```
 
 ## VC-13.7 Client decode: ordered chunk to SharedArrayBuffer and acknowledgement
 ```mermaid
@@ -316,77 +205,6 @@ sequenceDiagram
     Note over CC,CS: INVARIANT absolute positions, no deltas, a chunk is always rebuilt from current state and never resent as old bytes, ADR-2139 and ADR-2141<br/>docs/PROTOCOL-registry.md:340
     Note over CC: stored settings physics.streamChunkNodes, streamMoveThreshold and streamAckTimeoutMs default to 2500, 0.05 and 500 ms,<br/>loaded from the saved physics row at start and re-applied by the physics PUT<br/>crates/visionclaw-domain/src/types/physics_config.rs:26,39,48,src/actors/client_coordinator_actor.rs:1144-1159,src/settings/api/settings_routes.rs:515
     Note over CC,WS: TENSION ADR-2141 decision 6 says clients drop no chunk, the web dispatcher bounds its queue at 256 frames and discards the oldest,<br/>which is safe only because the server rebuilds an unacknowledged chunk after the timeout<br/>docs/adr/ADR-2141-positions-are-streamed-per-client-until-acknowledged.md:43,client/src/store/websocket/binaryFrameDispatcher.ts:27-28, :71-77
-    end
-```
-
-## VC-13.2 Drag, hold and pin control messages: the GPU is the only physics
-
-> **Superseded** by ET-11.2 at 57e2960 (frozen at a33927b16f6c).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Client
-    participant WSS as SocketFlowServer<br/>src/handlers/socket_flow_handler/message_routing.rs:18
-    participant PU as position_updates handlers<br/>src/handlers/socket_flow_handler/position_updates.rs:193
-    participant GSS as GraphServiceSupervisor<br/>src/actors/graph_service_supervisor.rs:2081
-    participant PO as PhysicsOrchestratorActor<br/>src/actors/physics_orchestrator_actor.rs:1202
-    participant GPU as ForceComputeActor<br/>src/actors/gpu/force_compute_actor.rs:3301
-    participant CC as ClientCoordinatorActor<br/>src/actors/client_coordinator_actor.rs:776
-
-    Note over C,WSS: there is NO position request or subscribe message, every registered session is streamed by the coordinator<br/>and acknowledges chunks (ADR-2141), src/handlers/socket_flow_handler/message_routing.rs:15-16
-    Note over PU: a drag is a HOLD, not a pin, the node rejoins the simulation when the hand lets go, a lasting anchor is the separate<br/>nodePin and nodeUnpin pair (ADR-2169), src/handlers/socket_flow_handler/position_updates.rs:81-84
-    rect rgb(250,228,228)
-    Note over C,GPU: process boundary, every drag and pin handler requires an authenticated pubkey (VULN-01)
-    C->>WSS: text nodeDragStart {nodeId, position}
-    WSS->>PU: handle_node_drag_start(act, msg, ctx)<br/>src/handlers/socket_flow_handler/message_routing.rs:51-53
-    alt act.pubkey.is_none()
-        PU-->>C: dropped with a warning, unauthenticated<br/>src/handlers/socket_flow_handler/position_updates.rs:199-202
-    else authenticated
-        PU->>PU: nodeId must fit u32, position must be finite and within 10000 on every axis (VULN-03, VULN-05)<br/>src/handlers/socket_flow_handler/position_updates.rs:92-100, :103-118, :21-34
-        alt the connection already holds MAX_DRAGGED_NODES_PER_CLIENT (2, one per hand) other nodes<br/>src/handlers/socket_flow_handler/position_updates.rs:14, :87-89, :214-221
-            PU-->>C: refused with a warning, no third hand
-        else may_hold
-            PU->>GSS: NodeInteractionMessage Dragged per newly held node (send_holds with wake), each carrying the holder<br/>src/handlers/socket_flow_handler/position_updates.rs:232, :131-142
-            GSS->>PO: forwarded, track_hold_owner records node to holder, last grab wins (src/actors/physics_orchestrator_actor.rs:1190-1194), and only when<br/>auto_pause_config.resume_on_interaction is set a grab resumes physics, clears the FastSettle latch and re-kicks the pipeline (:1210-1233)
-            PU->>GPU: HoldNodes{holder: hold_id, holds:[(node_id,[x,y,z])]}<br/>src/handlers/socket_flow_handler/position_updates.rs:143-145
-            GPU->>GPU: holds.hold, mark the pinned mask dirty, clear reheat, impulse and the settle window<br/>src/actors/gpu/force_compute_actor.rs:3304-3317
-            PU-->>C: nodeDragStartAck<br/>src/handlers/socket_flow_handler/position_updates.rs:235-242
-            PU->>PU: start drag timeout checker<br/>src/handlers/socket_flow_handler/position_updates.rs:244-250
-        end
-    end
-    C->>WSS: text nodeDragUpdate {nodeId, position}
-    WSS->>PU: handle_node_drag_update(act, msg, ctx)<br/>src/handlers/socket_flow_handler/message_routing.rs:57-59
-    alt act.pubkey.is_none()
-        PU-->>C: rejected, unauthenticated<br/>src/handlers/socket_flow_handler/position_updates.rs:269-272
-    else update for a node not held, a lost nodeDragStart
-        PU->>PU: implicit start under the same two-hand cap, with its own timeout checker<br/>src/handlers/socket_flow_handler/position_updates.rs:284-305
-    else within MIN_DRAG_INTERVAL_MS=16 of this node's last update<br/>src/handlers/socket_flow_handler/position_updates.rs:17, :307-320
-        PU->>PU: COALESCED, not dropped - the newest position is kept in drag_pending and a trailing timer applies it<br/>src/handlers/socket_flow_handler/position_updates.rs:311-316, :340-354
-    else accepted update
-        PU->>GPU: HoldNodes with the moved position, the ONLY effect of a drag update<br/>src/handlers/socket_flow_handler/position_updates.rs:326-336
-        Note right of GPU: the hold is a display-space position, the held node is shown exactly where the hand holds it<br/>and the neighbours spring around it on the next step, show_pinned_at_pin<br/>src/actors/gpu/force_compute_actor.rs:584, :2515
-        GPU->>CC: the moved layout reaches every client through the ordinary entitled chunk stream, see VC-13.3<br/>src/actors/gpu/force_compute_actor.rs:2538-2543
-        Note right of PU: Resolved the old drag path ran CPU SimulationStep calls and broadcast the whole graph as bare V3 to every session,<br/>bypassing the pubkey drop-set of ADR-2003. It is deleted, drags go through the GPU stream only<br/>src/handlers/socket_flow_handler/position_updates.rs:326-329
-    end
-    C->>WSS: text nodeDragEnd {nodeId}
-    WSS->>PU: handle_node_drag_end(act, msg, ctx)<br/>src/handlers/socket_flow_handler/message_routing.rs:54-56
-    PU->>GPU: the newest coalesced position first (send_holds), then release_holds, both to the same actor in order<br/>src/handlers/socket_flow_handler/position_updates.rs:390-403
-    PU->>GSS: NodeInteractionMessage Released with the holder, the orchestrator drops the node only if that holder still owns it<br/>src/handlers/socket_flow_handler/position_updates.rs:163-172, src/actors/physics_orchestrator_actor.rs:1195-1197
-    PU->>GPU: ReleaseNodes{holder, nodes}, the node REJOINS the simulation and the 2 s settle window opens<br/>src/handlers/socket_flow_handler/position_updates.rs:177, src/actors/gpu/force_compute_actor.rs:3322-3332
-    PU-->>C: nodeDragEndAck<br/>src/handlers/socket_flow_handler/position_updates.rs:405-412
-    C->>WSS: text nodePin {nodeId, position} or nodeUnpin {nodeId}
-    WSS->>PU: handle_node_pin or handle_node_unpin<br/>src/handlers/socket_flow_handler/message_routing.rs:60-65
-    alt act.pubkey.is_none()
-        PU-->>C: rejected, unauthenticated<br/>src/handlers/socket_flow_handler/position_updates.rs:429-432, :481-484
-    else authenticated
-        PU->>GPU: PinNodePositions{pins, reheat:false} for nodePin, PinNodePositions{unpin, reheat:true} for nodeUnpin<br/>src/handlers/socket_flow_handler/position_updates.rs:449-453, :499-503
-        GPU->>GPU: an explicit pin survives any drag, an unpin opens the settle window and a reheat queues the one-shot impulse<br/>src/actors/gpu/force_compute_actor.rs:3270-3289
-        PU-->>C: nodePinAck or nodeUnpinAck<br/>src/handlers/socket_flow_handler/position_updates.rs:458-465, :508-515
-    end
-    Note over PU,GPU: a stalled drag (no update for drag_timeout_ms) is released and rejoins the simulation, an explicit pin is untouched<br/>src/handlers/socket_flow_handler/position_updates.rs:521-555
-    Note over PU,GPU: on disconnect the connection releases BY HOLDER (ReleaseHolder), not by the nodes it believes it holds, because a late hold<br/>update can reach the GPU after the release meant to end it, src/handlers/socket_flow_handler/types.rs:468-481, src/handlers/socket_flow_handler/position_updates.rs:173-175
-    Note over GPU: backstop, a hold nobody refreshed for HOLD_EXPIRY 5 s is released by the actor itself<br/>src/actors/gpu/force_compute_actor.rs:4831, :2113-2126
     end
 ```
 
@@ -500,47 +318,3 @@ flowchart TB
 **Invariant:** every copy of the node-filter defaults, the `filter_update` fallbacks included, is pinned to the `default` case of `tests/node-filter-parity.json` (`tests/node-filter-parity.json:72`), by `shipped_defaults_match_the_fixture_default_case` (`src/actors/client_filter.rs:574`), `an_empty_filter_update_takes_the_shipped_defaults` (`src/handlers/socket_flow_handler/filter_auth.rs:588`), the XR fixture test (`xr-client/rust/src/settings_sync.rs:669-670`) and the client suite (`client/src/features/graph/explore/__tests__/nodeFilter.test.ts:14`).
 
 **Debt (parallel):** the defaults are still written four times and pinned by tests rather than shared (`src/actors/client_coordinator_actor.rs:187-205`, `src/settings/models.rs:192-212`, `client/src/features/graph/explore/nodeFilter.ts:57-68`, `xr-client/rust/src/settings_sync.rs:44-55`), and only two of them carry the degree and maturity floors (`src/settings/models.rs:207-208`, `client/src/features/graph/explore/nodeFilter.ts:66-67`); and `filtered_node_ids` is recomputed over the whole graph on register and authenticate (`src/actors/client_coordinator_actor.rs:1301-1304`, `:1692-1695`) but over the caller's view on `filter_update` (`src/actors/client_coordinator_actor.rs:73`), so the same client's set has two bases.
-
-## VC-13.8 Client session lifecycle
-
-> **Superseded** by ET-11.2 at 57e2960 (frozen at a33927b16f6c).
-
-```mermaid
-stateDiagram-v2
-    [*] --> Connecting
-    Connecting --> Rejected: rate limit, origin, signature or token check fails<br/>src/handlers/socket_flow_handler/http_handler.rs:56-59, :113-122, :138-140, :163-167, :250-252, :321-322
-    Connecting --> Connected: 101 Switching Protocols<br/>src/handlers/socket_flow_handler/http_handler.rs:447-450
-    Rejected --> [*]
-
-    Connected --> Authenticated: release builds always, the upgrade carried a signed subprotocol or a validated header session so pubkey is set before the actor starts<br/>src/handlers/socket_flow_handler/http_handler.rs:412-415
-    Connected --> Anonymous: dev or dev-auth builds only, ALLOW_INSECURE_DEFAULTS with no valid credential, public-only view<br/>src/handlers/socket_flow_handler/http_handler.rs:226-231, :308-312
-    Anonymous --> Authenticated: authenticate message<br/>NIP-98 kind-27235 or legacy token/pubkey<br/>src/handlers/socket_flow_handler/filter_auth.rs:54 (ADR-2009)
-
-    Authenticated --> Dragging: nodeDragStart requires pubkey, at most two held nodes per connection<br/>src/handlers/socket_flow_handler/position_updates.rs:199-202, :214-221
-    Dragging --> Authenticated: nodeDragEnd, a drag timeout or the disconnect releases the hold and the node rejoins the simulation<br/>src/handlers/socket_flow_handler/position_updates.rs:390-403, :537-545, src/handlers/socket_flow_handler/types.rs:481
-
-    Connected --> Streaming: started registers the client with the coordinator, every registered client receives the push, no subscribe needed<br/>src/handlers/socket_flow_handler/types.rs:372-386,src/actors/client_coordinator_actor.rs:573-577
-    Streaming --> Congested: ClientCoordinatorActor try_send hits SendError Full<br/>on the client mailbox, only that chunk is skipped<br/>src/actors/client_coordinator_actor.rs:348-355
-    Congested --> Streaming: mailbox drains, the next pump_one try_send succeeds and the clock is cleared<br/>src/actors/client_coordinator_actor.rs:438-449
-    Congested --> Closed: congested for the whole stall timeout, evicted and the socket shut from outside<br/>src/actors/client_coordinator_actor.rs:452-478
-
-    Streaming --> Closed: WS Close frame, or no inbound frame for heartbeatTimeout (server ping every heartbeatInterval)<br/>src/handlers/socket_flow_handler/mod.rs:34,51-55,src/handlers/socket_flow_handler/types.rs:413-439
-    Streaming --> Closed: SendError Closed, client evicted<br/>src/actors/client_coordinator_actor.rs:354-358, :841-849
-    Closed --> [*]
-
-    note right of Streaming
-        Identity (Anonymous or Authenticated, with Dragging) and delivery (Streaming, Congested) are
-        two parallel lanes of one connection, both entered at Connected
-        HEARTBEAT defaults are a 10s ping and a 60s timeout, read per connection at upgrade
-        and raised to at least 1s and two intervals. Only INBOUND frames refresh liveness
-        crates/visionclaw-domain/src/config/system.rs:88-97
-        src/handlers/socket_flow_handler/heartbeat.rs:35-39, :79-90
-        Resolved the old DIVERGENCE (CLIENT_TIMEOUT unused, last_activity never checked) is gone,
-        the constants were deleted and the heartbeat module owns the timeout
-        src/utils/socket_flow_constants.rs:7-10
-        Resolved ADR-2054 PushDirective mechanism removed, zero senders
-        tree-wide, send_pong and get_pending_directives were never called
-        on the live ping/pong path
-        src/handlers/socket_flow_handler/actor_messages.rs:174-177
-    end note
-```

@@ -2,6 +2,9 @@
 id: VF-06
 title: Diagram tooling — the report render gate and this tree's own generator, both rendering with Pele
 area: visionflow
+aliases:
+  VF-06.10: VF-06.9
+  VF-06.1: VF-06.16
 governing:
   - docs/BASELINE-visionflow.md
 adrs: [ADR-2004, ADR-2020]
@@ -41,64 +44,7 @@ sources:
 verified_commit: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab
 ---
 
-## VF-06.1 Two diagram pipelines, one repository — what each owns
-
-> **Superseded** by VF-06.16 at dae9ac0 (frozen at 3ae784e).
-
-```mermaid
-flowchart TB
-    classDef pipeA fill:#e4ecf8,stroke:#33559a,color:#222
-    classDef pipeB fill:#e0f2e4,stroke:#2f7a45,color:#222
-    classDef orphan fill:#f0f0f0,stroke:#888,color:#222
-
-    subgraph A["Pipeline A — report render gate (RES-b)"]
-        direction TB
-        AS["presentation/report/diagrams/*.mmd<br/>ten dark-theme authored sources"]:::pipeA
-        APRE["preprocess.mjs — strip theme directive<br/>and dark palette<br/>preprocess.mjs:19"]:::pipeA
-        AREN["render.mjs — vendored Pele, sha256-checked, in-process,<br/>no browser; output flattened to static SVG with a baked<br/>white background and text fill<br/>render.mjs:31-61"]:::pipeA
-        ABASE["presentation/report/diagrams/rendered/*.svg<br/>COMMITTED baseline — the authority"]:::pipeA
-        ACHK["check-diagram-text.js — browserless<br/>visibility and label probe<br/>check-diagram-text.js:160"]:::pipeA
-        ADIFF["check-diagram-text.js --diff —<br/>visible-word set comparison<br/>check-diagram-text.js:123"]:::pipeA
-        AS --> APRE --> AREN --> ABASE
-        ABASE --> ACHK
-        AREN -.->|"secondary drift check only"| ADIFF
-        ABASE --> ADIFF
-    end
-
-    subgraph B["Pipeline B — this diagrams-as-code tree"]
-        direction TB
-        BS["docs/diagrams/AREA/NN-*.md<br/>frontmatter plus fenced mermaid blocks"]:::pipeB
-        BGEN["diagram-index-gen.cjs main IIFE — walk, parse,<br/>validate, optionally render and index<br/>diagram-index-gen.cjs:871"]:::pipeB
-        BALLOW["citation-allowlist.json — loadAllowlist waives the revision<br/>requirement for one named citation, never the line checks<br/>loadAllowlist diagram-index-gen.cjs:420"]:::pipeB
-        BVER["a whole-tree --cite-check run writes VERIFICATION.md — verified,<br/>unverified, unresolvable and allowlisted counts, plus a<br/>declared-revisions anchor; an --only run never does<br/>writeVerificationReport diagram-index-gen.cjs:485<br/>guard diagram-index-gen.cjs:913"]:::pipeB
-        BCHKV["--check-verification (hosted CI) — refuses a VERIFICATION.md<br/>written against revisions the tree no longer declares<br/>diagram-index-gen.cjs:919"]:::pipeB
-        BREND["docs/diagrams/rendered/ via the same Pele build,<br/>widths measured on its layout, gitignored and regenerable<br/>renderOne diagram-index-gen.cjs:721, renderAll diagram-index-gen.cjs:733"]:::pipeB
-        BIDX["docs/diagrams/README.md index block<br/>plus COVERAGE.md inverted indexes<br/>writeIndexes at diagram-index-gen.cjs:757, COVERAGE.md written diagram-index-gen.cjs:826"]:::pipeB
-        BS --> BGEN
-        BGEN -->|"--cite-check"| BALLOW --> BVER
-        BVER -.->|"CI freshness gate"| BCHKV
-        BGEN -->|"--render"| BREND
-        BGEN -->|"no --check, no --only"| BIDX
-    end
-
-    WA["diagram-render.yml — PR-triggered on<br/>presentation/report/diagrams/** and the vendored Pele<br/>diagram-render.yml:17-24"] --> A
-    WB["diagram-index.yml — push and PR on<br/>docs/diagrams/**, the generator and the Pele files<br/>diagram-index.yml:3-20"] --> B
-    WD["deploy.yml — BLOCKING publication gate runs<br/>the browser-free baseline probe only<br/>deploy.yml:128"] --> ACHK
-
-    subgraph O["Neither pipeline — unwired scripts"]
-        OV["validate-mermaid-diagrams.sh<br/>hardcoded to a file in ANOTHER repo<br/>validate-mermaid-diagrams.sh:7"]:::orphan
-        OG["generate-diagram-art.sh<br/>Gemini image generation, needs an API key<br/>generate-diagram-art.sh:5"]:::orphan
-    end
-
-    NOTE1["INVARIANT: the COMMITTED baseline is the authority, not a CI render.<br/>A green build never depends on a browser matching byte for byte<br/>ADR-2004-diagram-baseline-vendored-render-gate.md:30, kept by docs/adr/ADR-2020-pele-renders-every-estate-diagram.md:41-42"]
-    NOTE2["INVARIANT: this very file is held to pipeline B — the tooling block lists the check,<br/>render, cite-check and strict-citations runs every topic must pass<br/>docs/diagrams/README.md:98-102"]
-    PELE["scripts/lib/pele-static.cjs — the one shared renderer: loadPele checks the vendored<br/>pele.js against the sha256 in VERSION before import, renderStatic flattens every CSS variable<br/>pele-static.cjs:26-32 and pele-static.cjs:55"]:::pipeA
-    AREN --> PELE
-    BREND --> PELE
-    NOTE3["INVARIANT: both pipelines now render with the same pinned Pele 1.12.0 (ADR-2020) and share<br/>pele-static.cjs, so a diagram that parses in one parses in the other; they share no other code<br/>scripts/vendor/pele/VERSION:1 and docs/adr/ADR-2020-pele-renders-every-estate-diagram.md:30-35"]
-    NOTE4["ADR-2020 is now accepted, complete and live: its 2026-10-31 close-out records pin agreement on seven surfaces,<br/>with a boundary of local source and run evidence only — no hosted workflow and no running-image inspection<br/>docs/adr/ADR-2020-pele-renders-every-estate-diagram.md:6-7 and docs/adr/ADR-2020-pele-renders-every-estate-diagram.md:87<br/>DRIFT: its Consequences still say follow-ons are tracked by implementation_status partial<br/>docs/adr/ADR-2020-pele-renders-every-estate-diagram.md:54-56"]
-    NOTE5["DRIFT: the generator renders with Pele but the tooling block of docs/diagrams/README.md still reads parse every block with mmdc<br/>docs/diagrams/README.md:99"]
-```
+**28 Dec 2026 · [visionflow](https://github.com/DreamLab-AI/VisionFlow/compare/3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab...88772e4da4ac)** Missing documentation inputs fail the gate. Hosted checks compare the declared citation set with the receipt. Local verification reads each revision.
 
 ## VF-06.2 diagram-render.yml — two stages, baseline first, no browser
 ```mermaid
@@ -304,53 +250,35 @@ sequenceDiagram
     Note over P: the area list includes stratum and estate, stratum is a narrative area, and REGISTER.md is skipped as a non-topic file<br/>diagram-index-gen.cjs:119, diagram-index-gen.cjs:125, diagram-index-gen.cjs:129
 ```
 
-## VF-06.9 Citation refusal, the allowlist waiver, and structural failures
+## VF-06.9 Citation resolution, waivers and the exit decision
 ```mermaid
 flowchart TB
-    I["Topic input"] --> P["Structural parse and duplicate checks<br/>diagram-index-gen.cjs:256"]
-    P --> ERR["Accumulated errors"]
-    I --> C["Citation and symbol diagnostics<br/>citeCheck diagram-index-gen.cjs:644<br/>symbolCheck diagram-index-gen.cjs:782"]
-    C --> WAIVE{"allowMatch against<br/>citation-allowlist.json?<br/>diagram-index-gen.cjs:541"}
-    WAIVE -->|yes| NOTE["counted allowlisted, printed with its reason;<br/>never folded into verified or into warnings<br/>diagram-index-gen.cjs:662"]
-    WAIVE -->|no| STRICT{"strict-citations?"}
-    STRICT -->|yes| ERR
-    STRICT -->|no| WARN["Advisory warnings remain visible,<br/>per-citation reason tracked: unverified,<br/>unresolvable or allowlisted<br/>diagram-index-gen.cjs:556"]
-    C --> VER["a whole-tree --cite-check run writes VERIFICATION.md whatever the verdict, strict or not, unless a declared repository is absent:<br/>then it prints VERIFICATION.md not written and names the absent repositories, and only --partial-verification<br/>records it, marked as a partial record; an --only run leaves the file untouched<br/>diagram-index-gen.cjs:637 and diagram-index-gen.cjs:1089-1093"]
-    I --> R["Optional render and width checks<br/>diagram-index-gen.cjs:1126-1129"]
-    R --> ERR
-    ERR --> FAIL["Exit 1 when errors exist<br/>diagram-index-gen.cjs:1132-1135"]
-    MODE["Strict citations reject no-source-paths<br/>diagram-index-gen.cjs:162"] --> STRICT
-    LIMIT["A strict pass establishes citation hygiene;<br/>semantic and deployment evidence remain separate.<br/>An allowlist entry that matches nothing is stale<br/>and fails the run rather than broadening silently<br/>diagram-index-gen.cjs:764"]
-    WARN --> LIMIT
-    NOTE --> LIMIT
-```
-
-## VF-06.10 Citation resolution: dual paths, allowlist exemptions, inference limits
-```mermaid
-flowchart TB
-    A["Mermaid source"] --> SCAN["Dotted path plus line/range scan<br/>CITE_RE diagram-index-gen.cjs:368"]
-    SCAN --> MATCH["Exact sources: entry wins; otherwise the unique<br/>suffix match; zero or >1 hits is unresolvable/ambiguous<br/>diagram-index-gen.cjs:673-679"]
-    MATCH --> EXIST["existsForTopic — the located checkout first (LOCATOR.physical), else<br/>git cat-file -e &lt;sha&gt;:&lt;path&gt; at the topic's declared revision<br/>for that repo, or at any frozen panel's revision when the path is in<br/>the topic's own repository<br/>diagram-index-gen.cjs:234-241, existsAtRevision diagram-index-gen.cjs:243-254"]
-    MATCH --> LOC["the repository directory comes from the locator, so a repository found under /projects<br/>is read with git -C there; one found nowhere is ABSENT, and each citation into it<br/>falls through to unresolvable<br/>diagram-index-gen.cjs:414-418 and diagram-index-gen.cjs:502"]
-    EXIST --> FROZ["the frozen revisions are collected from the panel banners<br/>after the panels are extracted, so a frozen panel may keep<br/>a source the topic's revision has since deleted<br/>diagram-index-gen.cjs:347, diagram-index-gen.cjs:355"]
-    MATCH --> MODE["revisionLines chooses source bytes<br/>diagram-index-gen.cjs:483"]
-    MODE --> PIN["declared revision: git show &lt;sha&gt;:&lt;path&gt;<br/>— 'verified at revision'<br/>diagram-index-gen.cjs:497"]
-    MODE --> WT["no repo mapping, no sha for repo, or a failed<br/>git show — falls back to the located working tree,<br/>each reason tracked separately<br/>— 'unverified (working-tree fallback)'<br/>diagram-index-gen.cjs:477-482 and diagram-index-gen.cjs:502"]
-    MODE --> WTFLAG["--worktree-citations: current working tree only,<br/>by explicit flag, not fallback"]
-    PIN --> READ["Check line bounds and anchors<br/>diagram-index-gen.cjs:704"]
-    WT --> WAIVE{"allowMatch in citation-allowlist.json?<br/>diagram-index-gen.cjs:541"}
-    WAIVE -->|yes| ALLOWED["counted allowlisted, never verified;<br/>line checks still run against it<br/>diagram-index-gen.cjs:662-669"]
-    WAIVE -->|no| UNVER["counted unverified, reason recorded<br/>diagram-index-gen.cjs:697"]
-    ALLOWED --> READ
-    UNVER --> READ
-    WTFLAG --> READ
-    A --> BARE["Bare-line context from explicit citations and participant bindings<br/>diagram-index-gen.cjs:753-755"]
-    BARE --> READ
-    A --> SYMBOL["Function-labelled participant checked against a unique definition<br/>symbolCheck diagram-index-gen.cjs:782"]
-    READ --> DIAG["Diagnostic: ambiguous, missing, unreadable, out of bounds or empty anchor"]
-    SYMBOL --> DIAG
-    DIAG --> EXIT["Strict mode adds diagnostics to errors<br/>diagram-index-gen.cjs:1097"]
-    LIMIT["Context inference and brace counting are heuristics.<br/>A real source line can still support the wrong claim.<br/>An allowlist waiver is of the revision requirement<br/>alone, never of whether the cited line is right."] --> EXIT
+    I["parseTopic and duplicate checks<br/>diagram-index-gen.cjs:256"] -->|structural errors| ERR
+    I --> EXIST["Path existence only: worktree or git cat-file at pin<br/>diagram-index-gen.cjs:234-250"]
+    I --> SCAN["citeCheck: dotted path and range, or bare line from context<br/>including sender bindings. diagram-index-gen.cjs:368<br/>diagram-index-gen.cjs:644 and diagram-index-gen.cjs:735-757"]
+    SCAN --> MATCH{"Exact sources entry wins, else unique suffix?<br/>diagram-index-gen.cjs:675-679"}
+    MATCH -->|no| UNREAD
+    MATCH -->|yes| MODE["revisionLines: git show at declared or frozen revision<br/>diagram-index-gen.cjs:483-503"]
+    MODE -->|verified| READ
+    MODE -->|explicit worktree flag| READ
+    MODE -->|no mapping, pin or git bytes| WT{"Fallback file readable?<br/>diagram-index-gen.cjs:478-481"}
+    WT -->|no| UNREAD{"Missing, ambiguous or unreadable<br/>allowMatch? diagram-index-gen.cjs:541<br/>diagram-index-gen.cjs:687"}
+    UNREAD -->|yes| STOP["Count waiver and print reason. No bytes to check<br/>diagram-index-gen.cjs:665-672"]
+    UNREAD -->|no| DIAG
+    WT -->|yes| W{"Revision waiver?<br/>diagram-index-gen.cjs:693-700"}
+    W -->|yes, allowlisted| READ
+    W -->|no| U["Count unverified by reason<br/>diagram-index-gen.cjs:566 and diagram-index-gen.cjs:695"]
+    U --> READ
+    U --> DIAG
+    READ["Both endpoints in bounds, first line nonblank and substantive<br/>diagram-index-gen.cjs:701-711"] -->|failure| DIAG
+    I --> SYM["symbolCheck: participant function vs unique definition<br/>diagram-index-gen.cjs:782"]
+    SYM -->|mismatch| DIAG
+    SCAN --> FULL["Full run records verification when all repositories are present<br/>and flags unused waivers. --only skips both<br/>diagram-index-gen.cjs:766-771 and diagram-index-gen.cjs:1084-1093"]
+    FULL -->|stale waiver| DIAG
+    DIAG{"Strict citations? Incompatible with no-source-paths<br/>diagram-index-gen.cjs:162 and diagram-index-gen.cjs:1097"}
+    DIAG -->|yes| ERR
+    DIAG -->|no| WARN["Advisory only. Context and brace counting are heuristic<br/>Line checks establish neither meaning nor deployment"]
+    I -->|optional render or width failure| ERR["Accumulated errors exit 1<br/>diagram-index-gen.cjs:1127-1135"]
 ```
 
 ## VF-06.11 Render invocation and width boundary
@@ -375,71 +303,6 @@ sequenceDiagram
     R-->>G: success or diagnostic
     Note over G,O: Exact-source comparison and execution logs are distinct evidence.<br/>A cached SVG by itself is not proof of a fresh successful render.
     Note over G,M: TENSION: widths come from Pele's own Node text-width table and are not comparable with the earlier mmdc numbers,<br/>so a block that passed the old 4500px ceiling may fail now. The refresh found 17 corpus blocks over the ceiling and 4 with a bare semicolon<br/>diagram-index-gen.cjs:830-834 and docs/adr/ADR-2020-pele-renders-every-estate-diagram.md:62-65
-```
-
-## VF-06.12 diagram-index.yml — six steps, and what a hosted runner cannot see
-
-> **Superseded** by ET-16.6 at 37c338a (frozen at 3eb8575c485e).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant CI as "diagram-index.yml job index"
-    participant G as writeIndexes<br/>diagram-index-gen.cjs:872
-    participant T as "tests/gates/diagram-index.test.cjs"
-    participant RM as "docs/diagrams/README.md"
-    participant CV as "docs/diagrams/COVERAGE.md"
-
-    Note over CI: "push to main and pull_request, path-filtered to docs/diagrams/**,<br/>the generator, the repair-convention lib, both gate tests and the workflow itself<br/>diagram-index.yml:3-24"
-
-    rect rgb(232, 238, 250)
-    Note over CI,G: "STEP 1 — structural check, sibling paths tolerated"
-    CI->>G: "diagram-index-gen.cjs docs/diagrams --check --no-source-paths<br/>diagram-index.yml:59-60"
-    Note over G: "frontmatter shape, unique ids, heading and block structure,<br/>prose limits. sources: path existence is WAIVED"
-    end
-
-    rect rgb(228, 240, 232)
-    Note over CI,T: "STEP 2 — prove the gate can still fail"
-    CI->>T: "node tests/gates/diagram-index.test.cjs<br/>diagram-index.yml:62-63"
-    T->>T: "three fixture topics carrying the SAME ADR number in three areas<br/>diagram-index.test.cjs:10"
-    T-->>CI: "coverage must key them visionflow:ADR-2002, agentbox:ADR-2002,<br/>estate-unresolved:ADR-2002 and must NOT collapse them<br/>diagram-index.test.cjs:19"
-    T->>T: "a past-EOF citation: advisory under --cite-check,<br/>exit 1 under --strict-citations<br/>diagram-index.test.cjs:29"
-    T-->>CI: "--strict-citations with --no-source-paths is refused with exit 2,<br/>never silently downgraded — diagram-index.test.cjs:30"
-    T->>T: "declared-revision mode reads git show at the stamped sha,<br/>so a drifted working tree passes and --worktree-citations fails<br/>diagram-index.test.cjs:51 and diagram-index.test.cjs:52"
-    T->>T: "a frozen panel may cite a source deleted at the topic's revision,<br/>but the same citation in a live panel still fails strict mode<br/>diagram-index.test.cjs:63 and diagram-index.test.cjs:65"
-    T->>T: "the citation allowlist: an unverifiable citation not named in it<br/>still fails strict mode — naming it waives only that one citation,<br/>counted apart as allowlisted<br/>diagram-index.test.cjs:67"
-    T-->>CI: "a waiver that matches nothing fails the run rather than<br/>broadening silently<br/>diagram-index.test.cjs:108"
-    T->>T: "the repository locator: the sibling layout wins when present, /projects with the VisionClaw alias<br/>is the fallback, DIAGRAM_REPO_ROOT replaces that fallback, a DIAGRAM_REPO_ROOTS pair is final<br/>and a mistyped name is refused<br/>diagram-index.test.cjs:246-260"
-    T-->>CI: "a run missing a repository must not rewrite VERIFICATION.md and must name the absent repository, <br/>a partial record is written only on request and --check-verification refuses it<br/>diagram-index.test.cjs:320-330"
-    end
-
-    rect rgb(240, 236, 250)
-    Note over CI,T: "STEP 2a — the repair convention can still fail"
-    CI->>T: "node tests/gates/diagram-convention.test.cjs: successor-only repairs,<br/>the resolved-marker ratchet, panel aliases and the size cap<br/>diagram-index.yml:65-67"
-    end
-
-    rect rgb(232, 245, 245)
-    Note over CI,G: "STEP 2b — every block must parse and stay under 4500px"
-    CI->>G: "diagram-index-gen.cjs docs/diagrams --check --no-source-paths --render<br/>diagram-index.yml:69-73"
-    Note over G: "Pele renders in-process, so the hosted runner needs neither a browser nor a sibling checkout.<br/>A diagram that does not parse cannot reach main — the corpus render gate had never run hosted before this step"
-    end
-
-    rect rgb(245, 232, 250)
-    Note over CI,CV: "STEP 3 — the local strict-citations run must be fresh"
-    CI->>CV: "diagram-index-gen.cjs docs/diagrams --check --no-source-paths<br/>--check-verification<br/>diagram-index.yml:76-81"
-    Note over CV: "recomputes declaredRevisions from frontmatter alone (no source<br/>access) and refuses VERIFICATION.md if it is a partial record (a run that could not reach<br/>every repository, diagram-index-gen.cjs:1110-1112) or if its declared-revisions<br/>anchor no longer matches — also checks citation-allowlist.json<br/>is well formed and names real topics<br/>diagram-index-gen.cjs:1100"
-    end
-
-    rect rgb(250, 244, 228)
-    Note over CI,CV: "STEP 4 — the index must already be in sync"
-    CI->>CV: "copy COVERAGE.md aside, then regenerate<br/>diagram-index.yml:83-86"
-    G->>RM: "emit topic tables and the regeneration command"
-    G->>CV: "qualify ADR identities by repository<br/>diagram-index-gen.cjs:931"
-    CI->>CI: "diff the copy against the regenerated file, and a mismatch<br/>raises a workflow error saying COVERAGE.md is stale, exit 1<br/>diagram-index.yml:87"
-    end
-
-    Note over CI,CV: "INVARIANT: sources: reach sixteen repositories at forty-one declared<br/>revisions, two of them unfetchable here (a private repo, a local-only<br/>clone), so --no-source-paths is the only runnable form on this runner.<br/>Verification stays LOCAL — this runner gates its FRESHNESS instead<br/>diagram-index.yml:40-53"
-    Note over CI,CV: "DOC-DRIFT: that count is the 2026-09-21 measurement and the README repeats it<br/>docs/diagrams/README.md:177, while the declared-revisions anchor of the committed<br/>VERIFICATION.md now lists 95 entries, VERIFICATION.md:20"
 ```
 
 ## VF-06.13 Unwired diagram scripts — what they point at and why they are orphaned

@@ -19,41 +19,5 @@
     "  line     the cited line; omit to cover every line of that path",
     "  reason   why this citation can never resolve at a declared revision"
   ],
-  "allow": [
-    {
-      "topic": "VF-07",
-      "diagram": "VF-07.1",
-      "path": "texput.log",
-      "line": 1,
-      "reason": "Gitignored LaTeX run log (.gitignore:50); written by the LaTeX engine (XeTeX here), exists in no commit, so no declared revision can contain it."
-    },
-    {
-      "topic": "VF-07",
-      "diagram": "VF-07.8",
-      "path": "texput.log",
-      "line": 1,
-      "reason": "Gitignored LaTeX run log (.gitignore:50); written by the LaTeX engine (XeTeX here), exists in no commit, so no declared revision can contain it."
-    },
-    {
-      "topic": "VF-07",
-      "diagram": "VF-07.8",
-      "path": "texput.log",
-      "line": 5,
-      "reason": "Gitignored LaTeX run log (.gitignore:50); written by the LaTeX engine (XeTeX here), exists in no commit, so no declared revision can contain it."
-    },
-    {
-      "topic": "VF-07",
-      "diagram": "VF-07.8",
-      "path": "texput.log",
-      "line": 10,
-      "reason": "Gitignored LaTeX run log (.gitignore:50); written by the LaTeX engine (XeTeX here), exists in no commit, so no declared revision can contain it."
-    },
-    {
-      "topic": "VF-07",
-      "diagram": "VF-07.8",
-      "path": "texput.log",
-      "line": 21,
-      "reason": "Gitignored LaTeX run log (.gitignore:50); written by the LaTeX engine (XeTeX here), exists in no commit, so no declared revision can contain it."
-    }
-  ]
+  "allow": []
 }

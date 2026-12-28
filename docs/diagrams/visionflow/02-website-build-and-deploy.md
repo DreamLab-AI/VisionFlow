@@ -45,6 +45,8 @@ sources:
 verified_commit: e2ba627abfae72facd0bfb343a8ff80c567e9e81
 ---
 
+**28 Dec 2026 · [visionflow](https://github.com/DreamLab-AI/VisionFlow/compare/e2ba627abfae72facd0bfb343a8ff80c567e9e81...88772e4da4ac)** Stratum runs agent workflows. The technical material now connects Loom recall, model edits and agent payments.
+
 ## VF-02.1 The copy-only build — every step of website/build.sh
 ```mermaid
 sequenceDiagram
@@ -192,131 +194,6 @@ erDiagram
     }
     BUILD_RECEIPT ||--o{ REQUIRED_ASSET : lists
     BUILD_RECEIPT ||--|| ARTEFACT : describes
-```
-
-## VF-02.6 deploy.yml — the publication gate graph
-
-> **Superseded** by ET-16.1 at 37c338a (frozen at e2ba627abfae).
-
-```mermaid
-flowchart TB
-    classDef block fill:#f7dede,stroke:#a33333,color:#111
-    classDef report fill:#f9f0d5,stroke:#8a7020,color:#111
-    classDef ok fill:#e6f0dc,stroke:#4a7a2a,color:#111
-
-    TRIG["push to main, or workflow_dispatch — deploy.yml:34<br/>concurrency group 'pages', cancel-in-progress false<br/>deploy.yml:44"]
-    TRIG --> J1["job build on ubuntu-latest<br/>permissions contents read, pages write, id-token write<br/>deploy.yml:39"]
-
-    J1 --> CO["actions/checkout@v4 plus setup-node 22"]
-    CO --> AB["OPTIONAL checkout of DreamLab-AI/agentbox at the pinned ref<br/>continue-on-error true — deploy.yml:64"]:::report
-    AB --> BUILD["run website/build.sh — deploy.yml:78"]
-
-    BUILD --> G1["BLOCKING 1 asset inventory<br/>website-assets.mjs verify --published-revision GITHUB_SHA<br/>deploy.yml:83"]:::block
-    G1 --> G2["BLOCKING 2 build output, grep BUILD-OK<br/>deploy.yml:94"]:::block
-    G2 --> G3["BLOCKING 3 internal link integrity, grep LINK-INTEGRITY-OK<br/>deploy.yml:104"]:::block
-    G3 --> G4["BLOCKING 4 meta tags, grep META-SCAN-OK<br/>deploy.yml:113"]:::block
-    G4 --> G5["BLOCKING 5 structured data, grep SD-SCAN-OK<br/>deploy.yml:122"]:::block
-    G5 --> G6["BLOCKING 6 committed diagram baseline text visibility<br/>node scripts/check-diagram-text.js — deploy.yml:129"]:::block
-    G6 --> G7["REPORTED 7 self-description drift counter<br/>blocks only when the agentbox checkout landed<br/>deploy.yml:138"]:::report
-
-    HEAD["what gates 4 and 5 now see in the head — dream PRs 12 to 16:<br/>a robots meta, index.html:9 (PR 16), og:site_name, index.html:11,<br/>og:image width and height 1280 x 720, index.html:16-17, an<br/>Organization block that carries legalName DreamLab AI Consulting<br/>Ltd, index.html:34, a second JSON-LD block typed WebSite,<br/>index.html:40-47, which links the Organization by @id (index.html:32, :46),<br/>a third typed SoftwareSourceCode for Codescape, index.html:48-59,<br/>plus og:locale en_GB, index.html:19"]
-    G5 -.-> HEAD
-    G7 --> REC["write gate verdicts and the published block into the receipt<br/>deploy.yml:151"]:::ok
-    REC --> UPR["upload-artifact website-build-receipt — deploy.yml:176"]:::ok
-    UPR --> UP["upload-pages-artifact@v3, path website/dist<br/>reached only when every blocking gate passed<br/>deploy.yml:184"]:::ok
-    UP --> J2["job deploy, needs build<br/>environment github-pages, deploy-pages@v4<br/>deploy.yml:197"]:::ok
-
-    INV["INVARIANT: no gh-pages branch push anywhere;<br/>the CNAME is emitted by build.sh into the artefact<br/>ADR-2003-pages-artifact-deploy.md:29<br/>BASELINE-visionflow.md:310"]
-    J2 -.-> INV
-```
-
-## VF-02.7 Why every gate still greps a sentinel - and what the exit code now adds
-
-> **Superseded** by ET-16.1 at 37c338a (frozen at e2ba627abfae).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant W as "deploy.yml step"
-    participant S as "scripts/dream-link-check.sh"
-    participant SH as "bash"
-
-    W->>S: "capture stdout of bash scripts/dream-link-check.sh, an or-true keeps set -e from aborting before the echo<br/>deploy.yml:102"
-    S->>SH: "cd website/dist, or echo NO-DIST and exit 0<br/>dream-link-check.sh:43"
-    Note over S: "Resolved 2026-10-12 (4159e08): the evaluators used to exit 0 even on failure.<br/>Both now print the marker AND exit 1 on failure, so the verdict holds when the<br/>script runs on its own - dream-link-check.sh:155-156, dream-build-check.sh:12-13"
-    S-->>W: "stdout ends LINK-INTEGRITY-OK or LINK-INTEGRITY-FAIL<br/>since the 10-05 ACCEPT the gate also reports anchors-checked<br/>and dangling, and a dangling anchor fails it - dream-link-check.sh:149-150"
-    W->>W: "grep -q for the OK sentinel, else exit 1"
-    Note over W: deploy.yml:104
-    alt sentinel absent
-        W-->>W: "::error:: internal links or assets are missing from dist/"
-    else sentinel present
-        W-->>W: continue to the next gate
-    end
-    Note over W,S: "INVARIANT: the marker, not the exit code, is what the workflow reads - the or-true<br/>discards the code and the grep decides. Without the grep the first five gates<br/>would be decorative - ADR-2003-pages-artifact-deploy.md:85"
-```
-
-**Drift (resolved 2026-10-12, `4159e08`):** this topic recorded that the dream evaluators exit 0 on failure, so that the annexe would read a failure as a finding rather than an infrastructure fault; `scripts/dream-build-check.sh:12-13` now prints `BUILD-FAIL` and exits 1, and `scripts/dream-link-check.sh:155-156` prints `LINK-INTEGRITY-FAIL` and exits 1, while the header comment (`scripts/dream-build-check.sh:5-6`) states that the printed marker stays the verdict the deploy gate and the dream engine read (the engine side is catalogued in AB-23). `tests/gates/dream-evaluator-exit.test.sh:36-65` drives both scripts through a scratch tree and asserts marker and exit code together, and `.github/workflows/harness-fitness-gates.yml:170-171` runs it (see VF-05.7).
-
-**Drift (ADR-2003 rationale vs the scripts):** ADR-2003 still justifies the sentinel greps by saying "the first five sentinel-based scripts exit 0 even when they fail" (`docs/adr/ADR-2003-pages-artifact-deploy.md:85`). Since `4159e08` the build and link scripts exit 1 on failure (`scripts/dream-build-check.sh:12-13`, `scripts/dream-link-check.sh:155-156`). The grep is still needed because the `|| true` discards the code (`.github/workflows/deploy.yml:92`, `.github/workflows/deploy.yml:102`), but the record's stated reason is out of date.
-
-**Debt:** the no-`dist/` path still prints `NO-DIST` and exits 0 with no marker (`scripts/dream-link-check.sh:43`), and the exit-code test exercises only the marker paths (`tests/gates/dream-evaluator-exit.test.sh:48-65`).
-
-## VF-02.8 The drift counter's two modes — reported vs enforced
-
-> **Superseded** by ET-16.1 at 37c338a (frozen at e2ba627abfae).
-
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Attempt
-    state "checkout DreamLab-AI/agentbox at the pinned ref into _agentbox" as Attempt
-    Attempt --> Enforced : steps.agentbox.outcome is success
-    Attempt --> Reported : checkout failed, no credentials on the runner
-    state "ENFORCED — drift-counter.mjs runs and a mismatch fails the job" as Enforced
-    state "REPORTED — drift-counter.mjs runs tolerantly, verdict is reported" as Reported
-    Enforced --> Receipt : verdict enforced-pass
-    Reported --> Receipt : warning annotation, the job continues
-    state "gates.drift_counter recorded in build-receipt.json" as Receipt
-    Receipt --> [*]
-    note right of Attempt
-      deploy.yml:59-68 — the ref is pinned to the same
-      revision as the drift-counter allowlist source_pin
-    end note
-    note right of Reported
-      deploy.yml:139 — the partial-source failure mode:
-      an axis whose truth lives in a sibling repo cannot
-      be evaluated without that checkout, so it is not
-      allowed to block. DIVERGENCE: on a runner without
-      the checkout this axis is never actually measured
-      on the publication path, yet the page still ships.
-      Agentbox is now a private repository, ./README.md:26,
-      so a runner with no credential always lands here.
-    end note
-```
-
-## VF-02.9 The local verify chain — npm scripts and what each one proves
-
-> **Superseded** by ET-16.1 at 37c338a (frozen at e2ba627abfae).
-
-```mermaid
-flowchart LR
-    classDef step fill:#e4ecf8,stroke:#3a5a8a,color:#111
-    classDef needs fill:#f9f0d5,stroke:#8a7020,color:#111
-
-    V["npm run verify — package.json:19"]
-    V --> S1["npm run build<br/>cd website and run build.sh — package.json:7"]:::step
-    S1 --> S2["npm run check:assets<br/>website-assets.mjs verify — package.json:9"]:::step
-    S2 --> S3["npm run test:gates<br/>bash tests/gates/run-all.sh — package.json:17"]:::step
-    S3 --> S4["npm run check:sidecar<br/>node scripts/check-cdp-sidecar.mjs — package.json:8"]:::needs
-    S4 --> S5["npm run test:site<br/>playwright test — package.json:14"]:::needs
-
-    S3 --> SUITES["fourteen suites, each driving a deliberate defect through its<br/>gate and asserting the gate goes red — harness-audit, drift-counter,<br/>release-manifest, website-assets, diagram-index, diagram-convention, augmentation-citations,<br/>estate-health-ci (the CI-state-at-HEAD rule, see VF-03.4), jev-option,<br/>dream-evaluator-exit, and the ADR-2007 adr-evidence-field and<br/>adr-ratchet-evidence suites, pele-pin and open-work — run-all.sh:18-33<br/>.cjs and .mjs suites run under node — run-all.sh:39<br/>sentinel GATE-TESTS-OK at run-all.sh:46"]:::step
-
-    SIDE["EXTERNAL, not in this repo: the browsercontainer Chrome sidecar<br/>in-network port 9223, from the host port 9222<br/>check-cdp-sidecar.mjs:15, probes /json/version at :31<br/>see ES-01 for the sidecar's place in the estate"]:::needs
-    S4 --- SIDE
-
-    OTHER["npm run test:a11y and test:perf are grep-selected subsets<br/>of the same spec — package.json:15<br/>npm run health:collect and health:check — package.json:12, see VF-03"]:::step
-    V -.-> OTHER
 ```
 
 ## VF-02.10 Browser verification topology — what needs the sidecar and why

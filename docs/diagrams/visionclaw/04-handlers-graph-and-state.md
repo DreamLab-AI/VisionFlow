@@ -71,11 +71,14 @@ sources:
   - ../project/src/utils/auth.rs
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** The shared route table includes routes outside /api. Socket checks are centralised and semantic requests run on the caller’s view. See VC-63.2 and VC-19.4.
+
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-Each panel is one route family under `/api`: the handler, the actor or service it calls, and every reply branch. At `809a859aa` every handler that returns graph-shaped data or counts (nodes, ids, positions and their bounding box, hierarchy levels, schema labels, analytics results, page lists, exports, file bodies, health counts) first cuts the graph to the caller's view through `graph_access` (VC-04.1, VC-04.2, VC-04.4, VC-04.6, VC-04.7, VC-04.11, VC-04.12, VC-04.16, VC-04.20, VC-04.22, VC-04.24). A caller with something hidden gets communities, modularity and shortest paths computed over the view on the CPU, not a filtered whole-graph result. Graph shares now live in one SQLite store shared by every worker (VC-04.29). The policy itself, and what a hidden id answers, is drawn once in VC-19; this topic shows only where each handler calls it. At 4900ec60 `GET /api/graph/data` answers 503 while the stored graph is still loading instead of an empty graph (VC-04.1), community and anomaly detection route on whether a node is actually hidden (VC-04.6), `PhysicsService` publishes no events (VC-04.13), and the pay routes refuse a session-key token (VC-04.27). Re-read at a33927b16 (local `main`): citations re-anchored. The flat-mirror gate in `files/mod.rs` and `FileService` now names its rule (`public: true` alone, never `visibility`), which is the reading VC-04.4 already draws, and the VC-04.29 drift is restated for the moved share-store lines.
+Each panel is one route family under `/api`: the handler, the actor or service it calls, and every reply branch. At `809a859aa` every handler that returns graph-shaped data or counts (nodes, ids, positions and their bounding box, hierarchy levels, schema labels, analytics results, page lists, exports, file bodies, health counts) first cuts the graph to the caller's view through `graph_access` (VC-04.1, VC-04.2, VC-04.4, VC-04.6, VC-04.7, VC-04.11, VC-04.12, VC-04.20, VC-04.22). A caller with something hidden gets communities, modularity and shortest paths computed over the view on the CPU, not a filtered whole-graph result. Graph shares now live in one SQLite store shared by every worker (VC-04.29). The policy itself, and what a hidden id answers, is drawn once in VC-19; this topic shows only where each handler calls it. At 4900ec60 `GET /api/graph/data` answers 503 while the stored graph is still loading instead of an empty graph (VC-04.1), community and anomaly detection route on whether a node is actually hidden (VC-04.6), and the pay routes refuse a session-key token (VC-04.27).
 
 ## For the business
 
@@ -194,7 +197,6 @@ sequenceDiagram
     participant RA as RequireAuth::power_user<br/>src/handlers/api_handler/graph/mod.rs:1771
     participant UG as update_graph<br/>graph/mod.rs:615
     participant FS as FileService<br/>src/services/file_service.rs
-    participant MD as MetadataActor<br/>UpdateMetadata
     participant GS as GraphServiceSupervisor<br/>AddNodesFromMetadata
     participant RG as RequireAuth::authenticated<br/>graph/mod.rs:1778
     participant RF as refresh_graph<br/>graph/mod.rs:576
@@ -219,7 +221,6 @@ sequenceDiagram
         alt processed_files empty
             UG-->>C: 200 success — No updates needed
         else new files
-            UG->>MD: metadata_addr.send(UpdateMetadata{metadata})
             UG->>GS: graph_service_addr.send(AddNodesFromMetadata{metadata})
             alt Ok(Ok(()))
                 UG-->>C: 200 Graph updated with {n} new files
@@ -252,7 +253,6 @@ sequenceDiagram
     participant C as Client
     participant FP as fetch_and_process_files<br/>src/handlers/api_handler/files/mod.rs:13
     participant FS as FileService<br/>src/services/file_service.rs
-    participant MD as MetadataActor<br/>UpdateMetadata
     participant GS as GraphServiceSupervisor<br/>AddNodesFromMetadata
     participant GPU as GPU compute actor<br/>GetNodeData (feature gpu)
     participant GC as get_file_content<br/>files/mod.rs:141
@@ -270,7 +270,6 @@ sequenceDiagram
     alt Err
         FP-->>C: 500 Error processing files
     else Ok(processed_files)
-        FP->>MD: metadata_addr.send(UpdateMetadata{metadata_store})
         FP->>FP: FileService::save_metadata(&metadata_store)
         alt save fails
             FP-->>C: 500 Failed to save metadata
@@ -674,45 +673,6 @@ sequenceDiagram
 
 **Tension:** `set_radial_layout` (`src/handlers/layout_handler.rs:199-202`) and `reset_layout` (`src/handlers/layout_handler.rs:331`) take no `AuthenticatedUser`, while `set_layout_mode` does (`src/handlers/layout_handler.rs:46`). They still sit under the `/api` RbacGate, which demands `WriteGraph` for any POST (`src/middleware/rbac_gate.rs:179-189`), so the difference is only in the handler's own posture.
 
-## VC-04.13 `physics` scope — port/adapter hop, PhysicsService to ActixPhysicsAdapter to PhysicsOrchestratorActor
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Client
-    participant SS as start_simulation<br/>src/handlers/physics_handler.rs:126
-    participant PS as PhysicsService<br/>src/application/physics_service.rs:46
-    participant PA as ActixPhysicsAdapter<br/>src/adapters/actix_physics_adapter.rs:23
-    participant POA as PhysicsOrchestratorActor<br/>InitializePhysicsMessage / ComputeForcesMessage
-
-    C->>SS: POST /api/physics/start {timeStep,damping,springConstant,...} (power_user)
-    SS->>SS: user.require_power_user()?
-    alt not power_user
-        SS-->>C: 403 Forbidden
-    end
-    SS->>SS: graph_access::current_graph(&graph_service) reads the graph through GraphServiceSupervisor (physics_handler.rs:133), then builds PhysicsParameters + SimulationParams
-    Note over SS: max_iterations is clamped to MAX_PHYSICS_ITERATIONS 10000 (physics_handler.rs:124, :161)<br/>INVARIANT: every mutating physics route calls require_power_user first, including stop, step, forces/apply, nodes/pin, nodes/unpin, parameters, reset, optimize, physics_handler.rs:132,187,230,261,279,299,320,334,368
-    SS->>PS: physics_service.start_simulation(graph, sim_params)
-    Note over PS,PA: hexagonal port — PhysicsService holds Arc~RwLock~dyn GpuPhysicsAdapter~~<br/>(visionclaw_domain::ports::gpu_physics_adapter::GpuPhysicsAdapter trait)
-    PS->>PA: adapter.initialize(graph.clone(), physics_params)
-    alt actor_addr is None (first call)
-        PA->>POA: PhysicsOrchestratorActor::new(SimulationParams::default(), None, Some(graph)).start()
-    end
-    PA->>POA: send(InitializePhysicsMessage::new(graph, params))
-    PA-->>PS: Ok(())
-    PS->>PS: simulation_id = format!("sim-{uuid}") (src/application/physics_service.rs:69-72)
-    Note over PS: REMOVED (VisionClaw 745a46f12) — no SimulationStartedEvent is published any more. The domain-event bus is deleted<br/>and PhysicsService holds only the adapter and the simulation id (src/application/physics_service.rs:46-49, new :52)
-    alt Ok(simulation_id)
-        SS-->>C: 200 StartSimulationResponse{simulation_id, status:started}
-    else Err(e)
-        SS-->>C: 500 Failed to start simulation
-    end
-    Note over PA,POA: compute_forces() / update_positions() / step() / simulate_until_convergence()<br/>each wrap ONE actor message (ComputeForcesMessage, UpdatePositionsMessage, PhysicsStepMessage,<br/>SimulateUntilConvergenceMessage) behind a tokio::time::timeout(self.timeout) —<br/>timeout maps to GpuPhysicsAdapterError::ComputationError("Actor communication timeout")
-    Note over C,POA: POST /api/physics/stop, /optimize, /step, /forces/apply, /nodes/pin,<br/>/nodes/unpin, /parameters, /reset all route through the SAME PhysicsService port<br/>to ONE ActixPhysicsAdapter to the SAME PhysicsOrchestratorActor — GET /status (physics_handler.rs:196)<br/>bypasses the port entirely and reads app_state.get_gpu_compute_addr().is_some() directly
-    Note over PA,POA: the adapter starts its own PhysicsOrchestratorActor with gpu_compute_addr None (src/adapters/actix_physics_adapter.rs:121-127,<br/>constructor src/actors/physics_orchestrator_actor.rs:198-201), and main.rs builds the service on a fresh ActixPhysicsAdapter::new() (src/main.rs:841-842)
-```
-
-**Tension:** the `/api/physics` port drives a private `PhysicsOrchestratorActor` that has no GPU compute address (`src/adapters/actix_physics_adapter.rs:121-127`, `src/actors/physics_orchestrator_actor.rs:198-201`, `src/main.rs:841`). The comment in `layout_handler.rs` relies on this ("reachable but harmless … nothing they send reaches the device", `src/handlers/layout_handler.rs:79-84`). So `/api/physics/start` and `/parameters` return success and publish `SimulationStartedEvent` without changing the simulation the clients see, which runs in the GPU actors behind `apply_physics_patch` (VC-04.12). Source tracing only. Close it by routing the port to the live GPU actors or retiring the mutating `/api/physics` routes.
-
 ## VC-04.14 `kpi` scope — compute-on-read, agent-event volume tap, SQLite lineage
 ```mermaid
 sequenceDiagram
@@ -763,51 +723,6 @@ sequenceDiagram
     end
     Note over KC: REC-4 ADR-130 D5 — numerator is wss/agent-events window count, denominator<br/>is ACSP escalation volume (enrichment_decisions) — see VC-24, VC-25 for the elevation<br/>and insight-loop producers of these source events
 ```
-
-## VC-04.16 `consolidated_health` — unified_health_check, physics probe, MCP relay controls
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Client
-    participant UH as unified_health_check<br/>src/handlers/consolidated_health_handler.rs:81
-    participant SYS as check_system_metrics<br/>consolidated_health_handler.rs:127
-    participant MCP as check_mcp_metrics<br/>consolidated_health_handler.rs
-    participant PH as check_physics_simulation<br/>consolidated_health_handler.rs:311
-    participant SR as start_mcp_relay<br/>consolidated_health_handler.rs:459
-    participant GL as get_mcp_logs<br/>consolidated_health_handler.rs:475
-
-    C->>UH: GET /api/health
-    UH->>UH: app_state.get_degraded_reason() — e.g. Oxigraph store init failure
-    alt degraded reason present
-        UH->>UH: health_status = degraded, push reason
-    end
-    UH->>SYS: check_system_metrics(&mut health_status, &mut issues)
-    SYS->>SYS: sysinfo System::new_all().refresh_all() — cpu/memory/disk/gpu
-    alt cpu_usage or memory_usage or disk_usage exceeds HIGH_*_THRESHOLD
-        SYS->>SYS: health_status = degraded, push issue
-    end
-    UH->>MCP: check_mcp_metrics().await — computed ONCE (D5)
-    Note over UH,MCP: D5 fix — mcp_status_label derives from the SAME check as the mcp block<br/>so /api/health reports one MCP truth, not two disagreeing fields (:97-100)
-    UH->>UH: check_service_metrics(pubkey, ...) (consolidated_health_handler.rs:102-109)
-    UH->>UH: caller_graph_counts, whole-graph counts when nothing is hidden,<br/>else visible_counts of the view (consolidated_health_handler.rs:65-79, :207)
-    alt health_status healthy but issues non-empty
-        UH->>UH: health_status = degraded
-    end
-    UH-->>C: 200 HealthResponse{status,timestamp,issues,system,services,mcp}
-    C->>PH: GET /api/health/physics (caller as OptionalAuth)
-    PH->>PH: get_physics_diagnostics, Graph N nodes, M edges from caller_graph_counts,<br/>warning when N is 0 (consolidated_health_handler.rs:353-358)
-    PH-->>C: 200 physics simulation health detail
-    C->>SR: POST /api/health/mcp/start
-    SR-->>C: 200/error — relay start result
-    C->>GL: GET /api/health/mcp/logs?...
-    GL-->>C: 200 LogQuery-filtered MCP relay logs
-    Note over C,GL: root /healthz and /readyz (consolidated_health_handler.rs:489 liveness_probe, :495 readiness_probe) sit<br/>OUTSIDE /api (no RbacGate) — configure_routes (consolidated_health_handler.rs:506) ALSO re-registers them at<br/>/api/healthz and /api/readyz (consolidated_health_handler.rs:520-521 per VC-01.7) — same handlers, second registration
-    Note over SR,GL: routes registered at consolidated_health_handler.rs:511-515
-```
-
-**Open:** remove two old health routes (VC-H-0996 in the open-work register)
-
-**Open (risk):** health now answers per caller, so on a corpus with no public pages an anonymous probe of `GET /api/health/physics` reads `warning`, "No nodes in graph" (`src/handlers/consolidated_health_handler.rs:353-358`) while a signed-in owner reads healthy; a monitor that polls anonymously sees the view, not the server (counts rule at `src/handlers/consolidated_health_handler.rs:71-77`).
 
 ## VC-04.17 `canary` scope (`liveness_harness_handler`) — X-Agent-Key gate, register/observe/status
 ```mermaid
@@ -1004,80 +919,6 @@ C--xRI: POST /api/inference/run — route no longer registered
 
 **Debt (loose end):** a gated caller's `/communities` request ignores `algorithm` and `minClusterSize` and always gets Louvain over the view (`src/handlers/semantic_handler.rs:89-90`, `:273-274`).
 
-## VC-04.23 `workspace` scope — RequireAuth + RateLimit(60/min), WorkspaceActor CRUD with timeout
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Client
-    participant W as scope /workspace<br/>src/handlers/workspace_handler.rs:32
-    participant LW as list_workspaces<br/>workspace_handler.rs:48
-    participant CW as create_workspace<br/>workspace_handler.rs:172
-    participant WA as WorkspaceActor<br/>send_with_default_timeout / .send()
-
-    Note over W: registered as .wrap(RequireAuth::authenticated()) then .wrap(RateLimit::per_minute(60)) (:35-36)<br/>actix runs the last-registered wrap outermost, so the rate limiter sees the request before the auth check
-    C->>W: any /api/workspace/* request
-    W->>W: RateLimit::per_minute(60), then RequireAuth::authenticated()
-    C->>LW: GET /api/workspace/list?page=&pageSize=&sortBy=&sortDirection=
-    LW->>LW: WorkspaceQuery::validate() (validator crate)
-    alt validation fails
-        LW-->>C: 400 {success:false, message, workspaces:[], total_count:0}
-    end
-    LW->>WA: send_with_default_timeout(&workspace_actor, GetWorkspaces{query}, "Workspace")
-    alt Ok(Ok(response))
-        LW-->>C: 200 WorkspaceListResponse
-    else Ok(Err(e))
-        LW-->>C: 500 WorkspaceListResponse::error
-    else Err(ActorTimeoutError::Timeout{duration,actor_type})
-        LW-->>C: 504 Gateway Timeout — request timeout
-    else Err(other)
-        LW-->>C: 500 Service temporarily unavailable
-    end
-    C->>CW: POST /api/workspace/create {CreateWorkspaceRequest} (AuthenticatedUser)
-    CW->>CW: payload.validate()
-    alt invalid
-        CW-->>C: 400 WorkspaceResponse::error
-    end
-    CW->>WA: workspace_actor.send(CreateWorkspace{request}) — plain .send(), no timeout wrapper here
-    alt Ok(Ok(workspace))
-        CW-->>C: 201 WorkspaceResponse::success(workspace)
-    else Ok(Err(e)) or mailbox Err
-        CW-->>C: 500 WorkspaceResponse::error
-    end
-    Note over WA: GET /{id} (get_workspace), PUT /{id} (update_workspace), DELETE /{id}<br/>(delete_workspace, soft delete), POST /{id}/favorite (toggle_favorite_workspace),<br/>POST /{id}/archive (archive_workspace) and GET /count (get_workspace_count) each<br/>send ONE matching WorkspaceActor message (GetWorkspace/UpdateWorkspace/DeleteWorkspace/<br/>ToggleFavoriteWorkspace/ArchiveWorkspace/GetWorkspaceCount), only list and get use the<br/>timeout wrapper with its 504 branch (workspace_handler.rs:74, :133), the rest use plain .send()
-```
-
-## VC-04.24 `GET /api/pages` — metadata fan-out over the content API
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Client
-    participant GP as get_pages<br/>src/handlers/pages_handler.rs:50
-    participant SE as settings_addr<br/>GetSettings
-    participant MD as metadata_addr<br/>GetMetadata
-    participant CA as content_api<br/>app_state.content_api (per-file fetch)
-
-    C->>GP: GET /api/pages (caller as OptionalAuth, pages_handler.rs:52)
-    GP->>SE: settings_addr.send(GetSettings)
-    alt mailbox error or Err
-        GP-->>C: 500 Settings actor mailbox error / settings error
-    end
-    GP->>MD: metadata_addr.send(GetMetadata)
-    alt mailbox error or Err
-        GP-->>C: 500 Metadata actor mailbox error
-    end
-    GP->>GP: caller_gate(graph_service_addr, caller), 503 when the graph cannot be read, fail closed (pages_handler.rs:84-89)
-    GP->>GP: visible_page_rows: under the gate keep a row only when its key or file name matches a view node's metadata_id or label (pages_handler.rs:28-48, :90)
-    par one future per kept row
-        GP->>CA: get_file_metadata_extended(file_name) per row, a failure keeps the page with modified 0, join_all(futures) (pages_handler.rs:96-139)
-    end
-    GP-->>C: 200 {pages: [PageInfo{id,title,path,parent,modified}, ...]}
-    Note over GP: no auth wrap on this route — /api/pages sits under the scope-wide RbacGate only (VC-03.6), a GET that is anonymous<br/>only when RBAC_PUBLIC_READS=1 (src/middleware/rbac_gate.rs:135-142, :172-177) and otherwise needs ReadOnly
-```
-
-**Tension:** `get_pages` starts one `get_file_metadata_extended` call per metadata entry and awaits them all with an unbounded `join_all` (`src/handlers/pages_handler.rs:96-139`), with no cache and no concurrency cap. With public reads on, each anonymous `GET /api/pages` fans out one upstream content-API request per page in the corpus. Source tracing only; the cost per call depends on the content API configured. Close it with a bounded `buffer_unordered` and a short-lived cache.
-
-**Open (risk):** under the gate `/api/pages` lists a row by name, normalised file name or key against every visible node's `metadata_id` and label (`src/handlers/pages_handler.rs:29-42`), so a hidden page whose name equals a visible node's label is listed; the match is on names because the live graph carries no metadata rows (`src/handlers/pages_handler.rs:26-27`).
-
 ## VC-04.25 `client-logs` (REST) and `client-messages` (WebSocket) — telemetry ingest and outbound stream
 ```mermaid
 sequenceDiagram
@@ -1181,14 +1022,3 @@ sequenceDiagram
     DEP-->>C: 403 when disabled, else 501 Not Implemented — #quot;Contact the server operator for manual funding#quot (:510-521)
     Note over DEP: DIVERGENCE — Lightning deposit is a stub in this commit, spec link only (webledgers.org)
 ```
-
-## VC-04.28 The removed transports — `fastwebsockets_handler` and `quic_transport_handler` are gone
-```mermaid
-flowchart TB
-    DEL["RESOLVED (project commit 7a0674e79): fastwebsockets_handler.rs (FastWebSocketServer)<br/>and quic_transport_handler.rs (the two surviving Postcard structs) deleted,<br/>with tests/high_perf_networking_tests.rs and the fastwebsockets and postcard deps"]
-    MOD["src/handlers/mod.rs declares neither module any more:<br/>the socket modules are socket_flow_handler and websocket_utils<br/>src/handlers/mod.rs:27, :31"]
-    WSS["the one graph WebSocket path is socket_flow_handler, /wss, see VC-13 and VC-19<br/>src/handlers/mod.rs:27"]
-    DEL --> MOD --> WSS
-```
-
-**What it shows.** The two dead transport modules this topic used to draw are deleted, so the unfiltered FastWebSocketServer can no longer be revived as a second, ungated graph stream. **Why it is this way.** ADR-2066 removed the QUIC server as dead code in 2026-09; the cx-server lane deleted the remaining fastwebsockets path and its Postcard structs on 2026-11-06.

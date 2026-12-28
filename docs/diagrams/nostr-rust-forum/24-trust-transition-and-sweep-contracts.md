@@ -15,6 +15,8 @@ sources:
 verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
 ---
 
+**28 Dec 2026 · [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** Promotion preserves concurrent admin changes. Report access also checks current standing.
+
 ## For developers
 
 The bounded-prefix starvation finding has a [scoped source-repair successor, NF-29](29-external-review-repairs.md#nf-293-notification-claims-and-bounded-sweeps-retain-concurrent-work). The starvation finding is marked resolved at the re-verified stamp 6064622; other trust consistency findings remain separate.

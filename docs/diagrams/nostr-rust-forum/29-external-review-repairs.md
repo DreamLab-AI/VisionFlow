@@ -2,6 +2,8 @@
 id: NF-29
 title: External-review repair boundaries and deployment limits
 area: nostr-rust-forum
+aliases:
+  NF-29.1: NF-29.5
 governing:
   - ../nostr-rust-forum/docs/audit/external-fixes-2026-11-03.md
 adrs: [ADR-2003, ADR-2006, ADR-2009, ADR-2014]
@@ -10,8 +12,6 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/devices.rs
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/admin.rs
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/invites.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/passkey.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/passkey.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/passkey.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/trust_sweep.rs
@@ -23,6 +23,8 @@ sources:
 verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
 ---
 
+**28 Dec 2026 · [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** Pod policy checks include administrator standing. Malformed stored rules need the worker’s refusal path.
+
 ## For developers
 
 This scoped successor records source repairs for selected findings in NF-18, NF-20, NF-23, NF-24 and NF-25. Historical panels retain their original evidence revisions. Neither this panel nor native/WASM gates establish a deployed Cloudflare Worker, real WebAuthn authenticator ceremony or browser logout journey. Other findings in those topics remain open unless explicitly named below.
@@ -30,30 +32,6 @@ This scoped successor records source repairs for selected findings in NF-18, NF-
 ## For the business
 
 Registration now keeps the original identity input and proves the registering identity. Demotion uses one dynamic authority, revoked devices cannot silently re-enrol, and concurrent notifications retain work owed. Deployment still needs database bindings and schema reconciliation; old mismatched passkeys need authenticated recovery or re-enrolment.
-
-## NF-29.1 Registration keeps the issued salt and proves the derived identity
-> **Superseded** by NF-29.5 at 9b551c1 (frozen at de31aaa).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:783
-    A["Options generates salt A"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:814
-    B["Persist A against registration challenge"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/passkey.rs:177
-    C["Forum client signs verify POST with derived identity"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/passkey.rs:357
-    D["BBS client signs verify POST too"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:719
-    E["Verify requires matching live account challenge and stored A"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:1081
-    F["Conditional credential insert stores A; batch consumes challenge and salt"]
-    A --> B --> E --> F
-    C --> E
-    D --> E
-```
-
-NF-23.1 and NF-23.2 are repaired in source. SQL fixtures check challenge expiry/account binding and registration/login derivation equality. Old credential salt values are not rewritten: the original PRF input cannot be reconstructed safely. Native checks and successful client WASM compilation do not prove real hardware behaviour.
 
 ## NF-29.2 Device lifecycle and dynamic administration settle at their owners
 

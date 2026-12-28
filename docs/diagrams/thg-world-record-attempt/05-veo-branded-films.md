@@ -2,6 +2,8 @@
 id: TH-05
 title: Veo branded films, the generator and the separate poller
 area: thg-world-record-attempt
+aliases:
+  TH-05.3: TH-05.4
 governing: [../THG-world-record-attempt/README.md]
 adrs: []
 sources:
@@ -11,7 +13,6 @@ sources:
   - ../THG-world-record-attempt/scripts/poll-veo-operations.py
   - ../THG-world-record-attempt/scripts/veo-operations.json
 verified_commit: {thg-world-record-attempt: 27262fa0e91f2b0d78c94b3b3fe248c7c53dba1c}
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/THG-world-record-attempt`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 23 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## TH-05.1 One film from prompt to branded MP4
@@ -71,34 +72,6 @@ flowchart TB
 ```
 
 **What it shows.** A brand failure still yields a file under the branded name, and the summary does not distinguish it.
-
-## TH-05.3 The separate poller and its operation list
-
-> **Superseded** by TH-05.4 at 27262fa (frozen at e795254).
-
-```mermaid
-flowchart TB
-    OPS["five operation names, model veo-3.0-generate-001<br/>veo-operations.json:3,4,6"]
-    POLL["poll each pending operation up to 30 times, 30 s apart<br/>poll-veo-operations.py:9,17,20,27,76"]
-    URI["done with a uri, download with the key appended<br/>poll-veo-operations.py:35,38,43,44,45"]
-    B64["done with inline base64, decode to file<br/>poll-veo-operations.py:51,55"]
-    ERR["done with error or no samples, marked complete anyway<br/>poll-veo-operations.py:62,64,66,67"]
-    OUT["assets/animated, output name veo_greenhouse.mp4 and so on<br/>poll-veo-operations.py:6,42"]
-    OPS --> POLL
-    POLL --> URI --> OUT
-    POLL --> B64 --> OUT
-    POLL --> ERR
-    DEBT["DEBT: the credential was not read from the environment, since fixed, see TH-05.4"]
-    POLL --- DEBT
-    DRIFT["DOC-DRIFT: the operations name Veo 3.0, the generator and prompt record name veo-3.1-generate-preview<br/>generate_veo_branded.py:31<br/>veo-branded-prompts.json:3"]
-    OPS --- DRIFT
-    TENS["TENSION: the poller writes an unbranded file to the same name the generator gives its branded output, and the generator then skips that film as already done<br/>veo-operations.json:6<br/>generate_veo_branded.py:43,423"]
-    OUT --- TENS
-    DEBT2["DEBT: a test operation is defined and never polled, and the operations file is opened relative to the working directory<br/>poll-veo-operations.py:13,15,9"]
-    OPS --- DEBT2
-```
-
-**What it shows.** A second, older Veo path exists beside the generator; which of the two produced the committed films is not recorded in code.
 
 ## TH-05.4 The poller's key, read from the environment
 

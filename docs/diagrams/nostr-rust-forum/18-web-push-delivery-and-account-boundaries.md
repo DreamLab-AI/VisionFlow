@@ -2,6 +2,10 @@
 id: NF-18
 title: Web Push — registration, wake-up ordering and display receipts
 area: nostr-rust-forum
+aliases:
+  NF-18.4: NF-18.9
+  NF-18.3: NF-18.8
+  NF-18.1: NF-18.7
 governing:
   - ../nostr-rust-forum/docs/adr/ADR-2023-content-free-web-push-for-pwa-alerts.md
 adrs: [ADR-2023]
@@ -9,13 +13,14 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/push_fanout.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/lib.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/push.rs
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/js/push.js
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/sw.js
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/utils/push.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/js/push.js
 verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
 ---
+
+**28 Dec 2026 · [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** Hidden and absent requests receive the same refusal, so a failed read does not identify which case occurred.
 
 ## For developers
 
@@ -26,30 +31,6 @@ The [ADR-2023 section audit](../../estate-review/2026-11-01-forum-web-push.md) r
 ## For the business
 
 Empty push requests keep message text away from providers. Reliable alerts still require consistent account teardown, quiet-hour enforcement and a distinction between provider acceptance, device fetch and visible notification. Activation remains staged.
-
-## NF-18.1 Registration stores one credential copy but teardown expects two
-> **Superseded** by NF-18.7 at 4a06539 (frozen at c39f41f).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:1043
-    A["Public config reports enablement and public key"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/push.rs:295
-    B["Permission and browser subscription<br/>NIP-98 registration rotates drain token"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/js/push.js:145
-    C["Store drain credentials in IndexedDB"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/push.rs:314
-    D["Set localStorage active and refreshed flags<br/>no push_cfg write in register"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/push.rs:364
-    E["Logout reads localStorage push_cfg<br/>fresh registration has no such copy"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/utils/push.rs:377
-    F["Browser unsubscribe and IndexedDB cleanup<br/>still attempted in background"]
-    A --> B
-    B --> C --> D
-    D --> E --> F
-```
-
-A bridge fixture confirms the IndexedDB-only write. Source tracing establishes that the Rust caller never creates the localStorage copy used by token-based server teardown. Browser unsubscribe can still succeed.
 
 ## NF-18.2 Fan-out is bounded before pending counts exist
 
@@ -73,52 +54,6 @@ flowchart TB
 ```
 
 Caps limit work but are not a durable queue. The shared read gate retains the failure boundary documented in NF-17. Candidate resolution occurs before wait_until; only delivery is detached.
-
-## NF-18.3 A fast drain can precede successful-send bookkeeping
-> **Superseded** by NF-18.8 at 4a06539 (frozen at c39f41f).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:234
-    A["Counter bump advances bump_seq"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:686
-    B["Claim push slot, then send empty request"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:1311
-    C["Worker drains the first count"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:234
-    D["Later event bumps count while first send<br/>still awaits result bookkeeping"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:197
-    E["Success sets pushed_seq to CURRENT bump_seq"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:172
-    F["Pending count remains but due query<br/>requires bump_seq greater than pushed_seq"]
-    A --> B --> C --> D --> E --> F
-```
-
-Actual SQLite statements reproduce this ordering: one undrained count, no due wake-up. This is an allowed interleaving test, not a measured production frequency. Completion should bind to the sequence actually claimed.
-
-## NF-18.4 Draining selects and subtracts without an atomic claim
-> **Superseded** by NF-18.9 at 4a06539 (frozen at c39f41f).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:1300
-    A["Read subscription counts and token hash"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:1307
-    B["Validate bearer token against selected hash"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:161
-    C["Separately subtract snapshot counts<br/>mutation matches id only"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:1325
-    D["Return the earlier counts and deep links"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:158
-    E["Concurrent drains can subtract twice<br/>and consume a newer event"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/push.rs:138
-    F["Token/owner may rotate before subtraction<br/>old request can mutate replacement row"]
-    A --> B --> C --> D
-    E -. interleaves .-> C
-    F -. interleaves .-> C
-```
-
-Two native interleavings demonstrate count loss and mutation after registration rotation. Subtracting a snapshot preserves one intervening bump only when competing drains/registrations do not invalidate that snapshot.
 
 ## NF-18.5 A drained count is not an acknowledged display
 

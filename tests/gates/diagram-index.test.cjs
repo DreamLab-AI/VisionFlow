@@ -12,6 +12,9 @@ try {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, '01-fixture.md'), `---\nid: ${id}\ntitle: Test\narea: ${area}\ngoverning: []\nadrs: [${adrs}]\nsources: []\nverified_commit: abc1234\n---\n## ${id}.1 Test\n\x60\x60\x60mermaid\nflowchart TB\n    A["Source"] --> B["Evidence"]\n\x60\x60\x60\n`);
   }
+  const foreign = path.join(root, 'agentbox/01-fixture.md');
+  const original = fs.readFileSync(foreign, 'utf8');
+  fs.writeFileSync(foreign, original.replace('governing: []', 'governing: [../project/agentbox/docs/design.md#boot]'));
   const result = spawnSync(process.execPath, ['scripts/diagram-index-gen.cjs', root, '--no-source-paths'], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const coverage = fs.readFileSync(path.join(root, 'COVERAGE.md'), 'utf8');
@@ -20,6 +23,10 @@ try {
   assert.ok(coverage.includes('declared source revisions:'));
   assert.ok(!coverage.includes('verified against commits:'));
   assert.ok(fs.readFileSync(path.join(root, 'README.md'), 'utf8').includes('diagram-index-gen.cjs'));
+  const pinned = 'https://github.com/DreamLab-AI/agentbox/blob/abc1234/docs/design.md';
+  assert.ok(coverage.includes(pinned));
+  assert.ok(fs.readFileSync(path.join(root, 'README.md'), 'utf8').includes(pinned + '#boot'));
+  fs.writeFileSync(foreign, original);
   const fixture = path.join(root, 'visionflow/01-fixture.md');
   fs.writeFileSync(path.join(base, 'fixture.js'), 'const answer = 42;\n');
   const source = fs.readFileSync(fixture, 'utf8').replace('sources: []', 'sources: [fixture.js]');
@@ -28,6 +35,10 @@ try {
   assert.equal(run('--cite-check').status, 0, 'legacy advisory mode remains advisory');
   assert.equal(run('--strict-citations').status, 1, 'strict gate must reject a past-EOF citation');
   assert.equal(run('--strict-citations', '--no-source-paths').status, 2, 'cannot waive source access in strict mode');
+  fs.writeFileSync(fixture, source.replace('Source', 'fixture.js:2-1'));
+  const reversed = run('--strict-citations');
+  assert.equal(reversed.status, 1);
+  assert.match(reversed.stderr, /is a reversed range/);
   fs.writeFileSync(fixture, source.replace('Source', 'fixture.js:1'));
   // A citation whose declared revision cannot be resolved is READ FROM THE
   // WORKING TREE. It used to pass silently, which is how a corpus could report
@@ -436,6 +447,7 @@ try {
       assert.deepEqual(moving.changedRanges, ['cited.js:10-12']);
       assert.equal(moving.rangesMoved, 1, 'cited.js:2 is unchanged but shifted: ' + JSON.stringify(moving));
       assert.deepEqual(moving.movedRanges, ['cited.js:2']);
+      assert.deepEqual(moving.relocations, [{ from: 'cited.js:2', to: 'cited.js:3' }]);
       assert.equal(byId['VF-01'].commits, 4);
       const still = byId['VF-02'].repositories[0];
       assert.equal(still.rangesMoved, 0, 'quiet.js never moved');

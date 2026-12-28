@@ -33,37 +33,16 @@ sources:
   - ../project/docs/adr/ADR-2140-physics-forces-have-one-stored-definition-and-no-scale-factors.md
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-Follows one corpus page from the vault walk to the two GPU structures that consume its edges: the CSR spring graph, which keeps only an undirected weight, and the semantic COO list, which keeps a per-edge type id. Read with VC-21 (ingest), VC-11 (the step) and VC-59 (each force term). Drawn at visionclaw 4900ec60, after ADR-2204 slices S1 to S4a: relation labels and edge weights are read from one schema (`relations.yaml`), edge provenance survives the store, and a host-side weighting stage sits between the stored edges and the CSR. In its default profile that stage passes every stored weight through unchanged. Re-read at visionclaw a33927b16 (local `main`, not yet on the remote): the edge path is unchanged, and the publication gate in VC-58.1 now reads a page under its vault's vocabulary rules.
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** A graph arriving during GPU startup is sent once the device is ready. Existing nodes retain their numbers on reload.<br/>Follows one corpus page from the vault walk to the two GPU structures that consume its edges: the CSR spring graph, which keeps only an undirected weight, and the semantic COO list, which keeps a per-edge type id. Read with VC-21 (ingest), VC-11 (the step) and VC-59 (each force term). Drawn at visionclaw 4900ec60, after ADR-2204 slices S1 to S4a: relation labels and edge weights are read from one schema (`relations.yaml`), edge provenance survives the store, and a host-side weighting stage sits between the stored edges and the CSR. In its default profile that stage passes every stored weight through unchanged. Re-read at visionclaw a33927b16 (local `main`, not yet on the remote): the edge path is unchanged, and the publication gate in VC-58.1 now reads a page under its vault's vocabulary rules.
 
 ## For the business
 
 A relation written in a page (`is-a`, `requires`, `has-part`) reaches the layout as a spring whose stiffness comes from one declared table. The layout engine never sees which relation it was: two pages joined by `requires` and two joined by a plain link pull together by the same law, only with different strength. A relation the table does not know is now set aside with a warning instead of being given a guessed strength. Any change to which pages exist or how they are linked now reaches the layout; earlier, only a change in the number of pages did.
-
-## VC-58.1 Page to node: list, fetch, parse, gate
-
-> **Superseded** by ET-11.4 at 57e2960 (frozen at 3105227a63aa).
-
-```mermaid
-flowchart TB
-    LIST["LocalCorpusSource.list_pages<br/>local.rs:230<br/>walk under VAULT_BASE_PATHS, default knowledge,working<br/>local.rs:160, local.rs:21"] --> FETCH["fetch_page: raw markdown<br/>local.rs:262"]
-    FETCH --> PARSE["parse_page, frontmatter into a page<br/>github_sync_service.rs:1974<br/>page_parser.rs:73, vault_core call page_parser.rs:87"]
-    PARSE -->|"no ontology type"| PLAIN["process_plain_vault_file<br/>github_sync_service.rs:2200"]
-    PARSE --> GATE{"page_is_kg_included under the page's rules<br/>github_sync_service.rs:2464-2466, rules_for :2511-2513<br/>is_kg_included, public or owl_class<br/>vault/mod.rs:200"}
-    RULES["Rules.for_path: visibility decides for a working page<br/>under vocabulary 3 or later, public: true alone otherwise<br/>visibility.rs:59-77"] -.-> GATE
-    PLAIN --> GATE
-    GATE -->|"excluded"| DROP["page not in the graph<br/>github_sync_service.rs:2005"]
-    GATE -->|"included"| NODE["build_node_from_entity<br/>github_sync_service.rs:103<br/>enrich_node_from_frontmatter github_sync_service.rs:2527<br/>node.weight = quality github_sync_service.rs:2562"]
-    NODE --> WLC["metadata wikilink_count<br/>github_sync_service.rs:2029-2033"]
-    WLC -.-> DRIFTW["DRIFT: the comment calls it the weight signal the GPU<br/>can consume for mass, github_sync_service.rs:2029-2031<br/>but no GPU path reads it: the uploaded masses<br/>come from CSR degree, force_compute_actor.rs:1269-1272"]
-```
-
-**What it shows:** the corpus source lists and fetches pages, the vault parser turns frontmatter into a page, and only pages that are public or carry an `owl_class` become nodes. Since a33927b16 "public" is read under the page's rules: `visibility: public` for a `working/` page once the corpus vocabulary is version 3, `public: true` everywhere else, and a vocabulary that will not load stops the sync (`github_sync_service.rs:412-416`). **Why it is this way:** ADR-2114 put every corpus behind one `CorpusSource`, and ADR-2112 made frontmatter the only ontology carrier.
-
-**Drift:** `github_sync_service.rs:2029-2031` describes `wikilink_count` as "the weight signal the GPU can consume for connectivity-based mass", but it is written (`../project/src/services/github_sync_service.rs:2033`) and never read on the GPU path. Connectivity-based mass does exist, from the CSR instead: the class masses first uploaded as 1.0 (`../project/src/actors/gpu/force_compute_actor.rs:1087`) are replaced by `0.5 + 2w`, capped at 5, where `w` is the median-normalised `ln(1 + degree)` of the uploaded CSR (`../project/src/actors/gpu/force_compute_actor.rs:1207-1212`, `../project/src/actors/gpu/force_compute_actor.rs:1269-1272`, `../project/src/actors/gpu/force_compute_actor.rs:1285`). The same degree feeds the degree-weight buffer, and under the opt-in `strength` repulsion mode the CSR weights also fill the repulsion buffer (`../project/src/actors/gpu/force_compute_actor.rs:1254`, `../project/src/utils/unified_gpu_compute/memory.rs:324`). Corrected on 23 November: the 010e1109b drawing said the masses stayed at 1.0, but the degree-based replacement was already in the code at that revision.
 
 ## VC-58.2 Edge producers: one schema for labels and weights
 

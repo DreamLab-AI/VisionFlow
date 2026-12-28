@@ -23,6 +23,8 @@ sources:
 verified_commit: a9c407af4fc556b8b054be8858601ed3bdf37ff7
 ---
 
+**28 Dec 2026 · [codescape](https://github.com/DreamLab-AI/codescape/compare/a9c407af4fc556b8b054be8858601ed3bdf37ff7...9c4881087cc5)** Use the kind supplied by the server to distinguish a person from an agent, even when their names coincide.
+
 ## CS-03.1 Boot order and the two listeners
 
 ```mermaid

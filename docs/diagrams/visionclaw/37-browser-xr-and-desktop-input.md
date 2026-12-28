@@ -39,138 +39,15 @@ sources:
 verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301...955f9744d959)** A failed renderer rebuild surfaces an error. Grabs end with the connection. Pins persist across reloads.
+
 ## For developers
 
-What the browser does for spatial input now that immersive XR lives in the Godot client (ADR-2081): the SpaceMouse over WebHID, webcam head-tracked parallax, the application-mode guard, the drag-hold heartbeat (ADR-2169), and the retained XR probe nothing calls. Re-read at ec785afa9: the canvas lost its fit button, layout indicator and memory panel to the dock and right drawer (ADR-2189, VC-57), and the camera fit now frames a chosen scope (ADR-2180), which changes when the projection matrix is rebuilt (VC-37.6 tension).
-
-An earlier re-stamp at `86cdd7635` (2026-11-02, estate audit wave 3, [report](../../estate-review/2026-11-02-w3-vc-k.md)). The re-read found that two modules this topic drew as live are imported by nothing at this pin: the platform store with its WebXR capability probe, and the `useSpacePilot` hook with `SpacePilotController`. The mounted SpaceMouse path is `SpacePilotSimpleIntegration`, and the agent overlay that read the shared node positions is retired. VC-37.1 to VC-37.10 are redrawn to match. VC-37.11 adds the desktop drag-hold heartbeat (ADR-2169). The whole hold lifecycle across the server is [VC-52.6](52-drag-holds-and-observation-gates.md).
+SpaceDriver feeds the mounted SpacePilotSimpleIntegration camera controls. VC-37.11 covers the drag heartbeat and [VC-52.6](52-drag-holds-and-observation-gates.md) covers the server hold.
 
 ## For the business
 
-On a desktop, a 3D mouse flies the camera and a webcam can give the graph a window-like depth as the viewer moves their head. Headsets use the separate Godot app, not the browser. Holding a dragged node still keeps it pinned for everyone until it is let go.
-
-## VC-37.1 Browser XR capability probe — what platformManager would do, and that nothing calls it
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant NB as no importer at this pin
-    participant PM as usePlatformStore.initialize<br/>client/src/services/platformManager.ts:85
-    participant DP as detectPlatform<br/>client/src/services/platformManager.ts:154
-    participant NX as navigator.xr (WebXR Device API)
-    participant W as window
-
-    Note over NB,PM: UNREACHABLE: no file under client/ imports platformManager.ts,<br/>so neither initialize() nor the PlatformManager adapter that wraps it<br/>(platformManager.ts:348-349, singleton :394) ever runs in the bundle
-    NB-->>PM: initialize() - never called
-    PM->>DP: detectPlatform() platformManager.ts:89
-    DP->>DP: read navigator.userAgent
-    alt UA contains "Quest 3"
-        DP-->>DP: platform=quest3, xrDeviceType=quest
-    else UA contains "Quest 2"
-        DP-->>DP: platform=quest2, xrDeviceType=quest
-    else UA contains "Quest"
-        DP-->>DP: platform=quest, xrDeviceType=quest
-    else UA contains "Pico" or "PICO"
-        DP-->>DP: platform=pico, xrDeviceType=pico
-    else Android/webOS/iPhone/iPad/iPod/BlackBerry/IEMobile/Opera Mini
-        DP-->>DP: platform=mobile, xrDeviceType=mobile-xr
-    else
-        DP-->>DP: platform=desktop, xrDeviceType=desktop-xr
-    end
-    Note over DP: platformManager.ts:160-184. performanceTier low/medium/high<br/>is derived per branch at platformManager.ts:187-222
-    alt navigator.xr present
-        PM->>NX: isSessionSupported('immersive-vr')
-        NX-->>PM: vrSupported
-        PM->>NX: isSessionSupported('immersive-ar')
-        NX-->>PM: arSupported
-        PM->>PM: capabilities.xrSupported = vrSupported or arSupported
-        Note over PM: platformManager.ts:92-113
-    else navigator.xr absent
-        PM-->>PM: capabilities untouched, isWebXRSupported stays false
-    end
-    opt navigator.xr present
-        PM->>PM: capabilities.handTrackingSupported = isQuest()
-        Note over PM: DIVERGENCE hand-tracking support is INFERRED from the<br/>user-agent, never queried. No WebXR feature descriptor is<br/>requested. platformManager.ts:116-130, isQuest() :254-257
-    end
-    PM->>W: addEventListener('resize', detectPlatform) platformManager.ts:133-137
-    PM->>PM: isWebXRSupported = !!navigator.xr - initialized = true
-    Note over PM: platformManager.ts:140-145
-    Note over NB,NX: ADR-2081 deleted the XR session shell and kept this probe because<br/>remoteLogger reports it (ADR-2081-remove-dead-browser-xr-surface.md:36-39).<br/>At this pin remoteLogger runs its own probe and is itself imported by nothing - see VC-37.2.<br/>The immersive client is the Godot + OpenXR app - see VC-36.
-```
-
-**What it shows.** The probe's logic, which is unchanged, and the fact that matters more: the module that holds it has no importer, so in the running browser client none of this executes. **Why it is this way.** ADR-2081 removed the XR session state and kept the capability probe as telemetry input; the code that fed telemetry was never wired to this store.
-
-**Drift:** ADR-2081 keeps the probe "because `remoteLogger` reports those as telemetry" (docs/adr/ADR-2081-remove-dead-browser-xr-surface.md:36-39), but `remoteLogger` computes `webXRSupported` from `navigator` itself (client/src/services/remoteLogger.ts:273) and calls `isSessionSupported` on its own (client/src/services/remoteLogger.ts:281-290); it never reads the platform store. No file under `client/` imports `platformManager.ts`, so the retained probe is unreachable at this pin.
-
-**Debt:** the whole platform store, its compatibility adapter and its singleton (client/src/services/platformManager.ts:348-349, client/src/services/platformManager.ts:394) are dead code by import graph; deleting them, or wiring them where telemetry actually reads, would settle the ADR-2081 rationale.
-
-## VC-37.2 The XR-mode surface is gone, and the retained probe is unreachable
-
-```mermaid
-flowchart TB
-    subgraph kept["Retained in source - but platformManager.ts has no importer"]
-        K1["isWebXRSupported = !!navigator.xr<br/>platformManager.ts:79, :140-144, getter :364"]
-        K2["capabilities.xrSupported / vrSupported / arSupported<br/>from isSessionSupported platformManager.ts:95-97"]
-        K3["capabilities.handTrackingSupported<br/>platformManager.ts:13, :119-124"]
-        K4["xrDeviceType quest | pico | desktop-xr | mobile-xr | none<br/>platformManager.ts:8, :34, :157"]
-    end
-    subgraph tel["remoteLogger - its own probe, also imported by nothing"]
-        T1["logXRInfo: webXRSupported = 'xr' in navigator<br/>client/src/services/remoteLogger.ts:271, :273"]
-        T2["its own isSessionSupported vr and ar calls<br/>client/src/services/remoteLogger.ts:281-290"]
-        T3["scheduled 1 s after module load<br/>client/src/services/remoteLogger.ts:319-324"]
-    end
-    subgraph gone["Deleted by ADR-2081 - modelled being IN a session"]
-        G1["XRSessionState type"]
-        G2["isXRMode and xrSessionState store fields"]
-        G3["setXRMode and setXRSessionState"]
-        G4["xrmodechange and xrsessionstatechange events"]
-        G5["ApplicationMode 'xr' member and its layout branch"]
-        G6["isXRMode prop chain GraphManager to InstancedLabels"]
-        G7["buildLabelLines vrMode parameter"]
-        G8["@react-three/xr dependency"]
-    end
-    K1 -.->|"never read by"| T1
-    K2 -.->|"never read by"| T2
-    T3 --> T1
-    K3 --> K4
-    gone --> R1
-    R1["CONFIRMED at this pin: no isXRMode, XRSessionState, setXRMode,<br/>xrmodechange, vrMode, useApplicationMode consumer or @react-three/xr<br/>remains under client/src or in client/package.json"]
-    kept --> R2
-    tel --> R2
-    R2["DRIFT: ADR-2081 kept the store probe because remoteLogger reports it<br/>ADR-2081-remove-dead-browser-xr-surface.md:36-39.<br/>remoteLogger never reads the store, and neither module is imported,<br/>so no capability probe and no XR telemetry runs in the browser bundle."]
-```
-
-**What it shows.** The deleted session surface stays deleted. The retained half is not wired: the store and the telemetry module are two separate probes, the edge between them that ADR-2081 assumed does not exist (the dotted never-read edges), and nothing imports either module. **Why it is this way.** The deletion was checked by grepping for the removed names; nobody checked that the kept module had a caller.
-
-**Debt:** `remoteLogger.ts` schedules `logXRInfo` at module load (client/src/services/remoteLogger.ts:319-324), but no file under `client/` imports it, so the XR telemetry it describes is never sent from this build. Whether that is intended is not recorded.
-
-## VC-37.3 ApplicationMode transitions and the mobile guard
-
-```mermaid
-stateDiagram-v2
-    [*] --> desktop
-    desktop --> mobile: resize and innerWidth below 768
-    mobile --> desktop: resize and not mobile
-    note right of mobile
-        ApplicationMode is desktop | mobile only
-        client/src/contexts/ApplicationModeContext.tsx:6
-        resize handler and the 768 px test
-        ApplicationModeContext.tsx:46-66, :48
-        it also runs once on mount, so a narrow window starts mobile
-    end note
-    note left of desktop
-        useState default 'desktop' ApplicationModeContext.tsx:42
-        isMobileView tracked separately ApplicationModeContext.tsx:44
-        layoutSettings identical for every mode, memoised on mode
-        ApplicationModeContext.tsx:74-97
-        The provider is mounted at client/src/app/App.tsx:171
-        and useApplicationMode has no consumer ApplicationModeContext.tsx:114
-    end note
-```
-
-**What it shows.** Two states and a width test. **Why it is this way.** ADR-2081 removed the `'xr'` member; what remains is a responsive-width switch.
-
-**Debt:** the provider is mounted (client/src/app/App.tsx:171) but `useApplicationMode` (client/src/contexts/ApplicationModeContext.tsx:114) has no consumer at this pin, and every branch of `getLayoutSettings` returns the same three `true` flags (client/src/contexts/ApplicationModeContext.tsx:74-95), so the mode and its layout settings are computed on every resize and read by nothing.
+A 3D mouse moves the desktop camera. Headsets use the Godot client. A drag keeps a node pinned for other viewers until release.
 
 ## VC-37.4 SpaceMouse / SpacePilot — WebHID acquisition and secure-context gate
 
@@ -274,83 +151,19 @@ sequenceDiagram
         SI->>SI: active motion disables OrbitControls, re-enabled only on the next<br/>mouse or wheel event SpacePilotSimpleIntegration.tsx:190-206, :76-92
         SI->>CAM: camera.position and camera.quaternion moved in camera space<br/>SpacePilotSimpleIntegration.tsx:209-225
     end
-    Note over SI,CAM: button [1] re-targets OrbitControls at the origin SpacePilotSimpleIntegration.tsx:138-148.<br/>The tuning is a hard-coded literal SpacePilotSimpleIntegration.tsx:29-38 - see VC-37.10
+    Note over SI,CAM: button [1] re-targets OrbitControls at the origin SpacePilotSimpleIntegration.tsx:138-148.<br/>The tuning is a hard-coded literal SpacePilotSimpleIntegration.tsx:29-38
 ```
 
 **What it shows.** The HID decode is unchanged and sound; what consumes it at this pin is `SpacePilotSimpleIntegration`, mounted inside the canvas (client/src/features/graph/components/GraphCanvas.tsx:398), which drives the camera directly with fixed tuning. **Why it is this way.** The integration hands off with OrbitControls lazily so releasing the puck does not snap the view level (client/src/features/visualisation/components/SpacePilotSimpleIntegration.tsx:61-71).
 
 **Debt:** `client/src/features/visualisation/hooks/useSpacePilot.ts` (the hook with camera, object and navigation modes, client/src/features/visualisation/hooks/useSpacePilot.ts:39) has no importer at this pin, and `SpacePilotController` is imported only by that hook (client/src/features/visualisation/hooks/useSpacePilot.ts:4), so the controller has no production importer. The earlier drawing of this panel routed every event through them.
 
-## VC-37.6 Head-tracked parallax — MediaPipe face landmarks to camera frustum
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as HeadTrackedParallaxController<br/>client/src/features/visualisation/components/HeadTrackedParallaxController.tsx:13
-    participant H as useHeadTracking<br/>client/src/hooks/useHeadTracking.ts:13
-    participant FR as FilesetResolver.forVisionTasks<br/>client/src/hooks/useHeadTracking.ts:27
-    participant FL as FaceLandmarker<br/>@mediapipe/tasks-vision
-    participant V as HTMLVideoElement webcam
-    participant CAM as three PerspectiveCamera via useThree<br/>HeadTrackedParallaxController.tsx:14
-
-    Note over C: mounted unconditionally in the canvas GraphCanvas.tsx:401,<br/>tracking starts only when settings enable it HeadTrackedParallaxController.tsx:21-23
-    C->>H: useHeadTracking()
-    H->>H: initialize() - skip if faceLandmarker already set
-    H->>FR: forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm')
-    H->>FL: createFromOptions({modelAssetPath '/models/face_landmarker.task', delegate 'GPU',<br/>runningMode 'VIDEO', numFaces 1, no blendshapes, no transform matrices})
-    Note over H,FL: useHeadTracking.ts:30-39
-    alt init throws
-        H-->>C: error 'Failed to load head tracking model. Please check your network connection.'
-        Note right of H: useHeadTracking.ts:41-44 - isTracking stays false
-    end
-    loop requestAnimationFrame predictWebcam
-        H->>V: read currentTime
-        alt no video, no landmarker, or no srcObject
-            H-->>H: cancelAnimationFrame - BREAK
-            Note right of H: useHeadTracking.ts:47-50
-        end
-        opt currentTime !== lastVideoTime
-            H->>FL: detectForVideo(video, Date.now())
-            FL-->>H: faceLandmarks
-            opt at least one face
-                H->>H: take nose tip landmark index 1
-                H->>H: lerp into smoothedPosition
-                Note right of H: SMOOTHING_FACTOR = 0.15 useHeadTracking.ts:11<br/>smoothedPosition is a THREE.Vector2 ref useHeadTracking.ts:21
-            end
-        end
-    end
-    H-->>C: {isEnabled, setIsEnabled, isTracking, headPosition, error}
-    C->>C: cameraMode from settings.visualisation.interaction.headTrackedParallax.cameraMode<br/>default 'asymmetricFrustum' HeadTrackedParallaxController.tsx:19
-    loop useFrame
-        alt isTracking and headPosition and camera is PerspectiveCamera
-            alt cameraMode === 'asymmetricFrustum'
-                C->>CAM: setViewOffset(...) then updateProjectionMatrix()
-                Note right of C: HeadTrackedParallaxController.tsx:46-54
-            else
-                C->>CAM: projectionMatrix.multiply(NUDGE_MATRIX.makeTranslation(offsetX, offsetY, 0))
-                Note right of C: HeadTrackedParallaxController.tsx:57-62 - the module-level<br/>NUDGE_MATRIX :11 replaced a per-frame Matrix4 plus Vector3 allocation (:60-61)
-            end
-        else not tracking
-            opt camera.view set
-                C->>CAM: clearViewOffset() then updateProjectionMatrix()
-                Note right of C: restores the plain frustum<br/>HeadTrackedParallaxController.tsx:66-68
-            end
-        end
-    end
-    Note over C,CAM: This is the desktop stand-in for stereo parallax. It shares the<br/>R3F camera with the graph render path - see VC-31 - and touches<br/>no SharedArrayBuffer of its own.
-```
-
-**What it shows.** The webcam path, unchanged since the previous stamp. **Why it is this way.** An off-axis frustum gives a window-like parallax on a flat screen without stereo hardware.
-
-**Tension:** the non-frustum mode multiplies a translation into `camera.projectionMatrix` on every tracked frame without first rebuilding it (client/src/features/visualisation/components/HeadTrackedParallaxController.tsx:62); the only other client callers of `updateProjectionMatrix` run when the canvas size changes (client/src/features/graph/components/GraphCanvas.tsx:84-94) and on an event-driven camera fit, once on first data, on an explicit request, when the fit scope changes, or under the whole-scene scope when the memory cloud settles (client/src/features/graph/hooks/useCameraAutoFit.ts:91, client/src/features/graph/hooks/useCameraAutoFit.ts:149-213), so between those events the offsets would compound frame on frame, and stopping tracking in that mode does not restore the matrix because the reset branch runs only when `camera.view` is set (client/src/features/visualisation/components/HeadTrackedParallaxController.tsx:66-68). Not observed at runtime.
-
-## VC-37.7 How the desktop spatial inputs share state with the R3F path
+## VC-37.7 How desktop camera input shares state with the R3F path
 
 ```mermaid
 flowchart LR
     subgraph inputs["Desktop spatial inputs"]
         SP["SpaceDriver WebHID singleton<br/>client/src/services/SpaceDriverService.ts:318"]
-        HT["useHeadTracking MediaPipe<br/>client/src/hooks/useHeadTracking.ts:13"]
     end
     subgraph r3f["Shared R3F context (useThree)"]
         CAM["PerspectiveCamera"]
@@ -363,7 +176,7 @@ flowchart LR
         ECL["EmbeddingCloudLayer reads both to frame the memory cloud<br/>EmbeddingCloudLayer.tsx:48, :85-90"]
     end
     SP --> SIx["SpacePilotSimpleIntegration useThree camera<br/>SpacePilotSimpleIntegration.tsx:12, mounted GraphCanvas.tsx:398"] --> CAM
-    HT --> HPCx["HeadTrackedParallaxController useThree camera, size<br/>HeadTrackedParallaxController.tsx:14, mounted GraphCanvas.tsx:401"] --> CAM
+    SIx -.-> CFG["Camera constants: translation 5, Y 2.5, rotation 0.02<br/>deadzone 0.02, smoothing 0.85, invertRX true<br/>SpacePilotSimpleIntegration.tsx:29-38"]
     SAB --> GMx
     CAM --> GMx
     GMx --> ILx
@@ -372,7 +185,7 @@ flowchart LR
     ILx --> NOTE1
     NOTE1["RESOLVED ADR-2081: the isXRMode prop chain from the platform store<br/>through GraphManager into InstancedLabels is deleted, along with the<br/>constant-false vrMode parameter of buildLabelLines. Label layout takes<br/>no XR input."]
     inputs --> NOTE2
-    NOTE2["INVARIANT both spatial inputs mutate the SAME R3F camera and<br/>write nothing into the position buffers. Position data flows<br/>one way - websocket to worker buffer to drawn copy to renderer<br/>(VC-32, VC-31) - so an input device cannot desynchronise graph state."]
+    NOTE2["INVARIANT SpacePilot changes the R3F camera and writes nothing into the position buffers. Position data flows<br/>one way - websocket to worker buffer to drawn copy to renderer<br/>(VC-32, VC-31) - so an input device cannot desynchronise graph state."]
     NPC --> NOTE3
     NOTE3["DEBT: NodePositionContext is named a context but is a module-level<br/>mutable singleton, not a React context. GraphManager publishes the drawn<br/>copy on every frame (GraphManager.tsx:451) and the id map on every<br/>node-set change (GraphManager.tsx:90), and the memory cloud layer reads<br/>them directly. Nothing clears them on unmount, so a reader after a<br/>remount sees the last frame. NodePositionContext.tsx:13-19"]
 ```
@@ -385,7 +198,7 @@ flowchart LR
 flowchart TB
     subgraph br["Browser client (client/)"]
         B1["Three.js / R3F on WebGPURenderer only, three's WebGL2 backend<br/>when no adapter or forced - createGemRenderer rendererFactory.ts:106, :112-117<br/>mounted as the Canvas gl factory GraphCanvas.tsx:268, see VC-31"]
-        B2["no capability probe in the bundle - platformManager.ts<br/>and remoteLogger.ts are imported by nothing, see VC-37.1"]
+        B2["no capability probe in the bundle - platformManager.ts<br/>and remoteLogger.ts are imported by nothing"]
         B3["No requestSession, no XRButton, no XR session state<br/>(RESOLVED ADR-2081 - the shell is deleted)"]
         B4["Spatial input = WebHID SpaceMouse via SpacePilotSimpleIntegration<br/>+ MediaPipe head parallax"]
         B5["Binary V3/V5 over /wss to SAB<br/>see VC-32"]
@@ -456,41 +269,6 @@ sequenceDiagram
 **What it shows.** Unplug and replug at this pin, with the two live listeners: the camera integration and the Status surface. **Why it is this way.** WebHID reports hot-plug on `navigator.hid`; the service keeps one device and replaces it rather than stacking.
 
 **Debt:** the `connect` handler is an anonymous closure (client/src/services/SpaceDriverService.ts:132-140) and `destroy()` removes only the `disconnect` listener (client/src/services/SpaceDriverService.ts:307-313); nothing in the client calls `destroy()` at this pin, so this is latent.
-
-## VC-37.10 Spatial-input settings — the SpacePilot settings reach nothing that is mounted
-
-```mermaid
-flowchart TB
-    subgraph store["settingsStore"]
-        SS["settings.visualisation.spacePilot, typed SpacePilotConfig<br/>client/src/features/settings/config/settings.ts:635"]
-        HS["settings.visualisation.interaction.headTrackedParallax<br/>{enabled, sensitivity, cameraMode}<br/>HeadTrackedParallaxController.tsx:17-19"]
-    end
-    subgraph dead["Unimported: visualisation/hooks/useSpacePilot.ts and SpacePilotController"]
-        DEF["defaultSpacePilotConfig deadzone 0.1, smoothing 0.8<br/>SpacePilotController.ts:88-110"]
-        MERGE["mergedConfig = default, then store, then userConfig<br/>client/src/features/visualisation/hooks/useSpacePilot.ts:71-76"]
-        UPD["setMode and updateConfig write the store back<br/>client/src/features/visualisation/hooks/useSpacePilot.ts:188-202, :205-217"]
-    end
-    subgraph live["Mounted: SpacePilotSimpleIntegration"]
-        LIT["hard-coded config: translationSpeed 5, Y 2.5, rotationSpeed 0.02,<br/>deadzone 0.02, smoothing 0.85, invertRX true<br/>SpacePilotSimpleIntegration.tsx:29-38"]
-    end
-    subgraph hp["Head-parallax read path (no write back)"]
-        HREAD["trackingEnabled, sensitivity, cameraMode read every render<br/>HeadTrackedParallaxController.tsx:17-19"]
-        HAPPLY["asymmetricFrustum: virtualScreenScale = 1 + sensitivity*0.5<br/>HeadTrackedParallaxController.tsx:39<br/>else: offsetX/Y = headPosition * sensitivity * ±0.5<br/>HeadTrackedParallaxController.tsx:57-58"]
-    end
-    DEF --> MERGE
-    SS --> MERGE
-    UPD --> SS
-    LIT --> CAMX["camera"]
-    SS -.->|"not read by"| LIT
-    HS --> HREAD --> HAPPLY
-    note1["DRIFT: the SpacePilot settings round trip exists only in the unimported hook.<br/>The mounted integration reads no settings, so a stored deadzone, sensitivity,<br/>inversion or mode changes nothing on screen. Head-parallax settings are live<br/>and read-only from the controller's side."]
-    SS --> note1
-    LIT --> note1
-```
-
-**What it shows.** Which settings reach the camera. Head-parallax settings do. SpacePilot settings are typed in the settings schema and would be read and written by the hook, but the hook is not imported, and the integration that is mounted uses literals. **Why it is this way.** The simpler integration replaced the hook-and-controller path in the canvas without the settings being re-pointed at it.
-
-**Drift:** `settings.visualisation.spacePilot` (client/src/features/settings/config/settings.ts:635) is read and written only by `client/src/features/visualisation/hooks/useSpacePilot.ts` (client/src/features/visualisation/hooks/useSpacePilot.ts:58-59, client/src/features/visualisation/hooks/useSpacePilot.ts:211-215), which has no importer, while the mounted `SpacePilotSimpleIntegration` uses a fixed literal (client/src/features/visualisation/components/SpacePilotSimpleIntegration.tsx:29-38). The earlier drawing of this panel showed the hook's round trip as the live path.
 
 ## VC-37.11 A still desktop drag keeps its server hold alive with a heartbeat
 

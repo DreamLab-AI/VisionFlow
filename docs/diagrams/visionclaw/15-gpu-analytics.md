@@ -47,6 +47,8 @@ sources:
 verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/4900ec60bc1ba9075343fe848c62e64434126c7e...955f9744d959)** Recheck numbering and current visibility after a whole-graph run. Outliers use graph node IDs and layout size reflects visible data. See VC-19.4.
+
 ## For developers
 
 The analytics routes: clustering, community, anomaly, PageRank, shortest paths and components. At 809a859aa every gated analytics route takes its decision from one `CallerGate`; point-to-point A*, bidirectional and semantic paths run over `caller_view` instead (`analytics/pathfinding.rs:582`). A caller whose view hides nodes is answered on the CPU over that view for communities, PageRank, SSSP, APSP and components; full-access callers reach the GPU actors through `GPUManagerActor`. Anomalies and DBSCAN clusters are still filtered after a whole-graph run, and no SSSP run is written to the wire any more.
@@ -54,70 +56,6 @@ The analytics routes: clustering, community, anomaly, PageRank, shortest paths a
 ## For the business
 
 These are the graph insights a user can ask for: clusters, important nodes, paths between ideas. A user who cannot see a private node does not learn of it through an analytics answer, and community and importance scores are now worked out from what that user can see. Some routes still answer with stubs, and the register lists them.
-
-## VC-15.1 POST /analytics/clustering/run — spectral/kmeans/louvain/default dispatch with CPU fallback
-
-> **Superseded** by ET-11.3 at 57e2960 (frozen at 4900ec60bc1b).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Client
-    participant RT as Route<br/>analytics/mod.rs:204
-    participant RC as run_clustering<br/>clustering_handlers.rs:20
-    participant PC as perform_clustering<br/>clustering_handlers.rs:407
-    participant RG as real_gpu_functions<br/>real_gpu_functions.rs:100-269
-    participant GM as GPUManagerActor<br/>gpu_manager_actor.rs:444
-    participant AS as AnalyticsSupervisor<br/>analytics_supervisor.rs:680
-    participant CA as ClusteringActor<br/>clustering_actor.rs:1305
-
-    C->>RT: POST /analytics/clustering/run
-    RT->>RC: run_clustering(ClusteringRequest)
-    RC->>RC: CLUSTERING_TASKS.insert(task_id, status=running) :33-46
-    RC->>PC: tokio::spawn perform_clustering :52-53
-    RC-->>C: 200 ClusteringResponse task_id, clusters none (clustering_handlers.rs:91-98)
-    PC->>PC: graph_service_addr.send(GetGraphData) :415
-    PC->>PC: mcp_client.query_agent_list() :429, an MCP failure yields an empty agent list :437-443
-    alt request.method == spectral
-        PC->>RG: perform_gpu_spectral_clustering :448
-    else request.method == kmeans
-        PC->>RG: perform_gpu_kmeans_clustering :451
-    else request.method == louvain
-        PC->>RG: perform_gpu_louvain_clustering :454
-    else any other method, dbscan included
-        PC->>RG: perform_gpu_default_clustering :456
-        Note right of RG: node_count under 100 kmeans<br/>100 to 999 spectral<br/>else louvain (real_gpu_functions.rs:260-268)
-    end
-    RG->>GM: PerformGPUClustering{method,params,task_id}<br/>via gpu_manager_addr (real_gpu_functions.rs:111-122)
-    GM->>AS: PerformGPUClustering forward (gpu_manager_actor.rs:444-465)
-    AS->>CA: PerformGPUClustering forward (analytics_supervisor.rs:686-704)
-    alt method == dbscan
-        CA->>CA: perform_dbscan_clustering :532<br/>unreachable from this route, real_gpu_functions sends<br/>spectral, kmeans or louvain only
-    else method in [louvain,leiden,communities]
-        CA->>CA: perform_community_detection :332<br/>louvain un-refined, leiden and communities refined<br/>(clustering_actor.rs:1334-1343)
-    else
-        CA->>CA: perform_kmeans_clustering :175<br/>kmeans and spectral share the k-means path<br/>(clustering_actor.rs:1376-1385)
-    end
-    alt gpu_manager_addr present and GPU call Ok
-        CA-->>AS: Ok(cluster list)
-        AS-->>GM: Ok(cluster list)
-        GM-->>RG: Ok(cluster list)
-        RG-->>PC: clusters
-    else gpu_manager_addr absent OR GPU call Err
-        RG->>RG: generate_cpu_fallback_clustering :271-293
-        alt agents non-empty
-            RG->>RG: generate_agent_based_clusters (clustering_handlers.rs:468)
-        else
-            RG->>RG: generate_label_propagation_clusters (real topology CPU fallback, real_gpu_functions.rs:290)
-        end
-    end
-    PC->>GM: WriteClusterAnalytics{clusters} do_send (clustering_handlers.rs:69)
-    GM->>AS: WriteClusterAnalytics forward (gpu_manager_actor.rs:988)
-    AS->>CA: WriteClusterAnalytics (clustering_actor.rs:1239)
-    CA->>CA: write_cluster_id_from_assignments (ADR-031 D3 single writer)
-    PC->>PC: CLUSTERING_TASKS[task_id].status = completed :79-81
-    Note over PC,RG: DEAD CODE - clustering.rs:6 perform_clustering, a second PerformGPUClustering-only<br/>dispatcher with validate_clustering_params, has no caller anywhere in the tree<br/>clustering_handlers.rs:407 is the live perform_clustering
-```
 
 ## VC-15.2 POST /analytics/clustering/dbscan — direct RunDBSCAN, GPU-only, precondition refusals
 
@@ -345,6 +283,8 @@ sequenceDiagram
 
 ## VC-15.6 POST /analytics/pathfinding/sssp and /pathfinding/apsp — supervised ShortestPathActor, gated callers over the view
 
+**Source update.** [1eb37f599](https://github.com/DreamLab-AI/VisionClaw/commit/1eb37f599) (`gpu_landmark_apsp.cu`) — The GPU cleanup removed the unused implementation.
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -404,45 +344,6 @@ sequenceDiagram
 **What it shows:** SSSP and APSP split on the caller gate. The GPU actor now only returns its distances; the run-to-wire publish path and its `stream_safe` precondition were removed in ca9113b2f and 7a0674e79.
 
 **Tension (parallel):** a gated caller is answered on `/pathfinding/apsp` with landmark rows (`src/handlers/api_handler/analytics/pathfinding.rs:296-308`), while a full-access caller always gets the NFR-7 refusal (`src/actors/gpu/shortest_path_actor.rs:294-299`), so seeing less of the graph yields more of the answer.
-
-## VC-15.7 POST /analytics/sssp/compute — the one CPU Dijkstra via GraphServiceSupervisor, result discarded
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Client
-    participant RT as Route<br/>analytics/mod.rs:213
-    participant CS as compute_sssp<br/>sssp_handlers.rs:214
-    participant GSS as GraphServiceSupervisor (graph_service_addr)<br/>graph_service_supervisor.rs:1703
-    participant GSA as GraphStateActor<br/>graph_state_actor.rs:1086
-
-    C->>RT: POST /analytics/sssp/compute {sourceNode}
-    RT->>CS: compute_sssp(request), sourceNode defaults to 0 (sssp_handlers.rs:221-225)
-    alt caller_gate says the caller's view hides nodes and the source is not in it (sssp_handlers.rs:229-239)
-        CS-->>C: 500 Failed to compute SSSP Source node N not found, the same text and status as a missing source (sssp_handlers.rs:207-212, graph_state_actor.rs:1082-1084)
-    else unreadable graph
-        CS-->>C: 500 Failed to communicate with graph service, fail closed (sssp_handlers.rs:241-244)
-    end
-    CS->>GSS: ComputeShortestPaths{source_node_id} (sssp_handlers.rs:248-252)
-    GSS->>GSA: forward to graph_state (graph_service_supervisor.rs:1712-1722)
-    GSA->>GSA: compute_shortest_paths delegates to shortest_paths_over (graph_state_actor.rs:730-735, :1057)
-    alt source_node_id not in node_map
-        GSA-->>GSS: Err source_not_found (graph_state_actor.rs:1062-1063, :1082-1084)
-    else
-        GSA->>GSA: services::pathfinding::single_source, binary-heap Dijkstra, undirected weighted edges,<br/>an edge to an id outside the graph is skipped (src/services/pathfinding.rs:180-194)
-        GSA->>GSA: path_to rebuilds each hop path from the predecessors (graph_state_actor.rs:1065-1071, src/services/pathfinding.rs:168-173)
-        GSA-->>GSS: Ok(PathfindingResult{distances,paths,computation_time_ms}) (graph_state_actor.rs:1111-1116)
-    end
-    GSS-->>CS: propagate
-    alt Ok
-        CS-->>C: 200 success=true SSSP computation started (sssp_handlers.rs:255-261)
-        Note over CS: DEBT the computed distances and paths are dropped<br/>Ok(Ok(_)) at sssp_handlers.rs:255 discards them<br/>and the reply says started for a finished computation
-    else Err(e)
-        CS-->>C: 500 success=false error through the shared sssp_compute_failed (sssp_handlers.rs:263-266)
-    end
-    Note over GSA: RESOLVED 2026-11 - the BTreeSet Dijkstra is deleted, this route and every gated route share single_source (src/services/pathfinding.rs:150-155)<br/>it never touches ShortestPathActor, and unlike GPU ComputeSSP it reconstructs hop paths
-    Note over GSS,GSA: DEAD CODE - GPUManagerActor Handler-ComputeShortestPaths (gpu_manager_actor.rs:773)<br/>and GraphAnalyticsSupervisor Handler-ComputeShortestPaths (graph_analytics_supervisor.rs:514)<br/>are unreachable, the only sender is sssp_handlers.rs:250 and it targets graph_service_addr
-```
 
 ## VC-15.8 POST /analytics/pathfinding/connected-components — supervised GPU actor, no CPU fallback
 
@@ -662,6 +563,8 @@ classDiagram
 ```
 
 ## VC-15.13 Analytics kernel trust status and the CPU reference oracle
+
+**Source update.** [1eb37f599](https://github.com/DreamLab-AI/VisionClaw/commit/1eb37f599) (`gpu_landmark_apsp.cu`) — The GPU cleanup removed the unused implementation.
 
 ```mermaid
 flowchart TD

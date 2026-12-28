@@ -24,6 +24,8 @@ sources:
 verified_commit: d66bcab80fc0ce1f57deb6a0b6fa74e56ee8e298
 ---
 
+**28 Dec 2026 · [codescape](https://github.com/DreamLab-AI/codescape/compare/d66bcab80fc0ce1f57deb6a0b6fa74e56ee8e298...9c4881087cc5)** The server can answer queries while analytics run. An intervening edit invalidates stale results. Ingestion now distinguishes Godot application code from libraries.
+
 ## CS-02.1 Cold open of one repository
 
 ```mermaid

@@ -23,10 +23,11 @@ sources:
   - ../visionGraph/publishing-tools/WasmVOWL/modern/src/api/fetchArtefact.ts
   - ../visionGraph/.github/workflows/publish.yml
 verified_commit: {knowledgegraph: 22c9bb8f54eafbc68faa3c0f2186bbae40364a93, visiongraph: dbc50f2f1075cab9fe108d4dcf917c4917d6f454}
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/knowledgeGraph`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
-**Retirement note — 2026-11-23:** knowledgeGraph PR 6 (`d77a41c`) removed the retained `explorer/` copy from main. Every panel below is redrawn at `22c9bb8`; the retired tree's findings stay readable at `7815bbc` in this topic's git history and in [KG-08](08-transfer-pool-repair.md).
+**28 Dec 2026 · [knowledgegraph](https://github.com/DreamLab-AI/knowledgeGraph/compare/22c9bb8f54eafbc68faa3c0f2186bbae40364a93...10de34855788), [visiongraph](https://github.com/DreamLab-AI/visionGraph/compare/dbc50f2f1075cab9fe108d4dcf917c4917d6f454...cbb486f97fb1)** The explorer runs from visionGraph. Its old knowledgeGraph copy is gone. Publication now includes Digital Fabrication and Physical Computing.
+
+**Retirement note — 2026-11-23:** knowledgeGraph PR 6 (`d77a41c`) removed the retained `explorer/` copy from main. Every panel below is redrawn at `22c9bb8`; the retired tree's findings stay readable at `7815bbc` in this topic's git history.
 
 ## For developers
 
@@ -69,11 +70,11 @@ sequenceDiagram
     S->>W: return the buffer<br/>physics.worker.ts:339
     W->>P: same generation only: release<br/>physics.worker.ts:341
     Note over W,P: INVARIANT: a return needs an outstanding transfer<br/>positionTransport.ts:84, counted, not identity-checked
-    Note over S,W: CHANGED at visionGraph 2cf4a52: the overview is no longer baked,<br/>see VG-06.7. The retired copy's identical pool repair is KG-08
+    Note over S,W: CHANGED at visionGraph 2cf4a52: the overview is no longer baked,<br/>see VG-06.7
 ```
 
 **What it shows:** the transfer contract this topic used to trace in the retained copy now exists only in the visionGraph tree, and the overview joins it.
-**Why it is this way:** with the copy gone, the pool and overview behaviour that the public site depends on are the visionGraph ones; KG-08 keeps the retired repair at its own stamp.
+**Why it is this way:** with the copy gone, the pool and overview behaviour that the public site depends on are the visionGraph ones.
 
 ## KG-04.3 Scope contract — count ceilings after selection
 

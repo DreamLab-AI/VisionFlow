@@ -36,6 +36,8 @@ sources:
 verified_commit: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab
 ---
 
+**28 Dec 2026 · [visionflow](https://github.com/DreamLab-AI/VisionFlow/compare/3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab...88772e4da4ac)** The README leads to the website source and deployment workflow. A local build log cannot establish how a tracked PDF was produced.
+
 ## VF-07.1 Artefact map — what produces each output and where it lands
 ```mermaid
 flowchart LR
@@ -74,7 +76,7 @@ flowchart LR
     B1 --> NOP["NO pipeline. Two long-form root documents, 249 lines each,<br/>differing in content. Nothing builds, validates or publishes them;<br/>they are referenced once, as content the two real surfaces publish<br/>BASELINE-visionflow.md:81"]:::content
     B2 --> NOP
 
-    ORPH["texput.log, in an operator working tree only — a git-ignored log of a XeTeX run on<br/>2026-07-08 that ABORTED because main.tex is not at the root.<br/>It exists in no commit, so this is a waived citation, not a verified one<br/>texput.log:1"]:::content
+    ORPH["Local TeX logs are excluded from version control<br/>.gitignore:48-50"]
 
     NOTE["DOC-DRIFT: pdf-reports/ holds byte-identical copies of the two pitch/ PDFs.<br/>No script produces them and no doc explains the duplication; the<br/>rewritten README links only the pdf-reports/ copy of the ecosystem pitch, ./README.md:21,<br/>and links no pitch/ path, so the one-pager copy is no longer linked from it"]
 ```
@@ -345,15 +347,7 @@ flowchart TB
         PT --> PO --> PN
     end
 
-    subgraph ORPH["Orphaned LaTeX evidence at the repo root"]
-        T1["texput.log — a real XeTeX run, TeX Live 2025 on nixos,<br/>8 JUL 2026 18:23<br/>texput.log:1"]:::orphan
-        T2["it was fed **main.tex at the REPO ROOT, where no main.tex exists<br/>texput.log:5"]:::orphan
-        T3["Emergency stop, job aborted, file error in nonstop mode<br/>texput.log:10"]:::orphan
-        T4["No pages of output<br/>texput.log:21"]:::orphan
-        T1 --> T2 --> T3 --> T4
-    end
-
-    T4 --> DATE["No committed artefact dates the run: dist/ is git-ignored, .gitignore:32-33,<br/>so the tarball the earlier text matched it to exists in no commit.<br/>The log is ignored too, .gitignore:48-50, and survives only in a working tree"]:::orphan
+    DATE["The repository excludes distribution output (.gitignore:32-33)<br/>and logs (.gitignore:48-50). A checkout cannot date a local build."]:::orphan
 
     VERD["DOC-DRIFT: there is NO LaTeX pipeline in this repository. No workflow,<br/>no package.json script and no shell script anywhere under .github/ or<br/>scripts/ invokes latex, xelatex, pdflatex or latexmk. Every PDF here was<br/>compiled by hand outside the repo's own automation"]:::orphan
 
@@ -471,10 +465,6 @@ flowchart TB
 ```
 
 **Drift (matrix relabelled, release prose not):** the compatibility matrix's harness-coverage and gap-close tables were relabelled historical and explicitly not rerun (`docs/architecture/compatibility-matrix.md:93`, `docs/architecture/compatibility-matrix.md:124`), while the release surface still reads as a live obligation (`docs/releases/README.md:3`) and no candidate is committed (`docs/releases/README.md:26`). The 2026-05-22 candidate this paragraph used to cite was deleted on 2026-10-14 (`5a3107d`).
-
-**Debt (unverifiable citation):** `texput.log` is gitignored (`.gitignore:48-50`), so it exists in no commit. The five citations into it (VF-07.1 line 1; VF-07.8 lines 1, 5, 10 and 21) are waived one by one in `docs/diagrams/citation-allowlist.json` and counted as allowlisted, never as verified. A clean checkout of this repository has no such file. The aborted-run evidence comes from one operator working tree and cannot be re-checked from history.
-
-**Drift (generated source path, 2026-11-02):** `sources:` used to list `texput.log`. A path that exists in no commit fails the source-path check in any clean checkout, so the entry was dropped. No committed file can stand in for it. `.gitignore` is listed instead, as the committed evidence that the log is deliberately untracked. The allowlist's reason calls the log "written by pdflatex", but VF-07.8 describes a XeTeX run, so that sentence in the allowlist needs its owner to correct it.
 
 
 **Debt (canonical revision does not bind fixture bytes, 2026-10-31):** The generator verifies that the commit exists, then hashes the current directory rather than that commit's tree (`scripts/generate-release-manifest.sh:182`, `scripts/generate-release-manifest.sh:195`). A temporary-repository probe emitted the same canonical revision with different corpus hashes after an uncommitted edit. A second probe returned `released`/`match` with zero matched and two missing consumer fixtures, because only checksum mismatches fail the comparator (`scripts/check-fixture-drift.sh:266`). The [release-evidence audit](../../estate-review/2026-10-31-release-evidence.md) records inputs, limits and acceptance obligations. Both scripts are unchanged between the 2026-10-31 audit and this topic's restamp at `5f8b1da`, where every panel was re-read.

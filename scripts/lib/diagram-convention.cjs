@@ -201,6 +201,7 @@ function writeBaseline(root, topics) {
  *                                { rel, fm: {id, aliases}, panels, headings, lineCount, body }
  * @param {Set<string>} [o.selected] rels in scope for per-topic findings (default: all)
  * @param {boolean} [o.partial]   true under --only: global staleness checks are skipped
+ * @param {Map<string,string>} [o.archived] historical panel IDs and their files
  * @param {{panels:Set<string>}} o.baseline
  * @param {{where:string,text:string,kind:string}[]} [o.extraTexts] register / ledger text
  * @returns {{errors:string[], warnings:string[], data:object}}
@@ -324,7 +325,8 @@ function check(o) {
   // -- cross-references: prose, diagrams, panel links, register and ledger
   const prefixes = new Set(topicIds);
   for (const from of aliasOwner.keys()) prefixes.add(from.split('.')[0]);
-  const refs = { checked: 0, viaAlias: [], unresolved: [] };
+  for (const id of o.archived?.keys() || []) prefixes.add(id.split('.')[0]);
+  const refs = { checked: 0, viaAlias: [], archived: [], unresolved: [] };
   const tokenRe = new RegExp(`\\b(${PANEL_ID_SRC})\\b`, 'g');
   const seeRe = new RegExp(`\\bsee\\s+(?:also\\s+)?(${PANEL_ID_SRC})`, 'gi');
   const linkRe = /\]\(([^)\s#]*\.md)#([^)\s]+)\)/g;
@@ -336,7 +338,9 @@ function check(o) {
       refs.checked++;
       const r = resolve(m[1]);
       if (r && r.via) refs.viaAlias.push({ where, ref: m[1], to: r.id });
-      else if (!r) {
+      else if (!r && o.archived?.has(m[1])) {
+        refs.archived.push({ where, ref: m[1], file: o.archived.get(m[1]) });
+      } else if (!r) {
         const structuredRef = see.has(String(m.index));
         refs.unresolved.push({ where, ref: m[1], structured: structuredRef });
         if (structuredRef && topic) errors.push(`${where} — "see ${m[1]}" names no panel and no alias`);

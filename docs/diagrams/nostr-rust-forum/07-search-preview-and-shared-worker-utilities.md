@@ -2,6 +2,9 @@
 id: NF-07
 title: search-worker, preview-worker and the shared rate-limit / ASCII utilities
 area: nostr-rust-forum
+aliases:
+  NF-07.9: NF-07.10
+  NF-07.6: NF-07.11
 governing:
   - ../nostr-rust-forum/docs/BASELINE-architecture.md
 adrs: []
@@ -13,7 +16,6 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-search-worker/src/shard.rs
   - ../nostr-rust-forum/crates/nostr-bbs-sealed-search/src/lib.rs
   - ../nostr-rust-forum/crates/nostr-bbs-sealed-search-worker/src/main.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-search-worker/src/rerank.rs
   - ../nostr-rust-forum/crates/nostr-bbs-search-worker/Cargo.toml
   - ../nostr-rust-forum/docs/jev-option.md
   - ../nostr-rust-forum/crates/nostr-bbs-search-worker/src/auth.rs
@@ -36,6 +38,8 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/auth.rs
 verified_commit: 9b551c1d4419f26fb6258607ea81ca5f2657216e
 ---
+
+**28 Dec 2026 · [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** The search worker uses one tested table of administrator-only routes and verifies the caller’s standing.
 
 ## NF-07.1 search-worker — routes and gates
 
@@ -122,31 +126,6 @@ sequenceDiagram
     Note over S: A whitespace-only query used to survive the empty check and match the ENTIRE index at score 0 under the default minScore nostr-bbs-search-worker/src/lib.rs:182
 ```
 
-## NF-07.4 RVF stores — the read-only v1 object and the sharded v2 index
-
-> **Superseded** by ET-13.4 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-flowchart TB
-    V1["v1: one RVF object, read-only since the v2 index; the first v2 ingest migrates it<br/>nostr-bbs-search-worker/src/store.rs:10-11, key RVF_STORE_KEY nostr-bbs-search-worker/wrangler.toml:40 read at nostr-bbs-search-worker/src/lib.rs:295"]
-    SEGV["Vec segment - packed label + vector, Meta segment - JSON mapping<br/>nostr-bbs-search-worker/src/store.rs:7-8"]
-    WALK["only Vec segments are walked nostr-bbs-search-worker/src/store.rs:192"]
-    KV["id-to-label mapping, model and publicLabels live in SEARCH_CONFIG KV<br/>nostr-bbs-search-worker/src/lib.rs:361"]
-    V2["v2: a manifest replaced by conditional put, plus immutable per-zone shard objects<br/>nostr-bbs-search-worker/src/shard.rs:28-34"]
-    SH["shard segments: 48-byte sign codes, a public-membership bitmap, full rows, meta<br/>nostr-bbs-search-worker/src/shard.rs:40-43"]
-    CW["ingest is copy-on-write; a lost race deletes what it wrote and retries<br/>nostr-bbs-search-worker/src/index_v2.rs:10-13"]
-
-    V1 --> SEGV --> WALK
-    KV -.-> WALK
-    V2 --> SH
-    V2 --> CW
-
-    N1["v1 keeps the mapping in KV, not the Meta segment, so the two stores must be written together; v2 keeps ids in its rows"]
-    N2["INVARIANT: visibility is fail-closed and deliberately left that way - on v1 only a label in publicLabels is returned,<br/>to admins too nostr-bbs-search-worker/src/lib.rs:127 nostr-bbs-search-worker/src/lib.rs:128, and v2 searches only shards<br/>with public rows nostr-bbs-search-worker/src/index_v2.rs:288. The fix for an empty result is the ingest caller declaring public true"]
-    N3["README.md:83 says only that search uses the configured worker, embedding and storage stack; the<br/>384-dim L2-normalised cosine search over RVF is established by the code, see NF-07.3"]
-    N4["An all-private ingest batch is REFUSED with a 400 before anything is written, because such a<br/>batch indexes content no search can ever return nostr-bbs-search-worker/src/lib.rs:205<br/>nostr-bbs-search-worker/src/lib.rs:686. A caller retracting vectors opts in with allowPrivate<br/>nostr-bbs-search-worker/src/lib.rs:254"]
-```
-
 ## NF-07.5 preview-worker — routes, caching and origin policy
 
 ```mermaid
@@ -173,34 +152,6 @@ flowchart TB
     N2["The preview handler runs the SSRF refusal check BEFORE consulting the cache<br/>nostr-bbs-preview-worker/src/lib.rs:287 then the cache lookup nostr-bbs-preview-worker/src/lib.rs:304"]
     N3["Twitter/X URLs branch to oEmbed, YouTube videos to their oEmbed card, the rest to OpenGraph<br/>nostr-bbs-preview-worker/src/lib.rs:301 nostr-bbs-preview-worker/src/lib.rs:344"]
     N4["The peer reply carries only title, description and site name nostr-bbs-preview-worker/src/federated.rs:20-27,<br/>and the exchange is cut off after 12 s nostr-bbs-preview-worker/src/federated.rs:17 - see NF-07.11"]
-```
-
-## NF-07.6 The SSRF guard — every blocked class
-
-> **Superseded** by NF-07.11 at 9b551c1 (frozen at de31aaa).
-
-```mermaid
-flowchart TB
-    URL["candidate URL"]
-    P0["unparseable to BLOCK ssrf.rs:294"]
-    P1["scheme allowlist http/https only ssrf.rs:300"]
-    P2["embedded credentials user:pass@ blocked ssrf.rs:306-308"]
-    P3["ports other than 80 and 443 blocked ssrf.rs:313"]
-    P4["egress allowlist when configured ssrf.rs:326"]
-    P5["mDNS .local blocked ssrf.rs:331"]
-    P6["pure-integer and pure-hex IP obfuscation blocked ssrf.rs:338 ssrf.rs:342"]
-    P7["localhost and *.localhost blocked ssrf.rs:347"]
-    P8["cloud metadata 169.254.169.254 and metadata.google.internal ssrf.rs:352 ssrf.rs:353"]
-    P9["IPv4 private ranges: ten-net at ssrf.rs:448, loopback at ssrf.rs:451, 172.16/12 at ssrf.rs:454,<br/>192.168/16 at ssrf.rs:457, 169.254/16 at ssrf.rs:460,<br/>zero-net at ssrf.rs:463, reserved high range at ssrf.rs:466"]
-    P10["IPv6 loopback and unspecified ssrf.rs:377; ULA fc00::/7,<br/>link-local fe80::/10, site-local fec0::/10 ssrf.rs:384"]
-    P11["embedded-IPv4 forms: 6to4 2002::/16 ssrf.rs:395,<br/>NAT64 64:ff9b::/96 ssrf.rs:399, v4-mapped and v4-compatible ssrf.rs:404-409"]
-
-    URL --> P0 --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> P7 --> P8 --> P9 --> P10 --> P11
-
-    N1["INVARIANT: the policy is re-run on EVERY redirect hop, not just the first - redirects are followed<br/>manually ssrf.rs:174 so each hop can be re-checked ssrf.rs:192, capped at MAX_REDIRECTS 3 ssrf.rs:33"]
-    N2["Size guards: a Content-Length pre-check ssrf.rs:246 plus a streamed guard that aborts mid-body<br/>ssrf.rs:257; 2 MiB for HTML/JSON ssrf.rs:38, 10 MiB for images ssrf.rs:44"]
-    N3["DIVERGENCE: there is NO wall-clock timeout - only redirect-count and body-size limits bound a fetch"]
-    N4["DIVERGENCE acknowledged in-code: the Workers runtime exposes no resolve-then-pin primitive, so<br/>without PREVIEW_ALLOWED_HOSTS the guard is denylist-only and DNS-rebinding-vulnerable<br/>nostr-bbs-preview-worker/src/ssrf.rs:13. The allowlist ssrf.rs:100 ssrf.rs:114 is the real mitigation<br/>and the template does not set it - nostr-bbs-preview-worker/wrangler.toml:13 declares only ALLOWED_ORIGIN."]
 ```
 
 ## NF-07.7 Unfurl extraction
@@ -256,38 +207,6 @@ classDiagram
     note for Replay "INVARIANT one shared replay database - the search<br/>worker binds REPLAY_DB nostr-bbs-search-worker/src/auth.rs:31<br/>and delegates to the shared verifier<br/>nostr-bbs-search-worker/src/auth.rs:40 exactly as the auth<br/>worker does. See NF-02.5 and NF-08.4"
     note for Ascii "The image feature pulls PURE-Rust decoders only,<br/>default-features off, so the wasm32 build stays<br/>lean nostr-rust-forum/Cargo.toml:225-229. The BBS client never converts<br/>client-side - it fetches a pre-rendered fragment<br/>from the preview worker nostr-bbs-bbs-client/src/ascii_img.rs:1153"
 ```
-
-## NF-07.9 The opt-in Jev rerank — on in the shipped manifest, can only permute what search already shows
-
-> **Superseded** by NF-07.10 at 9b551c1 (frozen at de31aaa).
-
-```mermaid
-flowchart TB
-    FLAG["JEV_SEARCH_RERANK must be 1 or true; unset means off<br/>nostr-bbs-search-worker/src/lib.rs:589, flag name nostr-bbs-search-worker/src/rerank.rs:20"]
-    VIS["visible_top_k filters then truncates to k - the rerank input<br/>nostr-bbs-search-worker/src/lib.rs:507"]
-    GATE["match on query and jev_enabled - off yields the pre-change list and body<br/>nostr-bbs-search-worker/src/lib.rs:511"]
-    KEEP["rerank_or_keep - any Fallback returns the input untouched<br/>nostr-bbs-search-worker/src/lib.rs:596"]
-    SNIP["public snippets loaded from SEARCH_CONFIG KV key store_key:snippets<br/>nostr-bbs-search-worker/src/lib.rs:643"]
-    RR["rerank scores the head only - HEAD_CAP 10<br/>nostr-bbs-search-worker/src/rerank.rs:81, cap nostr-bbs-search-worker/src/rerank.rs:24"]
-    LOW["any head score below the confidence floor, default 0.5, falls back<br/>nostr-bbs-search-worker/src/rerank.rs:111, default nostr-bbs-search-worker/src/rerank.rs:29"]
-    ORD["apply_order permutes the head, the tail keeps cosine order<br/>nostr-bbs-search-worker/src/rerank.rs:145"]
-    LOC["endpoint resolution takes local_only from JEV_SEARCH_RERANK_LOCAL_ONLY, default off, so the proxy or TypeSafe may answer<br/>nostr-bbs-search-worker/src/lib.rs:518, switch name nostr-bbs-search-worker/src/rerank.rs:22"]
-    ING["ingest persists a snippet only when the flag is on AND the entry is public<br/>nostr-bbs-search-worker/src/lib.rs:799, nostr-bbs-search-worker/src/lib.rs:825"]
-
-    VIS --> GATE
-    FLAG --> GATE
-    GATE -->|"flag on"| LOC --> KEEP
-    SNIP --> KEEP
-    KEEP --> RR
-    RR --> LOW
-    RR --> ORD
-    ING -.-> SNIP
-
-    N1["INVARIANT: the reranker runs after the visibility filter, so it cannot surface a hidden candidate<br/>nostr-bbs-search-worker/src/lib.rs:507, nostr-bbs-search-worker/src/lib.rs:511"]
-    N2["OPEN: the item is a proposed research candidate with no measured uplift and unfitted thresholds<br/>docs/jev-option.md:11"]
-```
-
-**What it shows.** The rerank as it stood at de31aaa. Commit d3bef5b deleted it, with `rerank.rs`, the snippet store and the Jev dependency, rather than flagging it off; NF-07.10 shows search as it is now.
 
 ## NF-07.10 Search after d3bef5b — no public server search, sealed search on the device
 

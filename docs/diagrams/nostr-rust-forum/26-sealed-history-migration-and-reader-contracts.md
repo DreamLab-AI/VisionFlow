@@ -2,6 +2,9 @@
 id: NF-26
 title: Sealed history migration and reader contracts
 area: nostr-rust-forum
+aliases:
+  NF-26.6: NF-26.11
+  NF-26.2: NF-26.9
 governing:
   - ../nostr-rust-forum/docs/adr/ADR-2017-sealed-original-history-migration.md
 adrs: [ADR-2017]
@@ -14,13 +17,11 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/cli.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/admin_events.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/audit.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/mod.rs
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/note_view.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/lib.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/whitelist.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/auth.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/stores/tombstones.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/mod.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/stores/tombstones.rs
   - ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/offline.rs
@@ -28,8 +29,10 @@ sources:
   - ../project/agentbox/scripts/dream-forum-suggestions.mjs
 verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
 frozen_repositories: [agentbox]
-frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
+frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and Agentbox is fully retired. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
+
+**28 Dec 2026 · [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** The envelope moved to the unpublished nostr-bbs-sealed-original crate. Relay sanctions cover requests outside event publication too.
 
 ## For developers
 
@@ -57,37 +60,6 @@ flowchart TB
     C["Already sealed count means marker found<br/>adoption must still open and verify"]
     Q --> D --> P --> S --> W
     P --> C
-```
-
-## NF-26.2 Migrator and member reader require different key checks
-> **Superseded** by NF-26.9 at 9b551c1 (frozen at 4a73a7a).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/engine.rs:580
-    A["Adopt existing envelope<br/>select key by tag zone and epoch"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/engine.rs:558
-    O["Verify outer signature and channel<br/>open sealed original and compare identity"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:375
-    I["Core checks inner kind, signature, ID,<br/>no zk, channel and timestamp"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/engine.rs:732
-    V["Verify recorded digest<br/>declared zk public key is not bound here"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/mod.rs:569
-    R["Member reader first compares<br/>held key public key with zk public key"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/mod.rs:570
-    F["Mismatch gives Failed<br/>even when migrator can open the inner event"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/engine.rs:611
-    K["Since 6064622, seal guard: refuse unless the zone's current key matches the<br/>highest observed zk epoch and pubkey of its live posts"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/engine.rs:224
-    S["Checked per zone before anything is sealed<br/>adoption and verify are unchanged"]
-    A --> O --> I --> V
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/engine.rs:604
-    DB["DEBT authors' FOLLOW-UP: a zone with no live encrypted post is refused,<br/>blocking FIRST encryption of an all-plaintext zone until an opt-in lands"]
-    K --> S
-    K -.-> DB
-    S -. binds new envelopes only .-> R
-    R --> F
-    V -. mismatched admin envelope .-> F
 ```
 
 ## NF-26.3 Purge state trusts an incomplete success response
@@ -138,6 +110,8 @@ The tombstone stops the purged plaintext being published again, including after 
 
 ## NF-26.5 Malformed-input outcomes differ across readers
 
+**Source update.** [3ca8fd1](https://github.com/DreamLab-AI/nostr-rust-forum/commit/3ca8fd1) (`sealed.rs`) — Sealed originals moved unchanged into the private workspace crate `nostr-bbs-sealed-original`.
+
 ```mermaid
 flowchart TB
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:699
@@ -152,27 +126,6 @@ flowchart TB
     P["JavaScript without zk returns Plain<br/>before checking sealed marker"]
     R -. input-parity gap .-> J --> K
     S -. outcome-parity gap .-> P
-```
-
-## NF-26.6 Preserved identity does not restore every lookup
-> **Superseded** by NF-26.11 at 9b551c1 (frozen at 4a73a7a).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:479
-    E["Relay stores envelope ID<br/>public sealed tag names original ID"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:416
-    I["After decryption restore original<br/>author, time, ID and reply tags"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/note_view.rs:121
-    N["Permalink asks relay for original ID<br/>purged row is absent"]
-    %% Source: ../project/agentbox/scripts/dream-forum-suggestions.mjs:300
-    T["Suggestions query original root ID<br/>and reply tags hidden inside ciphertext"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:483
-    C["Retained old IDs can correlate<br/>envelopes with old plaintext and authors"]
-    E --> I
-    E --> C
-    N -. no matching envelope retrieval .-> I
-    T -. no matching envelope retrieval .-> I
 ```
 
 ## NF-26.7 Deleting a sealed original — relay gate, moderator envelope removal, client honour rule
@@ -204,41 +157,9 @@ flowchart TB
 
 `classify_member_target` reads the sealed flag before the tombstone flag (`../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:4275-4276`), and the member refusal says the purge does not yet record original authors (`../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:4181-4183`). A moderator's removal is fail-open (`../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:4622-4624`), and envelopes go one by one, tombstone then delete (`../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:4671-4682`).
 
-## NF-26.8 Open items on sealed-original deletion
-> **Superseded** by NF-32.11 at de31aaa (frozen at 4a73a7a).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:2965
-    O19["OPEN NF-10 O19, KF-19: an author cannot delete their own migrated post<br/>the member gate refuses every sealed original"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/lib.rs:870
-    O19B["The purge's row-author tombstone exists<br/>but the classifier reads the sealed flag first"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/stores/tombstones.rs:123
-    DEAD["For a new kind 5 the client's author branch is reachable<br/>only when the author is also admin or TL3"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:3398
-    O18["DEBT NF-10 O18, KF-18: a migrator who lost admin leaves<br/>envelopes, any current admin's envelope is removable"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/stores/tombstones.rs:19
-    O25["OPEN NF-10 O25, KF-27: the client cannot identify TL3<br/>moderators, so on a restored sealed original<br/>their deletions hide nothing client-side"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/whitelist.rs:180
-    O25B["check-whitelist isAdmin reads whitelist.is_admin only<br/>whitelist.rs:135"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/auth.rs:184
-    O25C["The relay also honours static ADMIN_PUBKEYS admins<br/>auth.rs:184-189, which the client never sees as admin"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/stores/tombstones.rs:14
-    DRIFT1["Resolved at nostr-rust-forum 4a73a7a: the comment now says<br/>since #94 the relay refuses such a kind 5 unless admin or TL3"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/admin_events.rs:18
-    DRIFT2["Resolved at nostr-rust-forum 4a73a7a: comments now name<br/>tombstones::fold_deletion, also relay_do/nip_handlers.rs:2941"]
-    %% Source: ../nostr-rust-forum/docs/adr/ADR-2017-sealed-original-history-migration.md:262
-    DRIFT3["DOC-DRIFT: ADR-2017 still records both comments as saying fold_deletions<br/>and left alone, citing nip_handlers.rs:2942; the code moved on at 4a73a7a"]
-    O19 --> O19B --> DEAD
-    O25 --> O25B --> O25C
-    O18
-    DRIFT1
-    DRIFT2 --> DRIFT3
-```
-
-At 4a73a7a the two relay comments name `tombstones::fold_deletion` (`../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/admin_events.rs:18`, `../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:2941`), the function that replaced `fold_deletions` (`../nostr-rust-forum/crates/nostr-bbs-forum-client/src/stores/tombstones.rs:166`). ADR-2017's 2026-11-22 section was not updated: it still says both comments say `fold_deletions` and were left alone, and it places the second at `nip_handlers.rs:2942` (`../nostr-rust-forum/docs/adr/ADR-2017-sealed-original-history-migration.md:262`). DOC-DRIFT, drawn as DRIFT3.
-
 ## NF-26.9 Seal key checks, and the explicit opt-in for a zone's first encryption
+
+**Source update.** [3ca8fd1](https://github.com/DreamLab-AI/nostr-rust-forum/commit/3ca8fd1) (`sealed.rs`) — Sealed originals moved unchanged into the private workspace crate `nostr-bbs-sealed-original`.
 
 ```mermaid
 flowchart TB
@@ -299,6 +220,8 @@ flowchart TB
 Unlike the online purge in NF-26.3, which marks every non-skipped id Purged from the relay's reply, the offline commit checks the database itself. It needs the operator to apply the SQL to the right D1; no production database was involved here.
 
 ## NF-26.11 Preserved identity, and a reply envelope's public topic
+
+**Source update.** [3ca8fd1](https://github.com/DreamLab-AI/nostr-rust-forum/commit/3ca8fd1) (`sealed.rs`) — Sealed originals moved unchanged into the private workspace crate `nostr-bbs-sealed-original`.
 
 ```mermaid
 flowchart TB

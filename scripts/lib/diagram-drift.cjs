@@ -90,10 +90,10 @@ function defaultTip(dir, override) {
   return null;
 }
 
-/** Hunks of `git diff -U0 a b -- file` as [oldStart, oldCount, newCount]; null when the file is gone at b. */
+/** Hunks of `git diff -U0 a b -- file` as [oldStart, oldCount, newCount]; undefined on a failed read. */
 function oldHunks(dir, a, b, rel) {
-  if (git(dir, ['cat-file', '-e', `${b}:${rel}`]) === null) return null;
-  const out = git(dir, ['diff', '-U0', '--no-color', '--no-renames', '--no-ext-diff', a, b, '--', rel]) || '';
+  const out = git(dir, ['diff', '-U0', '--no-color', '--no-renames', '--no-ext-diff', a, b, '--', rel]);
+  if (out === null || /^Binary files /m.test(out)) return undefined;
   const hunks = [];
   for (const m of out.matchAll(/^@@ -(\d+)(?:,(\d+))? \+\d+(?:,(\d+))? @@/gm)) hunks.push([Number(m[1]), m[2] === undefined ? 1 : Number(m[2]), m[3] === undefined ? 1 : Number(m[3])]);
   return hunks;
@@ -160,7 +160,7 @@ function measure({ topics, repoOf, shaFor, citations, overrides = new Map(), pre
     const repositories = [];
     const frozenKeys = new Set(Array.isArray(t.fm.frozen_repositories) ? t.fm.frozen_repositories : []);
     for (const [key, { r, rels }] of byRepo) {
-      const row = { repository: key, sourcesCited: rels.size, stamp: null, tipRef: null, tip: null, status: null, commits: 0, rangesCited: 0, rangesChanged: 0, changedRanges: [], rangesMoved: 0, movedRanges: [], filesChanged: 0, filesDeleted: 0, stampOnTip: null };
+      const row = { repository: key, sourcesCited: rels.size, stamp: null, tipRef: null, tip: null, status: null, commits: 0, rangesCited: 0, rangesChanged: 0, changedRanges: [], rangesMoved: 0, movedRanges: [], relocations: [], filesChanged: 0, filesDeleted: 0, stampOnTip: null };
       repositories.push(row);
       if (!r) { row.status = 'no-repository-mapping'; continue; }
       if (frozenKeys.has(key)) { row.status = 'frozen-part'; row.stamp = shaFor(t, key); frozenParts++; continue; }
@@ -181,8 +181,15 @@ function measure({ topics, repoOf, shaFor, citations, overrides = new Map(), pre
       const counted = git(r.abs, ['rev-list', '--count', `${stamp}..${loc.tip.sha}`, '--', ...paths]);
       if (counted === null || !/^\d+$/.test(String(counted).trim())) { row.status = 'count-failed'; continue; }
       row.commits = Number(String(counted).trim());
-      const ns = git(r.abs, ['diff', '--name-status', '--no-renames', stamp, loc.tip.sha, '--', ...paths]) || '';
-      for (const line of ns.split('\n').filter(Boolean)) { if (line.startsWith('D')) row.filesDeleted++; else row.filesChanged++; }
+      const ns = git(r.abs, ['diff', '--name-status', '-z', '--no-renames', stamp, loc.tip.sha, '--', ...paths]);
+      if (ns === null) { row.status = 'diff-failed'; continue; }
+      const fields = ns.split('\0');
+      const changes = new Map();
+      for (let i = 0; i + 1 < fields.length; i += 2) {
+        changes.set(fields[i + 1], fields[i]);
+        if (fields[i] === 'D') row.filesDeleted++;
+        else row.filesChanged++;
+      }
       const seen = new Set();
       for (const c of citesByTopic.get(t.rel) || []) {
         const cr = repoOf(c.src);
@@ -192,11 +199,20 @@ function measure({ topics, repoOf, shaFor, citations, overrides = new Map(), pre
         if (seen.has(label)) continue;
         seen.add(label);
         row.rangesCited++;
+        // Unchanged blobs have no hunks. A deletion needs no blob read either.
+        if (!changes.has(cr.rel)) continue;
         const hk = `${r.abs}\0${stamp}\0${loc.tip.sha}\0${cr.rel}`;
-        if (!hunkCache.has(hk)) hunkCache.set(hk, oldHunks(r.abs, stamp, loc.tip.sha, cr.rel));
+        if (!hunkCache.has(hk)) hunkCache.set(hk, changes.get(cr.rel) === 'D' ? null : oldHunks(r.abs, stamp, loc.tip.sha, cr.rel));
         const hunks = hunkCache.get(hk);
+        if (hunks === undefined) { row.status = 'diff-failed'; continue; }
         if (rangeChanged(hunks, lo, hi)) { row.rangesChanged++; row.changedRanges.push(label); }
-        else if (shiftAbove(hunks, lo) !== 0) { row.rangesMoved++; row.movedRanges.push(label); }
+        else {
+          const delta = shiftAbove(hunks, lo);
+          if (!delta) continue;
+          row.rangesMoved++;
+          row.movedRanges.push(label);
+          row.relocations.push({ from: label, to: `${cr.rel}:${lo + delta}${hi !== lo ? '-' + (hi + delta) : ''}` });
+        }
       }
     }
     repositories.sort((a, b) => b.commits - a.commits || b.rangesChanged - a.rangesChanged || a.repository.localeCompare(b.repository));
@@ -226,7 +242,7 @@ function measure({ topics, repoOf, shaFor, citations, overrides = new Map(), pre
 
 // Row statuses that mean the repository was cited but nothing was counted. Each
 // reads as 0 commits in a table, which is why a budget must not accept it.
-const NOT_MEASURED = new Set(['no-repository-mapping', 'repository-absent', 'no-default-branch', 'no-stamp-for-repository', 'stamp-missing', 'count-failed']);
+const NOT_MEASURED = new Set(['no-repository-mapping', 'repository-absent', 'no-default-branch', 'no-stamp-for-repository', 'stamp-missing', 'count-failed', 'diff-failed']);
 
 /** Topics whose total commits exceed `max`. */
 function overLimit(result, max) {

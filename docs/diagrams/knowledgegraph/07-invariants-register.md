@@ -24,12 +24,11 @@ sources:
   - ../visionGraph/.github/workflows/publish.yml
   - ../visionGraph/quartz/scripts/check-urls.sh
 verified_commit: {knowledgegraph: 22c9bb8f54eafbc68faa3c0f2186bbae40364a93, visiongraph: dbc50f2f1075cab9fe108d4dcf917c4917d6f454}
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/knowledgeGraph`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## For developers
 
-These eleven rules belong to the historical baseline and its archived implementation. [The dated review](../../estate-review/2026-11-01-knowledgegraph-publication-gates.md) assesses all three panels and knowledgeGraph ADR-2002, ADR-2003 and ADR-2004 without treating their live status fields as fresh runtime evidence.
+**28 Dec 2026 · [knowledgegraph](https://github.com/DreamLab-AI/knowledgeGraph/compare/22c9bb8f54eafbc68faa3c0f2186bbae40364a93...10de34855788), [visiongraph](https://github.com/DreamLab-AI/visionGraph/compare/dbc50f2f1075cab9fe108d4dcf917c4917d6f454...cbb486f97fb1)** The explorer runs from visionGraph. Its old knowledgeGraph copy is gone. Publication now includes Digital Fabrication and Physical Computing.<br/>These eleven rules belong to the historical baseline and its archived implementation. [The dated review](../../estate-review/2026-11-01-knowledgegraph-publication-gates.md) assesses all three panels and knowledgeGraph ADR-2002, ADR-2003 and ADR-2004 without treating their live status fields as fresh runtime evidence.
 
 ## For the business
 
@@ -80,7 +79,7 @@ flowchart TB
 
 **Why it is this way:** The successor has a different assembly path. Retirement neither proves that all previous obligations transferred nor makes their unresolved acceptance conditions moot.
 
-**Changed (retained explorer lifecycle, 2026-11-23):** knowledgeGraph PR 6 removed `explorer/` and its vowl-wasm v0.1.1 pin from main (`../knowledgeGraph/README.md:95`); the November buffer repair stays recorded in ADR-2002 and [KG-08](08-transfer-pool-repair.md) at `4809ea9`.
+**Changed (retained explorer lifecycle, 2026-11-23):** knowledgeGraph PR 6 removed `explorer/` and its vowl-wasm v0.1.1 pin from main (`../knowledgeGraph/README.md:95`); the November buffer repair stays recorded in ADR-2002.
 
 **Tension (ADR-2002 vs README):** ADR-2002 still asks for retirement or a tested upgrade to be chosen explicitly (`../knowledgeGraph/docs/adr/ADR-2002-corpus-is-the-ontology.md:32`); the retirement was made by PR and README note, with no ADR entry recording it.
 

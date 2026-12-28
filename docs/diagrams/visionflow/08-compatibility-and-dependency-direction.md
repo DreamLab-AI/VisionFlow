@@ -35,48 +35,10 @@ sources:
   - ./README.md
 verified_commit: {visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, nostr-rust-forum: 4a73a7a94bfb4d92fea03f04926cccd38c14e9af}
 frozen_repositories: [agentbox]
-frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
+frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and Agentbox is fully retired. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
 
 Source reconciliation: 2026-09-07. These panels follow the current sections of the compatibility matrix and status reconciliation, plus the source audits named in frontmatter. Historical metrics and register cuts remain historical. This review did not certify a live federation, image, hardware session or replica-wide authentication contract.
-
-## VF-08.1 Dependency direction without a fictional complete mesh
-
-> **Superseded** by VF-08.12 at 3eb8575 (frozen at e2ba627).
-
-```mermaid
-flowchart TB
-    VF["VisionFlow: canon and evidence"] -.-> VC["VisionClaw: graph, GPU, XR, broker kernel"]
-    VF -.-> AB["Agentbox: agent runtime"]
-    SPR["solid-pod-rs source and selected packages"] --> VC
-    SPR --> AB
-    NRF["Forum kit: relay, auth, governance"] --> DLW["DreamLab deployment overlay"]
-    AB -->|agent-event producer to ingest| VC
-    AB <-->|broker REST and ACSP integration| VC
-    VC <-->|configured governance paths| NRF
-    AB <-->|configured relay and inbox paths| NRF
-    LOOM["Loom: ontology facade, HTTP only"] -->|configured retrieval| AB
-    RV["RuVector: selected core or image"] --> LOOM
-    RV -->|MCP and Postgres boundary| AB
-    CLI["Ontomark corpus operations, pin 0.9.0<br/>lib/ontomark.nix:48<br/>ontology-apply.js:157"] --> AB
-    VAULT["vault governance transport: propose and panel<br/>ontology-apply.js:154"] --> AB
-    GATE["Both packages share vaultCliActive<br/>flake.nix:1062 and flake.nix:1080"] --> CLI
-    GATE --> VAULT
-    SCOPE["Arrows identify implemented source seams, not a verified complete mesh"]
-    VF -.-> SCOPE
-    ST["Stratum: operator-run nodes for agent workspaces and member-owned Solid pods,<br/>now the agent runtime in place of Agentbox<br/>docs/architecture/repository-map.md:29"]
-    VF -.-> ST
-    FROZEN["FROZEN: every Agentbox node and citation in this topic, VF-08.1 to VF-08.7, is read at the agentbox stamp 59b1aca and is not re-verified.<br/>Agentbox is now a private repository and Stratum is the runtime, so these Agentbox seams are history, not current wiring"]
-    AB -.- FROZEN
-    D1["DOC-DRIFT: the repository map now lists Stratum, docs/architecture/repository-map.md:29, but still describes agentbox<br/>as the sovereign agent runtime, docs/architecture/repository-map.md:12, and its map draws agentbox as the agent runtime<br/>with no Stratum node, docs/architecture/repository-map.md:52"]
-    ST -.- D1
-```
-
-**Agentbox corpus dispatch, 2026-10-31 (frozen at agentbox 59b1aca; Stratum has since replaced Agentbox as the runtime):** `binFor` routes `propose` and `panel` through `vault`, and other corpus verbs through `ontomark` (`../project/agentbox/management-api/lib/ontology-apply.js:154-158`). Both are selected under the same Nix gate (`../project/agentbox/flake.nix:1062`, `../project/agentbox/flake.nix:1080`). The old vault-only statement did not describe the migrated consumer. This source trace is not a universal absence claim about every estate MCP adapter.
-
-**INVARIANT: `verified_commit` is a `{repo: sha}` map, not one sha, for any topic whose `sources:` span more than one repo (`scripts/diagram-index-gen.cjs:245-255`).** A missing repository pin can fall back to working-tree bytes, but the current checker reports that as unverified (`scripts/diagram-index-gen.cjs:619`) and strict mode rejects warnings (`scripts/diagram-index-gen.cjs:1010`). Such a fallback must not be presented as revision-backed verification.
-
-Evidence: `repository-map.md`, the Agentbox audit and imported-scope review. This interaction view is not an exhaustive repository count.
 
 ## VF-08.2 Identity representation and replay boundaries
 
@@ -189,41 +151,3 @@ flowchart TB
 **Drift (anchors, corrected 2026-11-02; line numbers below are those of the 5f8b1da stamp):**
 - VF-08.1's map invariant cited a matrix sentence that says nothing about `verified_commit`. It now cites the checker that enforces the form (`scripts/diagram-index-gen.cjs:215-225`).
 - VF-08.2's Multikey node cited the key-handling line. It now cites the lines that say the Multikey is offered alongside the unchanged DID (`../project/agentbox/management-api/lib/agent-identity.js:22-25`).
-
-## VF-08.12 Dependency direction at 3eb8575 — Stratum is the runtime, Agentbox is history
-
-> **Superseded** by ET-16.7 at 37c338a (frozen at 3eb8575c485e).
-
-```mermaid
-flowchart TB
-    VF["VisionFlow: canon and evidence<br/>docs/architecture/repository-map.md:69"]
-    SPR["solid-pod-rs: Solid foundation library and server<br/>repository-map.md:74"]
-    ST["Stratum: operator-run nodes, agent workspaces and member pods, the agent runtime<br/>repository-map.md:71 and ADR-2026-agentbox-to-stratum.md:34"]
-    DS["dreamlab-stratum: DreamLab's own deployment, private<br/>repository-map.md:72, no repository key in the generator"]
-    AB["Agentbox: retired runtime, private, history only<br/>repository-map.md:73 and ADR-2026-agentbox-to-stratum.md:36"]
-    NRF["nostr-rust-forum: forum kit<br/>repository-map.md:75"]
-    DLW["dreamlab-ai-website: branded deployment<br/>repository-map.md:76"]
-    VC["VisionClaw: knowledge engineering<br/>repository-map.md:70"]
-    SRS["sidestr-rs: chain libraries"]
-    SE["sidestr-estate: chain operations, private<br/>repository-map.md:83"]
-    SPR -->|"pod server, crates.io release<br/>repository-map.md:86"| ST
-    SPR -->|"library<br/>repository-map.md:87"| VC
-    SPR -->|"library<br/>repository-map.md:88"| NRF
-    ST -->|"published node crates<br/>repository-map.md:89"| NRF
-    ST --> DS
-    NRF --> DLW
-    SRS --> SE
-    NRF -.->|"governance event contract, application acceptance partial<br/>repository-map.md:97"| VC
-    AB -.->|"replaced by<br/>repository-map.md:98"| ST
-    VF -.->|"canon view only, never substrate truth<br/>repository-map.md:100-111"| ST
-    GAP["GAP: the Agentbox edges the earlier map drew, agent-event ingestion into VisionClaw, broker REST and ACSP, relay and pod seams with the forum,<br/>are not redrawn onto Stratum. Whether Stratum takes each over is not recorded<br/>repository-map.md:114 and README.md:61"]
-    AB -.- GAP
-    OPEN["OPEN: no record states which of Agentbox's grounding, proposal, activity and pod-access paths Stratum takes over,<br/>and the compatibility matrix has not graded Stratum, so no seam to Stratum is drawn as implemented<br/>README.md:61 and compatibility-matrix.md:12"]
-    ST -.- OPEN
-    SCOPE["Arrows identify implemented source seams, not a verified complete mesh"]
-    VF -.-> SCOPE
-```
-
-**Drift cleared since VF-08.1:** the frozen panel recorded that the repository map listed Stratum yet still drew agentbox as the sovereign agent runtime with no Stratum node; the map reviewed on 2026-12-20 now draws Stratum as the runtime and Agentbox as retired (`docs/architecture/repository-map.md:36`, `docs/architecture/repository-map.md:98`). The Agentbox seams in VF-08.2 to VF-08.11 stay read at agentbox `59b1aca` and are history, not current wiring.
-
-**INVARIANT: `verified_commit` is a `{repo: sha}` map, not one sha, for any topic whose `sources:` span more than one repo (`scripts/diagram-index-gen.cjs:270-280`).** A missing repository pin falls back to working-tree bytes, which the checker counts as unverified (`scripts/diagram-index-gen.cjs:695`) and strict mode rejects as a warning (`scripts/diagram-index-gen.cjs:1097`). Since 3eb8575 the generator also resolves each sibling repository through its locator and reports absent ones by name (VF-06.8), so a topic read on a machine without Agentbox or the forum now says so rather than silently reading less.

@@ -26,7 +26,11 @@ sources:
   - ../project/agentbox/mcp/servers/lib/memory-tools.js
   - ../project/src/handlers/presence_handler.rs
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+frozen_repositories: [agentbox]
+frozen_repositories_note: "2026-12-28. Agentbox is fully retired. Its pinned interfaces explain historical dependencies."
 ---
+
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** The content-address grammar is shared. Room authentication binds server and room. Position encoding uses the ID-to-class map.
 
 ## For developers
 
@@ -104,6 +108,9 @@ classDiagram
 ```
 
 ## VC-23.2 Fail-closed mint path — kg() (ADR-2021)
+
+**Source update.** [1cbb1adfd](https://github.com/DreamLab-AI/VisionClaw/commit/1cbb1adfd) (`ontology_mutation_service.rs`) — The mutation service had no callers and was removed.
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -239,59 +246,6 @@ sequenceDiagram
     Note over MT: DIVERGENCE memory-tools.js:62 returns the bare 12-hex digest with no sha256-12- prefix, unlike CONTENT_ADDR_PREFIX-enforced VisionClaw and bc20-provenance-bridge sides
 ```
 
-## VC-23.6 Federation crossing — toVisionclaw / cross_from_agentbox closed map (ADR-2025)
-
-> **Superseded** by ET-11.5 at 57e2960 (frozen at 3105227a63aa).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant CallerAB as agentbox caller
-    participant JS as toVisionclaw<br/>agentbox/management-api/lib/bc20-provenance-bridge.js:158
-    participant CallerVC as VisionClaw ingest caller
-    participant RS as cross_from_agentbox<br/>src/uri/mod.rs:791
-    rect rgb(230,230,250)
-    Note over CallerAB,JS: federation trust boundary -- agentbox to VisionClaw
-    CallerAB->>JS: toVisionclaw(agentboxUrn, opts)
-    alt kind is agent
-        JS-->>CallerAB: did:nostr:PUBKEY, bc20-provenance-bridge.js:169-176
-    else kind is execution
-        JS-->>CallerAB: urn:visionclaw:execution:sha256-12-HEX, bc20-provenance-bridge.js:188-191
-    else kind is bead, structural passthrough
-        JS-->>CallerAB: urn:visionclaw:bead:PUBKEY:sha256-12-LOCAL, bc20-provenance-bridge.js:191-207
-    else kind is kg
-        JS-->>CallerAB: urn:visionclaw:kg:PUBKEY:sha256-12-HEX, bc20-provenance-bridge.js:207-214
-    else kind is memory/concept and opts.domain+opts.slug present
-        JS-->>CallerAB: urn:visionclaw:concept:DOMAIN:SLUG, bc20-provenance-bridge.js:214-221
-    else kind is memory/concept but elevation target missing, or kind unmapped
-        JS-->>CallerAB: null, onDrop logged (never silent), bc20-provenance-bridge.js:180-185,215-219
-    end
-    end
-    rect rgb(220,245,220)
-    Note over CallerVC,RS: VisionClaw side closed map -- narrower than agentbox
-    CallerVC->>RS: cross_from_agentbox(agentbox_urn)
-    alt already-converged did:nostr passthrough
-        RS-->>CallerVC: Some(UrnCrossing), src/uri/mod.rs:793-802
-    else kind is agent
-        RS-->>CallerVC: Some(did:nostr:PUBKEY), src/uri/mod.rs:825
-    else kind is activity
-        RS-->>CallerVC: Some(urn:visionclaw:execution:sha256-12-HEX), src/uri/mod.rs:826
-    else kind is thing
-        RS-->>CallerVC: Some(urn:visionclaw:kg:PUBKEY:sha256-12-HEX), src/uri/mod.rs:827
-    else kind is bead
-        RS-->>CallerVC: Some(urn:visionclaw:bead:PUBKEY:sha256-12-HEX), src/uri/mod.rs:828-838
-    else kind is memory (crosses false, deliberate) or any not-federated kind
-        RS-->>CallerVC: None -- artefact refusal at src/uri/mod.rs:814-817, closed-map default arm :839
-    end
-    end
-    Note over JS,RS: Resolved ADR-2072 -- cross_from_agentbox now has a bead arm (src/uri/mod.rs:828-838) that crosses<br/>structurally via bead_with_address (:264), PRESERVING the existing sha256-12 address rather than re-hashing,<br/>matching bc20-provenance-bridge.js:191-206. agentbox ADR-2061 holds the cross-repo parity test. The kind map<br/>itself is DERIVED from the shared agentbox artefact agentbox/schema/federation-kinds.json (version 1.1.0 in the agentbox submodule), embedded at src/uri/mod.rs:644 by include_str!,<br/>never transcribed (src/uri/mod.rs:810-813).
-    Note over JS: EXTERNAL: Agentbox side frozen at 59b1aca1c. Agentbox is retired, Stratum is now the agent runtime
-    Note over CallerVC,RS: INVARIANT callers record the raw string plus an unmapped marker, never a synthetic ID, on None -- ADR-2025, src/uri/mod.rs:788-790, :810-813
-    Note over JS,RS: 2026-09-14: the agentbox Colloquy learning protocol, Nostr kinds 38410-38415<br/>(agentbox ADR-2105, formerly 38100-38105),<br/>is registered in the host protocol table as agentbox-and-forum only and<br/>DELIBERATELY not federated to VisionClaw.<br/>docs/explanation/visionflow-coordination-platform.md:167
-    Note over RS: INVARIANT the refusal is RECORDED, not absent: the knowledge kind carries<br/>refusal_class not-federated with a reason and a null fixture, so the closed map<br/>derives the None arm from data rather than from an omission.<br/>agentbox/schema/federation-kinds.json:279, :281-282, :285-288
-    Note over RS: 2026-10-02: a sidestr chain kind was appended to the same closed map,<br/>also not-federated - a chain is named by its kind-3500 event id, already a<br/>globally verifiable identifier, so minting a VisionClaw URN would duplicate<br/>identity (ADR-2098 amended). agentbox/schema/federation-kinds.json:291-300
-```
-
 ## VC-23.7 Wire node-id u32 bit layout and overflow policy (ADR-2024)
 ```mermaid
 flowchart TD
@@ -332,6 +286,9 @@ flowchart LR
 ```
 
 ## VC-23.9 Legacy class IRI mint, frontmatter-only page emission, unminted forms
+
+**Source update.** [1cbb1adfd](https://github.com/DreamLab-AI/VisionClaw/commit/1cbb1adfd) (`ontology_mutation_service.rs`) — The mutation service had no callers and was removed.
+
 ```mermaid
 flowchart TD
     Concept["urn:visionclaw:concept:DOMAIN:SLUG -- durable subject, src/uri/mod.rs:209-219"]

@@ -9,12 +9,11 @@ sources:
   - ../solid-pod-rs/crates/solid-pod-rs-server/src/lib.rs
   - ../solid-pod-rs/crates/solid-pod-rs-server/tests/nip98_empty_body.rs
 verified_commit: a28a74832dd0a6e47a531e34e4adc46a3946dfd3
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/solid-pod-rs`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## For developers
 
-Every supplied body requires its payload hash, including empty bytes; explicit None skips binding. The minting helper agrees with the verifier. SP-05 draws the wider NIP-98 path.
+**28 Dec 2026 · [solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs/compare/a28a74832dd0a6e47a531e34e4adc46a3946dfd3...09c9c47ad910)** Git panel writes bind their request bodies. Replay accounting partitions capacity by key, address and network.<br/>Every supplied body requires its payload hash, including empty bytes; explicit None skips binding. The minting helper agrees with the verifier. SP-05 draws the wider NIP-98 path.
 
 ## For the business
 

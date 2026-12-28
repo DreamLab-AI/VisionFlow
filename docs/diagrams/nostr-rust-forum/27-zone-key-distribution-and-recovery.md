@@ -2,6 +2,8 @@
 id: NF-27
 title: Zone key distribution, rotation and recovery
 area: nostr-rust-forum
+aliases:
+  NF-27.4: NF-27.7
 governing:
   - ../nostr-rust-forum/docs/adr/ADR-2016-end-to-end-encrypted-zones.md
   - ../nostr-rust-forum/docs/adr/ADR-2026-zone-key-recovery-master.md
@@ -41,11 +43,10 @@ sources:
   - ../nostr-rust-forum/docs/adr/ADR-2034-absence-is-reported-only-after-an-authenticated-answer.md
   - ../nostr-rust-forum/docs/adr/ADR-2028-zones-adopt-nip171-key-plane.md
   - ../nostr-rust-forum/docs/adr/ADR-2040-removal-from-an-encrypted-zone-owes-a-key-rotation.md
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/stores/indexed_db.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/key_owner.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/store.rs
 verified_commit: 9b551c1d4419f26fb6258607ea81ca5f2657216e
 ---
+
+**28 Dec 2026 · [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** Zone keys require a known owner before display. The registry also accounts for earlier epochs.
 
 ## For developers
 
@@ -124,34 +125,9 @@ sequenceDiagram
     Note over K,B: grant_backup.rs:373<br/>a later backup push merges the relay copy first<br/>so Alice returns if tab A's push reached the relay
 ```
 
-## NF-27.4 Zone keys follow the signed-in identity, legacy rows stay shared
-> **Superseded** by NF-27.7 at de31aaa (frozen at 4a73a7a).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/stores/indexed_db.rs:32
-    D["Origin database members-forum<br/>shared by every account on the profile"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/key_owner.rs:69
-    O["New rows carry owner in field and id<br/>owner slash store id"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/key_owner.rs:60
-    A["Owner set only while authenticated<br/>a locked session loads no keys"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/store.rs:225
-    S["switch_owner drops keys, conflicts, inbox key,<br/>grant subscriptions, plaintext back to placeholders"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/key_owner.rs:172
-    V["Load own rows, then legacy rows<br/>for slots without one"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/store.rs:589
-    G["Grant sync once per sign-in<br/>only for the identity switched to"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/key_owner.rs:13
-    L["OPEN O24 KF-26: legacy rows have no owner<br/>every signed-in identity on the browser sees them"]
-    D --> O
-    A --> S --> V --> G
-    O --> V
-    L -.-> V
-```
-
-**What it shows.** Logout itself still resets no key state (`../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/mod.rs:676`); the store's auth effect does it (`../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/store.rs:1226-1230`). Rows are never deleted, so isolation is per identity in the UI, not access control (`../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/key_owner.rs:21-24`).
-
 ## NF-27.5 Recovery proposal is superseded and unimplemented on main
+
+**Source update.** [76d353e](https://github.com/DreamLab-AI/nostr-rust-forum/commit/76d353e) (`ADR-2026-zone-key-recovery-master.md`) — ADR-2026 moved to `docs/archive/adr/`.
 
 ```mermaid
 flowchart TB

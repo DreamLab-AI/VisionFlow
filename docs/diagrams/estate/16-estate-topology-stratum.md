@@ -2,6 +2,15 @@
 id: ES-16
 title: Estate topology after Agentbox — the Stratum node, VisionClaw's stack, the forum on Workers, the Loom, the roster
 area: estate
+aliases:
+  ES-01.8: ES-16.11
+  ES-01.7: ES-16.10
+  ES-01.6: ES-16.9
+  ES-01.5: ES-16.3
+  ES-01.4: ES-16.6
+  ES-01.3: ES-16.2
+  ES-01.2: ES-16.8
+  ES-01.1: ES-16.1
 governing:
   - docs/adr/ADR-2026-agentbox-to-stratum.md
   - ../stratum/docs/design/ADR.md
@@ -61,6 +70,9 @@ sources:
   - ../dreamlab-ai-website/.github/workflows/deploy.yml
 verified_commit: {stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
 ---
+
+**28 Dec 2026 · [dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website/compare/46730393c543b832f7b379ab4dc3cb4144b266e2...2ddf2e7598da), [stratum](https://github.com/DreamLab-AI/stratum/compare/76de8fc0bb927991114d760a21ddc57ab3edd379...c164cb2aed42), [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301...955f9744d959), [visionflow](https://github.com/DreamLab-AI/VisionFlow/compare/3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab...88772e4da4ac)** Use DreamLab-AI/visionGraph for publication, Stratum for the agent runtime and forum kit a853cfe4 for the website. Health totals describe individual nightly snapshots.
+
 ## ES-16.1 Substrate map — the repositories the estate topology draws today
 ```mermaid
 flowchart TB
@@ -249,51 +261,6 @@ flowchart TB
 **Drift:** the stack still defaults to retired Agentbox hosts and paths (`../project/docker-compose.unified.yml:9,37-38,512`); Closing it means retargeting the System One endpoint and the MCP hosts, or removing them.
 
 **Open:** the compose build instructions for the Loom still use the Agentbox build context `/home/devuser/workspace` (`../project/docker-compose.unified.yml:393`, and `../loom/deploy/compose.profile-a.yml:7`), a path `docs/architecture/repository-map.md:14` says does not exist in a Stratum workspace.
-
-## ES-16.7 The forum on Cloudflare Workers — kit workers, DreamLab overrides and who deploys them
-
-> **Superseded** by ET-15.1 at 275c02b (frozen at 3eb8575c485e).
-
-```mermaid
-flowchart LR
-    subgraph KIT["nostr-rust-forum, kit wrangler files (placeholder values)"]
-        KA["nostr-bbs-auth-api<br/>nostr-bbs-auth-worker/wrangler.toml:1<br/>D1 DB :8-10, RELAY_DB :17-18, KV SESSIONS :26-27,<br/>POD_META :33-34, R2 PODS :46-48"]
-        KP["nostr-bbs-pod-api<br/>nostr-bbs-pod-worker/wrangler.toml:1<br/>R2 PODS :8-10, KV POD_META :15-17,<br/>cron hourly :53"]
-        KV["nostr-bbs-link-preview<br/>nostr-bbs-preview-worker/wrangler.toml:1<br/>KV RATE_LIMIT :8-9"]
-        KR["nostr-bbs-relay<br/>nostr-bbs-relay-worker/wrangler.toml:1<br/>Durable Object NostrRelayDO :153-155, D1 :138-140,<br/>cron every five minutes :163, mesh standalone :133"]
-        KS["nostr-bbs-search-api<br/>nostr-bbs-search-worker/wrangler.toml:1<br/>AI :11-12, R2 VECTORS :14-16, KV SEARCH_CONFIG :18-19"]
-    end
-    subgraph DL["dreamlab-ai-website, forum-config/deploy overrides"]
-        OA["dreamlab-auth-api-v2<br/>auth-worker.wrangler.toml:4"]
-        OP["dreamlab-pod-api-v2<br/>pod-worker.wrangler.toml:3"]
-        OV["dreamlab-link-preview-v2, service bindings to pod :26-28<br/>and relay :30-32<br/>preview-worker.wrangler.toml:2"]
-        OR["dreamlab-nostr-relay-v2<br/>relay-worker.wrangler.toml:4, Durable Object :59-60"]
-        OS["dreamlab-search-api-v2<br/>search-worker.wrangler.toml:9"]
-    end
-    WD["workers-deploy.yml:16-18 manual dispatch only<br/>matrix auth, pod, preview :67-75<br/>copies the override over the kit file :93<br/>kit pinned by KIT_REF :42"]
-    PG["deploy.yml:1-8 builds the React site and the Leptos forum client<br/>to GitHub Pages under /community/, KIT_REF :139"]
-    HAND["relay: deployed by hand from a container with a scoped token<br/>workers-deploy.yml:10-11, relay-worker.wrangler.toml:1-2"]
-    NONE["search: not provisioned on v2, not deployed<br/>workers-deploy.yml:12-14"]
-
-    KA --> OA
-    KP --> OP
-    KV --> OV
-    KR --> OR
-    KS --> OS
-    OA --> WD
-    OP --> WD
-    OV --> WD
-    OR --> HAND
-    OS --> NONE
-    OV -->|"POD_V2 and PREVIEW_RELAY"| OP
-    OV --> OR
-
-    INV["INVARIANT: the kit sha in the workers workflow (workers-deploy.yml:42)<br/>and the Pages workflow (deploy.yml:139) is the same sha, and it is the<br/>nostr-rust-forum stamp of this topic, 9b551c1"]
-    WD -.-> INV
-    PG -.-> INV
-```
-
-**Open:** the relay worker's wrangler header says it is deployed "from this container" with a scoped token and never by the workflow (`../dreamlab-ai-website/forum-config/deploy/relay-worker.wrangler.toml:1-2`); the container is not named, and Agentbox, the container that role was written in, is retired (`docs/architecture/repository-map.md:36`). Where the relay is deployed from under Stratum is not recorded.
 
 ## ES-16.8 The Loom and its model path — façade ports and the Stratum gateway routes
 ```mermaid

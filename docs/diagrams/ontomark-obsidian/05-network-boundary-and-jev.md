@@ -19,8 +19,9 @@ sources:
   - ../ontomark-obsidian/README.md
   - ../ontomark-obsidian/docs/adr/ADR-OBS-003-ingest-action-and-offline-contract.md
 verified_commit: {ontomark-obsidian: e1f2e4c85fccb4587f96c07e4fca79014d5a7103}
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/ontomark-obsidian`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 18 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
+
+**28 Dec 2026 · [ontomark-obsidian](https://github.com/DreamLab-AI/ontomark-obsidian/compare/e1f2e4c85fccb4587f96c07e4fca79014d5a7103...73cbd4105851)** The README reorganises the usage guidance. The changed lines are documentation, with no engine change implied.
 
 ## OO-05.1 endpointProblem: one policy, checked at entry and at use
 

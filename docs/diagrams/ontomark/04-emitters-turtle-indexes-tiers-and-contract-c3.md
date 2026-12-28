@@ -217,40 +217,6 @@ flowchart TD
 - **DIVERGENCE:** three emitters compute the same domain and label differently: scaffold label falls back to title (`indexes.rs:157`), closure to title then slug (`closure.rs:109-113`), NGG1 to the slug (`graph_tiers.rs:254-256`); the domain is a title-cased name in search (`indexes.rs:370`), `unclassified` in the page API (`page_api.rs:256`), alias-folded in NGG1 (`graph_tiers.rs:81-90`) and exact-match in WebVOWL (`webvowl.rs:91`).
 - **DIVERGENCE:** `SCAFFOLD_REL_ORDER` (`indexes.rs:30`), `PAGE_API_REL_ORDER` (`page_api.rs:18`), `RELATION_KEYS` (`ir/model.rs:36`) and WebVOWL `REL_MAP` (`webvowl.rs:30`) are four hand-kept orderings of the same twelve relations; `page_api::build` has no caller outside tests, `build_attributed` is the live one (`page_api.rs:55,154`).
 
-## OM-04.6 WebVOWL graph and OKF bundle — second and third projections of the same records
-
-> **Superseded** by ET-14.5 at f91dcad (frozen at f91dcad33db1).
-
-```mermaid
-flowchart TD
-    VW["webvowl::build<br/>webvowl.rs:59"]
-    VWSEL["public = records where r.public AND has_ontology AND iri not empty<br/>webvowl.rs:60-63"]
-    VWDECL["declared = remapped IRIs of the selection, edges outside it not drawn<br/>webvowl.rs:66,118"]
-    VWCOL["Colour: exact slug match on d.slug == record.domain, else DEFAULT_COLOUR<br/>webvowl.rs:25,88-93"]
-    VWREL["Relations iterate the hardcoded REL_MAP, with related-to mapped to skos:related<br/>webvowl.rs:30-42,150"]
-    VWPROP["One property node per edge, id prefix prop-rel, counter shared<br/>webvowl.rs:157-161"]
-    VWHDR["Header: node count and distinct domain count<br/>webvowl.rs:177-197"]
-    OK["okf::bundle<br/>okf.rs:233"]
-    OKSEL["classes = public_classes sorted by class slug<br/>okf.rs:239-240"]
-    OKIDX["index.md with generation id, vocabulary_version, concept_count<br/>okf.rs:249-255"]
-    OKCON["concepts/SLUG.md per class: description via truncate_definition, is-a, 12 relation keys, then the explicit generated and verified attestations verbatim<br/>okf.rs:290-334"]
-    OKCTX["okf::context: every vocabulary relation and scalar becomes a context term<br/>okf.rs:31-64"]
-    OKCTX3["okf::context_v3 extends v2 with a reviewBinding term holding current, stale and unbound counts; v1 and v2 keep their bytes<br/>okf.rs:180-194"]
-    OKCTX5["okf::context_v5 extends v3 with validFrom, validUntil, recallable, provenance via and typed sources, mapped to the estate vc: terms, not memory-ontology temporal: terms. v4 is no longer built, because a versioned context may not change its bytes<br/>okf.rs:196-229"]
-    D1N["DIVERGENCE: two producers publish ns/v2.jsonld and context/v3.jsonld with different contents. ontomark writes ns/v2 as the v2 context and v3 as v2 plus reviewBinding<br/>mod.rs:1018-1024<br/>okf.rs:182-194<br/>The VisionClaw vault build writes ns/v2 as the v1 bytes and v3 as v1 plus reviewBinding, at VisionClaw a33927b crates/vault/src/build/mod.rs lines 438 to 453, and its release script still runs it, scripts/ontology/build-local-release.sh line 62"]
-    SHARED["truncate_definition shared with the scaffold index<br/>indexes.rs:77-79"]
-    VW --> VWSEL --> VWDECL --> VWCOL --> VWREL --> VWPROP --> VWHDR
-    OK --> OKSEL --> OKIDX --> OKCON
-    OKCON --> SHARED
-    OKCTX -.-> OKCON
-    OKCTX3 -.-> OKCON
-    OKCTX5 -.-> OKCTX3
-    OKCTX3 -.-> D1N
-```
-- **DIVERGENCE:** WebVOWL labels `related-to` as `skos:related` and `part-of` as `vc:isPartOf` from a hardcoded table (`webvowl.rs:30-42`), while Turtle takes each relation IRI from the vocabulary (`turtle.rs:738-755`); the two agree only while the vocabulary does.
-- **INVARIANT:** `iri_to_uri` is deliberately not reused by WebVOWL, which has its own `remap_iri` that passes foreign IRIs through (`webvowl.rs:45-53`); NGG1 imports that function so tiers and WebVOWL share node ids (`graph_tiers.rs:40`).
-- **DIVERGENCE:** the OKF concept file carries only `is-a` and relation IRIs plus scalars (`okf.rs:317-330`); it keeps the page's explicit `generated` and `verified` values verbatim (`okf.rs:332-334`) but drops restrictions and disjointness, and `okf::bundle` has the single `public_classes` selector in this file set, the same as scaffold (`indexes.rs:130`).
-
 ## OM-04.7 Duplicated computation — what each emitter recomputes instead of sharing
 
 ```mermaid

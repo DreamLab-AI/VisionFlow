@@ -31,6 +31,8 @@ sources:
 verified_commit: {visiongraph: 29d6a86dcda466977aeeb3d4faefaeba5f387c0a, knowledgegraph: e7120119a6538363b4516c14df4499dfc12097f4}
 ---
 
+**28 Dec 2026 · [visiongraph](https://github.com/DreamLab-AI/visionGraph/compare/29d6a86dcda466977aeeb3d4faefaeba5f387c0a...cbb486f97fb1)** The publish workflow selects Ontomark 0.17.2. The earlier 0.16 pin records the previous build.
+
 ## For developers
 
 The configured publisher builds this host, whose renderer and codec come from pinned releases. Since knowledgeGraph retired its stale explorer/ copy (PR 6, 2026-11-23) this is the only explorer source in the estate; the duplication this topic was named for is gone. The site link table still names agentbox (`mesh.ts:18`), whose side is frozen at its stamp; Stratum is now the agent runtime.

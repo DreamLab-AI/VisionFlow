@@ -42,6 +42,8 @@ sources:
 verified_commit: 9b551c1d4419f26fb6258607ea81ca5f2657216e
 ---
 
+**28 Dec 2026 · [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** The owner can initialise a missing root rule. Unfinished uploads have owners and publication binds a post to its intended location.
+
 ## NF-04.1 Route surface
 
 ```mermaid
@@ -238,25 +240,6 @@ classDiagram
     note for Patch "apply_patches is the PATCH verb's whole<br/>surface patch.rs:15, reached from lib.rs:2607"
 ```
 
-## NF-04.8 Discovery, identity and the git boundary
-
-> **Superseded** by ET-13.4 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-flowchart LR
-    WFR["webfinger_response remote_storage.rs:14<br/>parse_webfinger_resource remote_storage.rs:47"]
-    SOLD["solid_discovery remote_storage.rs:67"]
-    NJ["nostr_json - the pod-resident NIP-05 doc remote_storage.rs:91"]
-    WID["webid re-export of solid_pod_rs::webid, now with the JSON-LD card generator and validator nostr-bbs-pod-worker/src/webid.rs:17-19<br/>a pod whose RECORDED layout is JSON-LD serves profile/card.jsonld, a legacy pod keeps the generated profile/card<br/>nostr-bbs-pod-worker/src/lib.rs:1869-1879 nostr-bbs-pod-worker/src/lib.rs:1907-1911"]
-    DIDM["did re-export - render_did_document_tier3, verify_webid_tag<br/>nostr-bbs-pod-worker/src/did.rs:11<br/>renders from the hex identifier only, so documents carry the fe70102 Multikey did.rs:7"]
-    GITG["is_git_request git.rs:44 | is_dot_git_path git.rs:53<br/>git_dir_forbidden git.rs:58 | git_not_implemented git.rs:76"]
-
-    N1["INVARIANT: .git paths are FORBIDDEN, not merely unimplemented - the two outcomes are distinct<br/>responses nostr-bbs-pod-worker/src/git.rs:58 versus nostr-bbs-pod-worker/src/git.rs:76. The CF-Workers<br/>tier is non-git BY DESIGN."]
-    N2["EXTERNAL: the forum client's git control panel talks to a native server's /_git/* REST API, never<br/>to this worker docs/consumer-surface-map.md:22 - see NF-30.2 and the solid-pod-rs area (SP-*)"]
-    N4["DOC-DRIFT ADR-2045 (proposed, partial): the native pod tier is removed and private member storage moves to a<br/>Stratum node that offers no git ADR-2045-stratum-node-replaces-native-pod-tier.md:33 ADR-2045-stratum-node-replaces-native-pod-tier.md:59,<br/>yet the surface map still lists the git panel for native deployments docs/consumer-surface-map.md:22 and the git module<br/>still points at native/agentbox deployments nostr-bbs-pod-worker/src/git.rs:8. This R2 worker stays the open public-media tier"]
-    N3["This worker serves a pod-resident /.well-known/nostr.json nostr-bbs-pod-worker/src/lib.rs:1089, while<br/>the AUTH worker owns the central NIP-05 registry - see NF-02.2"]
-```
-
 ## NF-04.9 HTTP 402 payments
 
 ```mermaid
@@ -281,33 +264,6 @@ sequenceDiagram
     Note over W: The shipped template has PAY_ENABLED "false" nostr-bbs-pod-worker/wrangler.toml:38<br/>DRIFT: production sets it "true" - ADR-2012's 2026-10-02 amendment withdraws the<br/>dormant assumption ADR-2012-d1-ledger-becomes-a-chain-view.md:35-40
     Note over PAY: The orphaned-job recovery path exists because a chain confirmation can outlive a Worker invocation pay_ledger.rs:1289
 ```
-
-## NF-04.10 The three wasm32-unreachable Phase-1 surfaces
-> **Superseded** by NF-32.10 at de31aaa (frozen at 4a73a7a).
-
-```mermaid
-flowchart TB
-    FEAT["solid-pod-rs-phase1 feature<br/>nostr-bbs-pod-worker/Cargo.toml:22"]
-    F1["solid-pod-rs/provision-keys nostr-bbs-pod-worker/Cargo.toml:23"]
-    F2["solid-pod-rs/nip05-endpoint nostr-bbs-pod-worker/Cargo.toml:24"]
-    F3["solid-pod-rs/export-jsonld nostr-bbs-pod-worker/Cargo.toml:25"]
-    EXPORT["export.rs is a bare re-export of solid_pod_rs::export<br/>nostr-bbs-pod-worker/src/export.rs:19"]
-    STATE["Off by default: the workspace dep enables only the core feature<br/>nostr-rust-forum/Cargo.toml:188, pulled bare by the worker nostr-bbs-pod-worker/Cargo.toml:56<br/>the trio is opt-in only nostr-bbs-pod-worker/Cargo.toml:22"]
-
-    FEAT --> F1 & F2 & F3
-    FEAT -.-> EXPORT
-    STATE --> FEAT
-
-    N1["DIVERGENCE BASELINE-architecture: these three surfaces remain STRUCTURALLY unreachable from wasm32<br/>CF Workers. Legacy ADR-087 (portable cores) is deferred, so ADR-086's pod-federation fallback is<br/>degenerate - the pod returns the same data D1 already holds. Latent risk, not scheduled work<br/>docs/BASELINE-architecture.md:103-106"]
-    N2["DIVERGENCE: the related WAC Turtle serializer bare-path IRI quirk (legacy ADR-088) has ZERO live<br/>impact because this worker writes JSON-LD ACLs and never round-trips Turtle docs/BASELINE-architecture.md:106-109 - see NF-04.4"]
-    N3["The kit groups the three upstream features under ONE forum-facing alias so an operator flips a single<br/>switch rather than three docs/consumer-surface-map.md:52"]
-    N4["Property tests cover the WAC document handling this whole topic rests on<br/>nostr-bbs-pod-worker/tests/wac_proptests.rs:1"]
-    N5["Resolved parked stubs: the key_provisioning and nip05_endpoint shims are deleted, recorded at nostr-bbs-pod-worker/src/lib.rs:37-40;<br/>mod export is the one staging shim left nostr-bbs-pod-worker/src/lib.rs:41, gated nostr-bbs-pod-worker/src/export.rs:17.<br/>DRIFT: the feature comment still names the deleted stub modules nostr-bbs-pod-worker/Cargo.toml:20-21"]
-```
-
-**Tension (ADR-2012 vs Cargo.toml):** ADR-2012 decision 4 speaks of "the exact pin" at line 155 of the root manifest, bumped in lockstep with the host, while the workspace dependency is now a caret range, `0.5.0-alpha.27`, recorded as an owner decision to stop an exact pin forcing a core republish on every solid-pod-rs release (`../nostr-rust-forum/docs/adr/ADR-2012-d1-ledger-becomes-a-chain-view.md:76-80`, `../nostr-rust-forum/Cargo.toml:207-211`). The pod-worker now also enables the `did` feature on `nostr-bbs-core` (`../nostr-rust-forum/crates/nostr-bbs-pod-worker/Cargo.toml:32`).
-
-**Open:** the floor moved from alpha.20 to alpha.24 at 77144b6, pulling upstream WAC and JSON-LD conformance fixes into the ACL reader this worker uses, and to alpha.27 at c086ab9 for the JSON-LD WebID card helpers (`../nostr-rust-forum/Cargo.toml:201-206`, `../nostr-rust-forum/Cargo.toml:211`). The alpha.24 PR's own differential (#85) reports 744 access decisions over the ACL documents the kit writes with no difference; that evidence is the PR's, not re-run here, and hand-edited ACLs in a live pod were outside it. The solid-pod-rs side is SP-* territory.
 
 ## NF-04.11 The journalled D1 ledger today, and the chain view ADR-2012 is moving to
 

@@ -50,6 +50,8 @@ sources:
 verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301...955f9744d959)** The server checks the signature against the intended server and supplied body, consumes it once and reads permissions from the stored role. Socket admission uses the shared check.
+
 ## For developers
 
 This topic follows a request from nginx to a handler: the actix middleware order, the WebSocket upgrade routes, the two identity carriers (NIP-98 and the ADR-2009 session bearer), the `RbacGate` decision and the Owner > Admin > Editor > Viewer lattice, the dev bypass gates and the rate limiter. VC-03.9 covers the position stream's per-session entitlement only. The one visibility policy that REST, `initialGraphLoad` and analytics share (`visible_subgraph`, `caller_view`, `caller_gate`) is drawn in VC-19, and settings auth is in VC-06. Re-read at a33927b16 (local `main`): only `src/uri/mod.rs` changed (federation kinds now read from a frozen copy in the repository, no longer from Agentbox), so the `did:nostr` citations in VC-03.15 are re-anchored and nothing drawn here changed.
@@ -59,128 +61,6 @@ Since the last stamp the server node filter removes nodes for a predicate only w
 ## For the business
 
 Every request is identified before it reaches data: a signed Nostr request or a session token, then a role. A visitor who is not signed in sees only public pages, live positions included. Developer shortcuts exist only in development builds. One of them trusts anything that appears to come from the same machine. The operator accepted that for development, so a development host must not sit behind a reverse proxy on the same machine.
-
-## VC-03.1 REST request end-to-end — nginx to handler, real middleware order
-
-> **Superseded** by ET-11.5 at 57e2960 (frozen at a33927b16f6c).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant NG as nginx (port 3001)
-    participant AC as actix HttpServer<br/>src/main.rs:989-1283
-    participant LG as Logger<br/>wrap #1 src/main.rs:1065
-    participant CO as cors<br/>wrap #2 src/main.rs:1066
-    participant CP as Compress<br/>wrap #3 src/main.rs:1067
-    participant TO as TimeoutMiddleware<br/>wrap #4 src/main.rs:1068
-    participant SC as scope /api<br/>src/main.rs:1144
-    participant PD as PublicDemoGuard::from_env<br/>src/main.rs:1148
-    participant RG as RbacGate::from_env<br/>src/main.rs:1155
-    participant RL as RateLimit::per_minute 60<br/>src/main.rs:1162 (scope /api/settings only)
-    participant H as route handler
-
-    Note over LG,RG: actix applies .wrap() in REVERSE registration order at request time<br/>last .wrap() call = outermost layer that sees the request first
-    Note over LG,TO: registration order in main.rs is Logger,cors,Compress,TimeoutMiddleware (src/main.rs:1065-1068)<br/>so the REAL request-time order is TimeoutMiddleware,Compress,cors,Logger,then routing
-    NG->>AC: HTTP request
-    AC->>TO: enter (outermost of the four)
-    TO->>TO: get_timeout(path) — default 30s, override 600s for "/api/admin/sync" (src/main.rs:1068-1070)
-    Note over TO: TimeoutConfig::new(30s).with_override(...) constructed src/main.rs:1069-1070 —<br/>get_timeout (timeout.rs:37-41) looks up an exact-path HashMap (endpoint_overrides) —<br/>no prefix/glob matching, so only "/api/admin/sync" itself gets 600s
-    Note over LG,TO: DEBT: src/middleware/validation.rs (the old ValidationMiddleware) is deleted, so no request-size or content-type<br/>layer exists in this .wrap() chain. The nearest remaining guard, RequestSizeLimit<br/>(src/utils/validation/middleware.rs:17, default cap MAX_REQUEST_SIZE 16MiB at src/utils/validation/mod.rs:14),<br/>is not registered by any .wrap() in src/main.rs:1065-1068
-    TO->>CP: enter
-    CP->>CO: enter
-    CO->>LG: enter
-    LG->>SC: enter /api scope
-    rect rgb(225,225,245)
-    SC->>RG: RbacGate, wrapped LAST at src/main.rs:1155 so it is the outermost of the two /api wraps
-    alt required_level present (not public route)
-        RG->>RG: verify_access then record the identity in request extensions (see VC-03.6)
-    else public route
-        RG->>RG: pass straight through
-    end
-    RG->>PD: PublicDemoGuard, wrapped first at src/main.rs:1148 so it sees the request after the gate
-    Note over PD: PublicDemoGuard::from_env() reads PUBLIC_DEMO ONCE at app start<br/>(public_demo.rs:49-53) — not re-read per request, so toggling the env var at<br/>runtime has no effect until restart. Truthy tokens (trim+lowercase):<br/>"read-only","readonly","1","true","on" (:26-31). DEFAULT OFF — unset means inert<br/>passthrough (:11-12)
-    alt PUBLIC_DEMO read-only AND method not GET/HEAD/OPTIONS
-        PD-->>NG: 403 read_only_demo
-    end
-    PD->>H: call handler
-    end
-    alt handler exceeds timeout_duration
-        TO-->>NG: 504 Gateway Timeout "Request to {path} timed out after {ms}ms" (src/middleware/timeout.rs:120-124)
-    end
-    H-->>NG: HttpResponse
-```
-
-## VC-03.2 WebSocket upgrade lifecycle — every upgrade route, how each carrier is attributed
-
-> **Superseded** by ET-11.1 at 57e2960 (frozen at a33927b16f6c).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Client
-    participant WS as socket_flow_handler<br/>src/handlers/socket_flow_handler/http_handler.rs:49
-    participant NS as NostrService::get_session<br/>src/services/nostr_service.rs:748
-    participant NV as NostrService::verify_nip98_auth<br/>src/services/nostr_service.rs:789
-
-    Note over WS: routes registered src/main.rs:1129-1137 — /wss, /wss/agent-events,<br/>/ws/speech, /ws/mcp-relay, /ws/client-messages, /ws/presence
-    C->>WS: GET /wss (Upgrade: websocket)
-    WS->>WS: WEBSOCKET_RATE_LIMITER.is_allowed(client_ip), else 429 (http_handler.rs:56-58)
-    alt Origin header present
-        WS->>WS: check against CORS_ALLOWED_ORIGINS / is_same_host (http_handler.rs:69-88)
-        alt origin not allowed
-            WS-->>C: 403 Forbidden "Origin not allowed" (http_handler.rs:113-118)
-        end
-    else Origin missing
-        alt debug/dev-auth build AND ALLOW_INSECURE_DEFAULTS
-            WS->>WS: allow_missing_origin = insecure_allowed (http_handler.rs:126-127)
-        else release build
-            WS-->>C: 400 BadRequest "Origin header required" (http_handler.rs:139)
-        end
-    end
-    WS->>WS: read Sec-WebSocket-Protocol, websocket_auth_header (http_handler.rs:146-154)
-    alt signed NIP-98 subprotocol present
-        WS->>NV: verify_nip98_auth(header, signed_upgrade_url, GET) single-use (http_handler.rs:161)
-        alt verified
-            NV-->>WS: NostrUser { pubkey, is_power_user }
-            WS->>WS: signed_user = Some(user) (http_handler.rs:162)
-        else invalid or replayed
-            WS-->>C: 401 "Invalid or replayed WebSocket signature" (http_handler.rs:163-166)
-        end
-    end
-    opt signed_user is still None
-        WS->>WS: token = Authorization Bearer header (http_handler.rs:179-184)
-        Note over WS: DOC-DRIFT (was "DEPRECATED ADR-2044, kept for XR/native clients") — that premise is gone.<br/>ADR-2058 confined ?token= to dev/dev-auth builds only (http_handler.rs:187-202,<br/>client_messages_handler.rs:145, mcp_relay_handler.rs:482,<br/>multi_mcp_websocket_handler.rs:819) — a RELEASE build actively REJECTS it and logs a<br/>SECURITY warning, then reads the header alone (http_handler.rs:204-214,<br/>mcp_relay_handler.rs:498-500, multi_mcp_websocket_handler.rs:835-837). The code's own<br/>rationale for the old "XR/native clients cannot set headers" claim is that it was WRONG —<br/>neither xr-client/rust/src/ nor client/src/services/ ever used a token= query<br/>(client_messages_handler.rs:120-126) — the Godot client authenticates post-connect via the<br/>NIP-98 authenticate envelope instead. filter_auth.rs:182 is unrelated to this — that is a<br/>WS MESSAGE BODY legacy fallback, not an upgrade query param. speech_socket_handler.rs has<br/>NO query path and does full NIP-98 verification (verify_nip98_auth, speech_socket_handler.rs:222).
-        alt token present and non-empty
-            WS->>NS: get_session(token) (http_handler.rs:222)
-            alt session found
-                NS-->>WS: NostrUser { pubkey, is_power_user }
-                WS->>WS: signed_user = session (http_handler.rs:262)
-            else session not found
-                alt debug/dev-auth build AND insecure_allowed
-                    WS->>WS: warn, allow anyway with no identity (http_handler.rs:226-231)
-                else release build
-                    WS-->>C: 401 Unauthorized "Invalid or expired authentication token" (http_handler.rs:250-251)
-                end
-            end
-        else token absent
-            alt release build
-                WS-->>C: 401 "Authentication required for WebSocket connections" (http_handler.rs:321-322)
-            else dev build AND ALLOW_INSECURE_DEFAULTS
-                WS->>WS: continue unauthenticated (anonymous session — visibility filter drops private nodes, see VC-03.9) (http_handler.rs:308-312)
-            end
-        end
-    end
-    WS->>WS: ws_server = SocketFlowServer::new(...) (http_handler.rs:384)
-    WS->>WS: if signed_user, set ws_server.pubkey and ws_server.is_power_user (http_handler.rs:412-415)
-    Note over WS: Resolved 0d636fd0e (S-7f) — the validated Authorization-header session used to be<br/>checked and then dropped, so a RELEASE build set ws_server.pubkey and .is_power_user only on the<br/>signed-subprotocol path and a header-session client stayed anonymous after authenticating.<br/>signed_user = session (http_handler.rs:262) now feeds the same assignment as the signed path<br/>(http_handler.rs:412-415), so both carriers are attributed at upgrade and the pubkey visibility<br/>filter in VC-03.9 sees the header-session client's identity.
-    opt debug/dev-auth build only
-        WS->>NS: second ?token= extraction, get_session again (http_handler.rs:371-379, http_handler.rs:430-440)
-        Note over WS: DEBT — redundant since 0d636fd0e: the first extraction (http_handler.rs:187-202) already<br/>routes a query token through get_session into signed_user, so this pass re-sets pubkey for<br/>the same token (http_handler.rs:433-434). Absent from release (http_handler.rs:381-382).
-    end
-    Note over NS: Resolved ADR-2044 — get_session (nostr_service.rs:748) now enforces the SAME<br/>AUTH_TOKEN_EXPIRY window as validate_session (nostr_service.rs:647) through one shared rule<br/>session_is_fresh(last_seen, now, token_expiry) (nostr_service.rs:771). It previously had NO expiry check,<br/>so a WS token outlived its REST equivalent indefinitely. Empty tokens are rejected before<br/>lookup and a future last_seen (clock stepped back) is stale, not an unbounded lease.
-    WS-->>C: 101 Switching Protocols (http_handler.rs:447-450)
-    C->>WS: WS frames (binary positions / control JSON)
-```
 
 ## VC-03.3 `AuthenticatedUser` extractor — settings API dual-auth
 ```mermaid
@@ -416,35 +296,6 @@ sequenceDiagram
     Note over RG: ADR-2011 — GateMode::from_env (:92-112): report requires debug_assertions<br/>OR RBAC_REPORT_MODE_ACK==today's UTC date, else falls back to Enforce with an error! log
 ```
 
-## VC-03.7 Role lattice — Owner > Admin > Editor > Viewer, default-role resolution
-
-> **Superseded** by ET-11.2 at 57e2960 (frozen at a33927b16f6c).
-
-```mermaid
-flowchart TB
-    OWN["Owner (4)<br/>src/models/rbac.rs:55 — full control"]
-    ADM["Admin (3)<br/>manage users/settings, cannot touch Owner grants"]
-    EDI["Editor (2)<br/>default_authenticated() — read + WriteGraph"]
-    VIE["Viewer (1)<br/>ReadOnly only"]
-    OWN --> ADM --> EDI --> VIE
-    ACC1["AccessLevel::Admin<br/>to_access_level() rbac.rs:84"]
-    ACC2["AccessLevel::Authenticated"]
-    ACC3["AccessLevel::ReadOnly"]
-    OWN -.->|"to_access_level"| ACC1
-    ADM -.->|"to_access_level"| ACC1
-    EDI -.->|"to_access_level"| ACC2
-    VIE -.->|"to_access_level"| ACC3
-    PREC["effective_role precedence — role_store.rs:359<br/>1. explicit row (RoleStore::get)<br/>2. Admin if POWER_USER_PUBKEYS match, no row<br/>3. else configured_default (RBAC_DEFAULT_ROLE_ENV)"]
-    DEF["parse_default_role — role_store.rs:195<br/>unset or #quot;#quot; -> Editor (ADR-2010 compat default)<br/>#quot;editor#quot; -> Editor, #quot;viewer#quot; -> Viewer (case-insensitive, trimmed)<br/>anything else incl. #quot;admin#quot;/#quot;owner#quot; -> FAILS CLOSED to Viewer, error! logged"]
-    ERR["any lookup/parse error (RoleStoreError)<br/>-> FAILS CLOSED to Viewer, role_store.rs:369-371"]
-    PREC --> DEF
-    PREC --> ERR
-    N1["INVARIANT — RBAC_DEFAULT_ROLE can only NARROW (editor/viewer), never widen<br/>to admin/owner; an env typo cannot mass-grant elevated access"]
-    DEF --- N1
-    N2["CAN_ASSIGN lattice, rbac.rs:120 — Owner may assign anything;<br/>Admin may assign only target.level() lt Admin.level() (Editor/Viewer);<br/>Editor/Viewer may assign nothing"]
-    OWN --- N2
-```
-
 ## VC-03.8 `role_store` atomic mutations (ADR-2010) — grant/revoke/transfer
 ```mermaid
 sequenceDiagram
@@ -650,7 +501,7 @@ sequenceDiagram
     participant H as socket_flow_handler<br/>http_handler.rs:49
     participant V as NostrService::verify_nip98_auth<br/>nostr_service.rs:789
     C->>Sign: Public HTTP(S) upgrade URL, GET, fresh nonce
-    Note over Sign: ADR-2205 — after a passkey-derived local key, signRequest rides the bound session key (session tag, nostrAuthService.ts:339-341, :494)<br/>unless requiresRealSigner (:214) names the route, then the NIP-07 signer signs (:346). The server resolves the tag to the principal, see VC-03.4
+    Note over Sign: ADR-2205 — without an entered local key, signRequest rides the bound session key (session tag, nostrAuthService.ts:339-341, :494)<br/>unless requiresRealSigner (:214) names the route, then the NIP-07 signer signs (:346). The server resolves the tag to the principal, see VC-03.4
     alt Signer absent or declines
         Sign-->>C: Fail before WebSocket construction
     else Signed event

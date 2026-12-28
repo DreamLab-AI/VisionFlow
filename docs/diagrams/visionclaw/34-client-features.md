@@ -126,10 +126,13 @@ sources:
   - ../project/client/src/features/control-center/drawer/RightDrawer.tsx
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** The browser uses UnifiedApiClient for server API calls. Account changes clear the graph and queued work. VC-32.1 covers ownership and VC-32.9 covers reconnects.
+
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 ## For developers
 
-`client/src/features/` holds one directory per product surface, and this topic traces what each one calls on the server: REST through `unifiedApiClient`, WebSocket through `webSocketService`, and settings through the registry and autosave chain. The ec785afa9 refresh picked up the ADR-2189 control-centre rework, and the 809a859 refresh picks up the settings-integrity audit: a failed or held save is now recorded and shown as an unsaved count (VC-34.1), the chat no longer writes a node opacity nothing reads, and glow is the one glow switch (VC-34.19). The analytics store sends only a numeric SSSP source and computes locally otherwise (VC-34.12). Every settings change from a registry row, a dock dial, the Ask box or a Jev patch now goes through one function, `applySettingWrites` (VC-34.1, VC-34.19). The registry regroups its ten source groups into seven sections, and the emitter writes a v2.0 manifest plus two `ia.json` copies (VC-34.2). The memory explorer has moved into the right drawer (VC-34.20). The analytics store's SSSP call targets the surviving `pathfinding/sssp` route (VC-34.12). The section layout, the drawer and the scope badges belong to VC-57, and the explore layer to VC-56.
+`client/src/features/` holds one directory per product surface, and this topic traces what each one calls on the server: REST through `unifiedApiClient`, WebSocket through `webSocketService`, and settings through the registry and autosave chain. The ec785afa9 refresh picked up the ADR-2189 control-centre rework, and the 809a859 refresh picks up the settings-integrity audit: a failed or held save is now recorded and shown as an unsaved count (VC-34.1), the chat no longer writes a node opacity nothing reads, and glow is the one glow switch (VC-34.19). The analytics store sends only a numeric SSSP source and computes locally otherwise (VC-34.12). Every settings change from a registry row, a dock dial, the Ask box or a Jev patch now goes through one function, `applySettingWrites` (VC-34.1, VC-34.19). The registry regroups its ten source groups into seven sections, and the emitter writes a v2.0 manifest plus two `ia.json` copies (VC-34.2). The memory explorer has moved into the right drawer (VC-34.20). VC-34.12 covers the analytics buffer used by the renderer. The section layout, the drawer and the scope badges belong to VC-57, and the explore layer to VC-56.
 
 **Debt (parallel):** the chat clamp `EDGE_OPACITY_MAX` (`CommandInput.tsx:161`) restates `EDGE_OPACITY_SLIDER_MAX` (`edgeStyle.ts:96`) instead of importing it. A test pins the edgeStyle constant to the registry slider top (`edgeOpacity.test.ts:29-30`); nothing pins the chat copy.
 
@@ -217,6 +220,9 @@ flowchart TD
     Note2["settingsStore.ts:59-63 keeps a receive-side migrateGraphSettingsKey<br/>shim for stored localStorage state - ADR-2115 retired only the<br/>server alias, not this client migration. ADR-2189 wraps it in<br/>stripRemovedPaths so menu-deleted paths are dropped on rehydrate"] -.-> Out
 ```
 ## VC-34.3 ontology — JSS fetch, PATCH and WebSocket refresh (contextLoader is the shared base)
+
+**Source update.** [f428b0593](https://github.com/DreamLab-AI/VisionClaw/commit/f428b0593) (`JssOntologyService.ts`, `axiomHandler.ts`, `inferenceClient.ts`, `OntologyContribution.tsx`) — The client removed unused ontology modules.
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -263,6 +269,9 @@ sequenceDiagram
     Note over Svc,AH: OPEN: that plain fetch attaches no NIP-98 header in useOntologyStore.ts, so whether a proposal write is authorised<br/>depends on the server route's gate, which this panel does not trace
 ```
 ## VC-34.4 ontology — inference REST, SPARQL console and reasoning report
+
+**Source update.** [f428b0593](https://github.com/DreamLab-AI/VisionClaw/commit/f428b0593) (`useHierarchyData.ts`) — The client removed unused ontology modules. [70815e3b3](https://github.com/DreamLab-AI/VisionClaw/commit/70815e3b3) (`useInferenceService.ts`) — The ontology controls now cover only operations the server supports.
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -335,54 +344,6 @@ flowchart TD
     Note1["AgentOpsSurface and StatusSurface are NOT children of ControlCenter: MainLayout mounts both beside it<br/>(app/MainLayout.tsx:70, :90, :103), and ControlCenter.tsx:14-15 says the status surface reads SpaceDriver and websocket state itself"]
     Note2["AgentOpsSurface hosts the shared agent-demo toggle: useAgentDemo polls GET /agents/demo (4 s) and POSTs {running} to start or stop it, so the state shown is the server's and a headset-started demo reads as running here (agentDemo.ts:56, :73, AgentOpsSurface.tsx:55)"]
 ```
-## VC-34.7 control-center — ACSP governance case queue (ADR-2006)
-
-> **Superseded** by ET-10.2 at 57e2960 (frozen at 3105227a63aa).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Q as AcspCaseQueue<br/>client/src/features/control-center/governance/AcspCaseQueue.tsx:168
-    participant H as useBrokerCaseQueue<br/>client/src/features/control-center/governance/useBrokerCaseQueue.ts:32
-    participant Pure as brokerCaseQueue.ts pure helpers<br/>governance/brokerCaseQueue.ts:80, :148, :277
-    participant UAC as unifiedApiClient
-    participant WSS as webSocketService<br/>client/src/store/websocketStore.ts
-    participant SRV as broker_events.rs handlers (WS-9/WS-12)
-
-    Q->>H: mount
-    H->>UAC: getData GET /broker/inbox useBrokerCaseQueue.ts:41
-    UAC->>SRV: HTTP GET
-    alt unauthenticated or unavailable
-        SRV-->>H: error
-        H->>H: fail-soft - logger.debug, empty queue, no crash useBrokerCaseQueue.ts:48
-    else ok
-        SRV-->>H: cases[]
-        H->>Pure: toCaseView(c) per case, openCaseIds(inbox)
-        H-->>Q: cases, openCount
-    end
-    H->>WSS: onMessage subscribe (multiplexed graph socket)
-    loop live broker events
-        SRV-->>WSS: broker:new_case / broker:case_decided
-        WSS-->>H: message
-        H->>Pure: parseBrokerEvent(message)
-        H->>Pure: applyBrokerEvent(openIds, event) - ambient count updates instantly
-        H->>H: refresh() - full case list re-fetched for metadata
-    end
-    Q->>Pure: sortOldestFirst(open cases) and caseAgeLabel(createdAt, now), both called by the component<br/>governance/brokerCaseQueue.ts:233, :251, AcspCaseQueue.tsx:175, AcspCaseQueue.tsx:65
-    Note over Q: ADR-2110 FR6.5: the queue sorts OLDEST FIRST and badges each case's<br/>age, so a stalled judgment is visible rather than silently buried.<br/>AcspCaseQueue.tsx:27, :65
-    Q->>Q: human types their own rationale into the case card<br/>AcspCaseQueue.tsx:62, :126
-    Q->>Pure: canPublishDecision(view.tier, rationale)<br/>governance/brokerCaseQueue.ts:219, called at AcspCaseQueue.tsx:64
-    Note over Q,Pure: ADR-2110 FR2.2 INVARIANT: the decision carries the human's text BYTE<br/>FOR BYTE and the UI authors nothing. The former<br/>operator-verb-via-control-centre template is deleted - a rationale the<br/>human did not write is a fabricated judgement (DDD invariant 1).<br/>AcspCaseQueue.tsx:18, :20
-    Note over Pure: INVARIANT: the gate counts UNICODE SCALARS, not UTF-16 code units,<br/>because the server's check_rationale counts str chars. Counting code<br/>units would enable publish on ten astral characters and then collect<br/>a 422, which reads as the system losing the typed rationale.<br/>governance/brokerCaseQueue.ts:199, :189
-    Note over Q: ADR-2110 FR6: the agent's SELF-ASSESSMENT (declared tier, confidence)<br/>renders BELOW the controls so it cannot anchor the reviewer before<br/>they have read the proposal. AcspCaseQueue.tsx:24
-    Q->>H: decide(caseId, outcome, rationale)
-    H->>UAC: POST /broker/cases/{caseId}/decide with outcome and reasoning useBrokerCaseQueue.ts:75-78
-    UAC->>SRV: HTTP POST WS-9 operator route
-    SRV-->>H: success
-    H->>H: optimistically close caseId locally then refresh() useBrokerCaseQueue.ts:80-87
-    Note right of H: INVARIANT ADR-2006 - ACSP decisions require human approval through this exact route, never auto-decided
-    Note right of H: The client gate is a courtesy, not the rule: the same rationale check<br/>runs server-side on the shared decide core and answers 422. See VC-24.3.<br/>governance/brokerCaseQueue.ts:186
-```
 ## VC-34.8 control-center — status telemetry, KPI polling and echo/macro bus
 ```mermaid
 sequenceDiagram
@@ -445,6 +406,9 @@ sequenceDiagram
     Note over Svc: DEBT: the max-retry stop() releases a subscriber slot no subscriber gave up. With two subscribers the count drops to one,<br/>isPolling stays true and no timer runs, so polling is dead, and a later start() sees count 2, not 1, and never restarts it<br/>(AgentPollingService.ts:126-128, AgentPollingService.ts:141-143, AgentPollingService.ts:324-327)
 ```
 ## VC-34.10 bots — WebSocket integration, action feed and interrupt
+
+**Source update.** [0c28f6cf4](https://github.com/DreamLab-AI/VisionClaw/commit/0c28f6cf4) (`useAgentActionFeed.ts`) — The agent display now reports when its source stops answering.
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -473,62 +437,22 @@ sequenceDiagram
     end
     Note over Panel,SRV: D2 steering - the id is sent as-is, the server resolves task_id or swarm agent_id<br/>to a task before stopping AgentDetailPanel.tsx:93-97. A not-interruptible answer is<br/>remembered and blocks further tries until the selection changes<br/>AgentDetailPanel.tsx:79-80, AgentDetailPanel.tsx:101
 ```
-## VC-34.11 monitoring — health dashboard poll and MCP relay control
-```mermaid
-sequenceDiagram
-    autonumber
-    participant HD as HealthDashboard<br/>client/src/features/monitoring/components/HealthDashboard.tsx:25
-    participant Hook as useHealthService<br/>client/src/features/monitoring/hooks/useHealthService.ts:48
-    participant UAC as unifiedApiClient
-    participant SRV as Rust /health handlers
+## VC-34.12 Analytics buffers consumed by the graph renderer
 
-    HD->>Hook: mount, pollHealth default true useHealthService.ts:49, HealthDashboard.tsx:27-28
-    Hook->>Hook: fetchHealth() immediately
-    par
-        Hook->>UAC: GET /health useHealthService.ts:64-65
-    and
-        Hook->>UAC: GET /health/physics useHealthService.ts:66
-    end
-    UAC->>SRV: HTTP GET
-    SRV-->>Hook: HealthStatus, PhysicsHealth
-    loop every pollInterval (default 5000ms)
-        Hook->>Hook: setInterval(fetchHealth, pollInterval) useHealthService.ts:85
-    end
-    HD->>Hook: startMCPRelay()
-    Hook->>UAC: POST /health/mcp/start useHealthService.ts:104
-    HD->>Hook: getMCPLogs()
-    Hook->>UAC: GET /health/mcp/logs useHealthService.ts:132
-    Note right of HD: HD composes design-system Card/Badge/Button/Toast primitives - see VC-34.15
-```
-## VC-34.12 analytics — semantic service REST, SSSP store and wire-decoded per-node analytics
+**Source update.** [e0388f962](https://github.com/DreamLab-AI/VisionClaw/commit/e0388f962) (`analyticsStore.ts`) — The node panel counts links in the delivered graph. The weighted store was removed.
+
 ```mermaid
 sequenceDiagram
-    autonumber
-    participant SPC as ShortestPathControls<br/>client/src/features/analytics/components/ShortestPathControls.tsx:38
-    participant USS as useSemanticService<br/>client/src/features/analytics/hooks/useSemanticService.ts:85
-    participant AS as useAnalyticsStore<br/>client/src/features/analytics/store/analyticsStore.ts:286
-    participant UAC as unifiedApiClient
-    participant WSBin as handleLegacyBinaryData<br/>client/src/store/websocket/binaryProtocol.ts:360
     participant NAS as nodeAnalyticsStore<br/>client/src/features/analytics/store/nodeAnalyticsStore.ts:36
     participant Gem as GemNodes / ClusterHulls<br/>client/src/features/graph/components/
-
-    USS->>UAC: GET /semantic/statistics useSemanticService.ts:100
-    USS->>UAC: POST /semantic/communities useSemanticService.ts:136
-    USS->>UAC: POST /semantic/centrality useSemanticService.ts:168
-    SPC->>USS: computeShortestPath(request)
-    USS->>UAC: POST /semantic/shortest-path useSemanticService.ts:200
-    USS->>UAC: POST /semantic/constraints/generate useSemanticService.ts:232
-    USS->>UAC: POST /semantic/cache/invalidate useSemanticService.ts:262
-    AS->>UAC: POST /analytics/pathfinding/sssp {sourceIdx: Number(id)} only for an all-digit id,<br/>old shortest-path route gone server-side analyticsStore.ts:346-358
-    AS->>AS: toDistanceMap(result.distances) accepts the whole-graph array<br/>or the gated id-keyed object, keeps finite values below 3.0e38,<br/>unreachable becomes Infinity analyticsStore.ts:83-93, analyticsStore.ts:369-374
-    Note over AS,UAC: analyticsStore and useSemanticService still hit distinct endpoints<br/>for the same shortest-path feature - not unified
-    Note over USS,UAC: these paths carry no /api prefix, unifiedApiClient joins them to its /api base<br/>client/src/services/api/UnifiedApiClient.ts:91, client/src/services/api/UnifiedApiClient.ts:212-218
-    Note over AS,UAC: a non-numeric id, a server error or a failed reply falls back to the local dijkstra or bellmanFord<br/>analyticsStore.ts:353-355, analyticsStore.ts:399-413
     Note right of NAS: ADR-03 D7, ADR-031 D2/D6 - stride 5 buffer<br/>[clusterId, anomalyScore, communityId, centrality, ssspDistance]
     Gem->>NAS: getIndexedBuffer(nodeIdToIndexMap) on every 30th frame while an analytic colour scheme or quality gate is on (GemNodes.tsx:654-657),<br/>and every TICK_INTERVAL frames in ClusterHulls.tsx:253-257. nodeAnalyticsStore.ts:104
-    Note over WSBin,Gem: see VC-32 for the binary frame layout, VC-15 for GPU-side computation,<br/>VC-31 for the graph feature's own render-pipeline internals (not redrawn here)
 ```
+
 ## VC-34.13 physics — the live-simulation client hook is gone, settings persistence remains
+
+**Source update.** [d3f2cfbfe](https://github.com/DreamLab-AI/VisionClaw/commit/d3f2cfbfe) (`physics_handler.rs`) — The unused interface was withdrawn.
+
 ```mermaid
 flowchart TB
     GONE["REMOVED: usePhysicsService, the only client caller of /api/physics/*,<br/>was deleted with no importer left, so the client has no live-simulation control surface"]
@@ -591,56 +515,11 @@ flowchart LR
     DS["design-system/components/*.tsx<br/>Alert, Badge, Button, Card, Dialog, Input,<br/>Select, Slider, Switch, Tabs, Toast, Tooltip, SearchInput..."]
     MD["MarkdownRenderer.tsx<br/>client/src/features/design-system/patterns/MarkdownRenderer.tsx"]
     Anim["animations.ts<br/>client/src/features/design-system/animations.ts"]
-    HD["monitoring/components/HealthDashboard.tsx:13-17<br/>Card, Label, Button, Badge, Toast"]
-    SPC["analytics/components/ShortestPathControls.tsx:2-21<br/>Card, Select, Input, Tabs, Toast, ScrollArea"]
     SP["control-center/panels/SettingsPanel.tsx:25<br/>SearchInput"]
-    DS --> HD
-    DS --> SPC
     DS --> SP
     Anim -.-> DS
     MD -.-> DS
     Note1["No fetch/axios/unifiedApiClient/WebSocket anywhere under<br/>client/src/features/design-system - a pure component library, 32 importers across other feature dirs"]
-```
-## VC-34.17 workspace — CRUD REST plus realtime WebSocket (implementation lives outside features/)
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Comp as consumer component
-    participant Hook as useWorkspaces<br/>client/src/hooks/useWorkspaces.ts:35
-    participant API as workspaceApi<br/>client/src/api/workspaceApi.ts:136
-    participant UAC as unifiedApiClient
-    participant SRV as Rust /workspace handlers
-    participant WS as ws://host/ws/workspaces<br/>client/src/hooks/useWorkspaces.ts:363
-
-    Note over Comp,Hook: RESOLVED ADR-2077: the empty client/src/features/workspace/ stub<br/>is deleted. The real implementation always lived in client/src/hooks<br/>and client/src/api and is unchanged.
-    Comp->>Hook: mount, initialLoad true
-    Hook->>Hook: isValidCache check - 5 min cacheTimeout, skip fetch on hit useWorkspaces.ts:40, useWorkspaces.ts:63-70
-    Hook->>API: fetchWorkspaces({page, limit, ...filters})
-    API->>UAC: GET /workspace/list?params under the client base /api workspaceApi.ts:5, workspaceApi.ts:80
-    UAC->>SRV: HTTP GET
-    SRV-->>API: {success, data:{workspaces, total, page, hasMore}}
-    API->>API: transformDates - createdAt/updatedAt/lastAccessed to Date workspaceApi.ts:118
-    Hook->>WS: new WebSocket ws(s)://host/ws/workspaces
-    loop server pushes
-        SRV-->>WS: {type: workspace_updated|workspace_created|workspace_deleted, data}
-        WS-->>Hook: onmessage - optimisticallyUpdateWorkspace or splice state useWorkspaces.ts:378-397
-    end
-    alt WS closes with code != 1000
-        WS-->>Hook: onclose
-        Hook->>Hook: setTimeout(connectWebSocket, 5000) - manual reconnect useWorkspaces.ts:404-409
-    end
-    Note over Hook,WS: DEBT: no server route serves /ws/workspaces (git grep over src finds none, while the REST scope is mounted at<br/>src/main.rs:1182), so the socket never opens and the 5 s reconnect retries forever. useWorkspaces itself has no caller in client/src
-    Comp->>Hook: createWorkspace(data)
-    Hook->>API: createWorkspace - validates name length <=100 workspaceApi.ts:173-174
-    API->>UAC: POST /workspace/create
-    Comp->>Hook: updateWorkspace(id, data)
-    Hook->>Hook: optimisticallyUpdateWorkspace(id, data) - applied before network
-    Hook->>API: updateWorkspace -> PUT /workspace/{id}
-    alt PUT fails
-        Hook->>Hook: refresh() - full re-fetch discards optimistic state
-    end
-    Comp->>Hook: deleteWorkspace / toggleFavorite / archiveWorkspace
-    Hook->>API: DELETE /workspace/{id} | POST /workspace/{id}/favorite | POST /workspace/{id}/archive
 ```
 ## VC-34.18 solid — feature-owned Pod UI components (own composition only)
 ```mermaid
@@ -730,32 +609,4 @@ sequenceDiagram
     TBL->>TBH: beams, prune() called every R3F frame TransientBeamsLayer.tsx:78-80
     TBL->>TBL: beamRadius prop default 0.35 - matches AgentVisualSettings.beamRadius default (VC-34.1 schema) TransientBeamsLayer.tsx:72
     Note over ECL,TBL: node/edge render layers themselves are VC-31 -<br/>this diagram covers only these two features' own data intake
-```
-
-## VC-34.21 voice — push-to-talk agent binding (graph selection to governed dispatch)
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Graph as visionclaw:node-selected event<br/>window CustomEvent
-    participant Hook as usePushToTalkAgentBinding<br/>client/src/features/voice/usePushToTalkAgentBinding.ts:41
-    participant Pure as pttAgentBinding.ts pure helpers<br/>client/src/features/voice/pttAgentBinding.ts
-    participant PTT as PushToTalkService<br/>client/src/services/PushToTalkService.ts
-    participant VWS as VoiceWebSocketService<br/>client/src/services/VoiceWebSocketService.ts
-
-    Hook->>PTT: activate(userId) on mount usePushToTalkAgentBinding.ts:49
-    Graph-->>Hook: node-selected {nodeId, did_nostr, metadata}
-    Hook->>Pure: resolveSelectedAgentDid(detail)
-    Pure->>Pure: isCanonicalDid - did:nostr:64-hex regex (ADR-125 I1) pttAgentBinding.ts:11-12
-    Hook->>PTT: setSelectedAgentDid(did or null) usePushToTalkAgentBinding.ts:56-58
-    Note right of Pure: a non-agent node metadata carries no DID, resolves null,<br/>so PTT unbinds and never targets a non-agent
-    PTT->>Hook: onServerNotify(active, did) - every PTT edge
-    Hook->>VWS: setPtt(active, did) - server session carries target usePushToTalkAgentBinding.ts:62-63, VoiceWebSocketService.ts:272
-    Hook->>Hook: handleTranscription(text, isFinal) fed from useVoiceInteraction
-    Hook->>Pure: shouldDispatchGoverned(ptt.getState(), did), final transcripts only usePushToTalkAgentBinding.ts:73-82, pttAgentBinding.ts:64
-    alt state commanding and did canonical
-        Hook->>VWS: sendVoiceCommand(text, did), the SERVER then takes the governed path, signed 31402 to /v1/voice-intent<br/>usePushToTalkAgentBinding.ts:85, VoiceWebSocketService.ts:288-295
-    else not commanding or unbound
-        Hook->>Hook: inert - this hook sends nothing, the transcript is left to the settings assistant path (VC-34.19)
-    end
-    Note over Graph,VWS: see VC-35 for the STT capture / audio round-trip itself - not redrawn here
 ```

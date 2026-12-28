@@ -36,7 +36,6 @@ sources:
   - ../vitrine-object-sidecar/report/main.tex
   - ../vitrine-object-sidecar/report/sections/04-live-results.tex
 verified_commit: {vitrine-object-sidecar: 8011b32a57d183dd40af38fcf7bfcf952167603d}
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/vitrine-object-sidecar`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 28 August 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## VO-08.1 Two test tiers and what makes the slow tier skip
@@ -136,4 +135,3 @@ flowchart TB
 ```
 
 **What it shows.** The recarve, refined-scoring and composed-proof evidence are produced by root scripts outside the CLI; only the composed-proof PNG reaches the report, and the report's section text is otherwise covered only through `main.tex` (VO-08.3) and the interface-contract section (VO-01).
-

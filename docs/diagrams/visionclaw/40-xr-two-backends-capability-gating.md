@@ -26,11 +26,12 @@ sources:
   - ../project/xr-client/tests/unit/test_backend_switch.gd
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-ADR-2143 A6 (2026-10-21) introduced the capability table, the request gate, the HUD greying, an exclusive `_switch_backend` and the Codescape palette. ADR-2159 then replaced the exclusive switch with one `BackendConnection` per content source; [VC-44](44-xr-concurrent-backend-connections.md) maps that arrangement. This topic was restamped on 2026-11-02 at the VisionClaw pin and redrawn: VC-40.1 shows the table and gate as they now run per volume, VC-40.2 shows what replaced the switch's hygiene, and VC-40.3 shows the palette and a gap in how it reaches the Codescape volume. Evidence is source tracing; no headset or GUT run was made for this review.
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** Node controls lose their target when the node leaves the graph. Back follows the headset’s six-place navigation history.<br/>ADR-2143 A6 (2026-10-21) introduced the capability table, the request gate, the HUD greying, an exclusive `_switch_backend` and the Codescape palette. ADR-2159 then replaced the exclusive switch with one `BackendConnection` per content source; [VC-44](44-xr-concurrent-backend-connections.md) maps that arrangement. This topic was restamped on 2026-11-02 at the VisionClaw pin and redrawn: VC-40.1 shows the table and gate as they now run per volume, VC-40.2 shows what replaced the switch's hygiene, and VC-40.3 shows the palette and a gap in how it reaches the Codescape volume. Evidence is source tracing; no headset or GUT run was made for this review.
 
 ## For the business
 

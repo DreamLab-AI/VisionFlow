@@ -2,6 +2,8 @@
 id: NF-09
 title: CI gates, wrangler deploy, fixtures, benchmarks, e2e and the setup-skill scaffold
 area: nostr-rust-forum
+aliases:
+  NF-09.6: NF-09.10
 governing:
   - ../nostr-rust-forum/docs/BASELINE-architecture.md
 adrs: [ADR-2002, ADR-2003, ADR-2007, ADR-2016, ADR-2022, ADR-2028, ADR-2037, ADR-2040, ADR-2045]
@@ -23,8 +25,6 @@ sources:
   - ../nostr-rust-forum/scripts/security-audit.sh
   - ../nostr-rust-forum/scripts/sync-fixtures.sh
   - ../nostr-rust-forum/scripts/validate-forum-config.sh
-  - ../nostr-rust-forum/e2e-forum-test.mjs
-  - ../nostr-rust-forum/e2e-smoke-test.mjs
   - ../nostr-rust-forum/benchmarks/js-vs-wasm/bench.mjs
   - ../nostr-rust-forum/crates/nostr-bbs-setup-skill/src/lib.rs
   - ../nostr-rust-forum/crates/nostr-bbs-mesh/src/transport.rs
@@ -44,45 +44,7 @@ sources:
 verified_commit: 9b551c1d4419f26fb6258607ea81ca5f2657216e
 ---
 
-## NF-09.1 The CI gate graph
-
-> **Superseded** by ET-13.3 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-flowchart TB
-    subgraph gates["Eight required jobs"]
-        FMT["fmt - cargo fmt --all --check<br/>.github/workflows/ci.yml:74 .github/workflows/ci.yml:84"]
-        CLIP["clippy - workspace, all targets, all features, -D warnings<br/>.github/workflows/ci.yml:90 .github/workflows/ci.yml:102"]
-        TEST["test - cargo test --workspace --all-targets --all-features<br/>.github/workflows/ci.yml:108 .github/workflows/ci.yml:118"]
-        SEC["test-security - six security-critical crates re-run alone<br/>.github/workflows/ci.yml:146 .github/workflows/ci.yml:158"]
-        WASM["wasm32 check - cargo check --workspace, excluding the native preview fetcher,<br/>--target wasm32-unknown-unknown .github/workflows/ci.yml:177 .github/workflows/ci.yml:194"]
-        DOC["doc - cargo doc --workspace --no-deps<br/>.github/workflows/ci.yml:203 .github/workflows/ci.yml:217"]
-        COV["coverage - cargo llvm-cov lcov artefact<br/>.github/workflows/ci.yml:220 .github/workflows/ci.yml:236"]
-        DENY["deny - cargo deny check<br/>.github/workflows/ci.yml:248 .github/workflows/ci.yml:267"]
-    end
-    DG["drift-gates - ninth job, deliberately NOT a required gate<br/>.github/workflows/ci.yml:285, runs identity-vector parity .github/workflows/ci.yml:302<br/>and the anti-drift lint .github/workflows/ci.yml:305"]
-    PASS["ci-pass - the single branch-protection target named CI required<br/>.github/workflows/ci.yml:312 .github/workflows/ci.yml:315"]
-
-    FMT & CLIP & TEST & SEC & WASM & DOC & COV & DENY --> PASS
-    DG -.->|"absent from the ci-pass needs list .github/workflows/ci.yml:315-323"| PASS
-
-    N1["The test job also validates the shipped configuration contract by running the kit's own validator<br/>over forum.example.toml .github/workflows/ci.yml:131. DEBT: forum.example.toml is not in the push or PR<br/>path filters .github/workflows/ci.yml:23-38 .github/workflows/ci.yml:41-56, so an edit to it alone triggers no validation"]
-    N2["The security crates re-run is nostr-bbs-core, relay-worker, pod-worker, auth-worker, preview-worker<br/>and config .github/workflows/ci.yml:160 through .github/workflows/ci.yml:165"]
-    N3["The wasm32 job installs libc6-dev-i386 so the secp256k1-sys cross-compile succeeds<br/>.github/workflows/ci.yml:191 - which is why it can check the whole workspace, not the three crates<br/>workspace.metadata.ci.wasm-check-packages names nostr-rust-forum/Cargo.toml:92. The one exclusion is the VPS preview fetcher,<br/>which uses native TCP and DNS and is covered by the Linux test and clippy jobs .github/workflows/ci.yml:173-174. See NF-01.2."]
-    N4["ci-pass iterates every job result and fails the aggregate unless all succeeded<br/>.github/workflows/ci.yml:338"]
-    N6["The drift job needs no Rust toolchain and checks out agentbox read-only into _agentbox so the JS derivation is pinned to the real call sites<br/>.github/workflows/ci.yml:290-293. DRIFT: the comment says it runs only when its scripts or fixtures change<br/>.github/workflows/ci.yml:281-282, but the job has no if: and the path filters are workflow-wide and include every .rs file<br/>.github/workflows/ci.yml:26 .github/workflows/ci.yml:284-287, so it runs on every CI run, still outside ci-pass"]
-    N5["INVARIANT: no toolchain pin, by owner decision 2026-10-02 R8 - the forum floats on stable rust-toolchain.toml:2<br/>under -D warnings so every release is taken the day it ships BASELINE-architecture.md:361-363. Recovery when a new<br/>lint fires on code we do not own: a scoped per-item allow(clippy::lint) naming the cause, as rustc 1.99 needed on<br/>every async_trait trait - nostr-bbs-mesh/src/transport.rs:236 transport.rs:249 nostr-bbs-setup-skill/src/lib.rs:71<br/>nostr-bbs-relay-worker/src/mesh.rs:141 - never a crate-wide allow, never a pin"]
-    N7["DIVERGENCE: Agentbox is now a private repository, so the drift job's second checkout of DreamLab-AI/agentbox<br/>.github/workflows/ci.yml:290-293 cannot be read with the default token, fails before either script runs, and the CI<br/>workflow has been red on main since 19 December (found on 2026-12-20). ci-pass still succeeds, because the job is<br/>outside its needs .github/workflows/ci.yml:315-323, so branch protection does not see the failure. The header comment calls<br/>both drift scripts hard gates .github/workflows/ci.yml:13"]
-    N8["Since de31aaa the test job also checks the Stratum client boundaries .github/workflows/ci.yml:120-121 and runs the forum<br/>client's Node tests .github/workflows/ci.yml:126-127, and the wasm32 job checks the pod worker's serde_json key order<br/>.github/workflows/ci.yml:196-197 - all inside required jobs"]
-    CLIP -.- N5
-    DG -.- N6
-    DG -.- N7
-    TEST -.- N8
-```
-
-**Drift:** the drift-gates comment says it runs only on script or fixture changes (`../nostr-rust-forum/.github/workflows/ci.yml:281-282`); the workflow-wide filters include every `.rs` file (N6).
-**Debt:** an edit to `forum.example.toml` alone triggers no CI, though the test job validates it (N1).
-**Drift:** the drift job checks out a repository that is now private, so the CI workflow fails on main while the required `CI required` check passes (N7, `../nostr-rust-forum/.github/workflows/ci.yml:292`).
+**28 Dec 2026 · [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** The release updates the core, config, mesh and rate-limit packages. The dependency upgrade brings a corrected zip library through Candle.
 
 ## NF-09.2 Supply-chain policy
 
@@ -110,30 +72,6 @@ flowchart LR
 ```
 
 **Drift:** `../nostr-rust-forum/scripts/security-audit.sh:10`, `:12` and `:13` ignore three advisories that `../nostr-rust-forum/deny.toml:12-34` does not (N2); the chrono exception added at 6ce6264 went into the script and the exceptions record but not into `deny.toml`, so the weekly `cargo deny check advisories` job and the script still disagree.
-
-## NF-09.3 Repository scripts
-
-> **Superseded** by ET-13.3 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-flowchart TB
-    ADR["adr-index-gen.js:5 - walk the ADR tree, validate frontmatter, regenerate README index"]
-    DRIFT["anti-drift-lint.sh:2 - ADR-077 P3: reject SUPERSEDED Schnorr verification-key identifiers<br/>after the ADR-125 did:nostr Multikey convergence anti-drift-lint.sh:5"]
-    PARITY["identity-vector-parity.mjs:3 - the JavaScript half of the ADR-2003 parity proof,<br/>loading the SAME versioned fixture as the Rust suite identity-vector-parity.mjs:6"]
-    PKG["package-repo.sh:2 - package code + metadata into one review blob, ~800K tokens package-repo.sh:4"]
-    SEC["security-audit.sh:6 - cargo audit with the curated ignore list"]
-    SYNC["sync-fixtures.sh:4 - ADR-082 D5: clone VisionClaw, copy tests/fixtures, write a CHECKSUM"]
-    VAL["validate-forum-config.sh:7 - run the kit's own nostr-bbs-config validator binary"]
-
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/tests/identity_subkey_vectors.rs:153
-    %% Source: ../nostr-rust-forum/scripts/identity-vector-parity.mjs:106
-    %% Source: ../nostr-rust-forum/scripts/identity-vector-parity.mjs:200
-    %% Source: ../nostr-rust-forum/scripts/identity-vector-parity.mjs:204
-    %% Source: ../nostr-rust-forum/scripts/identity-vector-parity.mjs:205
-    N1["Shared vectors test raw HMAC compatibility.<br/>JS mirrors the primitive.<br/>Missing sources pass; recorded hashes and<br/>substring checks do not execute consumers.<br/>See NF-21 for tested limits."]
-    N2["Both anti-drift-lint.sh and identity-vector-parity.mjs are now wired into CI by the drift-gates job<br/>.github/workflows/ci.yml:302 .github/workflows/ci.yml:305, but outside the required ci-pass set .github/workflows/ci.yml:315-323.<br/>validate-forum-config.sh runs inside the required test job .github/workflows/ci.yml:131"]
-    N3["Fixtures come FROM VisionClaw, so a fixture-suite change there is an unversioned input here -<br/>EXTERNAL: see the VisionClaw area (VC-*)"]
-```
 
 ## NF-09.4 Config validation rules the kit enforces
 
@@ -199,34 +137,6 @@ sequenceDiagram
     Note over OP: optional step 10, content-free Web Push (ADR-2023): VAPID keys, PUSH_ENABLED, VAPID_PRIVATE_KEY secret SETUP.md:414
     Note over OP: The client build is where FORUM_BASE is baked in - it is a COMPILE-TIME constant, so a base change is a rebuild, not a config flip. See NF-05.1.
     Note over CF: DIVERGENCE (narrowed at 66ca8d8): the auth schema step is still hand-run SQL pasted from the guide, two of the auth tables, though the auth worker bootstraps all of them itself - the relay tables are migration files the relay also creates at startup - see NF-08.6
-```
-
-## NF-09.6 End-to-end journeys — against production, not a fixture
-
-> **Superseded** by NF-09.10 at 9b551c1 (frozen at de31aaa).
-
-```mermaid
-flowchart TB
-    subgraph forum["e2e-forum-test.mjs - BASE https://dreamlab-ai.com/community e2e-forum-test.mjs:3"]
-        F1["1 forum homepage e2e-forum-test.mjs:52"]
-        F2["2 WASM module loads e2e-forum-test.mjs:66"]
-        F3["3 relay WebSocket from forum context e2e-forum-test.mjs:84"]
-        F4["4 auth API e2e-forum-test.mjs:141"]
-        F5["5 pod API e2e-forum-test.mjs:171"]
-        F6["6 search API e2e-forum-test.mjs:201"]
-        F7["7 forum navigation e2e-forum-test.mjs:235"]
-        F8["8 UI elements e2e-forum-test.mjs:254"]
-        F9["9 console and network audit e2e-forum-test.mjs:277"]
-    end
-    subgraph smoke["e2e-smoke-test.mjs - BASE https://dreamlab-ai.com e2e-smoke-test.mjs:3"]
-        S1["1 homepage :43 | 2 UI :56 | 3 nav :65"]
-        S2["4 WebSocket relay :72 | 5 auth CORS :101 | 6 pod health :139"]
-        S3["7 search :157 | 8 route nav :196 | 9 WASM :220 | 10 console errors :235"]
-    end
-
-    N1["DIVERGENCE: both suites drive a REAL deployment over the public internet with a Nix-pinned Chromium<br/>path baked in e2e-forum-test.mjs:19. They are operator smoke tests, not CI gates - ci.yml runs neither."]
-    N2["The journeys exercise four of the five workers - relay, auth, pod and search e2e-forum-test.mjs:4-7 - from a browser<br/>context, the only place the CORS and ALLOWED_ORIGIN envelopes are exercised; the preview worker is never called -<br/>see NF-07.5 and NF-08.8"]
-    N3["EXTERNAL: dreamlab-ai.com is a thin CONSUMER of this kit, not part of it - see the dreamlab-ai-website<br/>area (DW-*)"]
 ```
 
 ## NF-09.7 Benchmarks — JS versus WASM on the seven core operations

@@ -2,6 +2,30 @@
 id: ET-15
 title: How the DreamLab website and forum are deployed
 area: estate-today
+aliases:
+  ES-16.7: ET-15.1
+  DW-13.3: ET-15.5
+  DW-13.1: ET-15.5
+  DW-12.2: ET-15.5
+  DW-12.1: ET-15.5
+  DW-10.2: ET-15.5
+  DW-10.1: ET-15.5
+  DW-08.1: ET-15.4
+  DW-07.5: ET-15.4
+  DW-07.3: ET-15.4
+  DW-06.7: ET-15.2
+  DW-06.6: ET-15.2
+  DW-05.9: ET-15.1
+  DW-05.4: ET-15.3
+  DW-05.3: ET-15.3
+  DW-05.1: ET-15.1
+  DW-03.14: ET-15.1
+  DW-03.13: ET-15.1
+  DW-03.10: ET-15.1
+  DW-03.8: ET-15.1
+  DW-03.4: ET-15.2
+  DW-03.3: ET-15.2
+  DW-01.6: ET-15.1
 governing:
   - docs/engineering/gates.md
 adrs: []

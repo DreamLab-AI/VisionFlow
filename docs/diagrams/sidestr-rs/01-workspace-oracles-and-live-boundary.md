@@ -39,7 +39,8 @@ sources:
   - ../project/agentbox/config/sidechain/dreamlab/chain.json
   - ../project/docs/archive/TODO-unified-2026-09-07-to-2026-11-15.md
 verified_commit: {sidestr-rs: 17da8b8e5b2c2decf94551ecb4ea47c732669214, visionflow: 3ae784ed0b547b562e1f94d017996f8ad197f5cb, visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/sidestr-rs`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 21 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
+frozen_repositories: [agentbox]
+frozen_repositories_note: "2026-12-28. Agentbox is fully retired. Its pinned interfaces explain historical dependencies."
 ---
 
 ## For developers
@@ -128,24 +129,3 @@ flowchart TB
 **Why it is this way.** N-9 closes historical source/release work while N-10 asks for activation receipts; both rows now sit on the archived board, since the regenerated master board carries neither (`../project/docs/archive/TODO-unified-2026-09-07-to-2026-11-15.md:102`, `../project/docs/archive/TODO-unified-2026-09-07-to-2026-11-15.md:103`). N-10's claim that Hitch has no host is stale: `sidestr-agent::hitch::host` exists; that still does not establish an accepted deployed channel lifecycle (`../sidestr-rs/docs/adr/ADR-0002-keep-optional-execution-and-services-behind-crate-boundaries.md:156`). The agentbox pin (60259e8) predates the Hitch follower's genesis pin (`../sidestr-rs/docs/adr/ADR-0002-keep-optional-execution-and-services-behind-crate-boundaries.md:17`, `../project/agentbox/lib/sidestr-agent.nix:30`).
 
 **Invariant:** source evidence may promote implementation status; it cannot by itself promote activation status.
-
-## SR-01.4 Two supervised research chains
-
-```mermaid
-flowchart TB
-    AB["agentbox supervisor<br/>../project/agentbox/flake.nix:3374"]
-    AB --> P1["dreamlab / tbtc4<br/>JavaScript producer port 3450"]
-    AB --> P2["dreamlab-txbt4 / txbt4<br/>JavaScript producer port 3451"]
-    F1["sidestr-agent faucet"] --> P1
-    F2["Forum kit<br/>nostr-bbs-sidestr-admin faucet"] --> P2
-    P1 --> M1["dreamlab Git mirror loop"]
-    P2 --> M2["Separate txbt4 Git mirror loop"]
-    ROUTE["Faucet selected by parent family<br/>../project/agentbox/config/sidechain/run-faucet.sh:59"] -.-> F1
-    ROUTE -.-> F2
-```
-
-**What it shows.** At 14:15:29 UTC on 1 November, all six named programmes were running; both producer endpoints served documents equal to their sealed checkout documents. The producers execute baked `siding.mjs`; the faucet binaries differ as the runner specifies (`../project/agentbox/config/sidechain/run-producer.sh:167`, `../project/agentbox/config/sidechain/run-faucet.sh:59`). [Runtime receipt](../../estate-review/evidence/2026-11-01/crate-boundary/runtime.json). The second table is enabled and the README now says so (`../project/agentbox/agentbox.toml:2046`, `../project/agentbox/config/sidechain/README.md:188`). **Drift:** that README line names line 2044 of the manifest, two lines above the setting, and the comment over the table still reads "Off until the lead starts it" (`../project/agentbox/agentbox.toml:2042`).
-
-**Why it is this way.** Each chain has its own producer, mirror and faucet; the BLAKE2b family chooses the forum-kit faucet. A responding tip is not evidence of current block progress, mirror freshness, successful grants or Hitch activation. The observed producers have no checkpoint arguments, consistent with default-zero configuration (`../project/agentbox/config/sidechain/run-producer.sh:148`); historical anchoring was not inspected.
-
-**Open:** retain separate runtime and per-capability acceptance receipts; no native Rust producer or channel lifecycle was demonstrated by this observation.

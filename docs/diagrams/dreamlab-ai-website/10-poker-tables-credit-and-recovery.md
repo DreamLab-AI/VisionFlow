@@ -28,7 +28,7 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/dm/mod.rs
 verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
 frozen_repositories: [agentbox]
-frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
+frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and Agentbox is fully retired. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
 
 ## For developers
@@ -38,118 +38,6 @@ Follow the website overlay into the consumed kit's house state machine and brows
 ## For the business
 
 Members have practice chips and two configured asset tables, with the house acting as a trusted dealer. A completed hand, an accepted transfer and a recoverable record are separate outcomes. The current receipts and recovery behaviour leave gaps between them.
-## DW-10.1 Deployment selects separate house seats
-
-> **Superseded** by DW-12.1 at 389a644 (frozen at e255b2b).
-
-```mermaid
-flowchart TB
-    %% Source: ../dreamlab-ai-website/forum-config/dreamlab.toml:320
-    A["Website enables poker and configures<br/>DREAM and BLAKES7 house identities"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/mod.rs
-    B["Client offers a table for each configured<br/>chain with an asset and house key"]
-    %% Source: ../project/agentbox/agentbox.toml:2091-2112
-    C["Agentbox enables two house services<br/>with separate keys, chains and daily caps"]
-    %% Source: ../project/agentbox/config/poker/run-citizen.sh:23
-    D["Runner chooses chain-specific state path<br/>and executes the baked binary"]
-    %% Source: ../project/agentbox/lib/poker-citizen.nix:31
-    E["DRIFT: open at website e255b2b<br/>service pin 6064622 at agentbox 59b1aca<br/>differs from website client pin fd31193"]
-    %% Source: ../dreamlab-ai-website/.github/workflows/deploy.yml:131
-    F["Website consumes KIT_REF independently<br/>equal poker source does not prove all dependencies equal"]
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
-```
-
-**What it shows:** Configuration has expanded beyond the single DREAM seat described by ADR-2009. The service and client pins name different kit commits again: the website moved to `fd31193` on 2026-11-22 while the house service stays at `6064622`; equal pins would not certify the dependency graph or binary provenance anyway.
-**Why it is this way:** ADR-2009 places forum behaviour in the kit and service custody in agentbox. Its exact-commit lockstep wording rests on two separately edited pins; the website's nine repins of 2026-11-21 to 22 moved only its own.
-
-## DW-10.2 Admission grants unsecured play credit
-
-> **Superseded** by DW-12.2 at 8a0ca41 (frozen at e255b2b).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-poker-citizen/src/table.rs
-    A["Member receives commitment then submits<br/>nonce, stake and requested seat"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-poker-citizen/src/table.rs
-    B["Refuse unclaimed debt or a claim<br/>older than the configured grace period"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-poker-citizen/src/table.rs
-    C["DEBT: a non-hex 64-byte transaction ID<br/>can renew the payment claim timestamp"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-poker-citizen/src/table.rs
-    D["Check member balance and house balance<br/>less already settled unpaid obligations"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-poker-citizen/src/table.rs
-    E["Check remaining daily payout cap<br/>then deal without reserving active buy-ins"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-poker-citizen/src/table.rs
-    F["DEBT: two simultaneous buy-ins can use<br/>the same available house balance and cap"]
-    A --> B
-    C --> B
-    B --> D
-    D --> E
-    E --> F
-```
-
-**What it shows:** The native fixtures renew a false payment claim and admit two 200-unit hands against 200 units of house balance and a 200-unit cap. They show exposure without reservation, not a demonstrated breach of the payout cap.
-**Why it is this way:** ADR-2009 funds the house from treasury. The kit implements balance checks and post-hand debt rather than escrow; its grace mechanism trusts the member temporarily.
-
-## DW-10.3 Recovery persists the book but not the active game
-
-> **Superseded** by DW-12.3 at 8a0ca41 (frozen at e255b2b).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-poker-citizen/src/table.rs
-    A["Active hands, offers and sessions<br/>live in the Citizen maps"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-poker-citizen/src/table.rs
-    B["Tick expires challenges and stale sessions<br/>but retains sessions with a live hand"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-poker-citizen/src/table.rs
-    C["DEBT: restart reconstructs Citizen from Ledger<br/>and starts with empty active-hand maps"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-poker-citizen/src/table.rs
-    D["Finished hand emits Done and optional Pay<br/>before its Persist effect"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-poker-citizen/src/run.rs
-    E["Runner performs effects in queue order<br/>and clears house debt on producer acceptance"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-poker-citizen/src/run.rs
-    F["DEBT: failed file write is logged<br/>without stopping subsequent dealing"]
-    A --> B
-    A --> C
-    A --> D
-    D --> E
-    E --> F
-```
-
-**What it shows:** An idle active hand survives a simulated month of ticks but disappears after reconstruction from the saved ledger. The source also exposes a send/pay-before-save crash window; no production crash or duplicate payment was induced.
-**Why it is this way:** The service separates its pure state machine from network effects. Its persisted book covers settled obligations, while the in-progress game and held transaction inputs remain in memory.
-
-## DW-10.4 Replay verification and payment fields have different coverage
-
-> **Superseded** by DW-12.4 at 8a0ca41 (frozen at e255b2b).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs
-    A["Done reply carries commitment, record,<br/>root, settlement amount and opponent"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs
-    B["Browser matches its remembered nonce<br/>and replays record with the engine"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-poker/src/verify.rs
-    C["Verifier checks commitment, seed, actions,<br/>cards, result and deterministic house play"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs
-    D["DEBT: payment uses supplied settlement,<br/>root and destination without deriving all from replay"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs
-    E["Verified status allows automatic payment<br/>otherwise user sees a payment action"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/live.rs
-    F["Wallet checks an existing hand payment<br/>before attempting another transfer"]
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
-```
-
-**What it shows:** The verifier is substantial, but its Claim has no settlement amount, destination or supplied root. The source-only finding is the missing binding between replay and payment instructions; this review did not execute a malicious browser payout.
-**Why it is this way:** ADR-2009 delegates the game to the kit. Verifiable dealing and safe settlement require different checks even when both messages come from the configured house.
-
 ## DW-10.5 Scheduling and invitation delivery are separate
 
 ```mermaid

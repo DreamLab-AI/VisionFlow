@@ -2,6 +2,8 @@
 id: VC-01
 title: Server boot, AppState construction and the full route table
 area: visionclaw
+aliases:
+  VC-01.2: VC-01.16
 governing:
   - ../project/docs/BASELINE-architecture.md
 adrs: [ADR-2004, ADR-2005, ADR-2007, ADR-2008, ADR-2026, ADR-2037, ADR-2038, ADR-2045, ADR-2053, ADR-2091, ADR-2142, ADR-2148, ADR-2170, ADR-2103, ADR-2204]
@@ -79,6 +81,8 @@ sources:
 verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301...955f9744d959)** Startup passes the coordinator into the graph supervisor. The route table mounts as a unit. VC-64.1 shows actor ownership and VC-63.2 shows route order.
+
 ## For developers
 
 `main()` boots in a fixed order: release-env refusal, settings, stores, `AppState::new` and its actors (VC-01.5), the pre-server services, and the ADR-2038 profile assertion, all before a socket is bound (VC-01.1, VC-01.2). It then builds four actix workers with one middleware stack (VC-01.3) and registers the route table in an order that matters to actix's prefix matching (VC-01.10 to VC-01.14). The restamp at 809a859aa records the 2026-11-06 consolidation: `AppState::new` opens the durable share store (`data/shares.sqlite3`) and `main()` builds one share handler for every worker; `ProtectedSettingsActor` and the `node_sssp` map are gone; semantic communities and shortest paths are computed over the caller's view (VC-19); and the ontology pull compares the source SHA as well as the build SHA (VC-01.15). The restamp at 4900ec60 adds the periodic Oxigraph checkpoint task (VC-01.8), the `GraphReadiness` boot gate handed to the supervisor (VC-01.5), the local `file://` ontology source (VC-01.15), the `communities/labels` and dev-only layout-experiment routes, the deleted `settings_handler` module (VC-01.11), and `VISIONCLAW_JEV_ALLOW_CLOUD` now defaulting to 0 (VC-01.2). The restamp at a33927b16 (local `main`) adds the ADR-2219 boot guard that keeps corpus history off while the provenance graph is in an earlier temporal form (VC-01.5), and records that the System One default still names the retired agentbox proxy while the launcher's Stratum route is opt-in (VC-01.16).
@@ -131,100 +135,6 @@ sequenceDiagram
     Note over ST: DIVERGENCE (BASELINE 2026-09-04 persistence closeout) — shared Oxigraph ownership<br/>establishes no cross-store transaction, no actor reload consistency, no restore correctness
 ```
 
-## VC-01.2 main() phase 2 — service graph, CorpusSource selection and RBAC owner bootstrap
-> **Superseded** by VC-01.16 at bc6ac309e (frozen at 4900ec60b).
-```mermaid
-sequenceDiagram
-    autonumber
-    participant M as main<br/>src/main.rs:172
-    participant AS as AppState::new<br/>src/app_state.rs:363
-    participant GH as GitHub client + ContentAPI<br/>src/services/github/config.rs
-    participant CS as source_from_env_with_github<br/>src/services/corpus_source/mod.rs:167
-    participant SY as GithubSyncService<br/>src/services/github_sync_service.rs:257
-    participant RS as RoleStore<br/>src/services/role_store.rs
-    participant SV as domain services
-    participant PR as assert_effective_profile_or_exit<br/>src/config/security_profile.rs:624
-
-    M->>AS: AppState::new(...) — see VC-01.5 for actor start order
-    AS-->>M: AppState (liveness_harness, kpi_compute_service, sqlite_kpi_repository, addrs)
-    M->>GH: build client — GitHubConfig::from_env() (src/main.rs:397) — Err falls back to GitHubConfig::disabled() (src/main.rs:404)
-    Note over GH: ADR-2115 — GitHub ingest is optional, off by default. Boot never depends on<br/>GITHUB_OWNER/GITHUB_REPO — the disabled() placeholder itself validates.<br/>token const GITHUB_TOKEN_ENV = PRIVATE_REPO_GITHUB_PAT (src/services/github/config.rs:23, read :28)<br/>the LOGSEQ_PRIVATE_REPO_GITHUB legacy alias was deleted (no longer read anywhere)
-    M->>CS: source_from_env_with_github(enhanced_content_api) (src/main.rs:483)
-    Note over CS: ADR-2114 — the CorpusSource port replaces a direct GitHub read. corpus_source_kind()<br/>(src/services/corpus_source/mod.rs:203) resolves CORPUS_SOURCE=local|github, default Local when<br/>VAULT_ROOT is set and non-empty (src/services/corpus_source/mod.rs:233), else GitHub.<br/>Local walks VAULT_ROOT on disk (LocalDirectorySource::from_env, local.rs:55) — a misconfigured<br/>local source logs an error and falls back to GitHubSource rather than failing boot<br/>(src/services/corpus_source/mod.rs:167-181).
-    M->>CS: FileService::initialize_local_storage(settings, corpus_source_kind()) — Synced, or SkippedLocalCorpus when the corpus is local so no GitHub markdown mirror is pulled (src/main.rs:609-629)
-    M->>SV: NaturalLanguageQueryService.with_jev(jev_client) — Jev typed-decision client, opt-in: the library default is off,<br/>the shared Compose environment sets VISIONCLAW_JEV default 1 for dev and production (docker-compose.unified.yml:24)<br/>and routes it through the shared agentbox proxy by default (x-system-one-environment, docker-compose.unified.yml:7-11,<br/>VISIONCLAW_JEV_ALLOW_CLOUD now defaults to 0 at :25, which only gates the local-only items, and NLQ is not one,<br/>crates/visionclaw-jev/src/config.rs:155-160). CONFIGURED: effective when the new agentbox image is activated<br/>and the container recreated (VisionClaw ADR-2148 accepted / complete / live, ADR-2148-enable-local-typed-decisions.md:5-7, matching docs/BASELINE-architecture.md:56-58) (src/main.rs:518-523)
-    M->>SY: GithubSyncService::new(corpus_source, ...) (src/main.rs:486) — corpus ingest over CorpusSource, see VC-21
-    RS->>RS: bootstrap_owner_from_env — RBAC_OWNER_PUBKEY_ENV (src/services/role_store.rs:643)
-    alt no Owner assigned and RBAC_ALLOW_OWNERLESS unset
-        RS-->>M: boot FAILS — "RBAC: no Owner assigned and RBAC_ALLOW_OWNERLESS not set" (src/main.rs:796-805)
-        Note over RS: fail-closed, ADR-2026 — const RBAC_ALLOW_OWNERLESS_ENV src/services/role_store.rs:33
-    else RBAC_ALLOW_OWNERLESS=1
-        RS-->>M: warn and continue with no Owner (src/main.rs:789-794)
-    end
-    M->>RS: set_global_role_store(RoleStore) (src/main.rs:814)
-    par pre-server service construction
-        M->>SV: SchemaService, NaturalLanguageQueryService, PathfindingService
-    and
-        M->>SV: OntologyQueryService, OntologyMutationService, DecisionService
-    and
-        M->>SV: BriefingService, NostrPublisher, ValidationService, PhysicsService
-    and
-        M->>SV: presence_handler_state (PRD-008 XR), KpiComputeService, LivenessHarness
-    end
-    M->>SV: splat_store = open_store_from_env on spawn_blocking, awaited before bind (src/main.rs:891-898)
-    Note over SV: ADR-2170 — every cached splat variant is re-hashed once at boot and a mismatch is left out of the listing.<br/>Fail-open: a missing or corrupt manifest serves an empty listing (src/handlers/splat_handler.rs:24, :37-50)
-    opt feature solid-pod-embed
-        M->>SV: init_solid_state (src/main.rs:904)
-        M->>SV: ontology_pull::spawn_boot_pull(Arc::clone(&solid_state.storage)) (src/main.rs:911)
-        Note over SV: ADR-2106 — pulls the published ontology release (a local file:// build under the dev Compose default,<br/>else the GitHub ontology-latest release) INTO the embedded pod at<br/>boot and re-checks on ONTOLOGY_PULL_INTERVAL_SECS (default 3600s). Fail-open: any error is<br/>logged and the pod keeps what it held. Detail see VC-01.15.
-        M->>SV: pay config/ledger/exchange (src/main.rs:917)
-        Note over SV: async init hoisted out of the worker factory so worker threads never block
-    end
-    M->>PR: assert_effective_profile_or_exit(EnvSnapshot::from_process(), BuildIdentity::current(), today) (src/main.rs:946)
-    Note over PR: ADR-2038 boot-time profile assertion — runs BEFORE bind. Detail see VC-09.4
-    PR-->>M: EffectiveProfile logged as summary + observed_flags (src/main.rs:952-955)
-```
-
-**Tension (VisionClaw ADR-2148 vs BASELINE):** resolved, re-read at ec785afa9 — the ADR frontmatter records activation live (ADR-2148-enable-local-typed-decisions.md:7) after the 2026-10-30 host dev deployment, and docs/BASELINE-architecture.md:56-58 now says the same: live since the 2026-10-30 host recreate, dev profile, cloud path enabled. The baseline was the stale side; its own exit condition (the recreate) had been met.
-
-## VC-01.3 HttpServer worker factory and middleware stack order
-
-> **Superseded** by ET-11.5 at 57e2960 (frozen at a33927b16f6c).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant M as main<br/>src/main.rs:172
-    participant W as worker closure<br/>src/main.rs:989-1283
-    participant A as App::new<br/>src/main.rs:1064
-    participant REQ as inbound request
-
-    Note over M,W: HttpServer::new(move || ...) runs the closure once per worker — .workers(4) (src/main.rs:1288)
-    M->>W: spawn 4 workers
-    W->>W: build Cors — CORS_ALLOWED_ORIGINS (src/main.rs:998), ALLOW_INSECURE_DEFAULTS (src/main.rs:1002) compile-time gated
-    Note over W: ADR-06 D1 — a release binary cannot widen CORS via env, it must set CORS_ALLOWED_ORIGINS
-    W->>A: App::new()
-    A->>A: .wrap(Logger::default()) (src/main.rs:1065)
-    A->>A: .wrap(cors) (src/main.rs:1066)
-    A->>A: .wrap(Compress::default()) (src/main.rs:1067)
-    A->>A: .wrap(TimeoutMiddleware::with_config(30s, override /api/admin/sync 600s)) (src/main.rs:1068)
-    Note over A: actix applies .wrap in REVERSE registration order — the LAST wrap is OUTERMOST.<br/>So an inbound request meets TimeoutMiddleware first and Logger last.
-    rect rgb(232,240,232)
-    Note over A: /api scope only — src/main.rs:1144
-    A->>A: .wrap(PublicDemoGuard::from_env()) (src/main.rs:1148)
-    A->>A: .wrap(RbacGate::from_env()) (src/main.rs:1155)
-    end
-    rect rgb(232,236,244)
-    Note over A: /api/settings scope only — src/main.rs:1161-1164
-    A->>A: .wrap(RateLimit::per_minute(60)) (src/main.rs:1162)
-    end
-    Note over A: /api/graph carries its own scope limiter RateLimit::per_minute(600) plus<br/>tighter 120/min per-resource wraps — src/handlers/api_handler/graph/mod.rs:1724 and :1745-1761
-    M->>M: .on_connect(socket_flow_handler::transport::capture_transport) keeps a dup of each connection fd so a /wss client that never reads can be closed from outside its session actor (src/main.rs:1284-1286)
-    M->>M: .bind(&bind_address) (src/main.rs:1287) then .run() (src/main.rs:1289)
-    REQ->>A: request order = Timeout → Compress → Cors → Logger → [PublicDemoGuard → RbacGate] → extractor → handler
-    Note over REQ,A: request-time behaviour of each middleware see VC-03
-```
-
 ## VC-01.4 app_data registry — what each worker gets injected
 ```mermaid
 flowchart TB
@@ -240,9 +150,7 @@ flowchart TB
     subgraph ADDRS["actor addresses — src/main.rs:1084-1088"]
         A1["graph_service_addr"]
         A2["settings_addr"]
-        A3["metadata_addr"]
         A4["client_manager_addr"]
-        A5["workspace_addr"]
     end
     subgraph SERVICES["domain services — src/main.rs:1089-1108"]
         S1["schema_service"]
@@ -255,10 +163,8 @@ flowchart TB
         S8["ontology_mutation_service"]
         S9["decision_service"]
         S10["settings_repo_data"]
-        S11["briefing_service"]
         S12["nostr_publisher"]
         S13["validation_service"]
-        S14["physics_service"]
         S15["presence_handler_state (PRD-008)"]
         S17["semantic_service (Arc~SemanticService~) — src/main.rs:849-857, app_data :1106<br/>never registered before, so every /api/semantic/* handler 500d at the extractor (ER-25)"]
         S18["jev_client (visionclaw_jev hub) — src/main.rs:519, app_data :1092<br/>opt-in: library default off, Compose default VISIONCLAW_JEV=1 (docker-compose.unified.yml:24), endpoint agentbox:8094 via the shared block (:7-11),<br/>ALLOW_CLOUD default 0 (:25), irrelevant to NLQ, not local-only (crates/visionclaw-jev/src/config.rs:155-160)"]
@@ -276,14 +182,13 @@ flowchart TB
     SERVICES --- N
 ```
 
-## VC-01.5 AppState::new — actor start order and the coordinator re-bind
+## VC-01.5 AppState::new — startup dependencies and coordinator ownership
 ```mermaid
 sequenceDiagram
     autonumber
     participant AS as AppState::new<br/>src/app_state.rs:363
     participant CC as ClientCoordinatorActor<br/>src/app_state.rs:673
     participant AB as AgentBeamActor<br/>src/app_state.rs:688
-    participant MD as MetadataActor<br/>src/app_state.rs:808
     participant GS as GraphServiceSupervisor<br/>src/app_state.rs:814
     participant AD as AgentDemoDirector<br/>src/app_state.rs:850
     participant GPU as GPU actor group<br/>src/app_state.rs:943-963
@@ -295,12 +200,10 @@ sequenceDiagram
     AS->>CC: ClientCoordinatorActor.start() → client_manager_addr
     AS->>AB: let agent_beam_addr = AgentBeamActor::new(client_manager_addr.clone()).start() (src/app_state.rs:688) — the Addr is now kept
     AS->>AS: SqliteShareRepository::open(data_dir/shares.sqlite3), one share store for every worker (src/app_state.rs:492-498, field :280)
-    AS->>MD: MetadataActor::new(MetadataStore::new()).start() → metadata_addr
-    AS->>GS: GraphServiceSupervisor::new(graph_adapter.clone()).with_readiness(graph_readiness).start() → graph_service_addr<br/>the GraphReadiness boot gate is built at src/app_state.rs:813, handed over :816, kept as AppState.graph_readiness (field :303)
-    AS->>GS: SetClientCoordinatorAddr { ... } (src/app_state.rs:826)
+    AS->>GS: Supply the coordinator when constructing the supervisor, see VC-64.1
     AS->>GS: SetAgentBeamAddr { addr: agent_beam_addr } (src/app_state.rs:830) — ADR-2142 amendment 2026-11-01: swarm rosters,<br/>/bots/data and the S5 payment projection now go to AgentBeamActor, not GraphStateActor (see VC-02.3, VC-02.20)
     AS->>AD: AgentDemoDirector::new(graph_actor_addr, client_manager_addr).start() → agent_demo_addr (src/app_state.rs:850-854, ADR-2142) — one server-side producer of 0x23 demo action frames, writes to the client coordinator only
-    Note over CC,GS: INVARIANT (BASELINE Invariants) — the live ClientCoordinatorActor must be the one<br/>clients register with (registry not empty). The re-bind at src/app_state.rs:826 is what enforces it.
+    Note over CC,GS: Forward positions to the same coordinator that owns client registrations, see VC-64.2
     rect rgb(236,236,244)
     Note over GPU: GPU actor group — GPUManagerActor only. RESOLVED ADR-2053: the standalone<br/>ShortestPathActor and ConnectedComponentsActor spawns were removed. They were never sent<br/>a SharedGPUContext (ResourceSupervisor distributes it only to the subsystem supervisors),<br/>so every /api/analytics pathfinding route addressed a GPU-blind pair.
     AS->>GPU: GPUManagerActor::new().start()
@@ -333,36 +236,6 @@ sequenceDiagram
     Note over AS,PEERS: Added with project 6a1a74b8b/4f4345503 (2026-10-12) - AppState now holds the multi-MCP discovery handle: built and given its default servers at boot<br/>(src/app_state.rs:1150-1152) and handed to every /multi-mcp/ws socket (VC-05.13, which records the drift this closed). Boot does NOT start its poll loop: the first connected socket attaches and starts it (src/handlers/multi_mcp_websocket_handler.rs:419)
     Note over AS,PEERS: full supervision tree and per-actor message surfaces see VC-02
 ```
-
-## VC-01.7 Health and readiness composition
-```mermaid
-sequenceDiagram
-    autonumber
-    participant K as k8s or Docker probe
-    participant R as actix router
-    participant L as liveness_probe<br/>src/handlers/consolidated_health_handler.rs
-    participant D as readiness_probe<br/>src/handlers/consolidated_health_handler.rs
-    participant U as unified_health_check<br/>src/handlers/consolidated_health_handler.rs
-    participant P as check_physics_simulation
-
-    Note over K,R: root probes are registered OUTSIDE the /api scope, so no RbacGate and no PublicDemoGuard
-    K->>R: GET /healthz (src/main.rs:1127)
-    R->>L: liveness_probe
-    K->>R: GET /readyz (src/main.rs:1128)
-    R->>D: readiness_probe
-    Note over R: configure_routes (src/handlers/consolidated_health_handler.rs:506-521) ALSO registers<br/>/healthz and /readyz a second time inside /api, plus the /health scope
-    K->>R: GET /api/health
-    R->>U: unified_health_check (consolidated_health_handler.rs:509)
-    K->>R: GET /api/health/physics
-    R->>P: check_physics_simulation (consolidated_health_handler.rs:510)
-    K->>R: POST /api/health/mcp/start → start_mcp_relay (consolidated_health_handler.rs:513)
-    K->>R: GET /api/health/mcp/logs → get_mcp_logs (consolidated_health_handler.rs:514)
-    Note over R: /api/health also collides with api_handler::config's own /health route<br/>(src/handlers/api_handler/mod.rs:113) — first registration wins, see VC-01.10
-    Note over K,P: INVARIANT (BASELINE Invariants) — backend 4000, nginx 3001, Vite 5173,<br/>all inside visionclaw_container
-    Note over R: also root-scope, also outside /api — GET /swagger-ui/{_:.*} via SwaggerUi (src/main.rs:1140)<br/>and GET /api-docs/openapi.json via openapi::ApiDoc::openapi (src/main.rs:1141)
-```
-
-**Open (wave 3, 2026-11-02):** which handler answers `GET /api/health` is settled by actix route matching at runtime, not by source. Source order suggests `api_handler::config` registers its `/health` resource first (`src/main.rs:1181`, `src/handlers/api_handler/mod.rs:113`), ahead of the consolidated `/health` scope (`src/main.rs:1203`), so the `unified_health_check` arrow in this panel is unconfirmed until a probe shows which body comes back.
 
 ## VC-01.8 Post-bind background tasks and graceful shutdown
 ```mermaid
@@ -401,30 +274,6 @@ sequenceDiagram
     M->>M: server.await, then checkpoint_task.shutdown().await (src/main.rs:1356-1357), then "HTTP server stopped"
 ```
 
-## VC-01.10 Route table 2 — /api scope registration ORDER
-```mermaid
-flowchart TB
-    S["web::scope('/api') — src/main.rs:1144"]
-    S --> G1["wrap PublicDemoGuard::from_env — src/main.rs:1148"]
-    G1 --> G2["wrap RbacGate::from_env — src/main.rs:1155"]
-    G2 --> R1["1. POST /api/client-logs → client_log_handler::handle_client_logs<br/>src/main.rs:1157 — registered early to avoid scope conflicts, RBAC-allowlisted"]
-    R1 --> R2["2. admin_rbac_handler::configure_routes<br/>src/main.rs:1159"]
-    R2 --> R3["3. scope /settings + RateLimit::per_minute(60)<br/>settings::api::configure_routes — src/main.rs:1160-1164"]
-    R3 --> R4["4. configure_ontology_derived_routes<br/>src/main.rs:1171"]
-    R4 --> R5["5. configure_ontology_class_count_routes<br/>src/main.rs:1180"]
-    R5 --> R6["6. api_handler::config — src/main.rs:1181"]
-    R6 --> R7["7. workspace_handler::config — src/main.rs:1182"]
-    R7 --> R8["8. admin_sync_handler::configure_routes — src/main.rs:1183"]
-    R8 --> R9["9. validation_handler::config — src/main.rs:1184"]
-    R9 --> R10["10. hexagonal group — see VC-01.12"]
-    R10 --> R11["11. content group — see VC-01.13"]
-    ORD["INVARIANT registration order — actix matches scopes in registration order by path segment<br/>and does NOT fall through a matched scope prefix. The broad /ontology scope inside<br/>api_handler::ontology::config would shadow /ontology/derived and /ontology/class-count to 404,<br/>so both MUST register before api_handler::config. Comments src/main.rs:1165-1179.<br/>Guarded by tests/resd_class_count_route.rs"]
-    R4 --- ORD
-    R5 --- ORD
-    ORD2["same hazard inside /graph — actix claims the prefix for the FIRST web::scope('/graph'),<br/>so mixed-auth must live in ONE scope with per-resource .wrap()<br/>src/handlers/api_handler/graph/mod.rs:1719-1722"]
-    R6 --- ORD2
-```
-
 ## VC-01.11 Route table 3 — api_handler::config fan-out
 ```mermaid
 flowchart LR
@@ -451,48 +300,16 @@ flowchart LR
 ```mermaid
 flowchart LR
     S["/api scope — src/main.rs:1189-1209"]
-    S --> P["configure_physics_routes<br/>scope /physics — src/handlers/physics_handler.rs:431<br/>POST start, stop, optimize, step, forces/apply, nodes/pin, nodes/unpin<br/>POST parameters, reset, settle-mode — GET status, settle-mode"]
     S --> SC["configure_schema_routes<br/>scope /schema — src/handlers/schema_handler.rs:281<br/>GET '', /llm-context, /node-types, /edge-types<br/>GET /node-types/{type}, /edge-types/{type}"]
     S --> NL["configure_nl_query_routes<br/>scope /nl-query — src/handlers/natural_language_query_handler.rs:236<br/>POST /translate, /explain, /validate — GET /examples"]
     S --> PF["configure_pathfinding_routes<br/>scope /pathfinding — src/handlers/semantic_pathfinding_handler.rs:153<br/>POST /semantic-path, /query-traversal, /chunk-traversal<br/>each runs over caller_view, the caller's visible graph (:46, :76, :108), see VC-19"]
     S --> SM["configure_semantic_routes<br/>scope /semantic — src/handlers/semantic_handler.rs:403<br/>POST /communities, /centrality, /shortest-path, generate-constraints, /cache/invalidate<br/>GET /statistics<br/>for a gated caller communities and shortest paths are computed over the view (:89, :191),<br/>centrality is cut to visible positions (:132-133), see VC-19"]
     S --> IN["REMOVED ADR-2066 — configure_inference_routes<br/>the /api/inference scope was deleted, comment block at src/main.rs:1196-1200<br/>every handler extracted an InferenceService that was never<br/>registered as app data, so each route 500'd at the extractor<br/>live reasoning path is GitHubSyncService::run_post_sync_reasoning"]
     S --> JV["configure_jev_routes<br/>scope /jev — src/handlers/jev_handler.rs:118<br/>GET /status, POST /command, POST /palette, POST /edge (review-only, authority none, writes nothing: src/handlers/jev_handler.rs:64-75, route :122) — authenticated, bounded and fail-open:<br/>any failure answers 200 used:false, and with VISIONCLAW_JEV off the routes answer used:false without a request (the Compose deployment opts in)<br/>registered at src/main.rs:1193"]
-    S --> HE["consolidated_health_handler::configure_routes<br/>scope /health — src/handlers/consolidated_health_handler.rs:506<br/>GET '', /physics — scope /mcp POST /start, GET /logs<br/>plus a second /healthz and /readyz at :520-521"]
+    S --> HE["consolidated_health_handler::configure_routes<br/>scope /health — src/handlers/consolidated_health_handler.rs:506<br/>GET /physics • current dispatch in VC-63.3<br/>plus a second /healthz and /readyz at :520-521"]
     S --> ME["metrics_handler::configure_routes<br/>GET /api/metrics — src/handlers/metrics_handler.rs:48"]
     S --> MM["configure_multi_mcp_routes<br/>scope /multi-mcp — src/handlers/multi_mcp_websocket_handler.rs:867<br/>GET /ws only (the /status and /refresh stubs were deleted under ADR-2091)<br/>the upgrade hands the socket AppState.multi_mcp_discovery (src/handlers/multi_mcp_websocket_handler.rs:861)"]
     N["port and adapter hops behind these routes see VC-07 — GPU internals see VC-10"]
-    S --- N
-```
-
-## VC-01.13 Route table 5 — content, governance and observability groups
-
-> **Superseded** by ET-11.5 at 57e2960 (frozen at a33927b16f6c).
-
-```mermaid
-flowchart LR
-    S["/api scope — src/main.rs:1144-1282"]
-    S --> PG["scope /pages + pages_handler::config<br/>src/main.rs:1211, src/handlers/pages_handler.rs:188 — GET ''"]
-    S --> BO["scope /bots + api_handler::bots::config<br/>src/main.rs:1212"]
-    S --> BV["bots_visualization_handler::configure_routes<br/>scope /visualization — src/handlers/bots_visualization_handler.rs:472<br/>GET /agents/ws, GET snapshot, POST initialize<br/>plus POST /bots/mock-agents at :487"]
-    S --> GE["configure_graph_export_routes<br/>scope /graph-export — src/handlers/graph_export_handler.rs:355<br/>POST '', /share, /publish — GET /shared/{id}, /stats — DELETE /shared/{id}<br/>one handler over the share store, built before HttpServer::new (src/main.rs:984-987), mounted at :1215"]
-    S --> OA["configure_ontology_agent_routes<br/>scope /ontology-agent — src/handlers/ontology_agent_handler.rs:468<br/>POST /discover, /read, /query, /traverse, /validate, /check — GET /status (:471-477)<br/>POST /propose — RETIRED (ADR-2116): always 410 Gone, no auth or rate-limit,<br/>names vault propose as the replacement"]
-    S --> DE["configure_decision_routes<br/>scope /decisions — src/handlers/decision_handler.rs:323<br/>GET /{urn}/trace — nested scope /record POST '' — PRD-022 W-B / ADR-048"]
-    S --> SO["configure_solid_routes<br/>src/handlers/solid_proxy_handler.rs:1787 (registers nothing without solid-pod-embed, :1835, ADR-2067)<br/>re-exported at src/handlers/mod.rs:117 — see VC-05"]
-    S --> SPL["configure_splat_routes, mounted at src/main.rs:1229 (ADR-2170)<br/>scope /splats — src/handlers/splat_handler.rs:105-109<br/>GET '' lists admitted assets, GET /blob/{address} serves one content-addressed variant<br/>no RequireAuth wrap, the /api scope RbacGate only"]
-    S --> IG["configure_image_gen_routes<br/>scope /image-gen — src/handlers/image_gen_handler.rs:903<br/>GET /health, /status/{job_id} — POST /submit, /agent-submit<br/>graph chosen by IMAGE_GEN_MODEL :82 — MiniMax H3 default, FLUX 2 opt-in"]
-    S --> BR["configure_briefing_routes<br/>scope /briefs — src/handlers/briefing_handler.rs:118<br/>POST '' submit_brief, POST /{brief_id}/debrief"]
-    S --> MF["configure_memory_flash_routes<br/>POST /api/memory-flash and the batch route<br/>src/handlers/memory_flash_handler.rs:145-148"]
-    S --> EP["configure_enrichment_proposals_routes<br/>POST /api/enrichment-proposals/{id}/decide<br/>src/handlers/enrichment_proposals_handler.rs:782"]
-    S --> MC["configure_memory_cloud_routes<br/>src/main.rs:1242, src/handlers/memory_cloud_handler.rs:261<br/>GET /api/memory-cloud, /memory-cloud/vectors, /memory-cloud/health — POST /memory-cloud/query<br/>behind admit_power_user and a per-pubkey RateLimit, one shared MemoryCloudService — see VC-38"]
-    S --> BI["configure_broker_inbox_routes<br/>scope /broker — src/handlers/broker_inbox_handler.rs:261<br/>GET /inbox, GET /cases/{id}, POST decide_as_operator — WS-12"]
-    S --> IW["configure_ingest_writeback_routes<br/>POST /api/ingest/writeback — src/handlers/ingest_writeback_handler.rs:104 — GOV-4"]
-    S --> LV["configure_liveness_routes<br/>scope /canary — src/handlers/liveness_harness_handler.rs:263<br/>POST /register, POST /observe/{canary_id}, GET /status — RES-a"]
-    S --> KP["configure_kpi_routes<br/>scope /kpi — src/handlers/kpi_handler.rs:49<br/>GET /summary, GET /lineage/{snapshot_id} — REC-4 ADR-043"]
-    S --> IL["configure_insight_loop_routes<br/>scope /insight-loop — src/handlers/insight_loop_handler.rs:91<br/>GET /trace, GET /trace/{case_id} — REC-10 PRD-023 WP-12"]
-    S --> TR["configure_trace_routes<br/>GET /api/trace — src/handlers/trace_handler.rs:76<br/>REC-11 joins agent-events and broker decisions on did:nostr"]
-    S --> LA["configure_layout_routes<br/>scope /layout — src/handlers/layout_handler.rs:363<br/>GET /modes, /status, /zones — POST /mode, /radial, /zones, /reset — ADR-031<br/>POST /mode carries RateLimit::per_minute(60), a full physics write (ADR-2140, :367-371)"]
-    N["handler internals for this group see VC-04 and VC-05"]
     S --- N
 ```
 
@@ -584,6 +401,6 @@ sequenceDiagram
     Note over M,CFG: LIVE: VisionClaw ADR-2148 is accepted / complete / live (docs/adr/ADR-2148-enable-local-typed-decisions.md:5-7).<br/>docs/BASELINE-architecture.md:57-63 now agrees on both points: live since the 2026-10-30 host recreate,<br/>and VISIONCLAW_JEV_ALLOW_CLOUD defaulting to 0 since the 2026-11-16 owner ruling
 ```
 
-**What it shows.** Successor to the frozen VC-01.2 for the part that changed, re-read at visionclaw bc6ac309e: the baseline no longer says activation came "with the cloud path enabled by `VISIONCLAW_JEV_ALLOW_CLOUD=1`" (corrected in its 0.4.7). The rest of phase 2 (GitHub client, CorpusSource, RBAC owner bootstrap, service construction, profile assertion) is unchanged at bc6ac309e: of the lines VC-01.2 cites, only the baseline passage moved between 4900ec60b and bc6ac309e, so VC-01.2 still describes the rest at its frozen revision.
+**What it shows.** Successor to the former VC-01.2 for the part that changed, re-read at visionclaw bc6ac309e: the baseline no longer says activation came "with the cloud path enabled by `VISIONCLAW_JEV_ALLOW_CLOUD=1`" (corrected in its 0.4.7). The rest of phase 2 (GitHub client, CorpusSource, RBAC owner bootstrap, service construction, profile assertion) is unchanged at bc6ac309e: of the lines VC-01.2 cites, only the baseline passage moved between 4900ec60b and bc6ac309e, so VC-01.2 still describes the rest at its frozen revision.
 
 **Debt:** the Compose default still sends every System One item to `http://agentbox:8094/v1/systemone` (`docker-compose.unified.yml:9`), and the launcher keeps that default unless `STRATUM_DECISIONS` is `local` or `openjev` (`scripts/launch.sh:414-423`). Agentbox is retired, so on a default launch no proxy answers at that address. VisionClaw ADR-2148 still records the route as live through the agentbox proxy (`docs/adr/ADR-2148-enable-local-typed-decisions.md:5-7`), and the baseline still names it as the selected backend (`docs/BASELINE-architecture.md:52`). Model errors keep the previous behaviour (`docs/BASELINE-architecture.md:55`), so the expected effect is that every item takes its non-judge fallback; that is inferred, not run. Close it by making the Stratum route the default or by recording the external route as inactive.

@@ -2,6 +2,16 @@
 id: ET-05
 title: Publishing the corpus, and what stops a publication
 area: estate-today
+aliases:
+  VG-04.1: ET-05.1
+  VG-03.6: ET-05.1
+  VG-03.1: ET-05.1
+  VG-01.4: ET-05.1
+  VG-01.3: ET-05.1
+  VG-01.1: ET-05.1
+  OM-05.5: ET-05.1
+  ES-11.2: ET-05.1
+  ES-11.1: ET-05.1
 governing:
   - docs/engineering/sovereign-corpus-contracts.md
 adrs: []

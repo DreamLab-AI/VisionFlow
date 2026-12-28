@@ -28,6 +28,9 @@ sources:
   - ../project/src/app_state.rs
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** A grab names the page alongside its number. Role changes reach existing sockets, refusals reach the UI and a disconnected holder releases its nodes.
+
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 These panels are drawn at `86cdd7635582`, where a drag is a hold (ADR-2169): the hand's hold is released separately from an explicit pin. The [current contract audit](../../estate-review/2026-11-01-drag-holds-and-acceptance.md) and [VC-52](52-drag-holds-and-observation-gates.md) trace the hold lifecycle at their own pin. The ADR-2140 layout mode (`physics.layoutMode`), the step cadence and the three settle mechanisms are drawn at `d6c091f0f` in [VC-54](54-layout-mode-step-cadence-and-settle.md).
@@ -40,41 +43,6 @@ Interaction covers drag holds, pins, layout modes, constraint routes and agent b
 ## For the business
 
 Dragging, pinning and choosing a layout are how a user arranges the graph. A drag affects every viewer's layout, so its ownership and release rules matter whenever several people share a graph.
-
-## VC-16.1 Node drag start — the connection takes hold
-
-> **Superseded** by ET-11.2 at 57e2960 (frozen at 3105227a63aa).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Browser / XR client
-    participant MR as message_routing<br/>src/handlers/socket_flow_handler/message_routing.rs:51
-    participant H as handle_node_drag_start<br/>position_updates.rs:193
-    participant FCA as ForceComputeActor<br/>force_compute_actor.rs:3301
-
-    C->>MR: JSON text frame type nodeDragStart
-    Note over C: payload shape { "type": "nodeDragStart", "data": { "nodeId": 42, "position": { "x", "y", "z" } } } documented at position_updates.rs:191
-    MR->>H: dispatch message_routing.rs:52
-    alt act.pubkey is None position_updates.rs:199
-        Note over H: REJECTED - drag requires an authenticated session pubkey
-    else authenticated
-        alt data, nodeId or a finite in-range position missing
-            Note over H: warn and drop (position_updates.rs:203-212, sanitize_position position_updates.rs:21)
-        else this connection already holds two other nodes
-            Note over H: may_hold position_updates.rs:87 refuses a third hand, MAX_DRAGGED_NODES_PER_CLIENT 2 (position_updates.rs:14, check :215-221)
-        else valid
-            H->>H: dragged_nodes.insert, drag_last_update.insert (position_updates.rs:228-230)
-            H->>FCA: send_holds - NodeInteractionMessage Dragged to graph_service_addr wakes the orchestrator, then HoldNodes{holder, holds}, both carry the holder (position_updates.rs:131-145, call :232)
-            FCA->>FCA: holds.hold(holder, id, pos) marks pinned_mask_dirty (force_compute_actor.rs:3304-3311)
-            FCA->>FCA: reheat_factor, pending_impulse and the settle window are all cleared (force_compute_actor.rs:3315-3317)
-            H->>C: nodeDragStartAck position_updates.rs:235-242
-            H->>H: run_later(drag_timeout_ms + 100) check_drag_timeout (position_updates.rs:244-250)
-        end
-    end
-    Note over FCA: held nodes skip integration but still exert forces on neighbours - see VC-11.2
-    Note over MR,FCA: INVARIANT every drag and pin opcode requires a pubkey - the five opcodes are routed at message_routing.rs:51-65
-```
 
 ## VC-16.2 Drag update and drag end
 
@@ -258,57 +226,6 @@ sequenceDiagram
     end
     Note over CH,EX: DIVERGENCE ADR-2029 enablement is RESIDENCY-owned - the force-channel registry marks Constraints read-only (is_read_only force_channels.rs:212)
     Note over CH,SET: TENSION ADR-2140 - define writes the physics computeMode through UpdateSettings, outside apply_physics_patch (constraints_handler.rs:37-77)
-```
-
-## VC-16.7 Interaction surface map
-
-> **Superseded** by ET-11.2 at 57e2960 (frozen at 3105227a63aa).
-
-```mermaid
-flowchart LR
-    subgraph WSOPS["WebSocket JSON opcodes - /wss, pubkey required"]
-        D1["nodeDragStart<br/>message_routing.rs:52 to position_updates.rs:193"]
-        D2["nodeDragEnd<br/>message_routing.rs:55 to position_updates.rs:367"]
-        D3["nodeDragUpdate<br/>message_routing.rs:58 to position_updates.rs:263"]
-        D5["nodePin<br/>message_routing.rs:61 to position_updates.rs:423"]
-        D4["nodeUnpin<br/>message_routing.rs:64 to position_updates.rs:475"]
-    end
-    subgraph REST["REST surfaces"]
-        L1["GET /modes (layout_handler.rs:366)"]
-        L2["POST /mode (layout_handler.rs:372)"]
-        L3["POST /radial (layout_handler.rs:374)"]
-        K1["POST /constraints/define (constraints_handler.rs:14)"]
-        K2["POST /constraints/apply (constraints_handler.rs:15)"]
-        K3["POST /constraints/remove (constraints_handler.rs:16)"]
-        K4["GET /constraints/list (constraints_handler.rs:17)"]
-        K5["POST /constraints/validate (constraints_handler.rs:18)"]
-    end
-    subgraph SRVPUSH["Server-initiated"]
-        B1["0x23 AGENT_ACTION beam<br/>agent_beam_actor.rs:399"]
-    end
-    GPU["ForceComputeActor holds, pins and pinned_mask<br/>force_compute_actor.rs:3267"]
-    STORE["apply_physics_patch<br/>settings_routes.rs:695"]
-    CC["ClientCoordinatorActor fan-out"]
-
-    D1 -->|"HoldNodes (position_updates.rs:144)"| GPU
-    D3 -->|"HoldNodes (position_updates.rs:330)"| GPU
-    D2 -->|"ReleaseNodes (position_updates.rs:177)"| GPU
-    D5 -->|"PinNodePositions (position_updates.rs:449)"| GPU
-    D4 -->|"PinNodePositions (position_updates.rs:499)"| GPU
-    L2 -->|"layoutMode patch (layout_handler.rs:92)"| STORE
-    STORE --> GPU
-    L3 -->|"SetRadialLayout (layout_handler.rs:233)"| GPU
-    K1 -->|"UpdateConstraints (constraints_handler.rs:91)"| GPU
-    K4 -->|"GetConstraints, always Err"| GPU
-    B1 --> CC
-    CC --> WSOPS
-
-    N1["Disconnect releases every hold by holder - types.rs:481"]
-    N2["apply and remove reach no actor - constraints_handler.rs:181, :218"]
-    N3["Ingest side of the agent beam is estate ES-02 - this file covers fan-out only"]
-    GPU -.- N1
-    K2 -.- N2
-    B1 -.- N3
 ```
 
 ## VC-16.8 DAG rank layering — subClassOf provenance, domain spokes as domain_member

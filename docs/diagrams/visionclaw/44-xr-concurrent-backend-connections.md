@@ -19,6 +19,8 @@ sources:
 verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/4900ec60bc1ba9075343fe848c62e64434126c7e...955f9744d959)** A standalone headset stores its own endpoint and key. Confirm the selected server and wait for approval before relying on its session.
+
 ## For developers
 
 This is the current source arrangement that replaced the exclusive switch; [VC-40](40-xr-two-backends-capability-gating.md) draws the capability table, the retired switch and the palette at the same pin. The [audit](../../estate-review/2026-10-31-codescape-presence-and-xr.md) distinguishes Rust transport evidence, inspected GDScript and unmeasured headset acceptance.

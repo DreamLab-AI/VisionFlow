@@ -83,6 +83,8 @@ sources:
 verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301...955f9744d959)** The server checks the signature against the intended server and supplied body, consumes it once and reads permissions from the stored role. Socket admission uses the shared check.
+
 ## For developers
 
 This topic lists every environment variable and config file the server reads, the order `main()` reads them at boot, the release-build refusals (ADR-2026, ADR-2037) and the effective-profile assertion that rejects unsafe pairs (ADR-2038, ADR-2043). It also covers the ADR-2115 retirement of the `logseq` settings key. The register is grouped by concern, and every entry cites the line that reads the variable. This restamp adds the ADR-2170 splat-store variables and the corpus-history kill switch. It also notes the operator-accepted dev-token loopback weakness (ADR-2012, drawn in VC-03.11). Re-read at a33927b16 (local `main`): citations re-anchored. The `VISIONCLAW_CORPUS_HISTORY` switch moved with the corpus-history writer into `visionclaw-adapters` and is re-exported to the server (VC-09.11), and the System One default in VC-09.16 now carries a note that the agentbox proxy it names is retired and that the launcher routes to Stratum only on request.
@@ -426,55 +428,6 @@ flowchart TB
 ```
 
 
-## VC-09.9 Env register — security and authorisation
-
-> **Superseded** by ET-11.2 at 57e2960 (frozen at a33927b16f6c).
-
-```mermaid
-flowchart TB
-    subgraph RBAC["RBAC lattice — request-time behaviour see VC-03"]
-        S1["RBAC_PUBLIC_READS<br/>default OFF, fail-closed unwrap_or(false)<br/>src/middleware/rbac_gate.rs:135-142, doc :130-134"] --> S2["RBAC_ALLOW_OWNERLESS<br/>const src/services/role_store.rs:33<br/>read src/main.rs:784 — absence refuses boot"] --> S3["RBAC_OWNER_PUBKEY<br/>const src/services/role_store.rs:27, read :644"] --> S4["RBAC_DEFAULT_ROLE<br/>const src/services/role_store.rs:41, read :218<br/>default Editor, fail-closed to viewer"] --> S5["RBAC_GATE_MODE<br/>default enforce<br/>src/middleware/rbac_gate.rs:89-122"] --> S6["RBAC_REPORT_MODE_ACK<br/>must equal today exactly<br/>src/config/security_profile.rs:473"] --> S7["POWER_USER_PUBKEYS<br/>src/services/nostr_service.rs:251<br/>maps to Admin when unassigned"]
-    end
-    subgraph BYPASS["dev bypass — presence refused in release"]
-        S8["VISIONCLAW_DEV_MODE<br/>src/utils/auth.rs:117 dev_full_bypass_active"] --> S9["DEV_AUTH_LOOPBACK<br/>src/utils/auth.rs:140"] --> S10["SETTINGS_AUTH_BYPASS<br/>presence only — src/main.rs:130-134"] --> S11["ALLOW_INSECURE_DEFAULTS<br/>src/main.rs:1002 · src/agent_events/ingest.rs:61<br/>src/handlers/socket_flow_handler/http_handler.rs:23"]
-    end
-    subgraph POSTURE["posture selectors"]
-        S12["VISIONCLAW_SECURITY_PROFILE<br/>src/config/security_profile.rs:54"] --> S13["PUBLIC_DEMO<br/>const src/middleware/public_demo.rs:24, read :28"] --> S14["PUBKEY_VISIBILITY_FILTER<br/>default ON, read ONCE and cached<br/>crates/visionclaw-domain/src/utils/visibility_filter.rs:31, parse :34-42, read once :46-51"]
-    end
-    subgraph SESS["session realm"]
-        S15["AUTH_TOKEN_EXPIRY<br/>src/handlers/nostr_handler.rs:234 :334<br/>src/services/nostr_service.rs:257"] --> S16["REDIS_URL<br/>src/services/nostr_service.rs:266<br/>src/actors/optimized_settings_actor.rs:138"] --> S17["SESSION_KEY_MAX_TTL_SECS<br/>browser session-key ceiling, ADR-2205<br/>src/services/nostr_service.rs:292"]
-    end
-    RBAC --> BYPASS --> POSTURE --> SESS
-    N2["FORBIDDEN_DEV_VARS src/config/security_profile.rs:59-64 = the four in BYPASS<br/>PROFILE_FLAGS src/config/security_profile.rs:72-79 = S1 S2 S3 S4 S14 S5"]
-    POSTURE --- N2
-    N3["a release build refuses to boot on the mere PRESENCE of a BYPASS var — exit(2)<br/>see VC-09.3 and VC-09.4"]
-    BYPASS --- N3
-    N4["DEV_AUTH_LOOPBACK checks the TCP peer is loopback (src/utils/auth.rs:147). CHANGED: dev_bypass_permitted<br/>(src/utils/auth.rs:164) also requires every X-Real-IP and X-Forwarded-For hop to be loopback,<br/>an unparsable hop fails closed (:168-180), so a same-host reverse proxy no longer passes every client. See VC-03.11"]
-    S9 --- N4
-```
-
-
-## VC-09.10 Env register — Nostr, ACSP and canary taps
-
-> **Superseded** by ET-11.5 at 57e2960 (frozen at a33927b16f6c).
-
-```mermaid
-flowchart TB
-    subgraph KEYS["signing keys — panel secret resolved by services::acsp::key_file::load_panel_secret"]
-        K0["KEY-FILE VARS tried first<br/>ACSP_PANEL_NOSTR_KEY_FILE, VISIONCLAW_NOSTR_KEY_FILE<br/>src/services/acsp/key_file.rs:39-40<br/>loader src/services/acsp/key_file.rs:310<br/>mint-nostr-key CLI dispatched before dotenv loads<br/>src/main.rs:198-201"] --> K1["VISIONCLAW_NOSTR_PRIVKEY<br/>inline hex fallback — src/services/acsp/key_file.rs:43<br/>bridge reads it directly: src/services/nostr_bridge.rs:37<br/>src/services/nostr_bead_publisher.rs:40"] --> K2["ACSP_PANEL_NOSTR_PRIVKEY<br/>inline hex fallback — src/services/acsp/key_file.rs:43<br/>read via load_panel_secret: src/app_state.rs:1286<br/>src/actors/elevation_actor.rs:199<br/>src/actors/decision_elevation_actor.rs:183<br/>src/services/voice_intent_client.rs:154"] --> K3["VISIONCLAW_AGENT_KEY<br/>src/handlers/enrichment_proposals_handler.rs:147<br/>src/handlers/image_gen_handler.rs:52<br/>src/handlers/liveness_harness_handler.rs:41"]
-    end
-    subgraph RELAYS["relays and taps"]
-        R1["FORUM_RELAY_URL<br/>src/services/nostr_bridge.rs:40 · src/app_state.rs:1285<br/>src/actors/elevation_actor.rs:198<br/>src/actors/decision_elevation_actor.rs:182"] --> R2["NOSTR_RELAY_URL<br/>src/services/nostr_bridge.rs:44<br/>src/services/nostr_bead_publisher.rs:44"] --> R3["CANARY_TAP_RELAY_URL<br/>unset = tap not started<br/>src/services/canary_nostr_tap.rs:246"] --> R4["CANARY_TAP_ALLOWED_PUBKEYS<br/>src/services/canary_nostr_tap.rs:256"]
-    end
-    subgraph GATES["actor and envelope gates"]
-        G1["ELEVATION_ACTOR_ENABLED<br/>src/actors/elevation_actor.rs:191"] --> G2["DECISION_ELEVATION_ENABLED<br/>src/actors/decision_elevation_actor.rs:175"] --> G3["ONTOLOGY_REQUIRE_SIGNED_ENVELOPE<br/>src/services/proposal_spine.rs:411"] --> G4["ALLOW_DECIDE_WITHOUT_FORUM<br/>a production decide with no forum client answers 503 unless set<br/>src/handlers/enrichment_proposals_handler.rs:485, read :525-530"]
-    end
-    KEYS --> RELAYS --> GATES
-    N3["DIVERGENCE — NIP-26 delegation is not wired. nostr_bridge.rs re-signs under<br/>the bridge key (src/services/nostr_bridge.rs:29 field, :65 Keys::new,<br/>:169 sign_with_keys) — service-signing, not delegation. See VC-03."]
-    KEYS --- N3
-```
-
-
 ## VC-09.11 Env register — corpus source selection and GitHub sync (ADR-2114, ADR-2115)
 ```mermaid
 flowchart TB
@@ -495,34 +448,6 @@ flowchart TB
     LOC --- N4
     N5["RESOLVED ADR-2115 — sync_corpus builds the GitHub client only inside the GitHub arm,<br/>so src/bin/sync_corpus.rs:56-57 boots with CORPUS_SOURCE=local and no GitHub variable read at all.<br/>GitHubConfig::disabled() src/services/github/config.rs:53 is the SERVER's fallback, src/main.rs:397-405; GITHUB_TOKEN_ENV_LEGACY and src/services/local_file_sync_service.rs<br/>are both deleted. CorpusSource port and the sync binary's source-selection<br/>match see VC-21."]
     SEL --- N5
-```
-
-
-## VC-09.12 Env register — MCP, agents and the management plane
-
-> **Superseded** by ET-11.3 at 57e2960 (frozen at a33927b16f6c).
-
-```mermaid
-flowchart TB
-    subgraph MCP["MCP transport"]
-        M1["MCP_HOST<br/>src/app_state.rs:1106 · src/services/bots_client.rs:121<br/>src/services/speech_service.rs:1067<br/>src/services/ontology_class_index.rs:88<br/>analytics/anomaly_handlers.rs:101<br/>analytics/clustering_handlers.rs:421"] --> M2["MCP_TCP_PORT<br/>src/app_state.rs:1107 · src/services/bots_client.rs:123<br/>src/services/multi_mcp_agent_discovery.rs:221<br/>src/services/speech_service.rs:1068<br/>src/services/ontology_class_index.rs:89<br/>plus the two analytics handlers above"] --> M3["CLAUDE_FLOW_HOST<br/>src/services/bots_client.rs:120<br/>src/services/multi_mcp_agent_discovery.rs:220 via claude_flow_host :143"]
-    end
-    subgraph MGMT["management API"]
-        G1["MANAGEMENT_API_HOST<br/>src/main.rs:727 · src/app_state.rs:1188<br/>src/actors/agent_monitor_actor.rs:285"] --> G2["MANAGEMENT_API_PORT<br/>src/main.rs:728 · src/app_state.rs:1190<br/>src/actors/agent_monitor_actor.rs:287"] --> G3["MANAGEMENT_API_KEY<br/>src/main.rs:732 · src/app_state.rs:83<br/>decide_management_api_credential() src/actors/agent_monitor_actor.rs:267<br/>called at :299, fail-closed panic at :319-321 (ADR-2094)"]
-    end
-    subgraph DISC["swarm discovery"]
-        D1["DAA_HOST multi_mcp_agent_discovery.rs:254 · DAA_PORT multi_mcp_agent_discovery.rs:255<br/>either non-empty also ENABLES the daa server, multi_mcp_agent_discovery.rs:259"] --> D2["RUV_SWARM_HOST multi_mcp_agent_discovery.rs:237 · RUV_SWARM_PORT multi_mcp_agent_discovery.rs:238<br/>either non-empty also ENABLES ruv-swarm, multi_mcp_agent_discovery.rs:242"] --> D3["ORCHESTRATOR_WS_URL<br/>src/handlers/mcp_relay_handler.rs:78"]
-    end
-    subgraph AGENTS["agent behaviour and agentbox bridge"]
-        A1["MAX_CONCURRENT_TASKS<br/>src/actors/task_orchestrator_actor.rs:68"] --> A2["MOCK_AGENTS<br/>src/actors/agent_monitor_actor.rs:634"] --> A3["AGENTBOX_MANAGEMENT_URL voice_intent_client.rs:149<br/>AGENTBOX_VOICE_INTENT_URL voice_intent_client.rs:145<br/>VISIONCLAW_VOICE_ACTOR_LABEL voice_intent_client.rs:174"]
-    end
-    MCP --> MGMT --> DISC --> AGENTS
-    NR["DOC-DRIFT (Resolved 2026-10-12, project 6a1a74b8b/4f4345503): CLAUDE_FLOW_HOST, MCP_TCP_PORT, RUV_SWARM_* and DAA_* were read only by a service that nothing constructed.<br/>They are now read by the MultiMcpAgentDiscovery built at boot (src/app_state.rs:1150-1152, initialize_default_servers multi_mcp_agent_discovery.rs:212).<br/>Only claude-flow is enabled unconditionally (multi_mcp_agent_discovery.rs:225), the others need a non-empty variable (env_configured multi_mcp_agent_discovery.rs:134).<br/>Resolved (project 9f98e3787): discovery resolves the claude-flow host as BotsClient does (CLAUDE_FLOW_HOST, then MCP_HOST, then multi-agent-container), through claude_flow_host (multi_mcp_agent_discovery.rs:143-147, called at :220) against bots_client.rs:120-122. It had fallen back to localhost before that fix.<br/>OPEN: ruv-swarm and daa have no confirmed endpoint in this estate, and nothing was observed against a live hub"]
-    DISC --- NR
-    N["agent integration and the MCP relay see VC-27 — the agentbox side is the agentbox area"]
-    AGENTS --- N
-    ABFROZEN2["EXTERNAL: the hosts these variables default to (agentic-workstation, multi-agent-container) and the AGENTBOX_* endpoints<br/>were Agentbox services. Agentbox is retired, Stratum is now the agent runtime, see the debt in VC-27"]
-    MGMT -.- ABFROZEN2
 ```
 
 

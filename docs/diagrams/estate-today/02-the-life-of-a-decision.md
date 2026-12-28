@@ -2,6 +2,10 @@
 id: ET-02
 title: The life of a decision in VisionClaw, from its transition table
 area: estate-today
+aliases:
+  ES-13.2: ET-02.3
+  VC-24.1: ET-02.1
+  ES-23.8: ET-02.3
 governing:
   - README.md
 adrs: [visionclaw:ADR-2110]

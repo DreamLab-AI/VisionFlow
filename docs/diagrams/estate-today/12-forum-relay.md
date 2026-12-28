@@ -2,6 +2,31 @@
 id: ET-12
 title: The forum relay's schema, deletion, retention and zone key rules
 area: estate-today
+aliases:
+  NF-30.9: ET-12.3
+  NF-30.8: ET-12.3
+  NF-28.8: ET-12.4
+  NF-28.7: ET-12.4
+  NF-25.5: ET-12.2
+  NF-13.3: ET-12.3
+  NF-11.19: ET-12.2
+  NF-11.18: ET-12.2
+  NF-11.13: ET-12.3
+  NF-11.4: ET-12.3
+  NF-10.14: ET-12.2
+  NF-08.15: ET-12.1
+  NF-08.12: ET-12.5
+  NF-08.11: ET-12.1
+  NF-08.10: ET-12.2
+  NF-08.9: ET-12.4
+  NF-08.8: ET-12.1
+  NF-08.6: ET-12.1
+  NF-08.5: ET-12.1
+  NF-06.22: ET-12.6
+  NF-06.9: ET-12.5
+  NF-03.15: ET-12.2
+  NF-03.1: ET-12.1
+  NF-01.3: ET-12.1
 governing:
   - docs/engineering/gates.md
 adrs: []

@@ -2,6 +2,18 @@
 id: ES-15
 title: Cross-repo contract now — VisionClaw identifiers, the vendored Agentbox kind policy, forum governance kinds, and where settlement went
 area: estate
+aliases:
+  ES-03.12: ES-15.5
+  ES-03.11: ES-15.5
+  ES-03.10: ES-15.4
+  ES-03.9: ES-15.4
+  ES-03.8: ES-15.4
+  ES-03.7: ES-15.4
+  ES-03.6: ES-15.3
+  ES-03.5: ES-15.2
+  ES-03.4: ES-15.2
+  ES-03.3: ES-15.4
+  ES-03.2: ES-15.1
 governing:
   - ../project/docs/IDENTIFIER-taxonomy.md
   - ../project/docs/PROTOCOL-registry.md
@@ -22,6 +34,9 @@ sources:
   - docs/diagrams/agentbox-to-stratum.md
 verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, stratum: 1cef32058feffe5a6c69add38b68809b861247d9, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
 ---
+
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301...955f9744d959)** Content addresses use a single URI grammar. The earlier voice modules are gone. VC-35.4 covers the active speech connection.
+
 ## ES-15.1 VisionClaw urn:visionclaw grammar at a33927b — 7 kinds plus DID, no agent kind
 ```mermaid
 flowchart TD
