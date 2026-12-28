@@ -15,7 +15,7 @@ sources:
   - ../project/xr-client/rust/src/link_index.rs
   - ../project/xr-client/rust/src/binary_protocol.rs
   - ../project/xr-client/scripts/graph_scene.gd
-verified_commit: {codescape: a9c407af4fc556b8b054be8858601ed3bdf37ff7, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
+verified_commit: {codescape: a9c407af4fc556b8b054be8858601ed3bdf37ff7, visionclaw: 955f9744d9598780c24da77488fbbe5e2079f201}
 ---
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
@@ -53,9 +53,9 @@ flowchart TD
     ALL["Bound annotation table retains all rows<br/>annotations.rs:369"] --> CUT["Only first 32 sorted refs per node reach wire metadata<br/>annotations.rs:239"]
     CUT --> JOIN["Join sees only received refs<br/>link_index.rs:253"]
     JOIN --> COUNT["Missing targets count as unresolved<br/>link_index.rs:306"]
-    TOPO["Topology replaces cached IRI and annotation tables<br/>binary_protocol.rs:1453,1454"] --> REBUILD["Scene joins on generation and population-count changes<br/>graph_scene.gd:746,754"]
-    DISC["Disconnect drops records for that connection<br/>graph_scene.gd:4655,4656"] --> REBUILD
-    NEW["Topology callback drops old-generation records<br/>graph_scene.gd:4667,4687"] --> REBUILD
+    TOPO["Topology replaces cached IRI and annotation tables<br/>binary_protocol.rs:1535 :1536"] --> REBUILD["Scene joins on generation and population-count changes<br/>graph_scene.gd:959 :967"]
+    DISC["Disconnect drops records for that connection<br/>graph_scene.gd:6050 :6051"] --> REBUILD
+    NEW["Topology callback drops old-generation records<br/>graph_scene.gd:6062 :6085"] --> REBUILD
 ```
 
 **What it shows.** With 33 bound refs and every target available, the probe receives 32 refs, emits 32 links and reports zero unresolved. Generation-change cleanup is a separate mechanism. **Why it is this way.** The cap is documented, but omitted producer refs cannot be counted by a consumer that never receives them.

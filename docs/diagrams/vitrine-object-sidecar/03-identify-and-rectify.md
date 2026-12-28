@@ -15,7 +15,7 @@ sources:
   - ../vitrine-object-sidecar/docs/DESIGN.md
   - ../vitrine-object-sidecar/docs/decisions/adr-003-carve-emplace-texture.md
   - ../vitrine-object-sidecar/README.md
-verified_commit: {vitrine-object-sidecar: 8011b32a57d183dd40af38fcf7bfcf952167603d}
+verified_commit: {vitrine-object-sidecar: 4c8b8b4e3b84d5fab8a9af2dcc3458197dadd8f0}
 ---
 
 ## VO-03.1 Detect, segment and record one frame
@@ -59,7 +59,7 @@ flowchart TB
     FORCE["per-prompt labels are the prompt text<br/>identify.py:505"]
     EXCL --> ISX --> OBJS
     PROMPTS --> FORCE --> ISX
-    TENS1["TENSION: with the default prompts and per-prompt labels no detection can carry an excluded word, so README people excluded holds only by never asking for people<br/>README.md:17<br/>identify.py:306"]
+    TENS1["TENSION: with the default prompts and per-prompt labels no detection can carry an excluded word, so README people excluded holds only by never asking for people<br/>README.md:24<br/>identify.py:306"]
     ISX --- TENS1
     PATHS["GroundingDINO weights and config, SAM 3.1 repo and checkpoint are absolute paths on the dev host<br/>identify.py:438,442,446,447"]
     LIN1["GroundingDINO Apache-2.0, obtained redistributed<br/>identify.py:515,516"]
@@ -68,7 +68,7 @@ flowchart TB
     PATHS --> LIN2
     DEBT["DEBT: model locations are code constants, not configuration<br/>identify.py:438,446"]
     PATHS --- DEBT
-    OPEN["OPEN: lineage says redistributed for a licence-unknown checkpoint while the README says nothing gated is redistributed<br/>identify.py:594<br/>README.md:49"]
+    OPEN["OPEN: lineage says redistributed for a licence-unknown checkpoint while the README says nothing gated is redistributed<br/>identify.py:594<br/>README.md:56"]
     LIN2 --- OPEN
     DRIFT["DOC-DRIFT: the module header says carve_components splits instances, the driver default is carve_instances<br/>identify.py:20,21<br/>pipeline.py:544,475"]
     OBJS --- DRIFT

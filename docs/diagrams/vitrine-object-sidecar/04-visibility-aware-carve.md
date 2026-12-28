@@ -13,7 +13,7 @@ sources:
   - ../vitrine-object-sidecar/tests/test_integration_carve.py
   - ../vitrine-object-sidecar/tools_recarve_and_score.py
   - ../vitrine-object-sidecar/README.md
-verified_commit: {vitrine-object-sidecar: 8011b32a57d183dd40af38fcf7bfcf952167603d}
+verified_commit: {vitrine-object-sidecar: 4c8b8b4e3b84d5fab8a9af2dcc3458197dadd8f0}
 ---
 
 ## VO-04.1 One view's vote and the aggregate label
@@ -63,7 +63,7 @@ flowchart TB
     PV --- DEBT1
     TENS["TENSION: the robust auto band that fixed the nc04 outlier inflation is reached only by direct callers such as the recarve tool, never by the driver<br/>tools_recarve_and_score.py:43<br/>pipeline.py:628"]
     AUTO --- TENS
-    TENS2["TENSION: README reports carve IoU 0.928, the only tracked carve-versus-ground-truth test uses the single-object carve on projected cheat masks and gates only above 0.6, while the driver runs carve_instances<br/>README.md:54<br/>test_integration_carve.py:3,108,119"]
+    TENS2["TENSION: README reports carve IoU 0.928, the only tracked carve-versus-ground-truth test uses the single-object carve on projected cheat masks and gates only above 0.6, while the driver runs carve_instances<br/>README.md:61<br/>test_integration_carve.py:3 :108 :119"]
     C1 --- TENS2
 ```
 

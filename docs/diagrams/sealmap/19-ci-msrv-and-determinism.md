@@ -22,7 +22,7 @@ sources:
   - ../sealmap/crates/sealmap/src/main.rs
   - ../sealmap/docs/DESIGN.md
   - ../sealmap/README.md
-verified_commit: 2b351367cab241aa7304d364aa37b52e65bb71f2
+verified_commit: 815fe0133b731b7ff77b2340fc797f3710ecdb2f
 ---
 ## For developers
 
@@ -39,7 +39,7 @@ licence in `0d1fe6b`; the committed generated corpus and its drift gate were
 retired in step 3, when CI started checking determinism instead. The
 crates are on crates.io at 0.4.0 (`../sealmap/Cargo.toml:6`). After the evidence
 programme the seal surface is frozen and this repository does not seal its
-own corpus (`README.md:362`-`371`).
+own corpus (`README.md:368-377`).
 
 **Drift:** RESOLVED at sealmap 2b35136. The corpus moved into the VisionFlow
 master record, so sealmap's `diagrams` job and the two `sealmap pack` lines of
@@ -102,7 +102,7 @@ is that two generations agree byte for byte (`.github/workflows/ci.yml:24`-`25`)
 not that a committed copy matches. Testing with `--no-default-features`
 exercises the sequential collection path, which must give the same output as
 the parallel one (`crates/sealmap-rust/src/lib.rs:78`-`81`). The Mermaid job
-is the rendered-diagram gate the README lists (`README.md:429`-`431`).
+is the rendered-diagram gate the README lists (`README.md:402-404`).
 
 **Debt:** the MSRV job runs only `build` and `test` with default features
 (`.github/workflows/ci.yml:45`-`46`); clippy, docs and the

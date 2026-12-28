@@ -10,7 +10,6 @@ governing:
 adrs: [ADR-2017]
 sources:
   - ../nostr-rust-forum/docs/adr/ADR-2017-sealed-original-history-migration.md
-  - ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs
   - ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/relay.rs
   - ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/engine.rs
   - ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/plan.rs
@@ -108,13 +107,13 @@ sequenceDiagram
 
 The tombstone stops the purged plaintext being published again, including after the zone's encryption is turned off; a D1 backup taken before the purge still restores it (`../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/admin_events.rs:28-36`).
 
+[Envelope implementation](https://github.com/DreamLab-AI/nostr-rust-forum/blob/3edb99551e66458f3f299dad9d03cf5571e1c661/crates/nostr-bbs-sealed-original/src/lib.rs)
+
 ## NF-26.5 Malformed-input outcomes differ across readers
 
-**Source update.** [3ca8fd1](https://github.com/DreamLab-AI/nostr-rust-forum/commit/3ca8fd1) (`sealed.rs`) — Sealed originals moved unchanged into the private workspace crate `nostr-bbs-sealed-original`.
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:699
     R["Rust strict inner deserialisation<br/>duplicate and unknown fields rejected"]
     %% Source: ../project/agentbox/management-api/lib/zone-keys.js:553
     J["JavaScript JSON.parse first<br/>duplicate property names collapse"]
@@ -159,7 +158,6 @@ flowchart TB
 
 ## NF-26.9 Seal key checks, and the explicit opt-in for a zone's first encryption
 
-**Source update.** [3ca8fd1](https://github.com/DreamLab-AI/nostr-rust-forum/commit/3ca8fd1) (`sealed.rs`) — Sealed originals moved unchanged into the private workspace crate `nostr-bbs-sealed-original`.
 
 ```mermaid
 flowchart TB
@@ -167,7 +165,6 @@ flowchart TB
     A["Adopt existing envelope: the sealer's own only,<br/>key selected by zk zone and epoch"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/engine.rs:730
     O["Verify outer signature and channel<br/>open sealed original and compare identity"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:625
     I["Core: outer shape, strict inner parse, six checks<br/>plus check 7, the exact outer tag shape"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-zone-migrate/src/engine.rs:1066
     V["Verify looks the key up by zone and epoch,<br/>compares the recorded digest; zk public key not bound here"]
@@ -221,23 +218,16 @@ Unlike the online purge in NF-26.3, which marks every non-skipped id Purged from
 
 ## NF-26.11 Preserved identity, and a reply envelope's public topic
 
-**Source update.** [3ca8fd1](https://github.com/DreamLab-AI/nostr-rust-forum/commit/3ca8fd1) (`sealed.rs`) — Sealed originals moved unchanged into the private workspace crate `nostr-bbs-sealed-original`.
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:785
     E["Relay stores envelope ID<br/>public sealed tag names original ID"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:691
     I["After decryption restore original<br/>author, time, ID and reply tags"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:792
     T["A sealed reply's envelope carries an outer e tag<br/>naming the topic its inner event replies to"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:789
     TR["A sealed topic root carries a t topic marker instead"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:675
     SH["Open check 7: the outer may name that topic and nothing else,<br/>no quote targets or mentions"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/note_view.rs:121
     N["Permalink asks relay for original ID<br/>purged row is absent"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/sealed.rs:784
     CO["Retained old IDs and the public topic link can correlate<br/>envelopes with old plaintext, authors and threads"]
     E --> I
     E --> CO

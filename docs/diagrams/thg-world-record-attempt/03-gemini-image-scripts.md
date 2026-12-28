@@ -14,7 +14,7 @@ sources:
   - ../THG-world-record-attempt/task-two-repose/scripts/repose_batch2.py
   - ../THG-world-record-attempt/task-two-repose/scripts/batch3_repose.py
   - ../THG-world-record-attempt/configs/workflows/nano-banana-repose.json
-verified_commit: {thg-world-record-attempt: e79525441acff60a4e3ca4a0c1111535a39cc1e9}
+verified_commit: {thg-world-record-attempt: 9647b5e92c8fc386b8238688319df07dee4c1da6}
 ---
 
 ## TH-03.1 One generateContent call, the shape every image script shares
@@ -97,7 +97,7 @@ flowchart TB
     B3 --> OUT
     PROMPT["batch 1 sends a long requirements prompt, batches 2 and 3 a short one<br/>batch1_repose.py:47,55<br/>repose_batch2.py:24,30"]
     B1 --- PROMPT
-    DRIFT["DOC-DRIFT: the README calls Nano Banana a ComfyUI custom node, the repose scripts call the REST endpoint directly and the repose workflow JSON is never loaded<br/>README.md:214<br/>batch1_repose.py:12<br/>nano-banana-repose.json:57"]
+    DRIFT["DOC-DRIFT: the README calls Nano Banana a ComfyUI custom node, the repose scripts call the REST endpoint directly and the repose workflow JSON is never loaded<br/>README.md:224<br/>batch1_repose.py:12<br/>nano-banana-repose.json:57"]
     OUT --- DRIFT
 ```
 

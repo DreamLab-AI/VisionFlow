@@ -14,7 +14,7 @@ sources:
   - ../visionGraph/quartz/scripts/check-secrets.sh
   - ../visionGraph/quartz/scripts/check-urls.sh
   - ../ontomark/crates/ontomark-compile/src/build/mod.rs
-verified_commit: {visiongraph: 29d6a86dcda466977aeeb3d4faefaeba5f387c0a, ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55}
+verified_commit: {visiongraph: cbb486f97fb1215db36dd3339651a61c97a5ab6e, ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55}
 ---
 
 **Repair note — 2026-11-03:** selected counterexamples below have a [scoped successor verification](08-promoted-certificate-consumption.md). The successor states the repaired contracts and acceptance boundaries.
@@ -38,15 +38,15 @@ flowchart TB
     ROUTES["Five static route shells with hash comparisons<br/>legacy explorer redirect"]
     NOTICE["Require named notices, copy and hash-compare<br/>browser smoke against assembled www<br/>requires vowl-wasm-0.4.0.md"]
     INPUT --> DEPS --> CHECK --> COPY --> ROUTES --> NOTICE
-    %% Source: .github/workflows/publish.yml:576
+    %% Source: .github/workflows/publish.yml:593
     %% Source: publishing-tools/WasmVOWL/modern/package.json:24-25
-    %% Source: .github/workflows/publish.yml:470
-    %% Source: .github/workflows/publish.yml:585
-    %% Source: .github/workflows/publish.yml:598
-    %% Source: .github/workflows/publish.yml:609
-    %% Source: .github/workflows/publish.yml:618
-    %% Source: .github/workflows/publish.yml:631
-    %% Source: .github/workflows/publish.yml:646
+    %% Source: .github/workflows/publish.yml:487
+    %% Source: .github/workflows/publish.yml:602
+    %% Source: .github/workflows/publish.yml:615
+    %% Source: .github/workflows/publish.yml:626
+    %% Source: .github/workflows/publish.yml:635
+    %% Source: .github/workflows/publish.yml:648
+    %% Source: .github/workflows/publish.yml:663
 ```
 
 **What it shows:** the configured integration and output-copy boundary; dependency versions are source pins, not a newly measured browser-performance result (`package.json:24`, `publish.yml:585`). **Why it is this way:** the compiler's machine artefacts remain authoritative while the host app owns navigation, rendering and attribution (`publish.yml:598`, `publish.yml:618`).
@@ -63,24 +63,24 @@ flowchart TB
     FAB["Fabrication domain 9 ID, taxonomy positions, catalogue identities<br/>tier file only needs a non-zero size"]
     SUPPLY["Supply ID and present-category checks<br/>missing catalogue skips identity checks"]
     VALIDATE --> BUILD --> CERT --> STAGE --> SPACE --> FAB --> SUPPLY
-    %% Source: .github/workflows/publish.yml:176
-    %% Source: .github/workflows/publish.yml:186
-    %% Source: .github/workflows/publish.yml:212
-    %% Source: .github/workflows/publish.yml:318
-    %% Source: .github/workflows/publish.yml:360
-    %% Source: .github/workflows/publish.yml:394
-    %% Source: .github/workflows/publish.yml:441
-    %% Source: .github/workflows/publish.yml:445
+    %% Source: .github/workflows/publish.yml:178
+    %% Source: .github/workflows/publish.yml:188
+    %% Source: .github/workflows/publish.yml:214
+    %% Source: .github/workflows/publish.yml:320
+    %% Source: .github/workflows/publish.yml:362
+    %% Source: .github/workflows/publish.yml:411
+    %% Source: .github/workflows/publish.yml:458
+    %% Source: .github/workflows/publish.yml:462
     %% Source: crates/ontomark-compile/src/build/mod.rs:985
     %% Source: crates/ontomark-compile/src/build/mod.rs:1022
     %% Source: crates/ontomark-compile/src/build/mod.rs:1029
-    %% Source: .github/workflows/publish.yml:457
+    %% Source: .github/workflows/publish.yml:474
     %% Source: publishing-tools/WasmVOWL/modern/scripts/check-space-domains.mjs:14
     %% Source: publishing-tools/WasmVOWL/modern/scripts/check-space-domains.mjs:26
-    %% Source: .github/workflows/publish.yml:460
+    %% Source: .github/workflows/publish.yml:477
     %% Source: publishing-tools/WasmVOWL/modern/scripts/check-fabrication-domain.mjs:11
     %% Source: publishing-tools/WasmVOWL/modern/scripts/check-fabrication-domain.mjs:13
-    %% Source: .github/workflows/publish.yml:463
+    %% Source: .github/workflows/publish.yml:480
     %% Source: publishing-tools/WasmVOWL/modern/scripts/check-supply-chain-domain.mjs:31
     %% Source: publishing-tools/WasmVOWL/modern/scripts/check-supply-chain-domain.mjs:39
     %% Source: publishing-tools/WasmVOWL/modern/scripts/check-supply-chain-domain.mjs:50

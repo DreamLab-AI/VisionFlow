@@ -14,7 +14,7 @@ sources:
   - ../sealmap/README.md
   - ../sealmap/crates/sealmap-rust/README.md
   - ../sealmap/crates/sealmap-corpus/src/corpus_readme.md
-verified_commit: 2b351367cab241aa7304d364aa37b52e65bb71f2
+verified_commit: 815fe0133b731b7ff77b2340fc797f3710ecdb2f
 ---
 ## For developers
 
@@ -44,7 +44,7 @@ does change the name, which is what a reviewer would expect to look at again.
 
 One limit for adopters to know: items that a macro generates are not seen,
 so they get no name, and the README warns that macro-generated code may
-remain unresolved (`sealmap/README.md:344`-`346`).
+remain unresolved (`sealmap/README.md:350-352`).
 
 ## SM-05.1 The id table
 

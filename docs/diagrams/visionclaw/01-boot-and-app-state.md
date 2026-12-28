@@ -29,15 +29,12 @@ sources:
   - ../project/src/handlers/api_handler/semantic_forces.rs
   - ../project/src/handlers/graph_export_handler.rs
   - ../project/src/handlers/layout_handler.rs
-  - ../project/src/handlers/physics_handler.rs
   - ../project/src/handlers/schema_handler.rs
   - ../project/src/handlers/semantic_handler.rs
   - ../project/src/handlers/natural_language_query_handler.rs
   - ../project/src/handlers/semantic_pathfinding_handler.rs
   - ../project/src/handlers/constraints_handler.rs
   - ../project/src/handlers/validation_handler.rs
-  - ../project/src/handlers/workspace_handler.rs
-  - ../project/src/handlers/pages_handler.rs
   - ../project/src/handlers/kpi_handler.rs
   - ../project/src/handlers/trace_handler.rs
   - ../project/src/handlers/insight_loop_handler.rs
@@ -55,7 +52,6 @@ sources:
   - ../project/src/handlers/broker_inbox_handler.rs
   - ../project/src/handlers/decision_handler.rs
   - ../project/src/handlers/enrichment_proposals_handler.rs
-  - ../project/src/handlers/briefing_handler.rs
   - ../project/src/handlers/memory_flash_handler.rs
   - ../project/src/handlers/image_gen_handler.rs
   - ../project/src/handlers/splat_handler.rs
@@ -160,13 +156,10 @@ flowchart TB
         S5["feature_access"]
         S6["github_sync_service"]
         S7["ontology_query_service"]
-        S8["ontology_mutation_service"]
         S9["decision_service"]
         S10["settings_repo_data"]
-        S12["nostr_publisher"]
         S13["validation_service"]
         S15["presence_handler_state (PRD-008)"]
-        S17["semantic_service (Arc~SemanticService~) — src/main.rs:849-857, app_data :1106<br/>never registered before, so every /api/semantic/* handler 500d at the extractor (ER-25)"]
         S18["jev_client (visionclaw_jev hub) — src/main.rs:519, app_data :1092<br/>opt-in: library default off, Compose default VISIONCLAW_JEV=1 (docker-compose.unified.yml:24), endpoint agentbox:8094 via the shared block (:7-11),<br/>ALLOW_CLOUD default 0 (:25), irrelevant to NLQ, not local-only (crates/visionclaw-jev/src/config.rs:155-160)"]
         S19["splat_store (SplatStore, ADR-2170) — opened at src/main.rs:892, app_data :1096"]
         S16["memory_cloud_data (MemoryCloudService, shared snapshot cache) — src/main.rs:1109"]

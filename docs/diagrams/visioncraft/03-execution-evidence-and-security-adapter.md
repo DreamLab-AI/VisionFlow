@@ -20,7 +20,7 @@ sources:
   - ../visioncraft/skills/visioncraft/references/deepsec.md
   - ../visioncraft/docs/adr/0001-portable-quality-contract.md
   - ../visioncraft/docs/adr/0002-specialist-upstream-boundaries.md
-verified_commit: 952c9d2e443d114a39186e67d6afeaf3fd887d86
+verified_commit: 515da140833cdf04cd913b42ee5a16bc544346c9
 ---
 
 ## VK-03.1 One bounded command, start to reap
@@ -59,7 +59,7 @@ flowchart LR
     PS["process_status maps one to one<br/>cli.rs:670-678"]
     ST["ProcessStatus recorded in the receipt, before any verdict<br/>evidence.rs:14"]
     XE["execution_exit: 78 unavailable, 124 timeout, 130 interrupted, 70 start or capture, else 0 or 1<br/>cli.rs:681-697"]
-    OUT["gate-side meaning: Unavailable is Skipped, other incomplete is Error<br/>evaluate.rs:190-195"]
+    OUT["gate-side meaning: Unavailable is Skipped, other incomplete is Error<br/>evaluate.rs:195-200"]
     SIG["a signal-terminated completed process becomes Interrupted<br/>cli.rs:832-835"]
     T1 --> PS --> ST
     ST --> XE
@@ -81,25 +81,25 @@ The runner stops at the first incomplete check (cli.rs:890-892) and keeps earlie
 sequenceDiagram
     autonumber
     actor U as host or CI
-    participant A as Deepsec adapter<br/>deepsec.rs:645
+    participant A as Deepsec adapter<br/>deepsec.rs:677
     participant V as persisted-state checks<br/>deepsec_evidence.rs:362
     participant X as external deepsec CLI
-    U->>A: visioncraft deepsec with exactly one source mode (deepsec.rs:654-658)
-    A->>A: policy validated, disabled returns 78, record SKIPPED not passed (deepsec.rs:686-692)
-    A->>A: credential env var must be set unless local auth (deepsec.rs:769-777)
-    A->>A: review workspace 0700, locked, report dir must be new (deepsec.rs:778-793)
-    A->>V: refuse repository-controlled reviewer state first (deepsec.rs:812)
-    A->>A: write config with credential names only (deepsec.rs:826-838)
-    A->>X: --version must equal the contract version, else 78 (deepsec.rs:859-864)
-    A->>A: select files, record dirty, snapshot inputs-before (deepsec.rs:876-883)
-    A->>X: scan (full or scan-only), process with frozen file list (deepsec.rs:909-944)
-    X-->>A: exit 0 or 1, exit 1 needs a fresh nonempty comment (deepsec.rs:945-956)
-    A->>A: inputs-after must equal inputs-before (deepsec.rs:957-965)
-    A->>V: run and per-file records must match the frozen set (deepsec.rs:966-973)
-    A->>X: export findings.json at LOW (deepsec.rs:974-989)
-    A->>A: parse, count, apply fail_on threshold, PASS or BLOCK (deepsec.rs:990-1015)
-    A-->>U: receipt.json plus exit 0 or 1 (deepsec.rs:1034-1044)
-    Note over A,X: TENSION: scan-only returns result SCANNED with exit 0, so a naive CI step reads it as success (deepsec.rs:918 and deepsec.rs:1020)
+    U->>A: visioncraft deepsec with exactly one source mode (deepsec.rs:686-690)
+    A->>A: policy validated, disabled returns 78, record SKIPPED not passed (deepsec.rs:718-724)
+    A->>A: credential env var must be set unless local auth (deepsec.rs:801-809)
+    A->>A: review workspace 0700, locked, report dir must be new (deepsec.rs:810-825)
+    A->>V: refuse repository-controlled reviewer state first (deepsec.rs:844)
+    A->>A: write config with credential names only (deepsec.rs:858-870)
+    A->>X: --version must equal the contract version, else 78 (deepsec.rs:891-896)
+    A->>A: select files, record dirty, snapshot inputs-before (deepsec.rs:908-915)
+    A->>X: scan (full or scan-only), process with frozen file list (deepsec.rs:941-976)
+    X-->>A: exit 0 or 1, exit 1 needs a fresh nonempty comment (deepsec.rs:977-988)
+    A->>A: inputs-after must equal inputs-before (deepsec.rs:989-997)
+    A->>V: run and per-file records must match the frozen set (deepsec.rs:998-1005)
+    A->>X: export findings.json at LOW (deepsec.rs:1006-1021)
+    A->>A: parse, count, apply fail_on threshold, PASS or BLOCK (deepsec.rs:1022-1047)
+    A-->>U: receipt.json plus exit 0 or 1 (deepsec.rs:1066-1076)
+    Note over A,X: TENSION: scan-only returns result SCANNED with exit 0, so a naive CI step reads it as success (deepsec.rs:950 and deepsec.rs:1052)
     Note over A: INVARIANT: severity order CRITICAL to LOW is explicit, bug classes included (deepsec.rs:31)
 ```
 
@@ -109,14 +109,14 @@ Exit 1 from Deepsec can mean findings or failure; only a fresh completed run plu
 
 ```mermaid
 flowchart TB
-    OC["inner attempt returns Ok(value) or Err(GateError)<br/>deepsec.rs:1018"]
-    OK["Ok: result PASS exit 0, BLOCK exit 1<br/>deepsec.rs:1019-1022"]
-    ER["Err: 124 TIMEOUT, 130 INTERRUPTED, 78 UNAVAILABLE, else ERROR<br/>deepsec.rs:1023-1026"]
+    OC["inner attempt returns Ok(value) or Err(GateError)<br/>deepsec.rs:1050"]
+    OK["Ok: result PASS exit 0, BLOCK exit 1<br/>deepsec.rs:1051-1054"]
+    ER["Err: 124 TIMEOUT, 130 INTERRUPTED, 78 UNAVAILABLE, else ERROR<br/>deepsec.rs:1055-1058"]
     GC["GateError codes: 70 runtime, 78 configuration, 124 timeout, 130 interruption<br/>deepsec.rs:93"]
     PE["clap parse error: 78 if first argument is deepsec, else 2, help is 0<br/>main.rs:13-21"]
     EX["any other code outside 0..=255 becomes 70<br/>main.rs:33"]
-    SO["scan-only success is not a completed review<br/>deepsec.rs:918"]
-    RF["receipt always written, including on error<br/>deepsec.rs:1034-1038"]
+    SO["scan-only success is not a completed review<br/>deepsec.rs:950"]
+    RF["receipt always written, including on error<br/>deepsec.rs:1066-1070"]
     OC --> OK
     OC --> ER
     GC --> ER
@@ -145,7 +145,7 @@ flowchart TB
     LR["evaluate loads each receipts directory<br/>cli.rs:976-978"]
     VA["VerifiedArtifacts: bytes hashed in memory<br/>evidence.rs:273"]
     CX["context.json artifacts resolved against its own parent<br/>cli.rs:983-990"]
-    GA["evaluate refuses an unverified artifact<br/>evaluate.rs:210-219"]
+    GA["evaluate refuses an unverified artifact<br/>evaluate.rs:215-224"]
     OUT --> GI --> PJ --> CK --> LG --> RJ
     RJ --> LR --> VA --> GA
     CX --> VA

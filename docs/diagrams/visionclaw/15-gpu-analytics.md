@@ -19,7 +19,6 @@ sources:
   - ../project/src/handlers/api_handler/analytics/mod.rs
   - ../project/src/handlers/api_handler/analytics/clustering_handlers.rs
   - ../project/src/handlers/api_handler/analytics/clustering.rs
-  - ../project/src/handlers/api_handler/analytics/real_gpu_functions.rs
   - ../project/src/handlers/api_handler/analytics/community.rs
   - ../project/src/handlers/api_handler/analytics/anomaly.rs
   - ../project/src/handlers/api_handler/analytics/pagerank_handlers.rs
@@ -35,7 +34,6 @@ sources:
   - ../project/crates/visionclaw-analytics-oracle/src/lib.rs
   - ../project/crates/visionclaw-gpu/src/cuda_sources/gpu_clustering_kernels.cu
   - ../project/crates/visionclaw-gpu/src/cuda_sources/pagerank.cu
-  - ../project/crates/visionclaw-gpu/src/cuda_sources/gpu_landmark_apsp.cu
   - ../project/docs/GPU-wire-abi.md
   - ../project/src/main.rs
   - ../project/src/handlers/api_handler/analytics/params_handlers.rs
@@ -68,7 +66,6 @@ sequenceDiagram
     participant GM as GPUManagerActor<br/>gpu_manager_actor.rs:398
     participant AS as AnalyticsSupervisor<br/>analytics_supervisor.rs:544
     participant CA as ClusteringActor<br/>clustering_actor.rs:1210
-
     C->>RT: POST /analytics/clustering/dbscan {epsilon,minPoints}
     RT->>RD: run_dbscan_clustering(body)
     alt epsilon <= 0.0
@@ -119,7 +116,6 @@ sequenceDiagram
     participant GM as GPUManagerActor<br/>gpu_manager_actor.rs:375
     participant AS as AnalyticsSupervisor<br/>analytics_supervisor.rs:520
     participant CA as ClusteringActor<br/>clustering_actor.rs:1193
-
     C->>RT: POST /analytics/community/detect {algorithm}
     RT->>RCD: run_community_detection(request), AuthenticatedUser extractor analytics/mod.rs:73
     RCD->>RCD: caller_node_gate for the caller's pubkey, Some only when a NODE is hidden (analytics/mod.rs:79-83, src/handlers/graph_access.rs:188-197)
@@ -178,7 +174,6 @@ sequenceDiagram
     participant GM as GPUManagerActor<br/>gpu_manager_actor.rs:421
     participant AS as AnalyticsSupervisor<br/>analytics_supervisor.rs:574
     participant ADA as AnomalyDetectionActor<br/>anomaly_detection_actor.rs:143
-
     C->>RT: POST /analytics/anomaly/detect {method,kNeighbors,threshold}
     RT->>RAD: run_anomaly_detection(request)
     RAD->>RAD: caller_node_gate for the caller's pubkey (analytics/mod.rs:116-121)
@@ -238,7 +233,6 @@ sequenceDiagram
     participant GM as GPUManagerActor<br/>gpu_manager_actor.rs:819
     participant AS as AnalyticsSupervisor<br/>analytics_supervisor.rs:631
     participant PRA as PageRankActor<br/>pagerank_actor.rs:374
-
     C->>CP: POST /analytics/pagerank/compute (analytics/mod.rs:239), OptionalAuth caller
     CP->>CP: caller_node_gate over the current graph (pagerank_handlers.rs:138-142)
     alt Err, graph unreadable
@@ -283,7 +277,6 @@ sequenceDiagram
 
 ## VC-15.6 POST /analytics/pathfinding/sssp and /pathfinding/apsp — supervised ShortestPathActor, gated callers over the view
 
-**Source update.** [1eb37f599](https://github.com/DreamLab-AI/VisionClaw/commit/1eb37f599) (`gpu_landmark_apsp.cu`) — The GPU cleanup removed the unused implementation.
 
 ```mermaid
 sequenceDiagram
@@ -295,7 +288,6 @@ sequenceDiagram
     participant GM as GPUManagerActor<br/>gpu_manager_actor.rs:732
     participant GAS as GraphAnalyticsSupervisor<br/>graph_analytics_supervisor.rs:392
     participant SPA as ShortestPathActor (supervised)<br/>shortest_path_actor.rs:198
-
     C->>CS: POST /analytics/pathfinding/sssp {sourceIdx,maxDistance,delta} (analytics/mod.rs:247)
     CS->>CS: gated_view, current graph then gate_for_graph,<br/>an unreadable graph answers 503 (analytics/pathfinding.rs:193, :456-477)
     alt Ok(Some(gate)), the view hides nodes
@@ -337,7 +329,6 @@ sequenceDiagram
         SPA-->>CAp: Err APSP disabled by NFR-7, O(n^2) memory forbidden,<br/>use SSSP per source (shortest_path_actor.rs:294-299)
         CAp-->>C: 500 APSPResponse success=false (analytics/pathfinding.rs:335-341)
     end
-    Note over SPA: RESOLVED ADR-2054 - the APSP kernel is removed (crates/visionclaw-gpu/src/cuda_sources/gpu_landmark_apsp.cu:13-25), ComputeAPSP is retained and refuses explicitly under NFR-7
     Note over CS,GAS: RESOLVED 2026-11 - the publish flag, stream_safe and the node_sssp map are deleted,<br/>no SSSP run reaches the wire, ComputeSSP carries no publish field (src/actors/gpu/shortest_path_actor.rs:26-36)
 ```
 
@@ -356,7 +347,6 @@ sequenceDiagram
     participant GM as GPUManagerActor<br/>gpu_manager_actor.rs:796
     participant GAS as GraphAnalyticsSupervisor<br/>graph_analytics_supervisor.rs:574
     participant CCA as ConnectedComponentsActor (supervised)<br/>connected_components_actor.rs:179
-
     C->>RT: POST /analytics/pathfinding/connected-components {maxIterations}
     RT->>CC: compute_connected_components(payload)
     CC->>CC: the same gated_view first, a caller whose view hides nodes gets visible_components on the CPU, so no label joins two visible nodes through a hidden one (analytics/pathfinding.rs:381-395)
@@ -401,7 +391,6 @@ sequenceDiagram
     participant BD as BidirectionalDijkstra<br/>services/pathfinding.rs
     participant SEM as SemanticPathfinder (word-level Jaccard similarity)<br/>services/pathfinding.rs
     participant GM as GPUManagerActor to supervised ShortestPathActor
-
     C->>RT: POST /analytics/pathfinding/path {sourceId,targetId,algorithm,query}
     RT->>PTP: compute_point_to_point(payload)
     PTP->>GR: graph_repository.get_graph() analytics/pathfinding.rs:580
@@ -447,11 +436,9 @@ sequenceDiagram
     participant CT as chunk_traversal<br/>semantic_pathfinding_handler.rs:94
     participant GSA as GraphServiceSupervisor (web::Data Addr)<br/>graph_service_supervisor.rs:1504
     participant SVC as SemanticPathfindingService<br/>semantic_pathfinding_service.rs:86
-
     Note over CFG: mounted at web-scope pathfinding by main.rs:1194, distinct from the analytics-scope path family in VC-15.6 to VC-15.9
     Note over CFG: the scope is wrapped in one process-wide rate limiter, 30 requests per minute keyed on the verified pubkey<br/>with an IP fallback for unauthenticated reads (semantic_pathfinding_handler.rs:127-145, :154, PATHFINDING_REQUESTS_PER_MINUTE :125)
     Note over QT,CT: traversal_budget defaults max_nodes to 50 and caps it at MAX_TRAVERSAL_NODES = 1000 (semantic_pathfinding_handler.rs:123, :147-148)
-
     C->>CFG: POST /pathfinding/semantic-path {startId,endId,query}
     CFG->>FSP: find_semantic_path(request)
     FSP->>GSA: GetGraphData (semantic_pathfinding_handler.rs:40-42)
@@ -472,7 +459,6 @@ sequenceDiagram
     else Err(e)
         FSP-->>C: error_json Graph error (semantic_pathfinding_handler.rs:57)
     end
-
     C->>CFG: POST /pathfinding/query-traversal {startId,query,maxNodes}
     CFG->>QT: query_traversal(request)
     QT->>GSA: GetGraphData (semantic_pathfinding_handler.rs:70-72)
@@ -483,7 +469,6 @@ sequenceDiagram
         SVC-->>QT: results
         QT-->>C: 200 results
     end
-
     C->>CFG: POST /pathfinding/chunk-traversal {startId,maxNodes}
     CFG->>CT: chunk_traversal(request)
     CT->>GSA: GetGraphData (semantic_pathfinding_handler.rs:102-104)
@@ -505,7 +490,6 @@ classDiagram
         validate() Result~(),GPUSafetyError~
     }
     note for Vec4 "visual_analytics.rs:13, new at :21 rejects non-finite components and abs greater than 1e6 (MAX_VAL :28), validate at :50"
-
     class IsolationLayer {
         layer_id: i32
         opacity: f32
@@ -518,7 +502,6 @@ classDiagram
         validate() Result~(),GPUSafetyError~
     }
     note for IsolationLayer "visual_analytics.rs:75, new() at :95, validate at :113 rejects opacity/edge_opacity outside 0..1 and a negative layer_id"
-
     class VisualAnalyticsParams {
         total_nodes: i32
         total_edges: i32
@@ -532,17 +515,14 @@ classDiagram
         validate() Result~(),GPUSafetyError~
     }
     note for VisualAnalyticsParams "visual_analytics.rs:207 (38 fields), Default impl at :257, validate() at :312 covers node/edge counts and force scales"
-
     class VisualAnalyticsBuilder {
         <<builder, live external consumer>>
     }
     note for VisualAnalyticsBuilder "visual_analytics.rs:537, used by src/handlers/api_handler/analytics/params_handlers.rs:347"
-
     class PerformanceMetrics {
         <<live external consumer>>
     }
     note for PerformanceMetrics "visual_analytics.rs:500, used by src/handlers/api_handler/analytics/types.rs:4"
-
     class GPUSafetyError {
         <<enum, subset shown>>
         InvalidKernelParams
@@ -552,19 +532,16 @@ classDiagram
         DeviceError
     }
     note for GPUSafetyError "src/utils/gpu_safety.rs:176, twelve variants in all, the five above are the ones these validators and allocations name"
-
     IsolationLayer --> Vec4
     VisualAnalyticsParams --> Vec4
     Vec4 ..> GPUSafetyError
     IsolationLayer ..> GPUSafetyError
     VisualAnalyticsParams ..> GPUSafetyError
-
     note "RESOLVED ADR-2054 (src/gpu/mod.rs:32-37): TSNode, TSEdge, VisualAnalyticsGPU and<br/>VisualAnalyticsEngine are REMOVED - dead code, never instantiated outside their<br/>own module. Vec4, IsolationLayer, VisualAnalyticsParams, VisualAnalyticsBuilder<br/>and PerformanceMetrics remain, each with a live external consumer<br/>(physics_messages.rs, params_handlers.rs, types.rs)."
 ```
 
 ## VC-15.13 Analytics kernel trust status and the CPU reference oracle
 
-**Source update.** [1eb37f599](https://github.com/DreamLab-AI/VisionClaw/commit/1eb37f599) (`gpu_landmark_apsp.cu`) — The GPU cleanup removed the unused implementation.
 
 ```mermaid
 flowchart TD
@@ -575,12 +552,9 @@ flowchart TD
         LOF["LOF local outlier factor TRUSTED on the fixture<br/>lof_gather_neighbors gpu_clustering_kernels.cu:326 includes kth-distance ties<br/>lof_lrd_from_neighbors gpu_clustering_kernels.cu:418 uses neighbour k-distance"]
         ONT["Ontology constraints<br/>fixed and live, keystone wiring"]
     end
-
     subgraph QUARANTINED["Removed / absent"]
-        APSP["Landmark APSP kernel REMOVED<br/>gpu_landmark_apsp.cu:13-25 records the removal, the file keeps only landmark selection and stress kernels"]
         EMB["Node embeddings<br/>no embedding kernels exist in the tree"]
     end
-
     subgraph ORACLE["Test-time reference oracle, crates/visionclaw-analytics-oracle/src/lib.rs"]
         ENC["encode_record_52 lib.rs:84 / decode_record_52 lib.rs:104"]
         FIX["GraphFixture lib.rs:139 - two_clique lib.rs:190, triangle lib.rs:204, star lib.rs:213, linear_chain lib.rs:223, canonical_live_scale lib.rs:244"]
@@ -589,12 +563,10 @@ flowchart TD
         CPUDB["CPU reference dbscan lib.rs:390"]
         CPULOF["CPU reference lof lib.rs:441"]
     end
-
     LOUV -.->|"conformance test recorded PASS"| CPUMOD
     PR -.->|"conformance test recorded PASS"| CPUPR
     DBS -.->|"conformance test recorded PASS"| CPUDB
     LOF -.->|"recorded PASS: max delta 4.759e-7 below 1e-3"| CPULOF
-
     NOTE["Trust table docs/GPU-wire-abi.md:199-212 (ADR-2061, 2026-09-07): PageRank max delta 3.4e-11,<br/>DBSCAN exact, Louvain 16 of 16 communities, LOF corrected from 0.702 to 4.759e-7 on the 1e-3 bar<br/>Test crates/visionclaw-gpu/tests/analytics_oracle_conformance.rs - these are recorded results, not re-run here"]
     LIVE -.-> NOTE
     ORACLE -.->|"fixture crate only, not wired into any runtime request path"| LIVE
@@ -604,15 +576,13 @@ flowchart TD
     TEL -.-> PAR
 ```
 
-**Debt:** `POST /analytics/sssp/compute` computes a full CPU Dijkstra and then discards it, answering `SSSP computation started` (`src/handlers/api_handler/analytics/sssp_handlers.rs:255-261`).
 
-**Drift:** before this restamp the topic placed the Louvain D1 marker at `gpu_clustering_kernels.cu:581` (a loop line; the marker is at `:606`) and described the APSP kernel as `#if 0`-guarded, but ADR-2054 had already removed it (`crates/visionclaw-gpu/src/cuda_sources/gpu_landmark_apsp.cu:13-25`).
 
 **Invariant:** `CallerGate` is the one ADR-060 "is anything hidden from this caller" decision; `gate_for_graph` and `caller_gate` build it, and the routes choosing between the GPU run and the CPU view use `caller_node_gate`, which keeps a gate only when a node is hidden (`src/handlers/graph_access.rs:77-82`, `:120`, `:159`, `:177-197`), and ids and GPU positions are distinct types so they cannot be mixed (`src/handlers/graph_access.rs:44-53`).
 
 **Debt (parallel):** the gate still reads the graph two ways. Point-to-point reads `graph_repository` (`src/handlers/api_handler/analytics/pathfinding.rs:580`) while every other gate reads `GraphServiceSupervisor` (`src/handlers/graph_access.rs:159-168`), and `gated_view` fetches the graph even when the filter is off (`src/handlers/api_handler/analytics/pathfinding.rs:456-476`) where `caller_gate` skips the fetch (`src/handlers/graph_access.rs:163-165`).
 
-**Invariant:** there is one CPU single-source shortest path, `single_source` (`src/services/pathfinding.rs:180`), used by `/sssp/compute` (`src/actors/graph_state_actor.rs:1065`) and the gated routes; the GPU `run_sssp` (`src/utils/unified_gpu_compute/sssp.rs:72`) is its accelerator for full-access callers.
+**Invariant:** there is one CPU single-source shortest path, `single_source` (`src/services/pathfinding.rs:180`), used by the gated routes; the GPU `run_sssp` (`src/utils/unified_gpu_compute/sssp.rs:72`) is its accelerator for full-access callers.
 
 **Tension (risk):** anomalies are still scored over the whole graph and only filtered on the way out (`src/handlers/api_handler/analytics/visible_results.rs:1-7`), because LOF scores layout positions every node shaped; and DBSCAN clusters keep their whole-graph cluster ids after hidden members are dropped (`src/handlers/api_handler/analytics/visible_analytics.rs:173-177`). A visible node's anomaly score or cluster number can still reflect hidden nodes.
 

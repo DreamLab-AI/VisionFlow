@@ -32,7 +32,7 @@ sources:
   - ../stratum/crates/stratum-federation/src/client.rs
   - docs/adr/ADR-2012-sidestr-settlement-is-ecosystem-canon.md
   - docs/diagrams/agentbox-to-stratum.md
-verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, stratum: 1cef32058feffe5a6c69add38b68809b861247d9, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, nostr-rust-forum: 3edb99551e66458f3f299dad9d03cf5571e1c661, stratum: 1cef32058feffe5a6c69add38b68809b861247d9, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
 ---
 
 **28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301...955f9744d959)** Content addresses use a single URI grammar. The earlier voice modules are gone. VC-35.4 covers the active speech connection.
@@ -124,7 +124,7 @@ flowchart LR
         V2["ACSP builders narrow the forum kinds to u16<br/>src/services/acsp/events.rs:23-28"]
     end
     subgraph FR["nostr-rust-forum, crate nostr-bbs-core"]
-        F1["KIND_PANEL_DEFINITION 31400 to KIND_PANEL_RETIRED 31405<br/>crates/nostr-bbs-core/src/governance.rs:27-32"]
+        F1["KIND_PANEL_DEFINITION 31400 to KIND_PANEL_RETIRED 31405<br/>crates/nostr-bbs-core/src/governance.rs:38-43"]
     end
     subgraph ST["Stratum"]
         S1["node-to-node federation as NIP-59 gift wraps, kind 1059<br/>crates/stratum-federation/src/client.rs:172,228"]

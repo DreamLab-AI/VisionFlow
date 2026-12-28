@@ -2,6 +2,8 @@
 id: SP-04
 title: Web Access Control — policy resolution, evaluation, conditions, the sidecar rule and the container ACL layout
 area: solid-pod-rs
+aliases:
+  SP-04.4: SP-04.3
 governing: [../solid-pod-rs/README.md, ../solid-pod-rs/crates/solid-pod-rs/docs/BASELINE-solid-pod-rs.md]
 adrs: [ADR-2002, ADR-2005]
 sources:
@@ -119,7 +121,14 @@ stateDiagram-v2
     Ascend --> Probe: parent_container, inherited = true<br/>solid-pod-rs/src/wac/resolver.rs:445
     Ascend --> Missing: no parent left — root probed<br/>solid-pod-rs/src/wac/resolver.rs:555
 
-    Present --> Found: parsed JSON-LD or Turtle
+    Present --> JSONLD: classify_policy_read · runtime-free single level<br/>solid-pod-rs/src/wac/resolver.rs:265
+    JSONLD --> Found: expanded IRIs and inherited flag · SP-04.16<br/>solid-pod-rs/src/wac/resolver.rs:293-295
+    JSONLD --> Invalid: size or depth bound<br/>solid-pod-rs/src/wac/resolver.rs:298-299
+    JSONLD --> Sniff: other parse failure
+    Sniff --> Invalid: invalid UTF-8 or no Turtle indicator<br/>solid-pod-rs/src/wac/resolver.rs:305-313
+    Sniff --> Turtle: media type, @prefix or acl:Authorization
+    Turtle --> Found: parsed rules · solid-pod-rs/src/wac/parser.rs:26
+    Turtle --> Invalid: malformed or over bound
     Present --> Invalid: byte, depth or quad bound, non-UTF-8,<br/>or parser-reported malformed input
     Present --> Invalid: DEBT RESOLVED at solid-pod-rs 27e1899, an incomplete Turtle condition is now a parse error
     Failed --> Unavailable
@@ -145,42 +154,6 @@ stateDiagram-v2
 ```
 
 **Debt:** RESOLVED at solid-pod-rs 27e1899. The typed resolver prevents fallback after reported failure, and the Turtle parser now reports an unbalanced or typeless condition as an error (`solid-pod-rs/src/wac/parser.rs:484-486`, `solid-pod-rs/src/wac/parser.rs:489-491`) that the resolver maps to Malformed (`solid-pod-rs/src/wac/resolver.rs:209-211`), instead of reporting Found after discarding it. [Native probes](../../estate-review/2026-11-01-solid-policy-parsing.md) distinguish that direct grant from inheritance.
-
-## SP-04.4 classify_policy_read — one level, runtime-free
-
-```mermaid
-flowchart TD
-    IN["classify_policy_read(policy_path, read, inherited)<br/>solid-pod-rs/src/wac/resolver.rs:265"]
-    ABS["PolicyRead::Absent -> Ascend<br/>solid-pod-rs/src/wac/resolver.rs:272"]
-    FAIL["PolicyRead::Failed -> Unavailable<br/>solid-pod-rs/src/wac/resolver.rs:275"]
-    JL["parse_jsonld_acl_at(body, policy_path), read by expanded IRI (SP-04.16)<br/>solid-pod-rs/src/wac/resolver.rs:293<br/>solid-pod-rs/src/wac/mod.rs:89"]
-    TOOBIG["PayloadTooLarge -> Invalid TooLarge<br/>solid-pod-rs/src/wac/resolver.rs:298"]
-    TOODEEP["BadRequest -> Invalid TooDeep<br/>solid-pod-rs/src/wac/resolver.rs:299"]
-    UTF["not UTF-8 -> Invalid NotUtf8<br/>solid-pod-rs/src/wac/resolver.rs:305"]
-    SNIFF["looks_turtle by content type, or contains @prefix / acl:Authorization<br/>solid-pod-rs/src/wac/resolver.rs:309"]
-    MAL["neither JSON-LD nor Turtle -> Invalid Malformed<br/>solid-pod-rs/src/wac/resolver.rs:313"]
-    TT["parse_turtle_acl<br/>solid-pod-rs/src/wac/parser.rs:26"]
-    FOUND["Found(doc) with doc.inherited stamped<br/>solid-pod-rs/src/wac/resolver.rs:295"]
-
-    IN --> ABS
-    IN --> FAIL
-    IN --> JL
-    JL -- ok --> FOUND
-    JL --> TOOBIG
-    JL --> TOODEEP
-    JL -- "other parse error" --> DEC{"UTF-8 body?"}
-    DEC -- no --> UTF
-    DEC -- yes --> SNIFF
-    SNIFF -- no --> MAL
-    SNIFF -- yes --> TT
-    TT -- "Ok, including partially parsed rules" --> FOUND
-    TT --> TOOBIG
-
-    N["INVARIANT: a bound violation is TERMINAL. An oversized or depth-bombed ACL<br/>must never fall through to the ancestor."]
-    TOOBIG -.-> N
-    N2["The edge adapter can consume this pure helper.<br/>A newer crate pin alone does not replace its local resolver.<br/>solid-pod-rs/src/wac/resolver.rs:265"]
-    IN -.-> N2
-```
 
 ## SP-04.5 The sidecar rule — one function for read and write
 
@@ -353,7 +326,7 @@ flowchart LR
 
     N["INVARIANT: byte and depth caps run before the JSON-LD processor,<br/>and the quad cap bounds its output. These limits bound accepted input,<br/>not every parser resource cost.<br/>solid-pod-rs/src/wac/mod.rs:122-128"]
     DEPTH -.-> N
-    N2["Every bound failure surfaces as PolicyOutcome::Invalid, so a bomb denies<br/>rather than inheriting. See SP-04.4."]
+    N2["Every bound failure surfaces as PolicyOutcome::Invalid, so a bomb denies<br/>rather than inheriting. See SP-04.3."]
     TWL -.-> N2
 ```
 

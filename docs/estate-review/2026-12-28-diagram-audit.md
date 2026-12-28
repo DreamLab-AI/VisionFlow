@@ -1,20 +1,54 @@
 # Diagram source audit, 28 December 2026
 
-The [active index](../diagrams/README.md) now covers 1,659 diagrams in 296 topics. The starting point was 2,924 diagrams in 385 topics at VisionFlow `88772e4`. The change leaves 439 direct panel aliases. All active diagrams rendered and matched the source bytes used for rendering. Ten topics exceed a size guideline.
+## Second pass against VisionFlow `9be9d8a` and the [listed source tips](../diagrams/DRIFT.md#tips-measured-against)
+
+The [index](../diagrams/README.md) contains **1,652 active diagrams in 305 topics**. All rendered and matched the bytes in their Mermaid blocks. No topic exceeds the size limits. The 506 direct aliases include moves to narrower topics and redirects to shared diagrams.
+
+The second pass removed references to deleted files, including unreferenced source declarations. The [verification record](../diagrams/VERIFICATION.md) covers 26,390 citations at their declared revisions, with no fallback or waiver. The live comparison excludes 89 historical citations in mixed topics. The archived files did not change.
+
+| Measured source range | Occurrences |
+|---|---:|
+| Same bytes at the same lines | 16,196 |
+| Same bytes at different lines | 8,189 |
+| Edited since the declared revision | 1,916 |
+| File deleted | 0 |
+
+The automatic patches touched 69 topic files. The planner checks source bytes and skips a repository stamp when any of its cited ranges changed. All remaining moves occur in the same topic and repository as at least one edited range. Their 8,189 destinations across 144 topics are available through `--locations`. Edited ranges have no automatic destination. Use `python3 scripts/diagram-restamp.py REPORT --review` to export their panel IDs, diagram lines, pinned evidence and comparison links. REPORT is the JSON file produced by `--drift-json`.
+
+### Behaviour and ownership
+
+- [Room admission](../diagrams/visionclaw/49-room-admission.md) now covers sign-in, explicit roles, private lists and revocation. [Presence](../diagrams/visionclaw/17-xr-presence-crate.md) separates the sender, the 30 Hz room clock and backpressure.
+- [Semantic analysis](../diagrams/visionclaw/25-insight-kpi-nlq-semantics.md) computes on the caller’s graph. [Browser features](../diagrams/visionclaw/34-client-features.md) trace report retrieval and validation completion. The withdrawn endpoints have [one owner](../diagrams/visionclaw/63-withdrawn-addresses.md).
+- [Forum trust](../diagrams/nostr-rust-forum/24-trust-transition-and-sweep-contracts.md) compares the observed row before recording promotion. [Pod identity](../diagrams/solid-pod-rs/05-identity-nip98-did-oidc.md) distinguishes the partitioned replay guard and single-cache tier.
+- [Supporting code](../diagrams/estate/91-supporting-code-boundaries.md) groups 44 source entry points into four diagrams. The [review workflow](../../.agents/skills/visionflow-diagram-audit/SKILL.md) describes how to repeat the checks.
+
+### Coverage and limits
+
+The inventory found 242 source groups across 24 measured repositories. 214 groups have at least one declared file. A group is a top-level directory, a package under a recognised workspace directory, or files in the repository root. The scan uses selected source extensions and skips vendored dependencies, generated directories, archived code and common test directories. This measures discoverability. It cannot establish complete behavioural coverage.
+
+Of the 28 groups without a local declaration, 24 belong to Stratum. Its [own corpus](https://github.com/DreamLab-AI/stratum/tree/c164cb2aed42ae4207ba0bafa2a6151f1bcd039f/docs/diagrams) names 22 of those paths. Its [workspace commands](https://github.com/DreamLab-AI/stratum/blob/c164cb2aed42ae4207ba0bafa2a6151f1bcd039f/commands/README.md) ship with the skills that use them. Its [responder](https://github.com/DreamLab-AI/stratum/blob/c164cb2aed42ae4207ba0bafa2a6151f1bcd039f/crates/stratum-responder/src/lib.rs) is a simulation library. The other four groups are Dream Machine’s root test and lint configuration, Loom’s legacy and experiment output directories, and the retired Agentbox voice console in VisionClaw.
+
+**Semantic review remains distinct from citation verification.** 154 topics retain edited evidence across 518 panels and cited prose. Some descriptions still depend on dated topic notes. The comparison includes documentation, tests and repeated citations. It cannot determine which individual claims remain true at the tip. No runtime deployment was tested.
+
+The greatest concentrations of edited citations are [GPU analytics](../diagrams/visionclaw/15-gpu-analytics.md) (81), [broadcast and WebSocket delivery](../diagrams/visionclaw/13-broadcast-pipeline-and-websocket.md) (72), [forum Kanban and register evidence](../diagrams/nostr-rust-forum/32-register-at-de31aaa-drift-closures-kf31-35-and-kanban-intents.md) (63) and [browser features](../diagrams/visionclaw/34-client-features.md) (59). These are occurrence counts, including repeats.
+
+## First pass at `9be9d8a`
+
+The first pass left 1,659 diagrams in 296 topics. The starting point was 2,924 diagrams in 385 topics at VisionFlow `88772e4`. The change left 439 direct panel aliases. All active diagrams rendered and matched the source bytes used for rendering. Ten topics exceeded a size guideline.
 
 The [archive](../diagrams/archive/) holds 959 rendered diagrams. That includes all 47 Agentbox topics, 82 interface extracts from two revisions, six superseded estate topics and the previous Stratum corpus. The [Agentbox mapping](../diagrams/agentbox-to-stratum.md) records the replacements. Stratum maintains [its current diagrams](https://github.com/DreamLab-AI/stratum/tree/main/docs/diagrams) in its own repository.
 
-## What the checks establish
+### First-pass checks
 
 [Verification](../diagrams/VERIFICATION.md) resolved all 26,733 active citation occurrences against declared revisions across VisionFlow and 24 other repositories. No citation required a working-tree fallback or waiver. The [drift report](../diagrams/DRIFT.md) compared all 296 topics with the listed branch tips. It excludes historical Agentbox references in mixed topics.
 
 For each unchanged or moved range, the audit also compared the original lines with the destination bytes. Moved ranges retain their original coordinates in the pinned diagrams. Running the generator with `--drift-json` produces the corresponding `from` and `to` coordinates under `relocations`.
 
-## Review outcome
+### First-pass outcome
 
 The initial comparison found 2,492 edited citations and 84 citations to removed files across 152 topics, affecting 554 panels and surrounding prose. The review grouped the source diffs by topic and checked the changes against commit history. The browser visibility, startup and transport topics were rewritten. Other affected topics carry dated corrections linked to the source comparisons. The XR menu, label selection and request signing panels also changed. The retired V4 header and deleted website seeders were removed.
 
-The table counts citation occurrences after repair, including repetitions. 149 topics still cite older evidence across 520 panels plus cited prose. These are pinned descriptions with updates. The comparison checks source text and cannot establish runtime behaviour or recertify every historical claim at the branch tip. DRIFT counts each distinct range once per topic and repository.
+The table counts citation occurrences after repair, including repetitions. 149 topics cited older evidence across 520 panels plus cited prose. These are pinned descriptions with updates. The comparison checks source text and cannot establish runtime behaviour or recertify every historical claim at the branch tip. DRIFT counts each distinct range once per topic and repository.
 
 | Area | Same lines | Moved intact | Changed | File gone | Historical |
 |---|---:|---:|---:|---:|---:|
@@ -44,7 +78,7 @@ The table counts citation occurrences after repair, including repetitions. 149 t
 | **Total** | 15485 | 9069 | 2026 | 64 | 89 |
 
 
-## Reviewed topics
+### Original reviewed topics
 
 Panel numbers refer to the initial comparison, before consolidation. Follow each topic for the current diagrams and corrections.
 

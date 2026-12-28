@@ -12,7 +12,6 @@ sources:
   - ../project/src/utils/binary_protocol.rs
   - ../project/src/types/user_context.rs
   - ../project/src/services/nostr_identity_verifier.rs
-  - ../project/src/services/ontology_mutation_service.rs
   - ../project/src/handlers/enrichment_proposals_handler.rs
   - ../project/src/domain/broker/precedent_registry.rs
   - ../project/src/actors/presence_actor.rs
@@ -109,7 +108,6 @@ classDiagram
 
 ## VC-23.2 Fail-closed mint path — kg() (ADR-2021)
 
-**Source update.** [1cbb1adfd](https://github.com/DreamLab-AI/VisionClaw/commit/1cbb1adfd) (`ontology_mutation_service.rs`) — The mutation service had no callers and was removed.
 
 ```mermaid
 sequenceDiagram
@@ -132,7 +130,6 @@ sequenceDiagram
     end
     Note over Caller,U: INVARIANT mint rejects what parse tolerates -- ADR-2021
     rect rgb(255,230,204)
-    Note over U: RESOLVED ADR-2021 closeout -- emit_proposal_provenance now mints through uri::execution, content-addressing<br/>the same components as every other execution URN instead of the old urn:visionclaw:execution:kind-id ad hoc format,<br/>src/services/ontology_mutation_service.rs:192
     Note over U: RESOLVED -- the local node_iri / edge_iri helpers in oxigraph_graph_repository.rs:87-89, :96-98 now delegate to the<br/>typed uri::ngm::node_iri / edge_iri, src/uri/mod.rs:337, :352, so urn:ngm:node / urn:ngm:edge have one mint
     end
 ```
@@ -287,7 +284,6 @@ flowchart LR
 
 ## VC-23.9 Legacy class IRI mint, frontmatter-only page emission, unminted forms
 
-**Source update.** [1cbb1adfd](https://github.com/DreamLab-AI/VisionClaw/commit/1cbb1adfd) (`ontology_mutation_service.rs`) — The mutation service had no callers and was removed.
 
 ```mermaid
 flowchart TD
@@ -303,7 +299,6 @@ flowchart TD
 
     DivB["DIVERGENCE: owner-scoped visionclaw:owner:{npub}/kg/... (legacy ADR-050) is not emitted anywhere in src/ or crates/"]
     DriftX["ADR-2095 class IRI mint stands: CLASS_PREFIX, class_iri and parse_class_iri live in crates/visionclaw-domain/src/uri.rs:36-73, re-exported<br/>at src/uri/mod.rs:330-333 beside the new domain_iri. Mint sites: elevation_actor.rs:352 (case subject_id), :552 (page resource) and :597 (class_ref_iri), oxigraph_ontology_repository.rs:180, and node_class_iri :3256-3259 (called at :1883 and :3274)"]
-    Refactor["DOC-DRIFT resolved: draft_class_page no longer embeds a JSON-LD fence string (superseded, ADR-2095 closeout note stale) --<br/>it emits vault YAML frontmatter via visionclaw_domain::vault::render_page; relationships move to extra_lists LISTS<br/>(PRD-sovereign-corpus Q5) rather than a comma-joined scalar, mirroring the amend path in<br/>src/services/ontology_mutation_service.rs:502-533"]
 ```
 
 ## VC-23.10 Per-kind URN grammar, mint/parse sites and live emission

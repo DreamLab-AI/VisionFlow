@@ -3,9 +3,10 @@ id: DW-05
 title: CI gates — rust-ci, KIT_REF pin guard, playwright, config mirrors
 area: dreamlab-ai-website
 aliases:
-  DW-05.11: DW-05.12
-  DW-05.10: DW-05.12
-  DW-05.8: DW-05.12
+  DW-05.12: DW-01.10
+  DW-05.11: DW-01.10
+  DW-05.10: DW-01.10
+  DW-05.8: DW-01.10
 governing:
   - ../dreamlab-ai-website/docs/BASELINE-architecture.md
 adrs: [ADR-2004, ADR-2005]
@@ -50,29 +51,6 @@ flowchart LR
     CLONE --> CWC["check-wasm-client: cargo check<br/>-p nostr-bbs-forum-client, wasm32 target<br/>rust-ci.yml:142"]
 ```
 - `rust-ci.yml:4-6` states the division of labour explicitly: "Triggered by workflow_dispatch (manual) since kit source lives in a separate repo. The test-and-lint.yml workflow covers forum-config/ on every push/PR automatically" — `forum-config/` gets automatic gating (DW-05.3); the kit itself only gets this manual, advisory-clippy check. **Drift:** "on every push/PR" is no longer literal: `test-and-lint.yml` has no `push` trigger (`test-and-lint.yml:20-21,23-30`), so it runs on pull requests (`test-and-lint.yml:29-30`) and, for main, only as the `workflow_call` gate inside `deploy.yml` and `workers-deploy.yml` (`deploy.yml:142-145`), whose own path filters decide whether it runs at all.
-
-## DW-05.12 The kit pin at 4673039 — 9b551c1 and the beta.23 crates
-```mermaid
-flowchart TB
-    SITES["KIT_REF is 9b551c1d4419 at the three pin sites<br/>.github/workflows/deploy.yml:139<br/>.github/workflows/workers-deploy.yml:42<br/>.github/workflows/rust-ci.yml:20"]
-    REC["CANONICAL_KIT_SHA in the compatibility record is the same commit<br/>docs/architecture/kit-compatibility-record.md:30"]
-    VER["CANONICAL_KIT_VERSION is 1.0.0-beta.23, the four exact crate pins match<br/>docs/architecture/kit-compatibility-record.md:31<br/>forum-config/Cargo.toml:52-55"]
-    CHK["checkKitPins: three sites identical, then equal to the record<br/>scripts/lib/pin-parity.mjs:207<br/>scripts/lib/pin-parity.mjs:223"]
-    SWEEP["every workflow that defines a KIT_REF must agree and be 40-hex<br/>scripts/__tests__/kit-ref-sites.test.mjs:28"]
-    ROW["row text: kit #202 to #204, then the earlier pins back to 8cd5701 as history - the row is not compared<br/>docs/architecture/kit-compatibility-record.md:26"]
-    PARA["9b551c1 has a dated paragraph that names the revert target<br/>docs/architecture/kit-compatibility-record.md:40"]
-    SITES --> CHK
-    REC --> CHK
-    SITES --> SWEEP
-    REC --> VER
-    CHK -.-> ROW
-    ROW --> PARA
-    DOCS["DOC-DRIFT: BASELINE-architecture and ADR-2004 still name 3307b8d and beta.22, outside the gate, see DW-06.13<br/>docs/BASELINE-architecture.md:118<br/>docs/adr/ADR-2004-kit-pin-version-and-sha-lockstep.md:134"]
-    CHK -.-> DOCS
-```
-- **What it shows:** successor to the frozen DW-05.11. Since 5dc4c64 the three workflow sites and the record moved together through the beta.21, beta.22 and beta.23 release pins to kit `9b551c1` (kit #202 to #204, the delegated Stratum workspace panel); the dated paragraph is `docs/architecture/kit-compatibility-record.md:40-46`, and the crate pins moved from beta.20 to beta.23 (`forum-config/Cargo.toml:52-55`).
-- **Tension:** `git diff 8cd5701 9b551c1` in the kit repository changes four files under `crates/nostr-bbs-config` (stricter `[stratum]` session-target validation) at the same manifest version, so the crates.io beta.23 `nostr-bbs-config` that `forum-config`'s tests link differs in source from the kit-source copy that `deploy.yml` runs as `forum-env` (`deploy.yml:350`), while the record says the four libraries stay at beta.23 (`docs/architecture/kit-compatibility-record.md:40-46`).
-- **Drift:** `docs/adr/ADR-2004-kit-pin-version-and-sha-lockstep.md:130-135` and `docs/BASELINE-architecture.md:110,118` record the beta.22 pin state, and `pin-parity` compares neither (`scripts/lib/pin-parity.mjs:194-225`).
 
 ## DW-05.13 The endpoint job also rejects retired v1 worker hosts
 ```mermaid

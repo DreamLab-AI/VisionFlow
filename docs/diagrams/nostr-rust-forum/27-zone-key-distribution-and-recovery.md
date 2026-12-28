@@ -6,12 +6,10 @@ aliases:
   NF-27.4: NF-27.7
 governing:
   - ../nostr-rust-forum/docs/adr/ADR-2016-end-to-end-encrypted-zones.md
-  - ../nostr-rust-forum/docs/adr/ADR-2026-zone-key-recovery-master.md
   - ../nostr-rust-forum/docs/adr/ADR-2040-removal-from-an-encrypted-zone-owes-a-key-rotation.md
 adrs: [ADR-2016, ADR-2026, ADR-2028, ADR-2034, ADR-2036, ADR-2040]
 sources:
   - ../nostr-rust-forum/docs/adr/ADR-2016-end-to-end-encrypted-zones.md
-  - ../nostr-rust-forum/docs/adr/ADR-2026-zone-key-recovery-master.md
   - ../nostr-rust-forum/README.md
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/mod.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/store.rs
@@ -123,28 +121,6 @@ sequenceDiagram
     K-->>B: Reopened ledger contains Bob only
     Note over A,B: grant_ledger.rs:297<br/>one-instance callback repair does not repair this case
     Note over K,B: grant_backup.rs:373<br/>a later backup push merges the relay copy first<br/>so Alice returns if tab A's push reached the relay
-```
-
-## NF-27.5 Recovery proposal is superseded and unimplemented on main
-
-**Source update.** [76d353e](https://github.com/DreamLab-AI/nostr-rust-forum/commit/76d353e) (`ADR-2026-zone-key-recovery-master.md`) — ADR-2026 moved to `docs/archive/adr/`.
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/docs/adr/ADR-2026-zone-key-recovery-master.md:6
-    S["ADR-2026 superseded by ADR-2028<br/>no implementation or activation"]
-    %% Source: ../nostr-rust-forum/docs/adr/ADR-2026-zone-key-recovery-master.md:35
-    M["Proposed 12-word zone master<br/>derive epoch key with domain and revision"]
-    %% Source: ../nostr-rust-forum/docs/adr/ADR-2026-zone-key-recovery-master.md:42
-    C["Choose first revision not seen in relay history<br/>read-check sequence has no atomic reservation"]
-    %% Source: ../nostr-rust-forum/docs/adr/ADR-2026-zone-key-recovery-master.md:47
-    K["Recovery must not overwrite conflicting held key<br/>old random keys remain unrecoverable from master"]
-    %% Source: ../nostr-rust-forum/docs/adr/ADR-2026-zone-key-recovery-master.md:55
-    F["Master holder can derive future epochs<br/>owner replacement and empty epochs need policy"]
-    %% Source: ../nostr-rust-forum/README.md:126
-    B["RESOLVED at nostr-rust-forum 4a73a7a: README now says NIP-171<br/>merged into main at a80c572, dormant behind the flag"]
-    S --> M --> C --> K --> F
-    S --> B
 ```
 
 ## NF-27.6 Four guards keep one key per zone and epoch

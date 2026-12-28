@@ -17,7 +17,7 @@ sources:
   - ../sealmap/crates/sealmap-extract/src/lower.rs
   - ../sealmap/docs/DESIGN.md
   - ../sealmap/README.md
-verified_commit: 2b351367cab241aa7304d364aa37b52e65bb71f2
+verified_commit: 815fe0133b731b7ff77b2340fc797f3710ecdb2f
 ---
 ## For developers
 
@@ -46,7 +46,7 @@ behaviour, its contract, or its name), with no model and no tokens involved.
 
 That is narrower than "the topic is still true", and the evidence says the
 gap matters. On blind-labelled commits, per-symbol body hashes caught 0.76 of
-the changes that made a topic wrong, against all 29 labelled pairs for per-file selection (`README.md:356`). The seal surface is
+the changes that made a topic wrong, against all 29 labelled pairs for per-file selection (`README.md:362`). The seal surface is
 therefore experimental and frozen, not the recommended way to keep a corpus
 true (`docs/DESIGN.md:41`-`52`).
 
@@ -124,7 +124,7 @@ different topics touch disjoint hunks (`crates/sealmap-corpus/src/seal/lock.rs:2
 `reviewer` and `model` are plain strings that a lock read does not re-check;
 `sign` is what guarantees a different model family from every rung of `model`
 (`crates/sealmap-corpus/src/seal/lock.rs:79`-`81`), as the README states
-(`README.md:370`-`371`).
+(`README.md:376-377`).
 
 **Invariant:** only `Holds` passes (`crates/sealmap-corpus/src/seal/check.rs:45`-`46`),
 and a report passes only when every finding does

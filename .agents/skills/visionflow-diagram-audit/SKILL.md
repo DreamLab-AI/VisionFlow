@@ -1,0 +1,53 @@
+---
+name: visionflow-diagram-audit
+description: Audit or update the VisionFlow estate Mermaid corpus. Use with VisionCraft and Mermaid diagrams for coverage, source alignment, consolidation, retirement and verification.
+---
+
+# Estate diagrams
+
+Use an isolated worktree at the fetched VisionFlow revision. Record the reviewed head of each source repository. Check remotes and read committed objects, including the historical stamps. Set `DIAGRAM_REPO_ROOTS` to the checkout mappings described in [the corpus guide](../../../docs/diagrams/README.md). Keep audit exports outside the tree.
+
+## Establish evidence
+
+Run from the repository root. Use a fresh temporary directory for each review.
+
+```sh
+review=$(mktemp -d)
+node scripts/diagram-index-gen.cjs docs/diagrams --strict-citations --drift-json "$review/drift.json" --reject-deleted-sources
+python3 scripts/diagram-restamp.py "$review/drift.json" --locations > "$review/locations.csv"
+python3 scripts/diagram-restamp.py "$review/drift.json" --review > "$review/changed-claims.csv"
+python3 scripts/diagram-restamp.py "$review/drift.json" --coverage > "$review/groups.csv"
+python3 scripts/diagram-restamp.py "$review/drift.json" > "$review/moves.patch"
+```
+
+If source access fails, recover missing commits from the authorised repository or record the specific unmeasured revision. A deleted source fails the check and appears in `deletedSources`, even without a line citation. Keep the report to trace it. Follow renames through callers before removing a path. Ignore partial CSV output from an unsuccessful command.
+
+## Apply VisionCraft to changed behaviour
+
+1. State what the reader should be able to predict. Trace from a live route, command, build target or consumer to the owner of state and its outputs. Check success, rejection, concurrency and recovery. Read the implementation and its tests. Record whether tests were run.
+2. Sort changed ranges by panel and file. A deleted branch can leave a misleading edge even when its citation still resolves. Search the whole active corpus for the old symbol, route and outcome, including prose, participant labels and deployment examples. Repair the actual Mermaid. Keep the evidence date and remove obsolete corrections.
+3. For a claimed fix exercise a discriminating example and a control. For example, a promotion must preserve a concurrent administrator grant and still promote an unchanged eligible row. For a withdrawn endpoint check both its rejection and the live replacement.
+4. Inspect source groups without declarations. Trace responsibilities, including consumers in other repositories. Separate generated bindings, test harnesses, operational tooling and runtime owners. A file count alone cannot establish behavioural coverage.
+5. Inspect the relocation patch. It compares source bytes and skips mixed revisions. Read the enclosing symbol before accepting a new stamp. A mixed topic keeps the original stamp until every changed claim for that repository is repaired. Its stable ranges have independent destinations in the CSV. Regenerate the report after edits.
+
+## Keep Mermaid dense
+
+Choose one owner for each behaviour. Use a sequence for ordering and a flowchart for branching. Put admission rules, state transitions and observable failures on edges. Combine repeated setup and use stable IDs to cross-reference detail. Check each removed panel against its successor for unique inputs, decisions, outputs and failure modes. Redirect old IDs directly to a live successor where one exists. Remove fully retired implementations. Preserve Agentbox history byte-for-byte under the archive and exclude it from live coverage. Never turn off a gate to reduce a count.
+
+## Verify delivery
+
+Regenerate the register and repeat the strict check. Run the following checks after the last edit.
+
+```sh
+node scripts/diagram-register-gen.cjs --check
+node scripts/diagram-index-gen.cjs docs/diagrams --check --render --check-verification --no-source-paths
+python3 scripts/check-diagram-render-sources.py docs/diagrams
+python3 tests/gates/diagram-restamp.test.py
+for gate in index convention register fetch-stamped
+do
+  node "tests/gates/diagram-$gate.test.cjs" || exit 1
+done
+git diff --check
+```
+
+Report active and archived counts separately. Distinguish moved evidence, changed evidence, removed paths and unmeasured repositories. Identify any remaining differences and link the dated review. Never claim runtime verification from the citation receipt.

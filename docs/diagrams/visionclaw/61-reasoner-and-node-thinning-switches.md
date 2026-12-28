@@ -75,6 +75,8 @@ flowchart TB
 
 **What it shows:** reasoning, domain roots and inferred edges are each a stored quality gate defaulting to on, read at every sync and at start-up. **Why it is this way:** ADR-2192 decision 2; on the dev stack the operator could not switch off reasoning whose output buried the graph.
 
+[Topology reuse predicate](https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/src/actors/client_coordinator_actor.rs#L237-L264)
+
 ## VC-61.3 Node thinning: the filter's maxNodes cap and its counts
 
 ```mermaid
@@ -83,6 +85,9 @@ flowchart TB
     CF --> REC["recompute_filtered_nodes, removal only when enabled and serverRemove<br/>client_filter.rs:26, client_filter.rs:42"]
     REC --> CAP{"more nodes pass than the cap<br/>client_filter.rs:72-73"}
     CAP -->|"yes"| TOP["top_nodes: quality, then degree, then id<br/>client_filter.rs:140, client_filter.rs:160"]
+    REC --> Check{"Held revision matches, previous send absent or matching,<br/>no server removal and connect load smaller than visible or complete?"}
+    Check -->|yes| CountsOnly["Return counts alone with revision"]
+    Check -->|no or uncertain| Graph["Send graph as well"]
     REC --> COUNT["filter_update_success, visible of considered<br/>client_coordinator_actor.rs:113, client_coordinator_actor.rs:150"]
     REC --> REST["GET graph data with the caller's node_filter snapshot<br/>same function, bad JSON gives 400<br/>graph/mod.rs:110, graph/mod.rs:296-303"]
     TOP -.-> SCOPE["thins what a client receives and draws,<br/>not the shared GPU simulation"]

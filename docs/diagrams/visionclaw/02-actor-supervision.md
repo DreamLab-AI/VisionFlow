@@ -14,17 +14,14 @@ sources:
   - ../project/src/actors/physics_orchestrator_actor.rs
   - ../project/src/actors/client_coordinator_actor.rs
   - ../project/src/actors/ontology_actor.rs
-  - ../project/src/actors/semantic_processor_actor.rs
   - ../project/src/actors/optimized_settings_actor.rs
   - ../project/src/actors/elevation_actor.rs
   - ../project/src/actors/elevation_voice.rs
   - ../project/src/actors/decision_elevation_actor.rs
   - ../project/src/actors/voice_interface_actor.rs
   - ../project/src/actors/voice_commands.rs
-  - ../project/src/actors/multi_mcp_visualization_actor.rs
   - ../project/src/actors/agent_monitor_actor.rs
   - ../project/src/actors/agent_beam_actor.rs
-  - ../project/crates/visionclaw-actors/src/supervisor.rs
   - ../project/tests/orchestration_improvements_test.rs
   - ../project/src/actors/mod.rs
 verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}

@@ -20,12 +20,12 @@ sources:
   - ../diagram-ir/src/mermaid/model.rs
   - ../diagram-ir/src/mermaid/shapes.rs
   - ../diagram-ir/tests/golden_parity.rs
-verified_commit: d0b6ba40c46d6a283ba2b4b33da0b3526db327dc
+verified_commit: 91faeb15ee5747f5637ee3f99f2555b4747546b2
 ---
 
 ## For developers
 
-The README is explicit that this crate does not render: "the IR is data, not pixels" (`../diagram-ir/README.md:195`). The only output stage is therefore text. Each IR gets two surfaces, a compact Markdown digest meant to be read into an agent's context and a pretty-printed JSON dump of the whole IR, and both are built by the same module that holds the other half of the import path. draw.io has `digest`, `to_json` and `select_pages` (`../diagram-ir/src/drawio/digest.rs:30`, `../diagram-ir/src/drawio/digest.rs:239`, `../diagram-ir/src/drawio/digest.rs:277`); Mermaid has the same three (`../diagram-ir/src/mermaid/digest.rs:21`, `../diagram-ir/src/mermaid/digest.rs:222`, `../diagram-ir/src/mermaid/digest.rs:266`). Between the IR and either surface sits `analyse`, which adds structural signals and never decides anything (`../diagram-ir/src/drawio/analyse.rs:1`).
+The README is explicit that this crate does not render: "the IR is data, not pixels" (`../diagram-ir/README.md:178`). The only output stage is therefore text. Each IR gets two surfaces, a compact Markdown digest meant to be read into an agent's context and a pretty-printed JSON dump of the whole IR, and both are built by the same module that holds the other half of the import path. draw.io has `digest`, `to_json` and `select_pages` (`../diagram-ir/src/drawio/digest.rs:30`, `../diagram-ir/src/drawio/digest.rs:239`, `../diagram-ir/src/drawio/digest.rs:277`); Mermaid has the same three (`../diagram-ir/src/mermaid/digest.rs:21`, `../diagram-ir/src/mermaid/digest.rs:222`, `../diagram-ir/src/mermaid/digest.rs:266`). Between the IR and either surface sits `analyse`, which adds structural signals and never decides anything (`../diagram-ir/src/drawio/analyse.rs:1`).
 
 The digests and the signals are exact ports of earlier Python, and the code says so throughout. Python `repr`, `str.splitlines` and `bool` spellings are reproduced rather than approximated (`../diagram-ir/src/pyfmt.rs:1-6`), and eleven golden tests compare every output byte for byte with captured Python output (`../diagram-ir/tests/golden_parity.rs:1-2`, `../diagram-ir/tests/golden_parity.rs:19`). That explains several oddities below: the two digests escape text differently, tie-breaking differs between the two analysers, and a byte count is really a character count.
 

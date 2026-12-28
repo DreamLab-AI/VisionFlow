@@ -36,7 +36,7 @@ sources:
   - ../THG-world-record-attempt/tests/test_vfx_pipeline.py
   - ../THG-world-record-attempt/reports/world-record-report.tex
   - ../THG-world-record-attempt/.gitignore
-verified_commit: {thg-world-record-attempt: 27262fa0e91f2b0d78c94b3b3fe248c7c53dba1c}
+verified_commit: {thg-world-record-attempt: 9647b5e92c8fc386b8238688319df07dee4c1da6}
 ---
 
 ## TH-01.1 What the repository holds, and which files run
@@ -65,13 +65,13 @@ flowchart TB
         MEM["Claude Flow agent-memory export, 12 entries, sql.js with HNSW, 384-dim embeddings<br/>agentdb-export-2026-03-01.json:3,5,6"]
     end
     CAMPAIGN --> VFX --> EVID
-    DRIFT["DOC-DRIFT: the README structure block lists reports, docs, configs, input-scenes, assets, task-two-repose and scripts, but no src, tests or exports, and never names the VFX pipeline<br/>README.md:171,184,188,204"]
+    DRIFT["DOC-DRIFT: the README structure block lists reports, docs, configs, input-scenes, assets, task-two-repose and scripts, but no src, tests or exports, and never names the VFX pipeline<br/>README.md:181 :194 :198 :214"]
     VFX --- DRIFT
     DEBT["DEBT: campaign scripts hard-code an absolute checkout under a campaign directory, not this repository root<br/>generate_composites.py:11<br/>clean_scenes.py:26<br/>generate_veo_branded.py:25<br/>batch1_repose.py:14<br/>_generate_riffs.py:10"]
     CAMPAIGN --- DEBT
     INV["INVARIANT: the Blender render scripts resolve every path from their own file location<br/>render_3d_pass.py:20,21<br/>render_tracked_composite.py:28,29"]
     BR --- INV
-    DIV["DIVERGENCE: the README describes voice-captured prompts decomposed by a Claude Flow agent swarm, no orchestration or voice-capture code is committed, only the scripts it ran and one Claude Flow agent-memory export dated 2026-03-01, a record not code<br/>README.md:33,133<br/>agentdb-export-2026-03-01.json:2,3"]
+    DIV["DIVERGENCE: the README describes voice-captured prompts decomposed by a Claude Flow agent swarm, no orchestration or voice-capture code is committed, only the scripts it ran and one Claude Flow agent-memory export dated 2026-03-01, a record not code<br/>README.md:43 :143<br/>agentdb-export-2026-03-01.json:2 :3"]
     CAMPAIGN --- DIV
 ```
 
@@ -86,7 +86,7 @@ flowchart TB
     SKIP["KeenTools example tests skip when the example folder is absent<br/>test_vfx_pipeline.py:104,109"]
     SRC --> TEST --> SKIP
     TEX["LaTeX report, figures from reports/figures<br/>world-record-report.tex:1,88"]
-    PDF["compiled PDF committed beside it, 29 pages per the README<br/>README.md:175"]
+    PDF["compiled PDF committed beside it, 29 pages per the README<br/>README.md:185"]
     TEX --> PDF
     DEBT["DEBT: no CI workflow, no dependency manifest and no build script, so the tests, the report and the scripts run only by hand"]
     SKIP --- DEBT

@@ -39,7 +39,6 @@ sources:
   - ../project/src/services/corpus_history.rs
   - ../project/crates/visionclaw-adapters/src/corpus_history.rs
   - ../project/crates/visionclaw-adapters/src/provenance_writer.rs
-  - ../project/client/src/services/solidPod/agentMemory.ts
   - ../project/client/src/services/solidPod/ldpClient.ts
   - ../project/client/src/services/SolidPodService.ts
   - ../project/scripts/backup-sqlite.sh
@@ -50,7 +49,6 @@ sources:
   - ../project/docker-compose.unified.yml
   - ../project/src/app_state.rs
   - ../project/src/actors/graph_state_actor.rs
-  - ../project/src/services/ontology_mutation_service.rs
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-28. Agentbox is fully retired. Its pinned interfaces explain historical dependencies."
@@ -115,21 +113,19 @@ flowchart LR
     AssertGraph -.-> DivWorkspace
 ```
 
-## VC-22.4 Provenance write — two producers, one append-only graph (ADR-2016)
-
-**Source update.** [1cbb1adfd](https://github.com/DreamLab-AI/VisionClaw/commit/1cbb1adfd) (`ontology_mutation_service.rs`) — The mutation service had no callers and was removed.
+## VC-22.4 Provenance write — two write paths, one append-only graph (ADR-2016)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant MUT as emit_proposal_provenance<br/>src/services/ontology_mutation_service.rs:174
+    participant MUT as Activity caller
     participant EMITTER as reify_activity<br/>crates/visionclaw-adapters/src/provenance_emitter.rs:328
     participant WRITER as build_assertion_version<br/>crates/visionclaw-adapters/src/provenance_writer.rs:504
     participant T2 as caller transaction spine<br/>crates/visionclaw-adapters/src/provenance_writer.rs:7-9
     participant STORE as GRAPH_PROVENANCE urn:ngm:graph:provenance<br/>oxigraph_ontology_repository.rs:57
 
     par Activity-record path (ADR-127 / ADR-2016)
-        MUT->>EMITTER: emit_activity_nonfatal(store, record) (provenance_emitter.rs:467, called at ontology_mutation_service.rs:216)
+        MUT->>EMITTER: emit_activity_nonfatal(store, record) (provenance_emitter.rs:467)
         EMITTER->>EMITTER: build quads Activity/Agent/Entity triad (provenance_emitter.rs:149-272)
         EMITTER->>STORE: store.insert(Quad) x n, INSERT only (provenance_emitter.rs:32-35 header invariant)
     and Assertion-version path (ADR-049, reconciled PRD-022 WS-2)

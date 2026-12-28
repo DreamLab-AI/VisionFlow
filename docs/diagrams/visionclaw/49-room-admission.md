@@ -1,12 +1,13 @@
 ---
 id: VC-49
-title: Current presence joins and proposed room admission
+title: XR room membership, signed entry and revocation
 area: visionclaw
 governing:
   - ../project/docs/IDENTITY-authority-chain.md
   - ../project/docs/IDENTIFIER-taxonomy.md
-adrs: [ADR-2019, ADR-2157]
+adrs: [ADR-2019, ADR-2157, ADR-2236, ADR-2264]
 sources:
+  - ../project/xr-client/rust/src/presence.rs
   - ../project/docs/IDENTITY-authority-chain.md
   - ../project/docs/IDENTIFIER-taxonomy.md
   - ../project/crates/visionclaw-xr-presence/src/types.rs
@@ -14,56 +15,53 @@ sources:
   - ../project/crates/visionclaw-xr-presence/src/ports/mod.rs
   - ../project/src/handlers/presence_handler.rs
   - ../project/src/actors/presence_actor.rs
-verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
+  - ../project/src/services/room_admission.rs
+  - ../project/tests/xr_room_admission.rs
+verified_commit: {visionclaw: 955f9744d9598780c24da77488fbbe5e2079f201}
+aliases:
+  VC-36.10: VC-49.1
+  VC-49.2: VC-49.1
 ---
-
-**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/4900ec60bc1ba9075343fe848c62e64434126c7e...955f9744d959)** Room authentication binds the server and room. The room timer sends the newest pose. Desktop and headset clients share the room protocol.
 
 ## For developers
 
-The [audit](../../estate-review/2026-11-01-room-admission-and-voice.md) runs the real actor in isolation and checks the proposed identifier vector. Proposed nodes are requirements; no membership implementation or live admission test is claimed.
+The upgrade admits a connection. The challenge identifies the signer. The room policy decides whether that key can join and stay.
 
 ## For the business
 
-A signed identity can currently join a legacy presence room. Restricting a space to its members requires a separate authority check, durable replay protection and removal handling.
+Room members see names, keys and motion. The private list takes precedence even during demonstrations.
 
-## VC-49.1 Current identity checks lead directly to the legacy room actor
-
-```mermaid
-flowchart TD
-    ID["Challenge, signature, verified DID and replay checks<br/>presence_handler.rs:210,240<br/>presence_handler.rs:249,266"] --> PARSE["Parse legacy room URN<br/>presence_handler.rs:273"]
-    PARSE --> REG["Get or create actor; replace disconnected address<br/>presence_handler.rs:281,290"]
-    REG --> JOIN["Send verified DID in JoinRoom<br/>presence_handler.rs:305,306"]
-    JOIN --> DUP["Aggregate rejects duplicate DID<br/>room.rs:42,45"]
-    DUP --> MEMBERS["Insert member and subscriber<br/>room.rs:51,52<br/>presence_actor.rs:681"]
-```
-
-**What it shows.** The current join path has identity and duplicate checks but no membership gate or cap. **Why it is this way.** It implements the earlier legacy presence contract; the isolated actor accepted 33 distinct members and refused a duplicate.
-
-## VC-49.2 The new room identifier has a valid vector but no current parser support
+## VC-49.1 A signed room join uses the verified key
 
 ```mermaid
-flowchart TD
-    LEGACY["Current parser accepts sha256-12 suffix only<br/>types.rs:43,48,52"] --> KEEP["Retains supplied hexadecimal case<br/>types.rs:52,55"]
-    KEEP --> HASH["Wire hash derives from retained string<br/>types.rs:64,65"]
-    PROPOSED["PROPOSED: domain plus raw home key plus group bytes<br/>IDENTIFIER-taxonomy.md:211"] --> MINT["PROPOSED: one room_from_group constructor<br/>IDENTIFIER-taxonomy.md:209"]
-    MINT --> BIND["PROPOSED: registered nip29 URN binds key and group<br/>IDENTIFIER-taxonomy.md:212"]
+flowchart TB
+    WS["/ws/presence · socket admission<br/>presence_handler.rs:743-750"] --> ID["RoomId parses a sha256-12 suffix<br/>types.rs:44-65"]
+    Headset["Headset requires nip98 challenge<br/>Reject legacy or unknown sign-in · presence.rs:220-236"] --> Reply["Sign address, room and nonce<br/>Send event, room and avatar metadata · presence.rs:240-254"]
+    Reply --> Event
+    Room --> Joined["Joined roster, then 0x43 poses and text membership events<br/>presence.rs:5-16 · VC-17.2"]
+    ID --> Event{"Challenged, within ten seconds and valid JSON with signed event?<br/>presence_handler.rs:274-317"}
+    Event -->|no| Close
+    Event -->|yes| Sign["Check the sign-in against server, room and nonce<br/>presence_handler.rs:321-333"]
+    Sign -->|valid| Replay{"Already used?<br/>presence_handler.rs:335-350"}
+    Replay -->|yes| Close["Reject"]
+    Replay -->|no| Gate{"Admitted within five seconds?<br/>presence_handler.rs:205-212"}
+    Gate -->|no or unavailable| Close
+    Gate -->|yes| Join["JoinRoom with verified identity<br/>presence_handler.rs:356-390"]
+    Join --> Room["Room checks duplicate membership<br/>room.rs:63-74"]
 ```
 
-**What it shows.** The audit reproduces the proposed SHA-256 vector while the production parser rejects its result. **Why it is this way.** The new namespace is specified independently of the retained legacy form; a test-only hash calculation does not implement the constructor or registry.
-
-## VC-49.3 Proposed admission includes freshness and a second check after registration
+## VC-49.3 Entry policy and periodic checks
 
 ```mermaid
-flowchart TD
-    ID["PROPOSED: retain existing identity check<br/>IDENTITY-authority-chain.md:272"] --> ADMIT["PROPOSED: registered room and pinned home membership<br/>IDENTITY-authority-chain.md:272"]
-    ADMIT --> LEASE["PROPOSED: freshness lease and revision ordering<br/>IDENTITY-authority-chain.md:272"]
-    LEASE --> JOIN["PROPOSED: register then recheck admission<br/>IDENTITY-authority-chain.md:272"]
-    JOIN --> RECHECK["PROPOSED: recheck live sessions every 10 seconds<br/>IDENTITY-authority-chain.md:272"]
-    RECHECK --> CLOSE["PROPOSED: stale membership closes sessions<br/>IDENTITY-authority-chain.md:272"]
-    ID --> LEGACY["PROPOSED: unbound presence only, capped<br/>bound_only migration at P2<br/>IDENTITY-authority-chain.md:276"]
+flowchart LR
+    Policy{"Valid private room configuration?<br/>room_admission.rs:20-25"}
+    Policy -->|no| Deny["Refuse all rooms"]
+    Policy -->|yes| Private{"Private room?"}
+    Private -->|yes| File["Require listed key in membership file<br/>room_admission.rs:8-12"]
+    Private -->|no| Role["Require explicitly assigned role or demo override<br/>fallback role does not qualify · room_admission.rs:14-18"]
+    File --> Check["Check again each second while joined<br/>presence_handler.rs:537-560"]
+    Role --> Check
+    Check -->|lost permission| Out["Remove member"]
+    Check -->|source unreadable five times in a row| Out
+    Check -->|admitted| Stay["Remain in room"]
 ```
-
-**What it shows.** The proposed check applies both at entry and during a session. **Why it is this way.** A successful initial identity check cannot prove continuing membership; the 90-second presence deadline still needs implementation and adversarial timing evidence.
-
-**Tension:** The proposal lets unbound rooms keep "the member cap" (`IDENTITY-authority-chain.md:276`), but `Room::join` checks only for a duplicate DID before inserting (`room.rs:42-52`), so no cap exists to keep.

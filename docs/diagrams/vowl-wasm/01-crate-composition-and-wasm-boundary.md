@@ -25,7 +25,7 @@ sources:
   - ../vowl-wasm/src/layout/simulation.rs
   - ../vowl-wasm/README.md
   - ../vowl-wasm/docs/adr/ADR-001-shared-ontology-rendering-contract.md
-verified_commit: 0779174612a3942b15331356422f58bf8379912b
+verified_commit: 7d3c945cd13783c41ce4ffe616340963fa5d3d71
 ---
 
 ## VW-01.1 Top-level module tree
@@ -58,7 +58,7 @@ flowchart LR
     PARF["parallel<br/>Cargo.toml:94 dep:rayon, native only"] --> PARMOD["enables rayon dependency;<br/>current source has no parallel loading implementation"]
     SIMDF["simd<br/>Cargo.toml:98, needs simd128 target-feature"] --> SIMDMOD["layout/simd.rs SIMD128 kernels"]
     NGG1F -. "not in bundle alone" .-> BUNDLE
-    INTF --> BUNDLE["published npm bundle<br/>README.md:207 --features ngg1,interaction"]
+    INTF --> BUNDLE["published npm bundle<br/>README.md:204 --features ngg1,interaction"]
 ```
 - `default = []` (Cargo.toml:75) disables named optional features. The `parallel` feature currently adds rayon but no source call uses it; the manifest comment describes an absent loading implementation. Optional dependency selection alone is not parallel execution.
 - The `markdown-ontology` feature and its `regex` dependency no longer exist: the manifest has no `regex` and no such feature (Cargo.toml:40-60, Cargo.toml:71-98), and the README records the removal, with Markdown parsing left to `ontomark-parse` (README.md:210-211). The NGG1 codec is `ontomark-ngg1` 0.1.0 from crates.io, optional behind `ngg1` (Cargo.toml:59-60).

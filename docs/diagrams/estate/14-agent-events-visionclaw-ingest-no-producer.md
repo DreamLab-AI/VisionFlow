@@ -41,14 +41,12 @@ sources:
   - ../project/src/main.rs
   - ../project/src/services/bots_client.rs
   - ../project/src/services/management_api_client.rs
-  - ../project/src/services/mcp_relay_manager.rs
   - ../project/src/services/multi_mcp_agent_discovery.rs
   - ../project/src/utils/mcp_tcp_client.rs
   - ../project/docs/explanation/visionflow-coordination-platform.md
   - ../project/src/services/kpi_compute.rs
   - ../project/src/actors/task_orchestrator_actor.rs
   - ../project/src/actors/agent_monitor_actor.rs
-  - ../project/src/services/briefing_service.rs
   - docs/diagrams/agentbox-to-stratum.md
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
 frozen_repositories: [agentbox]

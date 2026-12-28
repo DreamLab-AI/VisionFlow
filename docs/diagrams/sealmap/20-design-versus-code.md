@@ -18,7 +18,7 @@ sources:
   - ../sealmap/crates/sealmap-corpus/src/route.rs
   - ../sealmap/crates/sealmap-corpus/src/pack.rs
   - ../sealmap/bench/e0/Cargo.toml
-verified_commit: 2b351367cab241aa7304d364aa37b52e65bb71f2
+verified_commit: 815fe0133b731b7ff77b2340fc797f3710ecdb2f
 ---
 ## For developers
 
@@ -35,7 +35,7 @@ Then the evidence programme ran, and DESIGN now opens with its outcome
 hashes, the generated views, `sealmap-dense` and `pack`. The seal surface is
 frozen as experimental: every staleness rule finer than per-file lost real
 changes for at most about 2× fewer flags. `sealmap-ts` is dropped. The README
-says the same to adopters (`README.md:362`-`372`). This
+says the same to adopters (`README.md:368-378`). This
 topic is the catalogue of the gap that leaves: what the design still
 describes that the code does not do, which steps closed, and what is open.
 
@@ -98,7 +98,7 @@ built on a branch and merged after the seal surface. The generated corpus
 is rebuilt on demand and never trusted from disk (`docs/DESIGN.md:108`-`112`).
 
 `sealmap-dense` came in under its estimate. The README now reports the
-measured 0.17–0.29× source (`README.md:355`) where it quoted the research's
+measured 0.17–0.29× source (`README.md:361`) where it quoted the research's
 0.45×, and DESIGN records why the built projection is smaller: each callable
 is expanded once and each signature printed once (`docs/DESIGN.md:209`-`214`).
 
@@ -208,7 +208,7 @@ ending the two-commit "change then re-stamp" routine (`docs/DESIGN.md:274`);
 `seal sign` re-derives the entry from the code, so the lock is never
 hand-edited (`docs/DESIGN.md:150`-`155`). The cycle works as drawn, but
 `Holds` means only that no cited body changed: the per-symbol rule caught
-0.76 of real staleness (`README.md:356`), which is why the surface is
+0.76 of real staleness (`README.md:362`), which is why the surface is
 frozen.
 
 Reviewer family, evidence and signatures were first left to a skill script,

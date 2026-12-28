@@ -21,20 +21,20 @@ sources:
   - ../codescape/crates/codescape-layout/Cargo.toml
   - ../codescape/crates/codescape-server/Cargo.toml
   - ../codescape/crates/codescape-server/tests/isolation.rs
-verified_commit: d66bcab80fc0ce1f57deb6a0b6fa74e56ee8e298
+verified_commit: 9c4881087cc5d1cedc519ce9b43c02235f9fce94
 ---
 
 ## CS-01.1 The five crates and their dependency direction
 
 ```mermaid
 flowchart BT
-    WIRE["visionclaw-wire 0.1.0 from crates.io<br/>../codescape/Cargo.toml:48"]
+    WIRE["visionclaw-wire 0.1.0 from crates.io<br/>../codescape/Cargo.toml:49"]
     MODEL["codescape-model<br/>MIT OR Apache-2.0, publish = true<br/>codescape-model/Cargo.toml:7,15"]
     COLLAB["codescape-collab<br/>MIT OR Apache-2.0, publish = true<br/>codescape-collab/Cargo.toml:7,15"]
     INGEST["codescape-ingest<br/>AGPL-3.0-only via workspace<br/>codescape-ingest/Cargo.toml:7"]
     LAYOUT["codescape-layout<br/>AGPL-3.0-only via workspace<br/>codescape-layout/Cargo.toml:7"]
     SERVER["codescape-server<br/>AGPL-3.0-only via workspace<br/>codescape-server/Cargo.toml:7"]
-    GRAPH["graphicle pinned git rev, default features off<br/>../codescape/Cargo.toml:53"]
+    GRAPH["graphicle pinned git rev, default features off<br/>../codescape/Cargo.toml:54"]
     CUST["cust 0.3.2, optional<br/>codescape-layout/Cargo.toml:24"]
     CLIENT["client desktop bundle, AGPL-3.0-only, private<br/>client/package.json:4,6"]
     WIRE --> MODEL
@@ -60,8 +60,8 @@ flowchart BT
 
 ```mermaid
 flowchart TD
-    ROOT["workspace.package licence default AGPL-3.0-only<br/>../codescape/Cargo.toml:34"]
-    PUB["workspace.package publish = false<br/>../codescape/Cargo.toml:38"]
+    ROOT["workspace.package licence default AGPL-3.0-only<br/>../codescape/Cargo.toml:35"]
+    PUB["workspace.package publish = false<br/>../codescape/Cargo.toml:39"]
     OVR["model and collab override licence and publish in their own manifests<br/>../codescape/Cargo.toml:7,8"]
     INH["ingest, layout, server inherit with license.workspace = true<br/>../codescape/Cargo.toml:4,5,6"]
     TBL["LICENSE table: per directory, client and everything else AGPL-3.0-only<br/>LICENSE:5,6,7,8,9,10"]
@@ -69,7 +69,7 @@ flowchart TD
     PUB --> INH
     OVR --> TBL
     INH --> TBL
-    DEP["workspace dependency table gives model and collab a version so they can be packaged<br/>../codescape/Cargo.toml:41,44"]
+    DEP["workspace dependency table gives model and collab a version so they can be packaged<br/>../codescape/Cargo.toml:42 :45"]
     OVR --> DEP
     EXT["EXTERNAL: crates.io shows model and collab at 0.1.0, not re-checked here"]
     DEP --> EXT
@@ -98,8 +98,8 @@ flowchart TD
     I1A --> I10
     I10 --> I11
     I8 --> I11
-    DEBT1["DEBT: I1 scans package names only, a renamed crate would pass<br/>BASELINE-codescape.md:81"]
-    DEBT2["DEBT: egress allowlist and no-corpus-mount are not tested invariants<br/>BASELINE-codescape.md:97"]
+    DEBT1["DEBT: I1 scans package names only, a renamed crate would pass<br/>BASELINE-codescape.md:100"]
+    DEBT2["DEBT: egress allowlist and no-corpus-mount are not tested invariants<br/>BASELINE-codescape.md:121"]
     I1 --- DEBT1
     I8 --- DEBT2
 ```
@@ -139,18 +139,18 @@ flowchart LR
 flowchart TD
     WHY["Own workspace and own Cargo.lock so graphicle feature unification cannot change number handling elsewhere<br/>../codescape/Cargo.toml:12,14,15,16"]
     GRAPH["graphicle by git rev, never transcription or bedrock features<br/>../codescape/Cargo.toml:7,9,10"]
-    TS["tree-sitter pinned exactly to 0.25.10<br/>../codescape/Cargo.toml:55"]
-    WIRE2["visionclaw-wire by version from crates.io, never path or git<br/>../codescape/Cargo.toml:45,46,47,48"]
-    RULE["bumping graphicle is its own change with an ingest test re-run<br/>AGENTS.md:76"]
-    LOCKED["every gate runs with --locked so the committed lock decides<br/>BASELINE-codescape.md:87"]
+    TS["tree-sitter pinned exactly to 0.25.10<br/>../codescape/Cargo.toml:56"]
+    WIRE2["visionclaw-wire by version from crates.io, never path or git<br/>../codescape/Cargo.toml:46 :47 :48 :49"]
+    RULE["bumping graphicle is its own change with an ingest test re-run<br/>AGENTS.md:78"]
+    LOCKED["every gate runs with --locked so the committed lock decides<br/>BASELINE-codescape.md:106"]
     WHY --> GRAPH
     WHY --> TS
     GRAPH --> RULE
     WIRE2 --> LOCKED
     RULE --> LOCKED
-    DEBT["DEBT: graphicle is a git dependency, so a cold build needs network access to fetch the pinned rev<br/>../codescape/Cargo.toml:53"]
+    DEBT["DEBT: graphicle is a git dependency, so a cold build needs network access to fetch the pinned rev<br/>../codescape/Cargo.toml:54"]
     GRAPH --- DEBT
-    MSRV["rust-version 1.94 is declared for all members<br/>../codescape/Cargo.toml:33"]
+    MSRV["rust-version 1.94 is declared for all members<br/>../codescape/Cargo.toml:34"]
     LOCKED --- MSRV
     NOTE["see CS-04.5 for the CI toolchain that has to honour it"]
     MSRV --- NOTE

@@ -20,7 +20,7 @@ sources:
   - ../dreamlab-ai-website/scripts/seo-watch/lib/presence.mjs
   - ../project/agentbox/flake.nix
   - ../project/agentbox/agentbox.toml
-verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+verified_commit: {dreamlab-ai-website: 2ddf2e7598da3d07675cb5fbed74c4c92453e4ba, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and Agentbox is fully retired. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
@@ -86,15 +86,15 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    %% Source: ../dreamlab-ai-website/scripts/seo-watch/run.mjs:63
+    %% Source: ../dreamlab-ai-website/scripts/seo-watch/run.mjs:71
     A["Read ledger<br/>DEBT: any parse failure returns empty history"]
     %% Source: ../dreamlab-ai-website/scripts/seo-watch/lib/advise.mjs:17
     A --> B["Stop if recorded month total is spent<br/>else change, regression, weekly or force trigger"]
-    %% Source: ../dreamlab-ai-website/scripts/seo-watch/run.mjs:174
+    %% Source: ../dreamlab-ai-website/scripts/seo-watch/run.mjs:182
     B --> C["Fetch origin/main source context<br/>allowlisted and read-only reference files"]
-    %% Source: ../dreamlab-ai-website/scripts/seo-watch/run.mjs:184
+    %% Source: ../dreamlab-ai-website/scripts/seo-watch/run.mjs:192
     C --> D["GLM call, retry empty reply<br/>with thinking disabled"]
-    %% Source: ../dreamlab-ai-website/scripts/seo-watch/run.mjs:186
+    %% Source: ../dreamlab-ai-website/scripts/seo-watch/run.mjs:194
     D --> E["DRIFT: record only successful response usage<br/>first empty reply usage is lost"]
     %% Source: ../dreamlab-ai-website/scripts/seo-watch/lib/advise.mjs:21
     B --> F["DEBT: no persisted per-date reservation<br/>weekly rerun can call again"]
@@ -136,17 +136,17 @@ flowchart TB
     A["Reconcile labelled PRs and owned branches<br/>open PR gate and declined-file cooldown"]
     %% Source: ../dreamlab-ai-website/scripts/seo-watch/lib/propose.mjs:281
     A --> B["DEBT: delete state record even<br/>when remote branch deletion fails"]
-    %% Source: ../dreamlab-ai-website/scripts/seo-watch/run.mjs:191
+    %% Source: ../dreamlab-ai-website/scripts/seo-watch/run.mjs:199
     C["Provider error retained in advice object"]
-    %% Source: ../dreamlab-ai-website/scripts/seo-watch/run.mjs:242
+    %% Source: ../dreamlab-ai-website/scripts/seo-watch/run.mjs:250
     C --> D["Report is scrubbed before writing"]
-    %% Source: ../dreamlab-ai-website/scripts/seo-watch/run.mjs:254
-    C --> E["DRIFT: RESOLVED at dreamlab-ai-website f934e26<br/>advice error scrubbed at source before ledger row and log (run.mjs:190)"]
+    %% Source: ../dreamlab-ai-website/scripts/seo-watch/run.mjs:262
+    C --> E["DRIFT: RESOLVED at dreamlab-ai-website f934e26<br/>advice error scrubbed at source before ledger row and log (run.mjs:198)"]
     %% Source: ../dreamlab-ai-website/scripts/seo-watch/lib/presence.mjs:6
     F["Optional weekly Perplexity citation probe"]
     %% Source: ../dreamlab-ai-website/scripts/seo-watch/lib/presence.mjs:29
     F --> G["DEBT: failed calls count as not cited<br/>in the aggregate denominator"]
-    %% Source: ../dreamlab-ai-website/docs/adr/ADR-2010-seo-watch-nightly.md:123
+    %% Source: ../dreamlab-ai-website/docs/adr/ADR-2010-seo-watch-nightly.md:139
     G --> H["No Search Console or Bing index evidence<br/>citation fraction is not ranking or conversion"]
 ```
 

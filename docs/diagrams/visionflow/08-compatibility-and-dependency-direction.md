@@ -33,7 +33,7 @@ sources:
   - docs/adr/ADR-2007-estate-closeout-evidence-roadmap.md
   - docs/BASELINE-visionflow.md
   - ./README.md
-verified_commit: {visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, nostr-rust-forum: 4a73a7a94bfb4d92fea03f04926cccd38c14e9af}
+verified_commit: {visionflow: 9be9d8af50865d198c6101f50079a4744875b8ab, visionclaw: 955f9744d9598780c24da77488fbbe5e2079f201, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, nostr-rust-forum: 3edb99551e66458f3f299dad9d03cf5571e1c661}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and Agentbox is fully retired. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
@@ -46,11 +46,11 @@ Source reconciliation: 2026-09-07. These panels follow the current sections of t
 flowchart LR
     KEY["BIP-340 x-only public key"] --> DID["Agentbox canonical did:nostr:64-hex<br/>agent-identity.js:22"]
     KEY --> MULTI["Multikey verification material offered ALONGSIDE,<br/>never as a replacement DID string<br/>agent-identity.js:22-25"]
-    REQ["Signed NIP-98 request"] --> VC["VisionClaw process-local single-use cache —<br/>the event id is recorded atomically after validation<br/>nip98.rs:164"]
+    REQ["Signed NIP-98 request"] --> VC["VisionClaw process-local single-use cache —<br/>the event id is recorded atomically after validation<br/>nip98.rs:183"]
     REQ --> POD["Native Solid replay-store seam"]
     REQ --> EDGE["Forum and Worker-specific verifier contracts"]
     REQ --> AB["Agentbox proxy identity boundary"]
-    VC --> LIMIT["Restart, replicas, URL semantics and caller wiring require separate proof.<br/>EXTERNAL: the cache is declared single-process by invariant in VisionClaw itself<br/>nip98.rs:210 — see VC-03"]
+    VC --> LIMIT["Restart, replicas, URL semantics and caller wiring require separate proof.<br/>EXTERNAL: the cache is declared single-process by invariant in VisionClaw itself<br/>nip98.rs:229 — see VC-03"]
     POD --> LIMIT
     EDGE --> LIMIT
     AB --> LIMIT
@@ -62,7 +62,7 @@ Evidence: VisionClaw `src/utils/nip98.rs`, Agentbox `agent-identity.js`, and the
 
 ```mermaid
 flowchart LR
-    CORE["Forum mesh core and transport types"] --> PLAN["Relay configuration and fan-out planner<br/>mesh.rs:185 plan_fanout, gated by MESH_FEDERATED_KINDS<br/>mesh.rs:59"]
+    CORE["Forum mesh core and transport types"] --> PLAN["Relay configuration and fan-out planner<br/>mesh.rs:181 plan_fanout, gated by MESH_FEDERATED_KINDS<br/>mesh.rs:59"]
     PLAN -.-> JOIN["Deferred outbound connector and accept-path joins"]
     KERNEL["VisionClaw broker kernel — broker_case, broker_decision,<br/>precedent_registry<br/>broker/mod.rs:31"] --> ACSP["ACSP and inbox/decide REST surfaces"]
     TASK["Agentbox task spawn"] --> JOURNAL["Journalled local fast path"]
@@ -129,13 +129,13 @@ VisionFlow owns the cross-repository view and evidence vocabulary. Source audits
 ```mermaid
 flowchart TB
     CS["Codescape: code graph, layout, agent activity, voice collaboration<br/>its own repository, mounted into VisionClaw as the codescape/ submodule<br/>../project/AGENTS.md:15 and docs/architecture/repository-map.md:47"]
-    VCWIRE["VisionClaw coupling is three things only: the published visionclaw-wire crate (crates.io),<br/>the runtime CUDA PTX and the host compose contract<br/>docs/architecture/compatibility-matrix.md:32"]
+    VCWIRE["VisionClaw coupling is three things only: the published visionclaw-wire crate (crates.io),<br/>the runtime CUDA PTX and the host compose contract<br/>docs/architecture/compatibility-matrix.md:51"]
     ISO["a build-graph isolation test forbids any other VisionClaw dependency, and the root workspace<br/>may never list Codescape as a member or depend on it by path<br/>../project/AGENTS.md:15"]
-    VT["visiontouch-rs: private haptic study, no runtime coupling to the substrates,<br/>node-grab input into VisionClaw is intended and not built<br/>docs/architecture/compatibility-matrix.md:32 and docs/architecture/repository-map.md:56"]
+    VT["visiontouch-rs: private haptic study, no runtime coupling to the substrates,<br/>node-grab input into VisionClaw is intended and not built<br/>docs/architecture/compatibility-matrix.md:51 and docs/architecture/repository-map.md:56"]
     CS --> VCWIRE
     VCWIRE --> ISO
-    N1["INVARIANT: the agent-activity hook (agentbox ADR-2144) is on a branch, not agentbox main<br/>docs/architecture/compatibility-matrix.md:32 — the repository map once drew it as a dashed edge labelled branch only and now leaves the Agentbox edges out<br/>docs/architecture/repository-map.md:114"]
-    N2["OPEN: neither supporting repository carries hardware or headset acceptance, so neither is a federated substrate<br/>docs/architecture/compatibility-matrix.md:32"]
+    N1["INVARIANT: the agent-activity hook (agentbox ADR-2144) is on a branch, not agentbox main<br/>docs/architecture/compatibility-matrix.md:51 — the repository map once drew it as a dashed edge labelled branch only and now leaves the Agentbox edges out<br/>docs/architecture/repository-map.md:114"]
+    N2["OPEN: neither supporting repository carries hardware or headset acceptance, so neither is a federated substrate<br/>docs/architecture/compatibility-matrix.md:51"]
     CS --- N1
     VT --- N2
 ```

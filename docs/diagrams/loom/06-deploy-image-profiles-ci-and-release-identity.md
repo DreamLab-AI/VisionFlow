@@ -33,7 +33,7 @@ sources:
   - ../loom/crates/loom-embed-xinference/src/lib.rs
   - ../loom/docs/development-source.md
   - ../loom/docs/design/RUST-ARCHITECTURE.md
-verified_commit: {loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9}
+verified_commit: {loom: a5413c1ea342e051be0390e23993b95fd117c1b4}
 ---
 
 ## LM-06.1 The image: parent-directory context, three stages, a baked smoke test
@@ -59,9 +59,9 @@ flowchart TB
     DEP --- D1
     D2["DOC-DRIFT: comments say MSRV 1.88, default features exclude attest, and main ignores argv,<br/>but the workspace says 1.89, attest is default and main honours --build-info<br/>deploy/Dockerfile lines 34, 92, 110<br/>../loom/Cargo.toml:24<br/>loom-facade/Cargo.toml:57<br/>loom-facade/src/main.rs:39"]
     SRC --- D2
-    D3["TENSION: the smoke stage bakes from loom/app/data, the directory Profile A<br/>calls legacy and unmounted<br/>deploy/Dockerfile line 181<br/>../loom/deploy/compose.profile-a.yml:127"]
+    D3["TENSION: the smoke stage bakes from loom/app/data, the directory Profile A<br/>calls legacy and unmounted<br/>deploy/Dockerfile line 181<br/>../loom/deploy/compose.profile-a.yml:132"]
     SMK --- D3
-    D4["DOC-DRIFT: the architecture still plans cargo-chef into a scratch or distroless static image<br/>../loom/docs/design/RUST-ARCHITECTURE.md:38"]
+    D4["DOC-DRIFT: the architecture still plans cargo-chef into a scratch or distroless static image<br/>../loom/docs/design/RUST-ARCHITECTURE.md:43"]
     S2 --- D4
     D5["DOC-DRIFT: the image comment says oxigraph 0.4 pulls RocksDB and forces glibc, but the workspace<br/>now builds oxigraph 0.5.14 in-memory with default features off, so only the shell reason stands<br/>deploy/Dockerfile lines 18 to 23<br/>../loom/Cargo.toml:50,52"]
     S2 --- D5
@@ -91,7 +91,7 @@ flowchart TB
     CP --- WHY
     OPEN["OPEN: the comment says the sidecar carries no sha256 today, so the digest step<br/>is dormant until the producer stamps one<br/>../loom/deploy/entrypoint.sh:17,18,19"]
     NOSHA --- OPEN
-    TMPFS["tmpfs at /run/loom with uid and gid 65532 in both profiles<br/>../loom/deploy/compose.profile-a.yml:135,136<br/>../loom/deploy/compose.profile-b.yml:79"]
+    TMPFS["tmpfs at /run/loom with uid and gid 65532 in both profiles<br/>../loom/deploy/compose.profile-a.yml:140 :141<br/>../loom/deploy/compose.profile-b.yml:79"]
     CP --- TMPFS
 ```
 
@@ -122,7 +122,7 @@ flowchart TB
     C3 --- GAP
     TC["toolchain pinned 1.98.0 for CI and rustup, the image builds on 1.97, MSRV 1.89<br/>../loom/rust-toolchain.toml:12,14<br/>../loom/Cargo.toml:24"]
     C0 --- TC
-    DRIFT["DOC-DRIFT: the architecture's gates 6 to 8 name a recall gate, a Nix build and a<br/>profile-parity check, none wired in CI here<br/>../loom/docs/design/RUST-ARCHITECTURE.md:987,988,989"]
+    DRIFT["DOC-DRIFT: the architecture's gates 6 to 8 name a recall gate, a Nix build and a<br/>profile-parity check, none wired in CI here<br/>../loom/docs/design/RUST-ARCHITECTURE.md:992 :993 :994"]
     CI --- DRIFT
     BENCH["bench and docker-smoke are separate recipes, not part of ci, justfile lines 52 to 53, 68 to 69"]
     JUST --- BENCH

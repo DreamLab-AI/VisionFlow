@@ -12,7 +12,6 @@ sources:
   - ../project/src/handlers/api_handler/analytics/insights_handlers.rs
   - ../project/src/handlers/api_handler/analytics/params_handlers.rs
   - ../project/src/handlers/api_handler/analytics/performance_handlers.rs
-  - ../project/src/handlers/api_handler/analytics/stress_handlers.rs
   - ../project/src/handlers/api_handler/analytics/websocket_integration.rs
   - ../project/src/handlers/api_handler/analytics/state.rs
   - ../project/src/handlers/api_handler/analytics/types.rs
@@ -20,7 +19,6 @@ sources:
   - ../project/src/handlers/api_handler/ontology/mod.rs
   - ../project/src/actors/gpu/analytics_telemetry.rs
   - ../project/src/actors/gpu/force_compute_actor.rs
-  - ../project/src/actors/gpu/stress_majorization_actor.rs
   - ../project/src/models/simulation_params.rs
   - ../project/src/handlers/api_handler/analytics/cycles_handlers.rs
   - ../project/src/layout/scc.rs
@@ -37,7 +35,7 @@ verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 
 ## For developers
 
-These are the analytics support handlers: feature flags, parameters, performance, stress majorization, insights, the analytics WebSocket and the cycles report. Several of them reach ForceComputeActor stubs, and the register records which ones answer success without having any effect. Re-read at a33927b16 (local `main`): citations re-anchored (the state-at SPARQL builders left `ontology/mod.rs` for `visionclaw-adapters`), nothing drawn here changed.
+These are the analytics support handlers: feature flags, parameters, performance, insights, the analytics WebSocket and the cycles report. Several of them reach ForceComputeActor stubs, and the register records which ones answer success without having any effect. Re-read at a33927b16 (local `main`): citations re-anchored (the state-at SPARQL builders left `ontology/mod.rs` for `visionclaw-adapters`), nothing drawn here changed.
 
 ## For the business
 
@@ -57,12 +55,8 @@ flowchart LR
         P3["/focus :202 set_focus"]
         P4["/kernel-mode :203 set_kernel_mode"]
         P5["/feature-flags :237 update_feature_flags"]
-        P6["/stress-majorization/trigger :222"]
-        P7["/stress-majorization/reset-safety :226"]
-        P8["/stress-majorization/params :230"]
-        P9["/stress-majorization/configure :234"]
         P11["/sssp/toggle :217 with RateLimit::per_minute(60) :218"]
-        P10["clustering, community, anomaly/detect, sssp/compute, pagerank, pathfinding<br/>see VC-15, anomaly/toggle :212"]
+        P10["clustering, community, anomaly/detect, pagerank, pathfinding<br/>see VC-15, anomaly/toggle :212"]
     end
     subgraph GETS["Public read-only telemetry - GET"]
         G1["/params :271 get_analytics_params"]
@@ -76,13 +70,12 @@ flowchart LR
         G9["/dashboard-status :300 get_dashboard_status"]
         G10["/health-check :301 get_health_check"]
         G11["/feature-flags :302 get_feature_flags"]
-        G12["/stress-majorization/stats :293"]
-        G13["/stress-majorization/config :297"]
         G14["/sssp/status :286 get_sssp_status"]
         G15["/cycles :287 cycles_handlers::get_cycles, see VC-18.10"]
         G16["/communities/labels :289 get_community_labels, ADR-2206, over the caller view"]
     end
 
+    SCOPE --> Gone["Withdrawn stress layout and SSSP compute paths<br/>410 feature_withdrawn after admission · VC-63.1"]
     SCOPE --> W1
     W1 --> POSTS
     W1 --> GETS
@@ -373,8 +366,6 @@ sequenceDiagram
 
 **Debt:** resolved — `toggle_sssp` now writes through `apply_physics_patch` (`src/handlers/api_handler/analytics/sssp_handlers.rs:126`, `src/settings/api/settings_routes.rs:695`), and ADR-2140 records the item as closed (`docs/adr/ADR-2140-physics-forces-have-one-stored-definition-and-no-scale-factors.md:44`).
 
-**Debt:** every `/analytics/stress-majorization/*` route sends to `ForceComputeActor`, because `get_gpu_compute_addr` returns that actor (`src/app_state.rs:1607`). Its handlers are stubs. Trigger, stats and reset return `Err`; params returns `Ok` without forwarding (`src/actors/gpu/force_compute_actor.rs:3731-3784`). The real `StressMajorizationActor` handlers (`src/actors/gpu/stress_majorization_actor.rs:311`) are unreachable from HTTP. Closing this needs the routes to address the supervised stress actor, or the routes to be removed.
 
-**Tension (ADR-2140):** `POST /stress-majorization/configure` rewrites `unified_params.temperature` and `unified_params.damping` in `ForceComputeActor` (`src/actors/gpu/force_compute_actor.rs:4020-4030`) outside the stored physics document. That is a second write path for a physics value. This trace does not establish whether the value reaches the device before the next resync from the store.
 
 **Debt:** `POST /analytics/params` and `POST /analytics/focus` reach a no-op handler that answers `Ok` (`src/actors/gpu/force_compute_actor.rs:3649-3659`). `GET /analytics/constraints` masks a guaranteed `Err` as an empty successful set (`src/handlers/api_handler/analytics/params_handlers.rs:129-133`). `POST /analytics/constraints` applies the update and then answers 503 (`src/handlers/api_handler/analytics/params_handlers.rs:194-199`). `GetGPUMetrics` returns hard-coded zeros (`src/actors/gpu/force_compute_actor.rs:3631-3646`).

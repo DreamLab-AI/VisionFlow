@@ -20,7 +20,7 @@ sources:
   - ../sealmap/crates/sealmap-corpus/src/structure.rs
   - ../sealmap/docs/DESIGN.md
   - ../sealmap/README.md
-verified_commit: 2b351367cab241aa7304d364aa37b52e65bb71f2
+verified_commit: 815fe0133b731b7ff77b2340fc797f3710ecdb2f
 ---
 ## For developers
 
@@ -72,7 +72,7 @@ every comment, every formatting choice and every repeated name. The one-file
 Mermaid corpus is no cheaper: an earlier README put it at 0.48–0.88× the source, a
 figure the current README no longer carries. The dense
 projection carries the same symbols, signatures, line spans and resolved
-calls at 0.17–0.29× (`README.md:355`). A fixed context budget therefore holds
+calls at 0.17–0.29× (`README.md:361`). A fixed context budget therefore holds
 roughly three times more of the call graph.
 
 Every call is marked exact, inferred or external, so an agent can tell a

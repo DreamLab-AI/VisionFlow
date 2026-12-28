@@ -6,6 +6,8 @@ on:
     paths:
       - 'docs/diagrams/**'
       - 'scripts/diagram-index-gen.cjs'
+      - 'scripts/diagram-restamp.py'
+      - 'tests/gates/diagram-restamp.test.py'
       - 'scripts/lib/pele-static.cjs'
       - 'scripts/lib/diagram-convention.cjs'
       - 'scripts/lib/diagram-drift.cjs'
@@ -23,6 +25,8 @@ on:
     paths:
       - 'docs/diagrams/**'
       - 'scripts/diagram-index-gen.cjs'
+      - 'scripts/diagram-restamp.py'
+      - 'tests/gates/diagram-restamp.test.py'
       - 'scripts/lib/pele-static.cjs'
       - 'scripts/lib/diagram-convention.cjs'
       - 'scripts/lib/diagram-drift.cjs'
@@ -51,7 +55,7 @@ jobs:
 
       # WHAT THIS WORKFLOW DOES NOT DO: it resolves no citation.
       #
-      # `sources:` reach 25 repositories besides VisionFlow at their stamped
+      # `sources:` reach sibling repositories at their stamped
       # commits; some are private and some stamps were never pushed, so this
       # runner has none of them. Resolution is a local run
       # (`--check --strict-citations`), which writes docs/diagrams/VERIFICATION.md:
@@ -72,6 +76,9 @@ jobs:
 
       - name: Citation refusal, allowlist and ADR namespace regression
         run: node tests/gates/diagram-index.test.cjs
+
+      - name: Verify byte-identical restamping and source coverage controls
+        run: python3 tests/gates/diagram-restamp.test.py
 
       # Repair convention (successor-only), RESOLVED ratchet, panel aliases, size cap.
       - name: Repair convention and alias gate regression

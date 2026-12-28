@@ -29,7 +29,7 @@ sources:
   - ../project/agentbox/docs/developer/visioncraft-consumption.md
   - ../project/agentbox/docs/adr/ADR-2165-visioncraft-owns-the-portable-quality-method.md
   - ../project/agentbox/skills/SKILL-DIRECTORY.md
-verified_commit: {visioncraft: 952c9d2e443d114a39186e67d6afeaf3fd887d86, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+verified_commit: {visioncraft: 515da140833cdf04cd913b42ee5a16bc544346c9, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-28. Agentbox is fully retired. Its pinned interfaces explain historical dependencies."
 ---
@@ -74,10 +74,10 @@ flowchart LR
     G3["3 wasm-bindgen-test headless for browser-API behaviour<br/>browser-wasm.md:77"]
     G4["4 one real browser journey through the actual bundle<br/>browser-wasm.md:78-79"]
     G5["5 .wasm size against budget, load time where it matters<br/>browser-wasm.md:80-81"]
-    EC["exit-code check, executable evidence<br/>plan.rs:183-185"]
-    PV["partially verifiable or manual, needs a limitation<br/>plan.rs:186-189"]
+    EC["exit-code check, executable evidence<br/>plan.rs:195-197"]
+    PV["partially verifiable or manual, needs a limitation<br/>plan.rs:198-201"]
     GEN["generic run records observed_tests empty<br/>cli.rs:875"]
-    SK["missing tool becomes Skipped, a visible non-pass<br/>evaluate.rs:190-195"]
+    SK["missing tool becomes Skipped, a visible non-pass<br/>evaluate.rs:195-200"]
     G1 --> EC
     G2 --> EC
     G3 --> EC
@@ -86,7 +86,7 @@ flowchart LR
     EC --> GEN
     G1 --- N1
     N1["INVARIANT: a missing wasm build or browser run is a visible non-pass; native tests alone do not show the module loads<br/>browser-wasm.md:83-85"]
-    N2["TENSION: gates 1 to 3 are expressible as exit-code checks, but none can be a stabilizer without an adapter that reports executed test ids<br/>evaluate.rs:344-347"]
+    N2["TENSION: gates 1 to 3 are expressible as exit-code checks, but none can be a stabilizer without an adapter that reports executed test ids<br/>evaluate.rs:355-358"]
     N3["see VK-02.6"]
     GEN --- N2
     N2 --- N3
@@ -109,7 +109,7 @@ flowchart TB
     MAN["load manifest; only an absent default manifest may use defaults<br/>deepsec_gate.rs:129-140"]
     ENV["DEEPSEC_GATE_* overrides read, non-UTF-8 refused<br/>deepsec_gate.rs:144-154"]
     EXE["exec visioncraft deepsec --policy-json; no fallback review runs<br/>deepsec_gate.rs:155-163"]
-    POL["adapter parses the policy and rejects unknown fields<br/>deepsec.rs:666-670"]
+    POL["adapter parses the policy and rejects unknown fields<br/>deepsec.rs:698-702"]
     SKD --> ROW
     ROW --> STE
     STE --> WEX

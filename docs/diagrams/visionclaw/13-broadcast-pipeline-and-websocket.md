@@ -280,6 +280,8 @@ sequenceDiagram
     end
 ```
 
+[Population and privacy checks](https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/src/actors/client_coordinator_actor.rs#L698-L755)
+
 ## VC-13.10 Per-client node filter: population scope, opt-in removal and the gated filter reply
 ```mermaid
 flowchart TB
@@ -293,7 +295,10 @@ flowchart TB
         REP["filter_update_reply: visible_subgraph for the client's pubkey first,<br/>then recompute_filtered_nodes over that view, nodes and edges of the view only<br/>src/actors/client_coordinator_actor.rs:58-73, :1747-1772"]
         RC["recompute_filtered_nodes: linked_page stubs out unless include_linked_pages,<br/>predicates and the max_nodes cap remove only when enabled AND server_remove, see VC-61<br/>src/actors/client_filter.rs:24-28, :35-39, :71-78"]
         PR["passes_predicates: only enabled predicates combine, an unscored node is neutral<br/>src/actors/client_filter.rs:176-195"]
-        PUMP["pump_one: a node is sent when (filter off OR in filtered_node_ids) AND not in the entitlement drop-set<br/>src/actors/client_coordinator_actor.rs:631-635"]
+        PUMP{"Computed allowed set available?"}
+        PUMP -->|no| Hold["Keep acknowledged state and wait"]
+        PUMP -->|yes| Select["Only IDs in the computed set and outside the private drop set"]
+        Select --> Changed["Re-clustering or changed analytics can require a frame even without motion"]
         UH --> REP --> RC --> PR
         RC --> PUMP
     end
@@ -312,7 +317,7 @@ flowchart TB
     end
     FB --> UH
     REP --> I1["INVARIANT the filter reply passes the same ADR-2003 visibility gate as initialGraphLoad and REST<br/>src/actors/client_coordinator_actor.rs:54-57, :68-72"]
-    PUMP --> T2["TENSION ADR-2183 says the stream always applies the population scope, but with enabled false<br/>filtered_node_ids is skipped, so linked_page stubs stream to a default client, and initialGraphLoad applies no stub scope either<br/>docs/adr/ADR-2183-interactive-filters-grey-out-through-a-highlight-mask.md:64, src/actors/client_filter.rs:3-5, src/handlers/socket_flow_handler/types.rs:531-576"]
+    Select --> Forget["Forget departed and newly hidden IDs from acknowledged state"]
 ```
 
 **Invariant:** every copy of the node-filter defaults, the `filter_update` fallbacks included, is pinned to the `default` case of `tests/node-filter-parity.json` (`tests/node-filter-parity.json:72`), by `shipped_defaults_match_the_fixture_default_case` (`src/actors/client_filter.rs:574`), `an_empty_filter_update_takes_the_shipped_defaults` (`src/handlers/socket_flow_handler/filter_auth.rs:588`), the XR fixture test (`xr-client/rust/src/settings_sync.rs:669-670`) and the client suite (`client/src/features/graph/explore/__tests__/nodeFilter.test.ts:14`).

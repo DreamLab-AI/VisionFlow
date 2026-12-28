@@ -70,7 +70,7 @@ sources:
   - ../stratum/docs/crates/stratum-hub.md
   - ../stratum/docs/design/agentbox-retirement.md
   - docs/diagrams/agentbox-to-stratum.md
-verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
+verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, stratum: c164cb2aed42ae4207ba0bafa2a6151f1bcd039f, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and Agentbox is fully retired. What this topic says of Agentbox records it at its stamped commit (agentbox 59b1aca) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
@@ -327,8 +327,8 @@ flowchart TB
     FLAG["both pass --bind-private-network and listen on one network alias<br/>deploy/compose.yml:85, deploy/compose.yml:188"]
     subgraph CTRL["controller listen resolution, crates/stratum-controller/src/main.rs"]
         ARG["--listen must be loopback unless --bind-private-network is given<br/>stratum-controller/src/main.rs:75-79"]
-        SCOPE["serve picks PrivateNetwork when the flag is set, otherwise LoopbackOnly<br/>stratum-controller/src/main.rs:431-436"]
-        REFUSE["a non-loopback address under LoopbackOnly is an error<br/>stratum-controller/src/main.rs:363-368"]
+        SCOPE["serve picks PrivateNetwork when the flag is set, otherwise LoopbackOnly<br/>stratum-controller/src/main.rs:457-462"]
+        REFUSE["a non-loopback address under LoopbackOnly is an error<br/>stratum-controller/src/main.rs:389-394"]
         WARN["an unspecified address 0.0.0.0 or :: binds every network and is warned about<br/>stratum-controller/src/main.rs:90-94, requests must still name a loopback Host :94"]
         ARG --> SCOPE --> REFUSE
         SCOPE --> WARN
@@ -358,16 +358,16 @@ flowchart TB
         S1 --> S2 --> S3
     end
     subgraph HUB["stratum-hub resident servers: interim file credentials (D22)"]
-        H1["each server may name an env_file<br/>crates/stratum-hub/src/config.rs:208"]
-        H2["read_env_file refuses a group or other readable file<br/>config.rs:665-672 and one owned by neither root nor the hub user :673-679"]
-        H3["the hub runs as root, node-shared, so every member reaches every server<br/>docs/crates/stratum-hub.md:115"]
+        H1["each server may name an env_file<br/>crates/stratum-hub/src/config.rs:245"]
+        H2["read_env_file refuses a group or other readable file<br/>config.rs:1164-1171 and one owned by neither root nor the hub user :1172-1178"]
+        H3["the hub runs as root, node-shared, so every member reaches every server<br/>docs/crates/stratum-hub.md:118"]
         H1 --> H2
         H2 --> H3
     end
     subgraph RETIRE["docs/design/agentbox-retirement.md"]
-        R1["file credentials are root-readable, absent from the audit log, not scoped to a member<br/>agentbox-retirement.md:45"]
-        R2["every member shares the hub's tools, acceptable only with one member<br/>agentbox-retirement.md:46"]
-        R3["RULE: a node may not admit a second member while any hub server holds a file credential<br/>agentbox-retirement.md:49"]
+        R1["file credentials are root-readable, absent from the audit log, not scoped to a member<br/>agentbox-retirement.md:47"]
+        R2["every member shares the hub's tools, acceptable only with one member<br/>agentbox-retirement.md:48"]
+        R3["RULE: a node may not admit a second member while any hub server holds a file credential<br/>agentbox-retirement.md:51"]
         R1 --> R2 --> R3
     end
     CTRL["the controller admits members<br/>crates/stratum-controller/src/main.rs"]
@@ -375,7 +375,7 @@ flowchart TB
     H3 --> R1
     R3 -.->|"stated, not enforced"| CTRL
     CTRL --> NOREF
-    TARGET["target, not built: per-installation applications with a secret set through stratum app secret,<br/>encrypted to the node signer<br/>agentbox-retirement.md:45, :49"]
+    TARGET["target, not built: per-installation applications with a secret set through stratum app secret,<br/>encrypted to the node signer<br/>agentbox-retirement.md:47, :51"]
     R3 --> TARGET
     MAP["Agentbox secrets custody maps to the signer, job secrets and egress<br/>docs/diagrams/agentbox-to-stratum.md:26"]
     SIG -.-> MAP

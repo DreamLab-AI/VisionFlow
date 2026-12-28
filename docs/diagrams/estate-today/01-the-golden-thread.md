@@ -16,9 +16,9 @@ governing:
   - docs/open-work/README.md
 adrs: [visionflow:ADR-2010, visionflow:ADR-2011, visionflow:ADR-2026, nostr-rust-forum:ADR-2010, visionclaw:ADR-2110]
 sources:
+  - ../project/crates/vault-core/src/verify.rs
   - ../project/crates/vault/src/propose.rs
   - ../project/crates/vault/src/main.rs
-  - ../project/crates/vault/src/verify.rs
   - ../project/crates/vault-core/src/proposal.rs
   - ../project/crates/vault-core/src/apply.rs
   - ../project/src/services/vault_apply.rs
@@ -36,7 +36,7 @@ sources:
   - ../loom/crates/loom-facade/src/routes/decision_event.rs
   - ../ontomark/crates/ontomark-compile/src/write/proposal.rs
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/lib.rs
-verified_commit: {visionflow: 37c338a, visionclaw: 57e2960d6, nostr-rust-forum: 6ca6ce7b, loom: d2312dc, ontomark: f91dcad}
+verified_commit: {visionflow: 37c338a, visionclaw: 955f9744d9598780c24da77488fbbe5e2079f201, nostr-rust-forum: 6ca6ce7b, loom: d2312dc, ontomark: f91dcad}
 ---
 
 The rule this topic draws is the one in the [README](../../../README.md): a shared fact changes only when an applied change cites a human-signed decision bound to an agent-signed proposal, and the forum's governance contract is the one definition of those events. The README calls it a design intent, not yet an enforced invariant, and that is still so.
@@ -77,7 +77,7 @@ sequenceDiagram
     AP->>AP: record the page and its digest
     AP->>API: application receipt, consumer-received then applied
     VF->>PG: read the stamp and digest the page bytes
-    VF-->>VF: VERIFIED, UNVERIFIABLE OFFLINE or INVALID
+    VF-->>VF: VERIFIED, CONTENT UNPROVEN, SUPERSEDED, INVALID or NOT REVIEWED<br/>HISTORY NOT READ, NOT CHECKED, EVENTS MISSING, SIGNER UNKNOWN or UNVERIFIABLE OFFLINE
 ```
 
 | Step | Where | Symbol |
@@ -95,7 +95,7 @@ sequenceDiagram
 | Which decision is in force | `visionclaw:src/services/acsp/forum_confirmation.rs`, `nostr-rust-forum:crates/nostr-bbs-auth-worker/src/governance_api.rs` | `FORUM_API_URL`, `signed_event` |
 | Decision stamp on the page | `visionclaw:crates/vault-core/src/apply.rs` | `DecisionStamp`, `page_digest` |
 | Application receipt | `nostr-rust-forum:crates/nostr-bbs-auth-worker/src/governance_api.rs` | `consumer-received`, `applied` |
-| Verify and its three verdicts | `visionclaw:crates/vault/src/verify.rs` | `VERIFIED`, `UNVERIFIABLE OFFLINE`, `INVALID` |
+| Verification verdicts | `visionclaw:crates/vault-core/src/verify.rs` | `Verdict::label` |
 
 ## ET-01.2 Who signs, and where the trust boundary lies
 
@@ -143,7 +143,7 @@ The applier does not take the forum's word for a signature. It verifies the requ
 | Full signed event in the API answer | `nostr-rust-forum:crates/nostr-bbs-auth-worker/src/governance_api.rs` | `signed_event` |
 | Https only, no redirects, loopback exception | `visionclaw:src/services/acsp/forum_confirmation.rs` | `forum_api_url`, `forum_http_client` |
 | Receipt route | `nostr-rust-forum:crates/nostr-bbs-auth-worker/src/lib.rs` | `/api/governance/receipts/` |
-| Offline check of a page | `visionclaw:crates/vault/src/verify.rs`, `visionclaw:crates/vault-core/src/apply.rs` | `cites_decision` |
+| Offline check of a page | `visionclaw:crates/vault-core/src/verify.rs`, `visionclaw:crates/vault-core/src/apply.rs` | `cites_decision` |
 
 ## ET-01.3 What is built, in review, and not built
 

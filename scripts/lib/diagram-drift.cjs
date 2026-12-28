@@ -160,7 +160,7 @@ function measure({ topics, repoOf, shaFor, citations, overrides = new Map(), pre
     const repositories = [];
     const frozenKeys = new Set(Array.isArray(t.fm.frozen_repositories) ? t.fm.frozen_repositories : []);
     for (const [key, { r, rels }] of byRepo) {
-      const row = { repository: key, sourcesCited: rels.size, stamp: null, tipRef: null, tip: null, status: null, commits: 0, rangesCited: 0, rangesChanged: 0, changedRanges: [], rangesMoved: 0, movedRanges: [], relocations: [], filesChanged: 0, filesDeleted: 0, stampOnTip: null };
+      const row = { repository: key, sourcesCited: rels.size, sources: [...rels].sort(), deletedSources: [], stamp: null, tipRef: null, tip: null, status: null, commits: 0, rangesCited: 0, rangesChanged: 0, changedRanges: [], removedRanges: [], occurrences: [], rangesMoved: 0, movedRanges: [], relocations: [], filesChanged: 0, filesDeleted: 0, stampOnTip: null };
       repositories.push(row);
       if (!r) { row.status = 'no-repository-mapping'; continue; }
       if (frozenKeys.has(key)) { row.status = 'frozen-part'; row.stamp = shaFor(t, key); frozenParts++; continue; }
@@ -187,7 +187,7 @@ function measure({ topics, repoOf, shaFor, citations, overrides = new Map(), pre
       const changes = new Map();
       for (let i = 0; i + 1 < fields.length; i += 2) {
         changes.set(fields[i + 1], fields[i]);
-        if (fields[i] === 'D') row.filesDeleted++;
+        if (fields[i] === 'D') { row.filesDeleted++; row.deletedSources.push(fields[i + 1]); }
         else row.filesChanged++;
       }
       const seen = new Set();
@@ -196,6 +196,7 @@ function measure({ topics, repoOf, shaFor, citations, overrides = new Map(), pre
         if (!cr || cr.key !== key) continue;
         const lo = Number(c.a), hi = Number(c.b || c.a);
         const label = `${cr.rel}:${lo}${hi !== lo ? '-' + hi : ''}`;
+        row.occurrences.push({ panel: c.panel, range: label, line: c.line, offset: c.offset });
         if (seen.has(label)) continue;
         seen.add(label);
         row.rangesCited++;
@@ -204,6 +205,7 @@ function measure({ topics, repoOf, shaFor, citations, overrides = new Map(), pre
         const hk = `${r.abs}\0${stamp}\0${loc.tip.sha}\0${cr.rel}`;
         if (!hunkCache.has(hk)) hunkCache.set(hk, changes.get(cr.rel) === 'D' ? null : oldHunks(r.abs, stamp, loc.tip.sha, cr.rel));
         const hunks = hunkCache.get(hk);
+        if (hunks === null) row.removedRanges.push(label);
         if (hunks === undefined) { row.status = 'diff-failed'; continue; }
         if (rangeChanged(hunks, lo, hi)) { row.rangesChanged++; row.changedRanges.push(label); }
         else {
@@ -217,7 +219,7 @@ function measure({ topics, repoOf, shaFor, citations, overrides = new Map(), pre
     }
     repositories.sort((a, b) => b.commits - a.commits || b.rangesChanged - a.rangesChanged || a.repository.localeCompare(b.repository));
     out.push({
-      id: t.fm.id, file: t.rel.split(/[\\/]/).join('/'), area: t.fm.area, title: t.fm.title,
+      id: t.fm.id, sourceDigest: t.sourceDigest, file: t.rel.split(/[\\/]/).join('/'), area: t.fm.area, title: t.fm.title,
       commits: repositories.reduce((n, x) => n + x.commits, 0),
       rangesCited: repositories.reduce((n, x) => n + x.rangesCited, 0),
       rangesChanged: repositories.reduce((n, x) => n + x.rangesChanged, 0),
@@ -297,6 +299,7 @@ function renderMarkdown(result) {
     `- **${result.measured}** topics measured in every repository they cite (${result.frozenSkipped} frozen topics skipped; ${result.frozenParts || 0} frozen part(s) of listed topics, status \`frozen-part\`, not measured)`,
     `- **${result.notMeasured.length}** listed topics cite a repository that could not be measured (repository absent, no default branch, stamp missing, …): their commit counts are not counts`,
     `- **${drifted.length}** have at least one commit touching a cited file since their stamp`,
+    `- **${result.topics.filter((t) => t.repositories.some((r) => r.filesDeleted)).length}** list sources deleted since the stamp`,
     `- **${changed.length}** have at least one cited line range that has since changed`,
     `- **${result.topics.filter((t) => t.rangesMoved > 0).length}** have at least one unchanged cited range that has moved to other line numbers`,
     `- **${result.topics.length - measured.length}** could not be measured in any repository (see the status column)`,

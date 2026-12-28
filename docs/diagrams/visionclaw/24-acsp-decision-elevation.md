@@ -16,13 +16,11 @@ sources:
   - ../project/src/services/decision_service.rs
   - ../project/src/services/broker_events.rs
   - ../project/src/services/proposal_spine.rs
-  - ../project/src/services/nostr_bead_publisher.rs
   - ../project/src/services/nostr_bridge.rs
   - ../project/src/services/acsp/client.rs
   - ../project/src/services/acsp/events.rs
   - ../project/src/services/acsp/mod.rs
   - ../project/src/services/acsp/key_file.rs
-  - ../project/src/services/ontology_enrichment_service.rs
   - ../project/src/adapters/sqlite_enrichment_repository.rs
   - ../project/src/handlers/enrichment_proposals_handler.rs
   - ../project/src/utils/agent_key.rs
@@ -42,8 +40,6 @@ sources:
   - ../project/src/web_contract/state.rs
   - ../project/src/web_contract/trail.rs
   - ../project/src/app_state.rs
-  - ../project/src/services/ontology_mutation_service.rs
-  - ../project/src/services/voice_intent_client.rs
 verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, agentbox: ca07b59603137ca76159634cf664a622c34ab9ec}
 frozen_repositories: [agentbox]
 frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and Agentbox is fully retired. What this topic says of Agentbox records it at its stamped commit (agentbox ca07b59) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."

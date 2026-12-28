@@ -11,7 +11,7 @@ sources:
   - ../sealmap/docs/DESIGN.md
   - ../sealmap/README.md
   - ../sealmap/crates/sealmap-model/README.md
-verified_commit: 2b351367cab241aa7304d364aa37b52e65bb71f2
+verified_commit: 815fe0133b731b7ff77b2340fc797f3710ecdb2f
 ---
 ## For developers
 
@@ -287,7 +287,7 @@ grammar's contract, with the rustdoc grammar as the authority, and the property 
 are the two things that hold the code to it.
 
 **Why it is this way.** The root README no longer restates the grammar: it
-gives one illustrative id (`sealmap/README.md:364-366`) and a `resolve` example in its
-table (`sealmap/README.md:25`), while the model crate README states the
+gives one illustrative id (`sealmap/README.md:370-372`) and a `resolve` example in its
+table (`sealmap/README.md:31`), while the model crate README states the
 injective-print and exact-inverse contract (`crates/sealmap-model/README.md:12-14`),
 so the rustdoc stays the one source.

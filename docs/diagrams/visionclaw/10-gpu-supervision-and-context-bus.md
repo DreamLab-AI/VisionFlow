@@ -16,9 +16,7 @@ sources:
   - ../project/src/actors/gpu/gpu_resource_actor.rs
   - ../project/src/actors/gpu/force_compute_actor.rs
   - ../project/src/actors/gpu/supervisor_messages.rs
-  - ../project/src/actors/gpu/constraint_actor.rs
   - ../project/src/actors/gpu/ontology_constraint_actor.rs
-  - ../project/src/actors/gpu/stress_majorization_actor.rs
   - ../project/src/actors/gpu/clustering_actor.rs
   - ../project/src/actors/gpu/anomaly_detection_actor.rs
   - ../project/src/actors/gpu/pagerank_actor.rs
@@ -45,8 +43,6 @@ GPU work hangs off one supervision tree. GPUManagerActor starts the resource, ph
 Physics and the graph analytics only run once the GPU is up. If it fails, layout and analytics degrade in ways that differ by feature, and this topic shows which features keep working without a GPU.
 
 ## VC-10.1 GPU supervision tree
-
-**Source update.** [a4cae1ec6](https://github.com/DreamLab-AI/VisionClaw/commit/a4cae1ec6) (`stress_majorization_actor.rs`) — Stress layout and the unused constraint generator were withdrawn. [1beaf3970](https://github.com/DreamLab-AI/VisionClaw/commit/1beaf3970) (`constraint_actor.rs`) — Constraint settings remain stored. The actor is gone.
 
 ```mermaid
 flowchart TD
@@ -310,8 +306,6 @@ sequenceDiagram
 ```
 
 ## VC-10.10 GPU-absent and CPU-fallback behaviour per actor
-
-**Source update.** [a4cae1ec6](https://github.com/DreamLab-AI/VisionClaw/commit/a4cae1ec6) (`stress_majorization_actor.rs`) — Stress layout and the unused constraint generator were withdrawn.
 
 ```mermaid
 sequenceDiagram

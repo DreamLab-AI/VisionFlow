@@ -65,7 +65,7 @@ sources:
   - ../loom/.claude/evidence/EXP-attest.evidence.md
   - ../loom/.claude/evidence/EXP-deploy.evidence.md
   - ../loom/.claude/evidence/EXP-embed.evidence.md
-verified_commit: {loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9}
+verified_commit: {loom: a5413c1ea342e051be0390e23993b95fd117c1b4}
 ---
 
 ## LM-07.1 Dream-cycle evaluators: a /health payload piped into typed checkers
@@ -199,7 +199,7 @@ flowchart TB
         AUD2["AUDIT-gpt54-f123: the same audit over the F1 to F3 serving features<br/>../loom/.claude/evidence/AUDIT-gpt54-f123.md:1,3"]
     end
     EXPS --> EVD
-    RED["EXP-008: recall 0.8160 against the 0.87 floor, gate RED,<br/>LOOM_SEMANTIC_FALLBACK stays default-off, see LM-05.6<br/>../loom/.claude/evidence/EXP-008.evidence.md:3,4,5,6,7<br/>../loom/crates/loom-facade/src/config.rs:40,150"]
+    RED["EXP-008: recall 0.8160 against the 0.87 floor, gate RED,<br/>LOOM_SEMANTIC_FALLBACK stays default-off, see LM-05.6<br/>../loom/.claude/evidence/EXP-008.evidence.md:3 :4 :5 :6 :7<br/>../loom/crates/loom-facade/src/config.rs:40 :163"]
     E1 --- RED
     DRIFT["DOC-DRIFT: EXP-attest calls the ledger build and CI time only, not on the serving path,<br/>while the default facade serves it, see LM-01.3 and LM-02.3<br/>../loom/.claude/evidence/EXP-attest.evidence.md:8,9"]
     E2 --- DRIFT
@@ -215,7 +215,7 @@ flowchart TB
         IR --> LAW
     end
     ING -->|README names the gate| RED
-    IDX["docs/README indexes both surfaces under EVIDENCE and OPERATIONS<br/>../loom/docs/README.md:69,85,86"]
+    IDX["docs/README indexes both surfaces under EVIDENCE and OPERATIONS<br/>../loom/docs/README.md:73 :89 :90"]
     EVD --- IDX
 ```
 

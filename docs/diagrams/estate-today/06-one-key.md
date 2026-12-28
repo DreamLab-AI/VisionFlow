@@ -17,7 +17,6 @@ sources:
   - ../stratum/crates/stratum-gate/src/handler.rs
   - ../solid-pod-rs/crates/solid-pod-rs/src/auth/nip98.rs
   - ../project/client/src/services/nostrAuthService.ts
-  - ../project/client/src/services/passkeyService.ts
   - ../project/src/services/headset_signer.rs
   - ../project/src/utils/nip98.rs
 verified_commit: {visionflow: 37c338a, visionclaw: 57e2960d6, nostr-rust-forum: 6ca6ce7b, stratum: e4a13e0, solid-pod-rs: 9c5391a}
@@ -52,7 +51,6 @@ flowchart LR
     EXT --> VW
     EXT --> SW
     PK --> FO
-    PK -->|"onboarding only, derives another key"| VW
     FO -->|"NIP-98 per request"| FA
     SW -->|"NIP-98 per request"| SG
     SG -->|"pod request, same header"| SP
@@ -75,7 +73,6 @@ The NIP-46 path (blue) is on VisionClaw's review branch. The server acts as the 
 | Stratum gate and controller | `stratum:crates/stratum-gate/src/handler.rs`, `stratum:crates/stratum-node-core/src/request.rs` | `verify_without_body`, `verify_request` |
 | Pod server verifies | `solid-pod-rs:crates/solid-pod-rs/src/auth/nip98.rs` | `Nip98Verified` |
 | VisionClaw web, extension | `visionclaw:client/src/services/nostrAuthService.ts` | `signEvent` |
-| VisionClaw web, passkey in onboarding | `visionclaw:client/src/services/passkeyService.ts`, `visionclaw:client/src/components/OnboardingWizard.tsx` | `deriveNostrKey` |
 | VisionClaw server verifies | `visionclaw:src/utils/nip98.rs` | `validate_nip98_token` |
 | Headset pairing and decision | `visionclaw:src/services/headset_signer.rs` | `PairingStore`, `confirm_and_build` |
 
@@ -83,21 +80,18 @@ The NIP-46 path (blue) is on VisionClaw's review branch. The server acts as the 
 
 ```mermaid
 flowchart TB
-    P["One passkey"] -->|"HKDF info podkey/nostr-secret/v1<br/>with a stored salt"| K1["Key A<br/>forum, and Podkey"]
-    P -->|"HKDF info nostr-secp256k1-v1<br/>with a zero salt"| K2["Key B<br/>VisionClaw onboarding"]
-    K1 -.->|"different keys, so<br/>two identities"| K2
+    P["One passkey"] -->|"HKDF info podkey/nostr-secret/v1<br/>with a stored salt"| K1["Forum and Podkey"]
     G1["Forum: no NIP-46 client<br/>the signer trait leaves room for one"]
     G2["Stratum page: extension only<br/>no passkey, no NIP-46"]
     G3["VisionClaw web: no NIP-46<br/>for its own sign-in"]
     G4["Agents: each has its own key<br/>none acts under a person's key"]
 ```
 
-A person who uses an extension has one identity everywhere. A person who relies on a passkey does not, until VisionClaw adopts the forum's derivation.
+The same extension can sign across sites. The forum’s passkey login does not provide a VisionClaw browser session.
 
 | Element | Where | Symbol |
 |---|---|---|
-| Key A | `nostr-rust-forum:crates/nostr-bbs-core/src/keys.rs` | `podkey/nostr-secret/v1` |
-| Key B | `visionclaw:client/src/services/passkeyService.ts` | `nostr-secp256k1-v1` |
+| Forum key | `nostr-rust-forum:crates/nostr-bbs-core/src/keys.rs` | `podkey/nostr-secret/v1` |
 | Forum signer trait | `nostr-rust-forum:crates/nostr-bbs-core/src/signer.rs` | `Signer` |
 | Stratum page | `stratum:crates/stratum-web/src/nostr.rs` | `window.nostr` |
 | VisionClaw web sign-in | `visionclaw:client/src/services/nostrAuthService.ts` | `window.nostr` |

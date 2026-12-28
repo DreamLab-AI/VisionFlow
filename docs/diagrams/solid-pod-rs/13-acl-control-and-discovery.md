@@ -11,7 +11,7 @@ sources:
   - ../solid-pod-rs/crates/solid-pod-rs-server/tests/acl_candidate_control.rs
   - ../solid-pod-rs/crates/solid-pod-rs/src/storage/fs.rs
   - ../solid-pod-rs/crates/solid-pod-rs-server/src/acl_layout_report.rs
-verified_commit: a28a74832dd0a6e47a531e34e4adc46a3946dfd3
+verified_commit: 09c9c47ad910806f5f7faeaa75ff5138d4928ce8
 ---
 
 ## For developers
@@ -26,18 +26,18 @@ Malformed or inapplicable permission changes are refused before replacing the po
 
 ```mermaid
 flowchart TD
-    CAND["check_proposed_acl after request admission<br/>lib.rs:1266"]
-    META["not an ACL path: Ok, metadata body is not an ACL<br/>Control admission still applies<br/>lib.rs:1274"]
-    NOPROT["no protected resource: WouldLockOut<br/>lib.rs:1277"]
-    READ["shared bounded policy reader<br/>require a found policy, else Unparseable<br/>lib.rs:1281"]
-    VALID["validate supported conditions, else WouldLockOut<br/>lib.rs:1285"]
-    BASE["resolve absolute and relative IRIs<br/>against the configured pod origin<br/>lib.rs:1290"]
-    SYN["not JSON-LD: RDF syntax check, else Unparseable<br/>lib.rs:1298<br/>lib.rs:1303"]
-    EVAL["same linked identities and balance<br/>evaluate Control on protected destination<br/>lib.rs:1307<br/>lib.rs:1313"]
-    REF["AclRefusal: Unparseable is 400, WouldLockOut is 409<br/>lib.rs:1221<br/>lib.rs:1233<br/>derived bytes (PATCH, COPY) also 400 / 409 lib.rs:1250"]
-    PUT["PUT and POST refuse the client body<br/>lib.rs:2216<br/>lib.rs:2338"]
-    PATCH["PATCH checks resulting bytes before quota and storage<br/>JSON Patch lib.rs:2598, RDF lib.rs:2641, create lib.rs:2698"]
-    COPY["COPY destination ACL is checked lib.rs:4021<br/>accompanying sidecar installed only if Control survives lib.rs:4068"]
+    CAND["check_proposed_acl after request admission<br/>lib.rs:1642"]
+    META["not an ACL path: Ok, metadata body is not an ACL<br/>Control admission still applies<br/>lib.rs:1650"]
+    NOPROT["no protected resource: WouldLockOut<br/>lib.rs:1653"]
+    READ["shared bounded policy reader<br/>require a found policy, else Unparseable<br/>lib.rs:1657"]
+    VALID["validate supported conditions, else WouldLockOut<br/>lib.rs:1661"]
+    BASE["resolve absolute and relative IRIs<br/>against the configured pod origin<br/>lib.rs:1666"]
+    SYN["not JSON-LD: RDF syntax check, else Unparseable<br/>lib.rs:1674<br/>lib.rs:1679"]
+    EVAL["same linked identities and balance<br/>evaluate Control on protected destination<br/>lib.rs:1683<br/>lib.rs:1689"]
+    REF["AclRefusal: Unparseable is 400, WouldLockOut is 409<br/>lib.rs:1597<br/>lib.rs:1609<br/>derived bytes (PATCH, COPY) also 400 / 409 lib.rs:1626"]
+    PUT["PUT and POST refuse the client body<br/>lib.rs:2715<br/>lib.rs:2837"]
+    PATCH["PATCH checks resulting bytes before quota and storage<br/>JSON Patch lib.rs:3097, RDF lib.rs:3140, create lib.rs:3197"]
+    COPY["COPY destination ACL is checked lib.rs:4783<br/>accompanying sidecar installed only if Control survives lib.rs:4830"]
     PUT --> CAND
     PATCH --> CAND
     COPY --> CAND
@@ -56,13 +56,13 @@ The guard now returns a typed refusal: a malformed body is 400 on every write ve
 
 ```mermaid
 flowchart TD
-    GET["GET container /shared/<br/>client reads returned ACL link<br/>acl_candidate_control.rs:389"]
-    HDR["success responses set Link and Accept-Ranges<br/>with the configured layout<br/>lib.rs:1766"]
+    GET["GET container /shared/<br/>client reads returned ACL link<br/>acl_candidate_control.rs:394"]
+    HDR["success responses set Link and Accept-Ranges<br/>with the configured layout<br/>lib.rs:2171"]
     LINK["link_headers_with_layout<br/>ldp.rs:150<br/>ldp.rs:160"]
     ADV["acl_advertised_key: inner form for a non-root container<br/>under Inner, sidecar otherwise<br/>resolver.rs:415"]
     MAP["default Sidecar: /shared/ maps to /shared.acl<br/>resolver.rs:333"]
-    PUT["owner writes restrictive policy<br/>at discovered location<br/>acl_candidate_control.rs:432"]
-    CHECK["child read: anonymous denied<br/>owner still authorised, target is /shared.acl<br/>acl_candidate_control.rs:442<br/>acl_candidate_control.rs:446"]
+    PUT["owner writes restrictive policy<br/>at discovered location<br/>acl_candidate_control.rs:437"]
+    CHECK["child read: anonymous denied<br/>owner still authorised, target is /shared.acl<br/>acl_candidate_control.rs:447<br/>acl_candidate_control.rs:451"]
     NF["DIVERGENCE: library not_found_headers still advertises the sidecar<br/>for every layout; the server does not call it<br/>ldp.rs:2015"]
     GET --> HDR --> LINK --> ADV --> MAP --> PUT --> CHECK
     LINK -.-> NF
@@ -74,12 +74,12 @@ The route test runs under the default layout only. Root discovery is `/.acl` in 
 
 ```mermaid
 flowchart TD
-    CFG["AppState.acl_layout, --acl-layout / JSS_ACL_LAYOUT<br/>default Sidecar lib.rs:523<br/>lib.rs:725"]
+    CFG["AppState.acl_layout, --acl-layout / JSS_ACL_LAYOUT<br/>default Sidecar lib.rs:608<br/>lib.rs:1035"]
     ENUM["Sidecar reads c.acl only, Inner reads c/.acl only,<br/>Both reads c.acl then c/.acl when the sidecar is absent<br/>resolver.rs:351"]
     PROBE["acl_probe_keys per walk step<br/>resolver.rs:396<br/>resolver.rs:528"]
     DIR["a directory at an ACL key reads as absent,<br/>any other read failure denies<br/>resolver.rs:500"]
-    BENEATH["nothing may be created beneath an ACL or meta name<br/>resolver.rs:429<br/>filesystem put refuses it fs.rs:399"]
-    SIDEW["under Inner or Both, writing c.acl also needs Control<br/>on c/.acl, billed once lib.rs:1395"]
+    BENEATH["nothing may be created beneath an ACL or meta name<br/>resolver.rs:429<br/>filesystem put refuses it fs.rs:817"]
+    SIDEW["under Inner or Both, writing c.acl also needs Control<br/>on c/.acl, billed once lib.rs:1771"]
     REPORT["read-only acl_layout_report lists inner, both-differ,<br/>sidecar-only, directory-at-acl-key before opting in<br/>acl_layout_report.rs:1"]
     INV["INVARIANT: Both never denies merely because both forms exist,<br/>the sidecar wins; switching to Inner drops every sidecar<br/>container ACL and widens access to the parent grant"]
     CFG --> ENUM --> PROBE --> DIR

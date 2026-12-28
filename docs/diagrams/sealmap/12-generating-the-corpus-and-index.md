@@ -12,7 +12,7 @@ sources:
   - ../sealmap/crates/sealmap-corpus/tests/contract.rs
   - ../sealmap/docs/DESIGN.md
   - ../sealmap/README.md
-verified_commit: 2b351367cab241aa7304d364aa37b52e65bb71f2
+verified_commit: 815fe0133b731b7ff77b2340fc797f3710ecdb2f
 ---
 ## For developers
 
@@ -43,7 +43,7 @@ and maintained.
 
 The caution is a size one: an earlier README recorded that a one-document-per-file
 Mermaid corpus is about the same size as the source (1.07 times), and the current
-README keeps only the dense-view result of 0.17 to 0.29 times (`README.md:355`), so the corpus is not a
+README keeps only the dense-view result of 0.17 to 0.29 times (`README.md:361`), so the corpus is not a
 compression and not what people should read. Its job is to be a reliable,
 linkable substrate, not the human map.
 

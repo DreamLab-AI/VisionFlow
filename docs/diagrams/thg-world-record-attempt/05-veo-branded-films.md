@@ -12,7 +12,7 @@ sources:
   - ../THG-world-record-attempt/scripts/veo-branded-prompts.json
   - ../THG-world-record-attempt/scripts/poll-veo-operations.py
   - ../THG-world-record-attempt/scripts/veo-operations.json
-verified_commit: {thg-world-record-attempt: 27262fa0e91f2b0d78c94b3b3fe248c7c53dba1c}
+verified_commit: {thg-world-record-attempt: 9647b5e92c8fc386b8238688319df07dee4c1da6}
 ---
 
 ## TH-05.1 One film from prompt to branded MP4
@@ -65,7 +65,7 @@ flowchart TB
     SUBF --- DEBT1
     DEBT2["DEBT: the summary counts any file present as generated, so an unbranded rename counts the same<br/>generate_veo_branded.py:492,493,495"]
     NOB --- DEBT2
-    DRIFT["DOC-DRIFT: the README says the films used a ComfyUI Veo node, the script calls the REST endpoint, as another README table also says<br/>README.md:62,132"]
+    DRIFT["DOC-DRIFT: the README says the films used a ComfyUI Veo node, the script calls the REST endpoint, as another README table also says<br/>README.md:72 :142"]
     START --- DRIFT
     REC["DOC-DRIFT: the committed prompt record carries status and branding-method fields the writer never emits, its payloads add a sampleCount the live submit omits, and a re-run overwrites the record first<br/>veo-branded-prompts.json:8,9,10,29<br/>generate_veo_branded.py:157,165,180,196,399"]
     OK --- REC

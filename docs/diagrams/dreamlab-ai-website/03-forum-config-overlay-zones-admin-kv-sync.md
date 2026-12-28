@@ -32,7 +32,7 @@ sources:
   - ../dreamlab-ai-website/docs/adr/ADR-2002-split-hosting-pages-workers.md
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/pod_browser.rs
   - ../nostr-rust-forum/crates/nostr-bbs-config/src/schema.rs
-verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
+verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, nostr-rust-forum: 3edb99551e66458f3f299dad9d03cf5571e1c661}
 ---
 
 **28 Dec 2026 · [dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website/compare/46730393c543b832f7b379ab4dc3cb4144b266e2...2ddf2e7598da)** Use the deployed zone configuration and the static admin interface for administration. The kit pin includes the pod worker rollout.
@@ -160,7 +160,7 @@ flowchart TB
 ```mermaid
 flowchart TB
     TOML["[stratum] origin + node DID, mesh_nodes, default_delegated_pubkeys<br/>dreamlab.toml:249-263"]
-    SCHEMA["kit config crate parses an optional Stratum section<br/>nostr-bbs-config/src/schema.rs:56-58, struct :651-670"]
+    SCHEMA["kit config crate parses an optional Stratum section<br/>nostr-bbs-config/src/schema.rs:56-58, struct :653-672"]
     ENV["deploy.yml runs the kit's forum-env on dreamlab.toml and merges<br/>STRATUM_* into the forum window.__ENV__, deploy.yml:347-368,<br/>and into the BBS window.__ENV__, deploy.yml:432-435"]
     CARD["Pod page Private storage card<br/>renders nothing unless __ENV__ names a node<br/>pod_browser.rs:953-955"]
     NODE["Stratum node decides membership,<br/>the browser signs every request with the member's key<br/>dreamlab.toml:236-248"]

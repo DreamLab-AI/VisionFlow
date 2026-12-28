@@ -31,7 +31,7 @@ sources:
   - ../WasmVOWL/.github/workflows/ci.yml
   - ../ontomark/packages/graph/package.json
   - website/static/data/estate-health.json
-verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, knowledgegraph: e7120119a6538363b4516c14df4499dfc12097f4, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, visiongraph: 29d6a86dcda466977aeeb3d4faefaeba5f387c0a, vowl-wasm: 0779174612a3942b15331356422f58bf8379912b, wasmvowl: 2bb54b3ee2dc3a7eda34b60d9f08fdb0fb535aab, ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55}
+verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, knowledgegraph: e7120119a6538363b4516c14df4499dfc12097f4, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, visiongraph: cbb486f97fb1215db36dd3339651a61c97a5ab6e, vowl-wasm: 0779174612a3942b15331356422f58bf8379912b, wasmvowl: 2bb54b3ee2dc3a7eda34b60d9f08fdb0fb535aab, ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55}
 ---
 
 **28 Dec 2026 · [dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website/compare/46730393c543b832f7b379ab4dc3cb4144b266e2...2ddf2e7598da), [visionflow](https://github.com/DreamLab-AI/VisionFlow/compare/3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab...88772e4da4ac)** Use DreamLab-AI/visionGraph for publication, Stratum for the agent runtime and forum kit a853cfe4 for the website. Health totals describe individual nightly snapshots.
@@ -57,7 +57,7 @@ flowchart LR
     CRATE -->|"npm"| WVP
     OMG --> WVP
 
-    D1["DIVERGENCE - both live consumers now take vowl-wasm 0.4.0 and its NggExplorer,<br/>the earlier v0.1.1 against v0.2.3 split is gone with the retired copy.<br/>They still differ on ontomark-graph, 0.2.0 in visionGraph against 0.4.0 in WasmVOWL,<br/>and visionGraph's notices step checks its own two versions only, publish.yml:635-636"]
+    D1["DIVERGENCE - both live consumers now take vowl-wasm 0.4.0 and its NggExplorer,<br/>the earlier v0.1.1 against v0.2.3 split is gone with the retired copy.<br/>They still differ on ontomark-graph, 0.2.0 in visionGraph against 0.4.0 in WasmVOWL,<br/>and visionGraph's notices step checks its own two versions only, publish.yml:652-653"]
     D2["DIVERGENCE - the roster carries BOTH vowl-wasm and WasmVOWL<br/>as separate first-party repositories (roster.json:15,17) and<br/>registers @dreamlab-ai/vowl-wasm on npm beside the crate<br/>(roster.json:63,88). The WasmVOWL demo now resolves the npm copy,<br/>visionGraph still pins the release tarball. see VF-03.1"]
 
     VGP --> D1

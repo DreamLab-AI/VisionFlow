@@ -21,7 +21,7 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/home.rs
   - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/views/system.rs
   - ../nostr-rust-forum/crates/nostr-bbs-core/src/keys.rs
-verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
+verified_commit: {nostr-rust-forum: 3edb99551e66458f3f299dad9d03cf5571e1c661}
 ---
 
 ## For developers
@@ -44,7 +44,7 @@ flowchart TB
     B["Unknown pubkey gets deterministic fallback salt"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:78
     C["Missing server secret defaults to empty<br/>fallback becomes publicly reproducible"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/lib.rs:272
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/lib.rs:280
     D["Separate public POST /auth/lookup"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:1503
     E["Known credential returns owner<br/>unknown credential returns 404"]
@@ -99,7 +99,7 @@ Native probes accept contradictory COSE metadata and a truncated final unknown f
 
 ```mermaid
 flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/schema.rs:42
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/schema.rs:46
     A["Bootstrap credential table<br/>no owner or credential uniqueness constraint"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:1351
     B["Read challenge age and owner bucket"]
@@ -147,21 +147,21 @@ flowchart TB
 flowchart TB
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/home.rs:288
     A["Forum home page create-account<br/>calls AuthStore register_with_passkey"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/mod.rs:331
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/mod.rs:361
     B["Shared client-core AuthStore<br/>register_with_passkey"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/passkey.rs:105
     C["register_passkey: options, create with PRF,<br/>derive key, then verify"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/passkey.rs:181
     D["Verify POST through fetch_with_nip98_post<br/>with the derived private key"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/nip98.rs:48
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/nip98.rs:50
     E["Request carries a NIP-98<br/>Authorization Nostr token"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/lib.rs:258
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/lib.rs:266
     F["Router dispatches register_verify"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:893
     G["Missing Authorization returns 401<br/>before attestation validation"]
     %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:905
     H["Signer pubkey must equal the claimed pubkey,<br/>else 401 NIP-98 pubkey mismatch"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/views/system.rs:475
+    %% Source: ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/views/system.rs:477
     I["BBS client: passkey sign-in only,<br/>through the same AuthStore login_with_passkey"]
     A --> B --> C --> D --> E --> F --> G --> H
     I -. "no registration path of its own" .-> B
