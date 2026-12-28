@@ -22,6 +22,25 @@ python3 scripts/diagram-restamp.py "$review/drift.json" > "$review/moves.patch"
 
 If source access fails, recover missing commits from the authorised repository or record the specific unmeasured revision. A deleted source fails the check and appears in `deletedSources`, even without a line citation. Keep the report to trace it. Follow renames through callers before removing a path. Ignore partial CSV output from an unsuccessful command.
 
+## Check coverage from the code side
+
+For the nine core repositories, collect full default-branch SHAs in a JSON map keyed like `docs/estate-review/2026-12-28-core-reverse-coverage.json`. Set `DIAGRAM_REPO_ROOTS` to comma-separated `key=/absolute/path` entries for siblings. Use a strict drift export from the same VisionFlow snapshot and make the source blobs at both revisions available. Run with Python 3.11 or later.
+
+```sh
+python3 scripts/diagram-core-audit.py "$review/drift.json" "$review/heads.json" "$review/core.csv"
+```
+
+Count blank-item rows once per repository and path. Report entry files separately. Read the `review` column even on matching rows. A file can have both unchanged and unresolved excerpts. If Git reports a missing blob, check partial clone settings, fetch the required objects from the verified remote and rerun before counting gaps.
+
+| Evidence | Next check |
+|---|---|
+| `line` | Read the enclosing decision. A route candidate can be a client call. |
+| `file` | Verify that the cited span explains this specific behaviour. |
+| `review` | Compare the stamped excerpt with the current implementation and check for moves or changed outcomes. |
+| `gap` | Search related panels, pinned links, native diagrams and delegated libraries before adding a panel. |
+
+Prioritise authority changes, data loss, protocol compatibility and failure handling. For a launcher with a documented library, check what the launcher adds, such as deadlines, retries or exit status. Extend the existing panel when these fit. Record each reviewed responsibility against a panel, an explicit exclusion with a reason, or an open gap. Keep unresolved and unscanned surfaces visible. Never infer complete coverage from a citation ratio.
+
 ## Apply VisionCraft to changed behaviour
 
 1. State what the reader should be able to predict. Trace from a live route, command, build target or consumer to the owner of state and its outputs. Check success, rejection, concurrency and recovery. Read the implementation and its tests. Record whether tests were run.
@@ -43,6 +62,7 @@ node scripts/diagram-register-gen.cjs --check
 node scripts/diagram-index-gen.cjs docs/diagrams --check --render --check-verification --no-source-paths
 python3 scripts/check-diagram-render-sources.py docs/diagrams
 python3 tests/gates/diagram-restamp.test.py
+python3 tests/gates/diagram-core-audit.test.py
 for gate in index convention register fetch-stamped
 do
   node "tests/gates/diagram-$gate.test.cjs" || exit 1
@@ -51,13 +71,3 @@ git diff --check
 ```
 
 Report active and archived counts separately. Distinguish moved evidence, changed evidence, removed paths and unmeasured repositories. Identify any remaining differences and link the dated review. Never claim runtime verification from the citation receipt.
-
-## Check coverage from the code side
-
-For the nine core repositories, collect full default-branch SHAs in a JSON map keyed like `docs/estate-review/2026-12-28-core-reverse-coverage.json`. Set `DIAGRAM_REPO_ROOTS` to comma-separated `key=/absolute/path` entries for siblings. Use a strict drift export from the same VisionFlow snapshot and make the source blobs at both revisions available. Run with Python 3.11 or later.
-
-```sh
-python3 scripts/diagram-core-audit.py "$review/drift.json" "$review/heads.json" "$review/core.csv"
-```
-
-Count only blank-item rows for file totals. Check unresolved excerpts even on files with matches. Trace uncited entry points to their libraries and existing panels before adding diagrams. Prefer updating a panel with the missing decision, failure or boundary. Cite the exact source and distinguish file matches from line matches. Report unscanned surfaces and unresolved behaviour explicitly.
