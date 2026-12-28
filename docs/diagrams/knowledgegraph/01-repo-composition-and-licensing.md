@@ -13,12 +13,11 @@ sources:
   - ../knowledgeGraph/archive/github-workflows/build.yml
   - ../visionGraph/.github/workflows/publish.yml
 verified_commit: {knowledgegraph: 22c9bb8f54eafbc68faa3c0f2186bbae40364a93, visiongraph: dbc50f2f1075cab9fe108d4dcf917c4917d6f454}
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/knowledgeGraph`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
 
 ## For developers
 
-Separate the retained main-branch source from the configured publisher and deployment branch; the [dated review](../../estate-review/2026-11-01-knowledgegraph-consumers-and-archive.md) records the tree census and committed licence-path drift.
+**28 Dec 2026 · [visiongraph](https://github.com/DreamLab-AI/visionGraph/compare/dbc50f2f1075cab9fe108d4dcf917c4917d6f454...cbb486f97fb1)** Publication includes Digital Fabrication and Physical Computing. Quartz admits public working pages, and the RDFS explanations identify their release.<br/>Separate the retained main-branch source from the configured publisher and deployment branch; the [dated review](../../estate-review/2026-11-01-knowledgegraph-consumers-and-archive.md) records the tree census and committed licence-path drift.
 
 ## For the business
 

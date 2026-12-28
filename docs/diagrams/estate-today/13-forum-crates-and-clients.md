@@ -2,6 +2,30 @@
 id: ET-13
 title: The forum's crates, client session checks, and gates without Agentbox
 area: estate-today
+aliases:
+  NF-32.4: ET-13.4
+  NF-21.2: ET-13.3
+  NF-19.9: ET-13.2
+  NF-19.7: ET-13.2
+  NF-19.4: ET-13.2
+  NF-19.1: ET-13.2
+  NF-12.12: ET-13.1
+  NF-12.11: ET-13.1
+  NF-12.3: ET-13.3
+  NF-12.1: ET-13.1
+  NF-11.10: ET-13.5
+  NF-10.15: ET-13.4
+  NF-10.7: ET-13.3
+  NF-10.1: ET-13.1
+  NF-09.3: ET-13.3
+  NF-09.1: ET-13.3
+  NF-07.4: ET-13.4
+  NF-06.21: ET-13.5
+  NF-04.8: ET-13.4
+  NF-01.7: ET-13.1
+  NF-01.6: ET-13.4
+  NF-01.4: ET-13.1
+  NF-01.1: ET-13.1
 governing:
   - docs/architecture/compatibility-matrix.md
 adrs: []

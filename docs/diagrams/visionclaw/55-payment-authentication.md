@@ -15,7 +15,7 @@ verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
 
 ## For developers
 
-Payment routes now share the host NIP-98 verifier and URL reconstruction. Five JSON POST handlers bind the transmitted body with Required, while GET handlers use NoBody. Query/body rejection leaves the token unspent, successful authentication spends it even if the operation fails. Since ADR-2205 a token carrying a signed `session` tag (a browser session key) is spent by the verifier and then refused by the payment boundary, so payments need the account's own signer. The tests exercise these boundaries through the actual routes; this is source verification, awaiting deployment.
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/4900ec60bc1ba9075343fe848c62e64434126c7e...955f9744d959)** A request signature binds the intended server and body. Replay identity uses the computed event ID and parsed key.<br/>Payment routes now share the host NIP-98 verifier and URL reconstruction. Five JSON POST handlers bind the transmitted body with Required, while GET handlers use NoBody. Query/body rejection leaves the token unspent, successful authentication spends it even if the operation fails. Since ADR-2205 a token carrying a signed `session` tag (a browser session key) is spent by the verifier and then refused by the payment boundary, so payments need the account's own signer. The tests exercise these boundaries through the actual routes; this is source verification, awaiting deployment.
 
 ## For the business
 

@@ -21,12 +21,15 @@ sources:
   - ../ontomark/crates/rdfs-certificate/src/lib.rs
   - ../ontomark/crates/ontomark-compile/src/write/apply.rs
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 3a2c59764028e1fd8475abfda61bb3bcefab46d5, ontomark: 391a032fae1d9e9ffec8d3f2155fbc48195a2f10}
+frozen_repositories: [agentbox]
+frozen_repositories_note: "2026-12-28. Agentbox is fully retired. Its pinned interfaces explain historical dependencies."
 ---
+
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-This topic maps proposal preparation and its apply consumer at current source pins. [The audit](../../estate-review/2026-10-31-proposal-construction.md) uses real signed CLI dry-runs and passes their grouped payloads into the real adapter. Signing, case identity, assessment and successful application are separate properties. Certificate source matches the consumed published crate; independent checker activation remains outside this pass. Re-read on 20 December 2026 at VisionClaw local `main` `a33927b16` (not yet on the remote) and ontomark `origin/main` `391a032`: the vocabulary 3 readers and the roster moved the cited lines but not the proposal path. The apply consumer in VC-41.3 is Agentbox's; Agentbox is retired, Stratum is now the runtime, and that side is frozen at agentbox `3a2c597`.
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** Vault writes apply the signed change. Restoring a page drops the stale verdict and history records the signing identity.<br/>This topic maps proposal preparation and its apply consumer at current source pins. [The audit](../../estate-review/2026-10-31-proposal-construction.md) uses real signed CLI dry-runs and passes their grouped payloads into the real adapter. Signing, case identity, assessment and successful application are separate properties. Certificate source matches the consumed published crate; independent checker activation remains outside this pass. Re-read on 20 December 2026 at VisionClaw local `main` `a33927b16` (not yet on the remote) and ontomark `origin/main` `391a032`: the vocabulary 3 readers and the roster moved the cited lines but not the proposal path. The apply consumer in VC-41.3 is Agentbox's; Agentbox is retired, Stratum is now the runtime, and that side is frozen at agentbox `3a2c597`.
 
 ## For the business
 

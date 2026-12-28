@@ -18,7 +18,7 @@ verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
 
 ## For developers
 
-The [headless audit](../../estate-review/2026-10-31-xr-volumes-and-code-links.md) runs unchanged production scripts on Godot 4.6.1 with isolated fixtures. It tests geometry/state behaviour without a headset, live streams or a native spatial container.
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/4900ec60bc1ba9075343fe848c62e64434126c7e...955f9744d959)** Both grips act on the current room. A refused write identifies the missing key, signature or role.<br/>The [headless audit](../../estate-review/2026-10-31-xr-volumes-and-code-links.md) runs unchanged production scripts on Godot 4.6.1 with isolated fixtures. It tests geometry/state behaviour without a headset, live streams or a native spatial container.
 
 The subsequent [portal review](47-portal-entry-and-scaled-walkthrough.md) covers entered-room transitions, scale-dependent walk-through re-arming and membrane accounting; entered rooms inherit the fit boundary shown here.
 

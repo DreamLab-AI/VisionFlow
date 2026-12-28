@@ -99,6 +99,8 @@ sources:
 verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301...955f9744d959)** The headset presents Show, Find, Agents, Room, Layout and Settings over the shared section definitions. Rust selects label candidates. Standalone headsets retain their own server address and key.
+
 ## For developers
 
 Reviewed at 2e7ecc2 (2026-11-14): the client now detects read silence, jitters graph reconnects and resets their failure count only on the first applied position frame. Resuming an open, down connection redials immediately; manual reconnect releases held nodes before closing the old socket. Local quality filtering takes precedence over received settings and survives reconnect. These are source findings; the dated headset receipts below have not been rerun.
@@ -115,7 +117,7 @@ Restamped at ec785afa9 (2026-11-06): VC-36.3 is redrawn for the signed WebSocket
 
 ## For the business
 
-The headset is a second way into the same knowledge graph: a person in a VIVE or Quest sees the graph, the memory cloud and the agents at room scale, and can grab and pin nodes when the server lets them write. Since 6 November its menu uses the same seven sections as the desktop, labels go to the most important nearby nodes, and its own settings survive a restart. What is still unproven is the experience in the headset itself: legibility, comfort and the 90 fps floor are measured by a person wearing it, not by the tests here.
+The headset is a second way into the same knowledge graph: a person in a VIVE or Quest sees the graph, the memory cloud and the agents at room scale, and can grab and pin nodes when the server lets them write. Its menu maps six places to desktop sections, labels go to the most important nearby nodes, and its own settings survive a restart. What is still unproven is the experience in the headset itself: legibility, comfort and the 90 fps floor are measured by a person wearing it, not by the tests here.
 
 ## VC-36.1 Boot — OpenXR init, capability probe, deferred scene swap (ADR-2036)
 
@@ -288,7 +290,7 @@ sequenceDiagram
     end
 ```
 
-**Invariant:** `Connected` reaches GDScript after sending the topology request (`xr-client/rust/src/transport.rs:207-211`); it does not prove the server is delivering graph data. The first applied position frame emits `stream_live`, which resets the reconnect count (`xr-client/rust/src/binary_protocol.rs:2902-2904`, `xr-client/scripts/backend_connection.gd:446-447`). The watchdog watches read progress; it is not a timeout around every awaited operation. See [VC-44.4](44-xr-concurrent-backend-connections.md#vc-444-reconnect-liveness-tracks-bytes-and-an-applied-position-frame) for its scope.
+**Invariant:** `Connected` reaches GDScript after sending the topology request (`xr-client/rust/src/transport.rs:207-211`); it does not prove the server is delivering graph data. The first applied position frame emits `stream_live`, which resets the reconnect count (`xr-client/rust/src/binary_protocol.rs:2902-2904`, `xr-client/scripts/backend_connection.gd:446-447`). The watchdog watches read progress; it is not a timeout around every awaited operation. See VC-44.4 for its scope.
 **Invariant:** wire ids are valid within one connection generation only; `_dial`, `close` and every topology load bump it (`xr-client/scripts/backend_connection.gd:17-19`, `xr-client/scripts/backend_connection.gd:410-412`), and the client swaps its inbox on reconnect so nothing from the old socket surfaces (`xr-client/rust/src/binary_protocol.rs:1362-1369`).
 **Open (risk):** a refused upgrade signature (`src/handlers/socket_flow_handler/http_handler.rs:161-167`) reaches the headset only as a logged connect failure (`xr-client/rust/src/transport.rs:242`) followed by backoff retries, with no HUD notice naming the credential, unlike the REST write path of VC-36.15.
 **Debt (loose end):** the first-message `authenticate` fallback (`xr-client/rust/src/transport.rs:212-230`) is justified by Codescape, but the Codescape connection is always built with an empty secret (`xr-client/scripts/graph_scene.gd:1381`) and VisionClaw always selects a subprotocol (`src/handlers/socket_flow_handler/http_handler.rs:10`), so no current connection takes it.
@@ -512,57 +514,26 @@ sequenceDiagram
     Note over UB: ADR-2034 server-which/client-where: the server owns WHICH node<br/>an agent works on plus status. The capsule room-position and the<br/>work-beam geometry are client concerns. Beam count = live<br/>working/blocked agents (tens), so this runs every frame.<br/>Beams use only the VisionClaw client (_binary_client), never Codescape.
 ```
 
-## VC-36.8 HUD, shared instrument theme, the seven ADR-2189 sections with a rail, and press-mode controls
+## VC-36.8 Six XR places share the desktop section definitions
 
 ```mermaid
-sequenceDiagram
-    participant W as Controller ray
-    participant HUD as _build_ui<br/>xr-client/scripts/hud.gd:414
-    participant IA as HudIa.load_doc<br/>xr-client/scripts/hud_ia.gd:88
-    participant Theme as XRTheme.create<br/>xr-client/scripts/xr_theme.gd:29
-    participant Press as _press_fire<br/>xr-client/scripts/hud.gd:504
-    participant Env as SpatialEnvironment._bind_hud<br/>xr-client/scripts/spatial_environment.gd:181
-    HUD->>Theme: create opaque surfaces, typography and focus outlines
-    HUD->>IA: _build_tab_bar reads res://data/ia.json<br/>hud.gd:509, hud.gd:513, hud_ia.gd:19
-    alt missing, malformed, or its section ids are not the seven in order
-        IA-->>HUD: ok false with FALLBACK_SECTIONS and FALLBACK_SCOPES<br/>hud_ia.gd:26-39, hud_ia.gd:90-96, hud_ia.gd:110-112
-        Note over HUD: only push_warning, which a headset wearer never sees<br/>hud.gd:514-515
-    else the seven sections
-        IA-->>HUD: id, label, hotkey, subsection names and scope texts<br/>hud_ia.gd:97-118, ia.json:12, ia.json:1886
-    end
-    HUD->>HUD: one tab per section, then Fit, Legend and Explore<br/>hud.gd:520, hud.gd:531-548
-    Note over HUD: Agents and Governance is shortened to Agents on its button hud.gd:524.<br/>Fit emits fit_view (VC-36.30), Legend opens the key page, Explore the query page<br/>hud.gd:542-547
-    HUD->>HUD: build all thirteen pages in TAB_ORDER, each beside the rail<br/>hud.gd:275, hud.gd:615-623
-    Note over HUD: XR_PAGES places every page under one section with its rail label hud_ia.gd:44-72,<br/>XR_ONLY names the headset-only subsections hud_ia.gd:75-83
-    W->>HUD: press a section tab
-    HUD->>HUD: _show_section reopens its last page, else its first live page<br/>hud.gd:1964-1969
-    HUD->>HUD: _refresh_rail labels at most RAIL_MAX 3 pooled buttons,<br/>hidden when the section has one page<br/>hud.gd:285, hud.gd:1982-1992
-    HUD->>HUD: Layout and Shapes pages carry ia.json's shared scope text<br/>hud.gd:553-554, hud.gd:565
-    HUD->>HUD: _build_key_page mirrors the live palette<br/>xr-client/scripts/hud.gd:1448
-    Note over HUD: DEBT: the Key swatch constants are duplicated from their<br/>sources by design, the same posture as SWARM_STATUS_COLORS,<br/>so a palette change must be made twice. hud.gd:292, hud.gd:1483
-    HUD->>HUD: Explore holds Graph Query and Memory Search with an on-screen keyboard<br/>xr-client/scripts/hud.gd:1051 xr-client/scripts/hud.gd:1084 xr-client/scripts/hud.gd:1129 xr-client/scripts/hud.gd:1170
-    HUD->>HUD: Encode holds colour mode and label steps, Look the edge share and Reduce motion,<br/>System Headset holds dwell, haptics and Low-cost visuals<br/>hud.gd:701, hud.gd:706, hud.gd:732, hud.gd:742, hud.gd:746, hud.gd:760, hud.gd:768, hud.gd:772
-    HUD->>HUD: the beat row sits on System Connection, the header EdgeBadge reads Edges N of M drawn (VC-51.7)<br/>hud.gd:1568, hud.gd:1664, hud.gd:469, hud.gd:2575
-    Note over HUD: A MIC badge shows while the microphone is on, and the HUD viewport attaches render-on-demand and batching<br/>xr-client/scripts/hud.gd:463 xr-client/scripts/hud.gd:385 xr-client/scripts/hud.gd:386
-    HUD->>Press: create buttons and CheckButtons with press firing
-    Note over Press: ADR-2033 press behaviour retained. Fresh headset jitter acceptance remains open.
-    Env->>HUD: deferred bind after world-space reparent and synchronise preferences
-    W->>HUD: press comfort toggle
-    HUD->>Env: control_pressed visual_motion or visual_quality<br/>xr-client/scripts/hud.gd:102
-    Env->>Env: apply scene-local reversible rendering budget<br/>xr-client/scripts/spatial_environment.gd:128
-    Env->>HUD: set_visual_comfort without re-emitting<br/>xr-client/scripts/hud.gd:2737
-    HUD->>HUD: flash_notice writes the bottom strip on EVERY page<br/>xr-client/scripts/hud.gd:2122, rendered at hud.gd:2459
-    Note over HUD: ADR-2108: a rejected server write used to reach only push_warning,<br/>invisible in the headset. The strip is now the in-HMD channel for it.
-    Note over HUD: Overflow guard and overlay shield remain explicit<br/>xr-client/scripts/hud.gd:2028<br/>xr-client/scripts/hud.gd:2016
-    Note over HUD: see VC-40.1 - set_backend_capabilities greys every server-bound control,<br/>hides a page the backend cannot serve and a section with no page left
+flowchart LR
+    IA["Seven desktop sections"] --> Rail["Show · Find · Agents<br/>Room · Layout · Settings"]
+    Rail --> Page["Rail page maps to a desktop section"]
+    Page --> HUD["1280 × 800 canvas<br/>1.4 × 0.875 m panel"]
+    HUD -->|intent| Scene["Scene owns state"]
+    Scene -->|refresh| HUD
+    HUD -->|Back| History["Previous page"] --> Page
+    Scene --> Guide["Confirm address and certificate trust"]
+    Guide --> Trust["Shared HTTP and WebSocket trust policy"] --> Admission["Separate admission check"]
+    Scene --> Voice{"Encrypted matching<br/>visible proposal?"}
+    Voice -->|yes| Confirm["Voice or press"]
+    Voice -->|local unencrypted| Press["Press only"]
+    Press --> Sign["Block duplicate presses while signing"]
+    Confirm --> Sign --> Cancel["Confirmed task can be cancelled"]
 ```
 
-**What it shows.** Since 2026-11-06 the tab bar is the desktop's seven sections from `xr-client/data/ia.json` plus Fit, Legend and Explore, and a rail picks a section's pages, so every control is two levels deep. **Why it is this way.** ADR-2189 gives desktop and headset one information architecture, two levels deep (`docs/adr/ADR-2189-desktop-and-xr-menus-share-one-seven-section-information-architecture.md:39`, `docs/adr/ADR-2189-desktop-and-xr-menus-share-one-seven-section-information-architecture.md:108-109`); the headset takes the vocabulary from the generated file and places its own pages under it (`xr-client/scripts/hud_ia.gd:3-17`), with `test_hud_ia.gd` checking every name (`xr-client/tests/unit/test_hud_ia.gd:68`).
-**Debt (parallel):** the built-in seven sections and scope texts (`xr-client/scripts/hud_ia.gd:26-39`) duplicate the committed `xr-client/data/ia.json`, itself a byte copy of `client/src/features/control-center/registry/ia.json` (`xr-client/scripts/hud_ia.gd:6-8`); `xr-client/tests/unit/test_hud_ia.gd:38` pins the fallback to the file.
-**Open (risk):** a malformed or six-section `ia.json` silently drops the headset to the built-in menu: the only signal is `push_warning` (`xr-client/scripts/hud.gd:514-515`), the channel ADR-2108 already found invisible in a headset, not the notice strip (`xr-client/scripts/hud.gd:2122`).
-Resolved at a950f4d80: ADR-2189's acceptance boundary now says the XR HUD is built and reads `xr-client/data/ia.json` (`docs/adr/ADR-2189-desktop-and-xr-menus-share-one-seven-section-information-architecture.md:18`), and its 2026-11-06 amendment withdraws the earlier "not built" text (`docs/adr/ADR-2189-desktop-and-xr-menus-share-one-seven-section-information-architecture.md:361`), matching the tab bar, rail and header buttons (`xr-client/scripts/hud.gd:509-548`).
-**Tension (ADR-2189 vs code):** ADR-2189 gives XR "the same five dials as ± steppers on Layout and Look" (`docs/adr/ADR-2189-desktop-and-xr-menus-share-one-seven-section-information-architecture.md:148`), but the headset has only Spread and the label budget, with no Motion, Glow or Atmosphere stepper (`docs/XR-client.md:1145-1147`).
-**Debt (loose end):** the rail is a pool of `RAIL_MAX` 3 buttons (`xr-client/scripts/hud.gd:285`) and `_refresh_rail` labels only that many (`xr-client/scripts/hud.gd:1984-1985`); Layout and System already fill it (`xr-client/scripts/hud_ia.gd:56-60`, `xr-client/scripts/hud_ia.gd:67-71`), so a fourth page in either would be unreachable from the rail without any error.
+See [navigation](https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/xr-client/scripts/hud_ia.gd#L3-L69), [HUD](https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/xr-client/scripts/hud.gd#L217-L351), [connection guide](https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/xr-client/scripts/connection_guide.gd#L54-L187), [trust](https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/xr-client/scripts/net_trust.gd#L3-L39) and [voice tasks](https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/xr-client/scripts/voice_tasks.gd#L147-L211).
 
 ## VC-36.9 Agent co-presence and the 0x23 work-beam data plane
 
@@ -856,66 +827,6 @@ flowchart LR
     CTL -.-> SA["SelectionArbiterNode (RefCounted)<br/>xr-client/rust/src/selection.rs:436 xr-client/scripts/graph_scene.gd:1211"]
 ```
 
-## VC-36.15 VISIONCLAW_DEV_MODE LAN bypass from the headset's perspective (ADR-2039, ADR-2108)
-
-> **Superseded** by ET-11.1 at 57e2960 (frozen at a33927b16f6c).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant HP as HP-Desktop headset client<br/>godot --path xr-client
-    participant CO as dev service environment<br/>docker-compose.unified.yml:126
-    participant MN as main (dev banner)<br/>project/src/main.rs:294
-    participant RH as enforce_release_env_hygiene<br/>project/src/main.rs:118
-    participant AU as verify_access<br/>src/utils/auth.rs:260
-    participant WA as handle_authenticate<br/>src/handlers/socket_flow_handler/filter_auth.rs:54
-    participant SV as VisionClaw handlers
-
-    rect rgb(240, 232, 210)
-        Note over CO: VISIONCLAW_DEV_MODE: "${VISIONCLAW_DEV_MODE:-0}"<br/>docker-compose.unified.yml:126 - DEV SERVICE ONLY.<br/>CHANGED: ADR-2108 armed it by default on 2026-09-08 (that record is now superseded),<br/>and the 2026-11-15 estate review reversed it: OFF by default, dev ports bound to loopback,<br/>so the LAN-headset loop needs VISIONCLAW_BIND=0.0.0.0 and VISIONCLAW_DEV_MODE=1 in .env<br/>docker-compose.unified.yml:111-116, docker-compose.unified.yml:236-238.<br/>Still not in the *common-environment anchor and not in the production service,<br/>so the default never reaches a release deploy. docker-compose.unified.yml:119-122
-    end
-    CO->>RH: process env, release build
-    alt the var is merely PRESENT
-        RH-->>RH: REFUSE TO BOOT, exit code 2 (ADR-06 D11) project/src/main.rs:136 project/src/main.rs:161
-        Note right of RH: project/src/main.rs:109 - a release binary physically cannot<br/>honour SETTINGS_AUTH_BYPASS / VISIONCLAW_DEV_MODE.<br/>Caveat: both services load env_file .env, so the var must<br/>never sit in a .env shared with prod, and the dev service<br/>still supplies it (as 0) unasked.<br/>docker-compose.unified.yml:123-125
-    end
-    CO->>MN: process env, dev or dev-auth build (the hygiene hook is an empty stub here, project/src/main.rs:169)
-    MN->>AU: dev_full_bypass_active() src/utils/auth.rs:116
-    alt value in {1, true, TRUE with surrounding space}
-        AU-->>MN: true src/utils/auth.rs:117-121
-        MN-->>MN: warn banner "VISIONCLAW_DEV_MODE=1 - LAN-LOCAL AUTH BYPASS ACTIVE"<br/>project/src/main.rs:296
-        Note over MN: Every request granted as DEV_MODE_PUBKEY<br/>= "dev-mode-local-admin" src/utils/auth.rs:96, project/src/main.rs:299
-    else 0, yes, unset
-        AU-->>MN: false
-    end
-    Note over AU: Release builds compile the function to a stub returning false<br/>src/utils/auth.rs:127-130
-    HP->>SV: GET /wss upgrade, signed NIP-98 carrier only when XR_NOSTR_SECRET is set transport.rs:74-85
-    SV-->>HP: echoes visionclaw, so the headset sends no authenticate frame transport.rs:215-216
-    alt XR_NOSTR_SECRET set
-        SV-->>HP: carrier verified, the WS session takes the signer's pubkey and power-user flag<br/>src/handlers/socket_flow_handler/http_handler.rs:161-162, src/handlers/socket_flow_handler/http_handler.rs:412-414
-    else secret empty
-        SV-->>HP: anonymous WS session in every mode
-        Note over HP,SV: OPEN WS drag is dropped without a reply<br/>src/handlers/socket_flow_handler/position_updates.rs:199-201
-    end
-    Note over HP,WA: DRIFT the dev-mode WS grant runs on an authenticate frame src/handlers/socket_flow_handler/filter_auth.rs:72<br/>that the comment says the Godot client always sends, src/handlers/socket_flow_handler/filter_auth.rs:64,<br/>yet against VisionClaw the headset never sends one
-    alt dev mode on
-        HP->>AU: REST write such as PUT /api/settings/physics, the single REST chokepoint
-        AU-->>HP: Ok(DEV_MODE_PUBKEY) src/utils/auth.rs:280-287
-        Note over AU: LAN-local FULL bypass, peer-agnostic: no NIP-98,<br/>no token, no peer check. src/utils/auth.rs:272-287
-        SV-->>HP: drag / pin / physics writes all accepted
-        Note over HP,SV: This is what makes a 100%-local headset over the 25G rail<br/>friction-free for REST writes: XR_NOSTR_SECRET can be empty and the<br/>ephemeral signer still works. graph_scene.gd:1214-1219
-    else dev mode off
-        AU->>AU: require NIP-98 / bearer / peer check
-        alt no or insufficient credential
-            AU-->>HP: 401 or 403 - drag/pin refused, read stream still served
-            Note over HP: ADR-2108 INVARIANT: the refusal is now VISIBLE in the headset.<br/>_describe_write_failure names the status, the credential path and<br/>the remedy (a separate message covers an unreachable backend), and<br/>hud.flash_notice puts it on the bottom strip of every tab.<br/>graph_scene.gd:2912 graph_scene.gd:2916 graph_scene.gd:2857 hud.gd:2122
-        end
-    end
-    Note over SV: Other dev-bypass sites: REST extractor src/settings/auth_extractor.rs:25,<br/>memory cloud src/handlers/memory_cloud_handler.rs:66, speech socket src/handlers/speech_socket_handler.rs:165
-```
-
-**Open (risk):** with dev mode on and `XR_NOSTR_SECRET` empty, the headset's REST writes pass the bypass (`src/utils/auth.rs:280-287`) but its graph socket stays anonymous (`xr-client/rust/src/transport.rs:74-75`, `xr-client/rust/src/transport.rs:215-216`), so every node drag is dropped server-side without a reply (`src/handlers/socket_flow_handler/position_updates.rs:199-201`) and the headset shows nothing; the secret condition predates `6b811f7a1`, so this is not new.
-
 ## VC-36.16 Desktop deploy ceremony and the perf-regression gate
 
 Since 2026-11-10 the deployment document specifies a versioned `vc-<sha9>/` export with `build_stamp.json`, a backend pinned in `live.env` and a Session header showing the commit, export/library times and backend (`docs/XR-client.md:333-339`). The diagram retains the desktop runtime prerequisites and dated test counts; it is not evidence of a new deployment. GitHub Actions remains disabled and the document names `scripts/xr-gate.sh` as the pre-merge check.
@@ -1003,7 +914,7 @@ sequenceDiagram
     participant NF as each volume's Faded MultiMesh, copied from NodesFadedMulti (gem_faded.tres)<br/>xr-client/scenes/GraphScene.tscn:123
 
     loop label cadence (~4 Hz)
-        GS->>GS: shown = LabelBudget.select over pinned and ranked ids (VC-36.29) graph_scene.gd:1926
+        GS->>GS: Rust picks pinned and ranked labels (VC-36.29)
         loop each pool slot
             GS->>GS: a = distance-fade alpha for this label
             alt a > LABEL_VISIBLE_MIN_A (0.05), and pinned or within SPHERE_FADE_M 0.5 m graph_scene.gd:870, graph_scene.gd:1976, label_budget.gd:33
@@ -1042,6 +953,8 @@ sequenceDiagram
 ```
 
 ## VC-36.20 Spatial visual experience and its validation boundary (ADR-2107)
+
+**Source update.** [7a662c1b9](https://github.com/DreamLab-AI/VisionClaw/commit/7a662c1b9) (`hud_gallery.gd`) — The XR menu redesign retired the gallery test.
 
 ```mermaid
 flowchart TB
@@ -1382,7 +1295,7 @@ ports of the desktop logic and `pulse` as their Godot glue
 
 ```mermaid
 flowchart TB
-    HUD["HUD pages built in TAB_ORDER, reached through the seven sections (VC-36.8)<br/>xr-client/scripts/hud.gd:275"]
+    HUD["HUD pages built in TAB_ORDER, reached through six places (VC-36.8)<br/>xr-client/scripts/hud.gd:275"]
     GP["GraphParity polls and writes against the server<br/>xr-client/scripts/graph_parity.gd:63"]
     HUD --> F["Forces page (Layout, Semantic forces): one group of semantic-force rows at a time, prev / next / toggle<br/>hud.gd:924, hud.gd:976, graph_parity.gd:140-150"]
     HUD --> S["Shapes page (Layout, Shape) and Cycles toggle<br/>hud.gd:997, hud.gd:2184"]
@@ -1404,26 +1317,20 @@ flowchart TB
 
 **Why it is this way.** The server owns every number the HUD shows. GraphParity reads the physics settings back at boot so the HUD never displays values the GPU is not running (`xr-client/scripts/graph_scene.gd` comments at the physics seed), and the cycle overlay is committed only on a successful response so the button never claims a state the renderer is not showing.
 
-## VC-36.29 Labels are a priority-ranked budget of 8 plus 4 pinned, sized by draw calls (ADR-2188 D5, ADR-2186)
+## VC-36.29 Label admission prioritises pins and prevents overlaps
 
 ```mermaid
-flowchart TD
-    POOL["pool of 12 anchors built once, Title plus Detail Label3D each<br/>graph_scene.gd:1845,1846; label_budget.gd:23,24,25"] --> TICK
-    TICK["_update_proximity_labels at LABEL_UPDATE_SEC 0.25 s<br/>graph_scene.gd:861,1878"] --> NEAR["nodes_near the eye within 1.5 m of world reach, at most 64<br/>graph_scene.gd:1895,1896; label_budget.gd:27,29"]
-    NEAR --> KEEP["keep only overlay-volume nodes in front of the eye and give each a grid cell<br/>graph_scene.gd:1897,1905,1907,1910"]
-    KEEP --> PIN["pinned: held, selected, hovered within 250 ms<br/>graph_scene.gd:1913,1915,1917; highlight_writer.gd:25,102"]
-    KEEP --> RANK["query-marked ids first, then Rust rank_labels<br/>graph_scene.gd:1920,1922,1923"]
-    RANK --> RUST["rank_label_candidates drops unlabelled and greyed nodes,<br/>sorts by centrality, degree, then id<br/>binary_protocol.rs:2578; render_store.rs:1538,1548,1551,1556"]
-    PIN --> SEL["select: up to 4 pinned, then ranked until the budget,<br/>skipping a taken grid cell<br/>label_budget.gd:45,51,61,67"]
-    RUST --> SEL
-    SEL --> DRAW["pinned labels get the detail line, ranked ones a title only<br/>graph_scene.gd:1959,1960,1966"]
-    DRAW --> FADE["unpinned labels fade from 1.0 m to 1.5 m<br/>graph_scene.gd:1969,1970; label_budget.gd:117,118"]
-    STEP["Encode Labels steps the budget by 2 within 0 to 8, persisted<br/>graph_scene.gd:1990,1991,1992; label_budget.gd:90,94,95"] --> SEL
-    WHY["draw calls: every visible Label3D is one call, the scene uses 31 to 34 of 50,<br/>so 8 titles plus 4 pinned titles with details is 16, down from 24<br/>label_budget.gd:16,17,18,19"] -.-> POOL
+flowchart LR
+    V["Volume and node ID"] --> R["Rust projects label rectangles"]
+    R --> P["Pinned first · up to 4"]
+    R --> Q["Ranked candidates · up to 8"]
+    P --> C{"Rectangle collides<br/>with an accepted label?"}
+    Q --> C
+    C -->|yes| Skip["Skip candidate"]
+    C -->|no| Batch["Batch accepted text for drawing"]
 ```
 
-**What it shows.** Labels go to the most central nearby nodes rather than the nearest, with the held, selected and hovered nodes always labelled, and a coarse angular grid stops two titles sharing a cell. **Why it is this way.** ADR-2186 replaced proximity labels with a ranked budget on the desktop; ADR-2188 D5 set the headset default at 8 plus 4 (`docs/adr/ADR-2188-the-xr-client-adopts-the-overview-first-contract-without-bloom.md:35-36`) so that labels stay inside about 16 of PRD-008's 50 draw calls (`xr-client/scripts/label_budget.gd:12-21`), pinned by `xr-client/tests/unit/test_label_budget.gd:11-31` and `xr-client/tests/unit/test_label_budget.gd:107-114`.
-**Open:** labels are taken only from the overlay (knowledge) volume, because the anchors sit in GraphRoot's frame (`xr-client/scripts/graph_scene.gd:1897-1906`, `xr-client/scripts/graph_scene.gd:98`), so the ontology and Codescape volumes carry no ranked labels at all; neither ADR-2188 D5 nor the doc says whether that is intended.
+[Rust selection](https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/xr-client/rust/src/title_pick.rs#L180-L247) applies the [legibility budget](https://github.com/DreamLab-AI/VisionClaw/blob/955f9744d9598780c24da77488fbbe5e2079f201/xr-client/scripts/label_budget.gd#L3-L19). The limits count labels, not draw calls.
 
 ## VC-36.30 Headset preferences in xr_prefs.cfg, and Fit undoing the two-hand turn and scale (ADR-2189)
 

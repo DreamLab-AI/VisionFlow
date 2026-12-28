@@ -2,6 +2,9 @@
 id: VF-03
 title: Estate health — nightly CI collection, offline check, and the snapshot the site renders
 area: visionflow
+aliases:
+  VF-03.12: VF-03.13
+  VF-03.11: VF-03.13
 governing:
   - docs/BASELINE-visionflow.md
   - docs/architecture/repository-map.md
@@ -27,47 +30,7 @@ sources:
 verified_commit: e2ba627abfae72facd0bfb343a8ff80c567e9e81
 ---
 
-## VF-03.1 The roster — the only place the estate is enumerated
-
-> **Superseded** by ES-11.6 at dae9ac0 (frozen at 3ae784e).
-
-```mermaid
-flowchart LR
-    classDef fp fill:#e6f0dc,stroke:#4a7a2a,color:#111
-    classDef imp fill:#f9f0d5,stroke:#8a7020,color:#111
-    classDef priv fill:#f7dede,stroke:#a33333,color:#111
-
-    R["scripts/estate-health/roster.json<br/>roster_version 1 — roster.json:2<br/>INVARIANT: estate-health.mjs holds NO repository names;<br/>roster order fixes the published display order — roster.json:3"]
-
-    R --> REPOS["repos — 21 entries"]
-    REPOS --> P1["DreamLab-AI/VisionFlow — canon (this area)<br/>roster.json:5"]:::fp
-    REPOS --> P2["DreamLab-AI/VisionClaw — GPU engine, OWL 2 EL<br/>EXTERNAL: area visionclaw, VC-nn — roster.json:6"]:::fp
-    REPOS --> P3["DreamLab-AI/agentbox — sovereign agent runtime<br/>EXTERNAL: area agentbox, AB-nn — roster.json:7"]:::fp
-    REPOS --> P4["DreamLab-AI/solid-pod-rs — native Solid pod<br/>EXTERNAL: area solid-pod-rs, SP-nn — roster.json:8"]:::fp
-    REPOS --> P5["DreamLab-AI/nostr-rust-forum — governance plane, relay<br/>EXTERNAL: area nostr-rust-forum, NF-nn — roster.json:9"]:::fp
-    REPOS --> P6["DreamLab-AI/dreamlab-ai-website — commercial surface<br/>EXTERNAL: area dreamlab-ai-website, DW-nn — roster.json:10"]:::fp
-    REPOS --> P7["DreamLab-AI/loom — Ontology Loom grounding facade<br/>EXTERNAL: no diagram area in this tree — roster.json:11"]:::fp
-    REPOS --> P8["DreamLab-AI/knowledgeGraph — published corpus mirror<br/>ci_by_design: a publish target whose only workflow is the<br/>Pages build — EXTERNAL: area knowledgegraph, KG-nn — roster.json:12"]:::fp
-    REPOS --> P15["DreamLab-AI/sidestr-rs — sidechain crates, added 2026-09-23<br/>EXTERNAL: area sidestr-rs, SR-nn — roster.json:13"]:::fp
-    REPOS --> P16["DreamLab-AI/ontomark — Obsidian-vault ontology toolchain, crates<br/>EXTERNAL: area ontomark, OM-nn — roster.json:14"]:::fp
-    REPOS --> P17["DreamLab-AI/ontomark-obsidian — Obsidian plugin for ontomark<br/>EXTERNAL: no diagram area in this tree — roster.json:15"]:::fp
-    REPOS --> P9["DreamLab-AI/WasmVOWL — demo shell, default branch master<br/>ci_by_design: frozen, no workflows<br/>diagram area since 2026-11-23, see WV-01; distinct from vowl-wasm — roster.json:16"]:::fp
-    REPOS --> P10["jjohare/visionGraph — the vault, PRIVATE and cross-owner<br/>EXTERNAL: area visiongraph, VG-nn — roster.json:17"]:::priv
-    REPOS --> P11["DreamLab-AI/vowl-wasm — published crate plus npm bundle<br/>EXTERNAL: area vowl-wasm, VW-nn — roster.json:18"]:::fp
-    REPOS --> P12["DreamLab-AI/prose-sanitiser — published crate — roster.json:19"]:::fp
-    REPOS --> P13["DreamLab-AI/diagram-ir — published crate — roster.json:20"]:::fp
-    REPOS --> P14["DreamLab-AI/dream-engine — provenance IMPORTED,<br/>fork of ruvnet/dream-machine — roster.json:21<br/>EXTERNAL: the dream engine itself, see AB-23 and DE-nn"]:::imp
-    REPOS --> P18["DreamLab-AI/visiontouch-rs — haptic input device study,<br/>private proof of principle, admitted by ADR-2017 — roster.json:22"]:::fp
-    REPOS --> P19["DreamLab-AI/codescape — code-graph 3D view extracted from VisionClaw (ADR-2143)<br/>EXTERNAL: area codescape — roster.json:23"]:::fp
-    REPOS --> P20["DreamLab-AI/sealmap — code maps and review evidence for diagrams-as-code corpora<br/>EXTERNAL: area sealmap — roster.json:24"]:::fp
-    REPOS --> P21["DreamLab-AI/visioncraft — expectation-driven development method, pinned by agentbox<br/>EXTERNAL: area visioncraft — roster.json:25"]:::fp
-
-    R --> SURF["surfaces — 6 probes — roster.json:27<br/>www.visionflow.info, narrativegoldmine.com,<br/>its /ns/v2.jsonld and /data/graph/stats.json,<br/>www.dreamlab-ai.com, and the VisionClaw<br/>ontology-latest/index.jsonld release asset"]
-    R --> REG["registries — 26 entries — roster.json:62<br/>crates.io: vowl-wasm, prose-sanitiser, diagram-ir,<br/>solid-pod-rs, solid-pod-rs-server, nostr-bbs-core — roster.json:63-68,<br/>the six ontomark-family crates (parse, model, reason, compile,<br/>ingest, ngg1) and whelk-el — roster.json:69-75,<br/>all eight sidestr-rs crates: header, core, nostr, wallet,<br/>round, hitch, agent, webledgers-teller — roster.json:76-83,<br/>and codescape-model, codescape-collab, sealmap and visioncraft — roster.json:84-87<br/>npm: @dreamlab-ai/vowl-wasm — roster.json:88"]
-
-    NOTE["The two enumerations of the estate are reconciled in one<br/>direction: repository-map.md:8 lists twelve repositories with local<br/>paths, sidestr-rs among them at repository-map.md:18, and<br/>repository-map.md:25 names the roster as THE authoritative list for<br/>nightly collection, scoping the other six roster repositories as<br/>supporting components — repository-map.md:29-40 — beside<br/>non-roster rows such as RuVector and Codescape. The roster still<br/>does not reference the map back."]
-    R -.-> NOTE
-```
+**28 Dec 2026 · [visionflow](https://github.com/DreamLab-AI/VisionFlow/compare/e2ba627abfae72facd0bfb343a8ff80c567e9e81...88772e4da4ac)** Health is a dated snapshot. The 28 December nightly recorded 14 green entries among 21.
 
 ## VF-03.2 The nightly sequence — collect at 02:30, commit, dispatch, publish
 ```mermaid
@@ -289,66 +252,6 @@ sequenceDiagram
     Note over P,F: "Relative times are computed in the browser, so a stale deploy<br/>reads as stale rather than quietly claiming freshness — main.js:587"
     Note over P,F: "The file is a REQUIRED entry in website/assets.manifest.json,<br/>so a missing snapshot fails the asset gate — assets.manifest.json:56"
 ```
-
-## VF-03.11 Dated snapshot, 22 November 2026 — 16 of 21 green, 1 red, 1 none, 1 exempt by design, 2 unreadable
-> **Superseded** by VF-03.12 at 2e5c96d (frozen at 3ae784e).
-```mermaid
-flowchart TB
-    classDef red fill:#f7dede,stroke:#a33333,color:#111
-    classDef green fill:#e6f0dc,stroke:#4a7a2a,color:#111
-    classDef amb fill:#f9f0d5,stroke:#8a7020,color:#111
-
-    SNAP["schema visionflow.estate-health/1, generated 2026-11-22T09:58Z<br/>collected by the collector run at revision 34cb5b5<br/>estate-health.json:2, estate-health.json:3 and estate-health.json:5"]
-
-    SNAP --> SUM["summary — 21 repos: 16 green, 1 red, 0 amber,<br/>1 none, 1 exempt, 2 unreadable, 11 open PRs,<br/>6 of 6 surfaces reachable<br/>estate-health.json:10 through estate-health.json:19"]
-
-    SUM --> R4["RED — nostr-rust-forum: its Security Audit workflow's latest run<br/>concluded failure while CI and the ADR ledger passed<br/>estate-health.json:12, estate-health.json:325 and estate-health.json:342-343"]:::red
-    SUM --> KG["knowledgeGraph declares ci_by_design and now reads GREEN, estate-health.json:487: a red<br/>verdict on HEAD is never exempted, only a none is —<br/>estate-health.mjs:112 and estate-health.mjs:591"]:::green
-    SUM --> A1["AMBER — none this snapshot: summary.amber is 0<br/>estate-health.json:13"]:::amb
-    SUM --> N1["NONE — VisionClaw (no qualifying run on HEAD de8352b; its latest runs are on older commits and were red), so its older verdict is reported none<br/>estate-health.json:123 and estate-health.json:164 — estate-health.mjs:474"]:::amb
-    SUM --> E2["EXEMPT — WasmVOWL, no workflows by design<br/>estate-health.json:641 and estate-health.json:649"]:::amb
-    SUM --> U1["UNREADABLE — jjohare/visionGraph and visiontouch-rs, the known holes<br/>see VF-03.5 — estate-health.json:664, estate-health.json:672 and estate-health.json:847"]:::amb
-    SUM --> G1["GREEN — VisionFlow itself, agentbox, solid-pod-rs,<br/>dreamlab-ai-website, loom, knowledgeGraph, sidestr-rs,<br/>ontomark, ontomark-obsidian, vowl-wasm, prose-sanitiser, diagram-ir,<br/>dream-engine, codescape, sealmap and visioncraft"]:::green
-
-    VERD["The offline check returns ESTATE-HEALTH-RED on this snapshot, fresh or not:<br/>one red repository sets the verdict, and RED beats STALE.<br/>Unreadable rows print AMBER but do not change the verdict;<br/>none and exempt rows do not change it either.<br/>estate-health.mjs:1072-1086, estate-health.mjs:1112-1115"]:::red
-    SUM --> VERD
-
-    INV["INVARIANT: the collector reports GitHub's own conclusion for the<br/>latest run per workflow and asserts nothing about whether that<br/>conclusion is correct<br/>ADR-2008-estate-health-collected-by-ci-read-by-the-dream-cycle.md:104"]
-    VERD -.-> INV
-```
-
-**Snapshot boundary:** VF-03.11 is the committed 22 November 09:58 UTC sample at this topic's declared revision; it replaces the 15 November sample this panel showed at its previous stamp, which read 17 green and 0 red. Later collector runs can change the website without changing this dated panel. The collector records conclusions rather than their causes, so the panel names the failing workflow but not why it failed; trends require comparing committed snapshots. The verdict is RED, and the two unreadable rows and VisionClaw's `none` remain unresolved beside it (estate-health.json:14-16).
-
-## VF-03.12 Dated snapshot, 23 November 2026 — 16 of 21 green, 1 red, 1 none, 1 exempt, 2 unreadable, and the exemption leaving the roster
-> **Superseded** by VF-03.13 at e2ba627 (frozen at 2e5c96d).
-```mermaid
-flowchart TB
-    classDef red fill:#f7dede,stroke:#a33333,color:#111
-    classDef green fill:#e6f0dc,stroke:#4a7a2a,color:#111
-    classDef amb fill:#f9f0d5,stroke:#8a7020,color:#111
-
-    SNAP["schema visionflow.estate-health/1, generated 2026-11-23T10:57Z<br/>collected by the collector run at revision 1b7fe1e<br/>estate-health.json:2, estate-health.json:3 and estate-health.json:5"]
-
-    SNAP --> SUM["summary — 21 repos: 16 green, 1 red, 0 amber,<br/>1 none, 1 exempt, 2 unreadable, 10 open PRs,<br/>6 of 6 surfaces reachable<br/>estate-health.json:10 through estate-health.json:19"]
-
-    SUM --> R4["RED — solid-pod-rs: its CI workflow's latest run concluded failure<br/>while the ADR ledger and Release passed, HEAD 52aa126<br/>estate-health.json:248, estate-health.json:255 and estate-health.json:265-266"]:::red
-    SUM --> NF["nostr-rust-forum, red on 22 November, now reads GREEN<br/>estate-health.json:304"]:::green
-    SUM --> KG["knowledgeGraph declares ci_by_design and reads GREEN, estate-health.json:466: a red<br/>verdict on HEAD is never exempted, only a none is —<br/>estate-health.mjs:112 and estate-health.mjs:591"]:::green
-    SUM --> A1["AMBER — none this snapshot: summary.amber is 0<br/>estate-health.json:13"]:::amb
-    SUM --> N1["NONE — VisionClaw (no qualifying run on HEAD 4900ec6; its latest runs are on older commits and were red), so its older verdict is reported none<br/>estate-health.json:102 and estate-health.json:143 — estate-health.mjs:474"]:::amb
-    SUM --> E2["EXEMPT — WasmVOWL, still by design in this snapshot<br/>estate-health.json:620 and estate-health.json:628"]:::amb
-    E2 --> E3["the roster row no longer declares ci_by_design (roster.json:16),<br/>so the exemption rule (estate-health.mjs:591-593) stops applying<br/>at the next collection, see ES-11.6"]:::amb
-    SUM --> U1["UNREADABLE — jjohare/visionGraph and visiontouch-rs, the known holes<br/>see VF-03.5 — estate-health.json:639, estate-health.json:651, estate-health.json:814 and estate-health.json:826"]:::amb
-    SUM --> G1["GREEN — VisionFlow itself, agentbox, nostr-rust-forum,<br/>dreamlab-ai-website, loom, knowledgeGraph, sidestr-rs,<br/>ontomark, ontomark-obsidian, vowl-wasm, prose-sanitiser, diagram-ir,<br/>dream-engine, codescape, sealmap and visioncraft"]:::green
-
-    VERD["The offline check returns ESTATE-HEALTH-RED on this snapshot, fresh or not:<br/>one red repository sets the verdict, and RED beats STALE.<br/>Unreadable rows print AMBER but do not change the verdict;<br/>none and exempt rows do not change it either.<br/>estate-health.mjs:1072-1086, estate-health.mjs:1112-1115"]:::red
-    SUM --> VERD
-
-    INV["INVARIANT: the collector reports GitHub's own conclusion for the<br/>latest run per workflow and asserts nothing about whether that<br/>conclusion is correct<br/>ADR-2008-estate-health-collected-by-ci-read-by-the-dream-cycle.md:104"]
-    VERD -.-> INV
-```
-
-**Snapshot boundary:** successor to the frozen VF-03.11, the committed 23 November 10:57 UTC sample at VisionFlow 2e5c96d. It was collected before VisionFlow PR #44 removed WasmVOWL's exemption, so it still reads WasmVOWL exempt; the red moved from nostr-rust-forum to solid-pod-rs, and the collector names the failing workflow, not its cause.
 
 ## VF-03.13 Dated snapshot, 20 December 2026 — 14 of 21 green, 4 red, 1 none, 2 unreadable, Stratum in the roster and agentbox out
 ```mermaid

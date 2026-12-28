@@ -18,6 +18,8 @@ sources:
 verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
 ---
 
+**28 Dec 2026 · [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** Device keys do not confer administrator rights. Membership checks use the owner’s standing and the current key state.
+
 ## For developers
 
 The registration proof/list-number and re-enrolment findings below have a [scoped source-repair successor, NF-29](29-external-review-repairs.md#nf-292-device-lifecycle-and-dynamic-administration-settle-at-their-owners). The proof, list-number and re-enrolment findings are marked resolved at the re-verified stamp 6064622; cache/transport findings remain separate.

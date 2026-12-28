@@ -2,6 +2,8 @@
 id: NF-02
 title: auth-worker — passkey ceremonies, NIP-98 gating, membership and the REST surface
 area: nostr-rust-forum
+aliases:
+  NF-02.2: NF-02.12
 governing:
   - ../nostr-rust-forum/docs/IDENTITY-keys-and-trust.md
   - ../nostr-rust-forum/docs/BASELINE-architecture.md
@@ -40,6 +42,8 @@ sources:
 verified_commit: 9b551c1d4419f26fb6258607ea81ca5f2657216e
 ---
 
+**28 Dec 2026 · [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** Worker and relay checks use current administrator standing. A sanction follows the member’s keys and connection. Public keys use lowercase hexadecimal.
+
 ## NF-02.1 Request entry — preflight, bootstrap, rate limit, body pre-read, dispatch
 
 ```mermaid
@@ -73,58 +77,6 @@ sequenceDiagram
     Note over H: RESOLVED dual CORS builder: one cors_headers, imported by the worker nostr-bbs-auth-worker/src/lib.rs:39, emits NO Allow-Origin when EXPECTED_ORIGIN is unset or blank nostr-bbs-auth-worker/src/http.rs:19-30 - no example.com fallback
     Note over S: Since e546976 the CREATE statements go as one batch nostr-bbs-auth-worker/src/schema.rs:183 and the column additions are probed first nostr-bbs-auth-worker/src/schema.rs:186-206.<br/>The relay instead gates its pass on a per-deploy schema fingerprint nostr-bbs-relay-worker/src/lib.rs:221-235 - correct, they target different D1s
 ```
-
-## NF-02.2 Route table — public, sprint-API and legacy tiers
-
-> **Superseded** by NF-02.12 at 94199e5 (frozen at 4a73a7a).
-
-```mermaid
-flowchart TB
-    subgraph pub["Public - no auth"]
-        DID["GET /.well-known/did/nostr/{pk}.json<br/>nostr-bbs-auth-worker/src/lib.rs:235 to did::handle_did_document nostr-bbs-auth-worker/src/did.rs:23<br/>rendering delegates to nostr_bbs_core::did, canonical Multikey doc carries no alsoKnownAs did.rs:8,89,90<br/>the route holds only the D1 identifier, so publicKeyMultibase is the fe70102 even-y form, did-nostr#145 did.rs:18"]
-        HEALTH["GET /health nostr-bbs-auth-worker/src/lib.rs:242"]
-        REGO["POST /auth/register/options nostr-bbs-auth-worker/src/lib.rs:255"]
-        REGV["POST /auth/register/verify nostr-bbs-auth-worker/src/lib.rs:260"]
-        LOGO["POST /auth/login/options nostr-bbs-auth-worker/src/lib.rs:266"]
-        LOGV["POST /auth/login/verify nostr-bbs-auth-worker/src/lib.rs:271"]
-        LOOKUP["POST /auth/lookup nostr-bbs-auth-worker/src/lib.rs:276"]
-        UCHECK["GET /api/username/check nostr-bbs-auth-worker/src/lib.rs:643"]
-        URESOLVE["GET /api/username/resolve nostr-bbs-auth-worker/src/lib.rs:648<br/>resolve D1 is the trust root, federated pod probe only on miss in Federated mode username.rs:844,829,812"]
-        IPREV["GET /api/invites/{code} preview nostr-bbs-auth-worker/src/lib.rs:444"]
-    end
-    subgraph sprint["route_sprint_api - each handler does its own NIP-98 + gate"]
-        MOD["mod: ban mute warn unban unmute nostr-bbs-auth-worker/src/lib.rs:377 | report nostr-bbs-auth-worker/src/lib.rs:385 | actions nostr-bbs-auth-worker/src/lib.rs:389 | reports nostr-bbs-auth-worker/src/lib.rs:393 | reports/{id}/action nostr-bbs-auth-worker/src/lib.rs:398"]
-        WOT["wot: status nostr-bbs-auth-worker/src/lib.rs:415 | set-referente nostr-bbs-auth-worker/src/lib.rs:419 | refresh nostr-bbs-auth-worker/src/lib.rs:423 | override add/remove nostr-bbs-auth-worker/src/lib.rs:427"]
-        INV["invites: create nostr-bbs-auth-worker/src/lib.rs:435 | mine nostr-bbs-auth-worker/src/lib.rs:439 | revoke + redeem nostr-bbs-auth-worker/src/lib.rs:444"]
-        WEL["welcome: config nostr-bbs-auth-worker/src/lib.rs:473 | configure nostr-bbs-auth-worker/src/lib.rs:477 | set-bot-key nostr-bbs-auth-worker/src/lib.rs:481 | test nostr-bbs-auth-worker/src/lib.rs:485<br/>set-bot-key nsec is sealed with ChaCha20-Poly1305 under WELCOME_MASTER_KEY crypto.rs:77,97"]
-        ADM["admins: list nostr-bbs-auth-worker/src/lib.rs:491 | add nostr-bbs-auth-worker/src/lib.rs:495 | remove nostr-bbs-auth-worker/src/lib.rs:499 | delete-member nostr-bbs-auth-worker/src/lib.rs:505"]
-        GOV["governance: agents nostr-bbs-auth-worker/src/lib.rs:511 register nostr-bbs-auth-worker/src/lib.rs:515 provision nostr-bbs-auth-worker/src/lib.rs:520 revoke nostr-bbs-auth-worker/src/lib.rs:525 | cases nostr-bbs-auth-worker/src/lib.rs:530 :534 | decisions nostr-bbs-auth-worker/src/lib.rs:556 | roles grant nostr-bbs-auth-worker/src/lib.rs:560 revoke nostr-bbs-auth-worker/src/lib.rs:564 list nostr-bbs-auth-worker/src/lib.rs:589 | receipt application nostr-bbs-auth-worker/src/lib.rs:569 | reviewers nostr-bbs-auth-worker/src/lib.rs:585 | OPT-IN POST cases/{id}/rationale-check, routed only while JEV_RATIONALE_CHECK is on nostr-bbs-auth-worker/src/lib.rs:543, handler nostr-bbs-auth-worker/src/rationale_check.rs:257"]
-        DEV["devices: list nostr-bbs-auth-worker/src/lib.rs:597 | register nostr-bbs-auth-worker/src/lib.rs:601 | revoke nostr-bbs-auth-worker/src/lib.rs:605"]
-        NAME["username: claim nostr-bbs-auth-worker/src/lib.rs:652 | release nostr-bbs-auth-worker/src/lib.rs:656 | profile/real-name nostr-bbs-auth-worker/src/lib.rs:663 :667 | admin/registrations nostr-bbs-auth-worker/src/lib.rs:672, dismiss nostr-bbs-auth-worker/src/lib.rs:677"]
-        NIP1984["GET /api/moderation/reports nostr-bbs-auth-worker/src/lib.rs:631"]
-        NPOD["POST /api/native-pod/provision nostr-bbs-auth-worker/src/lib.rs:637"]
-        RK["recipient-keys, OFF by default: register nostr-bbs-auth-worker/src/lib.rs:613 | revoke nostr-bbs-auth-worker/src/lib.rs:617 | lookup nostr-bbs-auth-worker/src/lib.rs:621 | epoch nostr-bbs-auth-worker/src/lib.rs:625 - see NF-02.11"]
-    end
-    subgraph legacy["Legacy /api/ tier - central NIP-98 verify"]
-        PROF["GET /api/profile nostr-bbs-auth-worker/src/lib.rs:335 to pod::handle_profile nostr-bbs-auth-worker/src/pod.rs:9"]
-    end
-
-    DID ~~~ HEALTH ~~~ REGO ~~~ REGV ~~~ LOGO ~~~ LOGV ~~~ LOOKUP ~~~ UCHECK ~~~ URESOLVE ~~~ IPREV
-    MOD ~~~ WOT ~~~ INV ~~~ WEL ~~~ ADM ~~~ GOV ~~~ DEV ~~~ NAME ~~~ NIP1984 ~~~ NPOD ~~~ RK
-
-    ENTRY["route nostr-bbs-auth-worker/src/lib.rs:226"] --> pub
-    ENTRY --> sprint
-    ENTRY -->|"falls through when route_sprint_api returns None nostr-bbs-auth-worker/src/lib.rs:289"| legacy
-    legacy -->|"no match"| NF["404 Not found nostr-bbs-auth-worker/src/lib.rs:350"]
-
-    N1["Sprint handlers are dispatched BEFORE the legacy verify branch because they run their own<br/>require_admin / require_authed gates nostr-bbs-auth-worker/src/lib.rs:281-289"]
-    N2["ANOMALY O11 (recorded live by an earlier review, not re-run here): /api/native-pod/provision nostr-bbs-auth-worker/src/lib.rs:637 requires NATIVE_POD_URL and the<br/>NATIVE_POD_ADMIN_KEY secret; both are placeholders in the template nostr-bbs-auth-worker/wrangler.toml:66"]
-    N3["GAP: GET /api/moderation/reports nostr-bbs-auth-worker/src/lib.rs:631 reads nip1984_reports nostr-bbs-auth-worker/src/moderation.rs:651, which no code writes.<br/>Its comment says the relay populates it nostr-bbs-auth-worker/src/moderation.rs:631-632; the relay stores kind-1984 in its OWN reports table, in the other D1<br/>nostr-bbs-relay-worker/src/moderation.rs:75"]
-```
-
-**Invariant:** `SESSIONS` (the rate limiter's `rl:{ip}:{bucket}` keys) and `KV` (the admin pubkey cache) bind the same KV namespace id, so the admin cache key must never start with `rl:` (`../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/admins.rs:407`, `../nostr-rust-forum/crates/nostr-bbs-auth-worker/wrangler.toml:22-25`).
-
-**Open:** the rationale-check route and its flag `JEV_RATIONALE_CHECK` are off in the library but ON in the committed auth template, `JEV_RATIONALE_CHECK = "1"` (`../nostr-rust-forum/crates/nostr-bbs-auth-worker/wrangler.toml:53`; flag name `../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/rationale_check.rs:36`); the check is advisory and, since the 2026-10-30 pin, cloud by default: locality is the operator's own `JEV_RATIONALE_CHECK_LOCAL_ONLY` switch (`../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/rationale_check.rs:38`, read at `../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/rationale_check.rs:303`), default off, so the proxy or TypeSafe with `TYPESAFE_API_KEY` may answer; setting it to `1` makes the route report unavailable until a deployment supplies a sovereign endpoint (`../nostr-rust-forum/crates/nostr-bbs-auth-worker/wrangler.toml:54-58`).
 
 ## NF-02.3 Passkey registration — the full verify chain
 
@@ -374,4 +326,3 @@ flowchart TB
 
 **What it shows:** the sprint-tier route listed in NF-02.2 is unchanged; its handler now reads the relay's `reports` table through `RELAY_DB`, so the queue returns what the relay projected. The other routes in NF-02.2 are untouched by this change.
 **Why it is this way:** commit 94199e5 replaced a read of a never-written table; migration 0005 drops it. **Debt:** the auth worker's own kind-30913 queue, `mod_reports`, is a separate table served at `/api/mod/reports`, so two report queues remain. Read from source at 8a0ca41; nothing was executed.
-

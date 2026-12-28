@@ -27,11 +27,12 @@ sources:
   - ../project/crates/relational-field/PREREGISTRATION.md
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-One page per force term on the default path at main 4900ec60b, re-read at visionclaw a33927b16 (local `main`, not yet on the remote), where only line numbers moved: the law the kernel computes, the flag or pointer that switches it on, and the stored setting or code constant it reads. VC-11 draws the step that runs them, VC-58 the edge data they consume. Of the physics rework (ADR-2204, proposed), the landed slices are drawn: the FA2 repulsion buffer (D4) and schema-held edge weights (S2); the opt-in weighting modes are off by default and the rest appears only as register entries.
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** Both kernels use the same force calculation. Small grids can use all pairs. Four stored settings control domain repulsion and force changes wake the layout.<br/>One page per force term on the default path at main 4900ec60b, re-read at visionclaw a33927b16 (local `main`, not yet on the remote), where only line numbers moved: the law the kernel computes, the flag or pointer that switches it on, and the stored setting or code constant it reads. VC-11 draws the step that runs them, VC-58 the edge data they consume. Of the physics rework (ADR-2204, proposed), the landed slices are drawn: the FA2 repulsion buffer (D4) and schema-held edge weights (S2); the opt-in weighting modes are off by default and the rest appears only as register entries.
 
 ## For the business
 

@@ -2,6 +2,51 @@
 id: ET-11
 title: VisionClaw sign-in, roles, and integrations that are off until configured
 area: estate-today
+aliases:
+  ES-02.11: ET-11.3
+  ES-02.10: ET-11.3
+  ES-02.9: ET-11.3
+  ES-02.8: ET-11.3
+  VC-58.1: ET-11.4
+  VC-36.15: ET-11.1
+  VC-33.6: ET-11.2
+  VC-32.10: ET-11.2
+  VC-28.10: ET-11.3
+  VC-28.9: ET-11.3
+  VC-28.7: ET-11.3
+  VC-27.8: ET-11.3
+  VC-27.7: ET-11.3
+  VC-27.4: ET-11.3
+  VC-27.1: ET-11.3
+  VC-24.8: ET-11.5
+  VC-23.6: ET-11.5
+  VC-22.9: ET-11.2
+  VC-21.2: ET-11.4
+  VC-16.7: ET-11.2
+  VC-16.1: ET-11.2
+  VC-15.1: ET-11.3
+  VC-13.8: ET-11.2
+  VC-13.2: ET-11.2
+  VC-13.1: ET-11.1
+  VC-09.12: ET-11.3
+  VC-09.10: ET-11.5
+  VC-09.9: ET-11.2
+  VC-05.13: ET-11.3
+  VC-05.9: ET-11.3
+  VC-03.7: ET-11.2
+  VC-03.2: ET-11.1
+  VC-03.1: ET-11.5
+  VC-02.20: ET-11.3
+  VC-01.13: ET-11.5
+  VC-01.3: ET-11.5
+  ES-14.9: ET-11.3
+  ES-14.8: ET-11.3
+  ES-14.7: ET-11.3
+  ES-10.1: ET-11.2
+  ES-04.11: ET-11.5
+  ES-04.8: ET-11.3
+  ES-04.5: ET-11.5
+  ES-04.1: ET-11.3
 governing:
   - docs/engineering/gates.md
 adrs: []

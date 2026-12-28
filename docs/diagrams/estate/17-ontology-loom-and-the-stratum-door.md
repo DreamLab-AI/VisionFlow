@@ -2,6 +2,18 @@
 id: ES-17
 title: Ontology Loom behind the Stratum gateway, and the email path that has no successor
 area: estate
+aliases:
+  ES-06.11: ES-17.8
+  ES-06.10: ES-17.1
+  ES-06.9: ES-17.6
+  ES-06.8: ES-17.7
+  ES-06.7: ES-17.7
+  ES-06.6: ES-17.4
+  ES-06.5: ES-17.3
+  ES-06.4: ES-17.7
+  ES-06.3: ES-17.7
+  ES-06.2: ES-17.7
+  ES-06.1: ES-17.1
 governing:
   - ../stratum/docs/design/gateway-tools.md
   - ../loom/docs/design/ADR-140-loom-v2-agent-drivable-grounding.md
@@ -37,6 +49,9 @@ sources:
   - ../project/loom/README.md
 verified_commit: {stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9, visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
 ---
+
+**28 Dec 2026 · [loom](https://github.com/DreamLab-AI/loom/compare/7350f79ca6f12aa4619b9114796c1a92ec48f5d9...a5413c1ea342), [stratum](https://github.com/DreamLab-AI/stratum/compare/76de8fc0bb927991114d760a21ddc57ab3edd379...c164cb2aed42)** The gateway bounds the response it will hold from an upstream. Memory pressure explains the SPARQL restriction.
+
 ## ES-17.1 Topology — the Loom is reached through the Stratum gateway, not through an Agentbox gateway
 ```mermaid
 flowchart LR

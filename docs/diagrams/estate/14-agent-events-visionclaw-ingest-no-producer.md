@@ -2,6 +2,15 @@
 id: ES-14
 title: Agent-event path now — VisionClaw ingest with no producer, beams, legacy MCP paths and the management API with no counterpart
 area: estate
+aliases:
+  ES-03.1: ES-14.2
+  ES-02.12: ES-14.10
+  ES-02.6: ES-14.5
+  ES-02.5: ES-14.4
+  ES-02.4: ES-14.3
+  ES-02.3: ES-14.2
+  ES-02.2: ES-14.1
+  ES-02.1: ES-14.1
 governing:
   - ../project/docs/PROTOCOL-registry.md
   - ../project/docs/GPU-wire-abi.md
@@ -42,7 +51,12 @@ sources:
   - ../project/src/services/briefing_service.rs
   - docs/diagrams/agentbox-to-stratum.md
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
+frozen_repositories: [agentbox]
+frozen_repositories_note: "2026-12-28. Agentbox is fully retired. Its pinned interfaces explain historical dependencies."
 ---
+
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** The browser routes 0x23 agent actions separately from positions. It holds work while graph identity is uncertain. See VC-32.11 for release and discard conditions.
+
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 ## ES-14.1 Ingest with no producer — /wss/agent-events auth, envelope validation and hub publish
 ```mermaid
@@ -271,169 +285,6 @@ sequenceDiagram
     Note over LAYER: DIVERGENCE: render is a beam coloured cylinder only, no attractive gluon edge is wired.<br/>archived draft ADR docs/archive/adr/ADR-059-bidirectional-agent-channel-server.md rationale<br/>only specified a class_charge-modulation gluon, retracted because class_charge is bulk<br/>ontology-clustering metadata uploaded whole-array at construction<br/>src/utils/unified_gpu_compute/construction.rs:65, buffers.rs:147 (default charge 1.0, allocated by the registered table at construction.rs:444) memory.rs:100 upload_class_metadata<br/>execution.rs:992 with no per-node update path
     Note over LAYER: DIVERGENCE: the transient-attractive-edge gluon is still DEFERRED and only the beam ships today. DOC-DRIFT: the rationale block this note used to cite<br/>(agent_beam_actor.rs gluon_deferral_note, four reasons including no incremental CSR insert) was deleted by 4a3452c91, so only the comment at agent_beam_actor.rs:406<br/>and the module docs (ingest.rs:11, mod.rs:13) assert the deferral. Still true in code: no UpsertTransientEdge message exists in src/, and edges reach the GPU<br/>as a wholesale packed CSR upload (memory.rs:220 upload_edges_csr, :899 initialize_graph, reallocation :527 resize_buffers)
 ```
-
-## ES-14.6 LEGACY — :9500 MCP-TCP relay lifecycle (docker-exec supervision)
-```mermaid
-sequenceDiagram
-    autonumber
-    participant CALL as ensure_mcp_ready<br/>src/services/mcp_relay_manager.rs:280
-    participant MGR as McpRelayManager<br/>src/services/mcp_relay_manager.rs:13
-    participant CB as CircuitBreaker<br/>src/services/mcp_relay_manager.rs:14
-    participant DOCKER as docker exec multi-agent-container
-
-    rect rgb(250,242,225)
-    Note over CALL,DOCKER: DIVERGENCE (LEGACY): docker-exec supervision path, separate from the /wss/agent-events WS<br/>transport (ES-14.1)
-    CALL->>MGR: check_mcp_container() -> docker ps -q -f name=multi-agent-container
-    alt container not running
-        MGR-->>CALL: Err "multi-agent-container is not running"
-    end
-    CALL->>MGR: ensure_relay_running()
-    MGR->>CB: circuit_breaker.execute(check_relay_status_internal)<br/>failure_threshold:3 failure_rate_threshold:0.5 time_window:60s recovery_timeout:30s success_threshold:2 half_open_max_requests:3
-    MGR->>DOCKER: docker exec multi-agent-container pgrep -f mcp-server
-    alt pgrep succeeds (relay running)
-        DOCKER-->>MGR: exit 0
-        MGR-->>CALL: Ok(()) - already running, no action needed
-    else pgrep fails (relay stopped)
-        DOCKER-->>MGR: exit non-zero
-        MGR->>DOCKER: docker exec -d multi-agent-container bash -c cd /app && npm run mcp:start
-        MGR->>MGR: std::thread::sleep(2s) then re-check status
-        alt restart confirmed running
-            MGR-->>CALL: Ok(())
-        else still not running
-            MGR-->>CALL: Err "MCP relay started but not running"
-        end
-    else circuit breaker open (failure_rate_threshold exceeded within 60s window)
-        CB-->>MGR: HealthCheckFailed
-        MGR-->>CALL: Err (circuit open)
-    end
-    loop start_health_monitoring, interval 30s
-        MGR->>DOCKER: health_manager.check_service_now("mcp-relay")
-    end
-    Note over MGR: INVARIANT: RetryableError classifies DockerCommandFailed/HealthCheckFailed/Timeout as<br/>retryable, ContainerNotFound as terminal
-    Note over MGR: Fixed by ADR-2090 — the /ws/mcp-relay upgrade (mcp_relay_handler.rs, route<br/>src/main.rs:1133) and /multi-mcp/ws (multi_mcp_websocket_handler.rs) previously accepted<br/>ANY non-empty string as a credential: neither referenced NostrService at all, and the sole<br/>gate was .is_empty(), so ?token=x opened the socket. Both now resolve the token through<br/>NostrService::get_session and fail closed on absent token, absent service, or a token that<br/>names no live unexpired session. Found by vc-core, fixed here as owner. see ADR-2044
-    Note over MGR: Fixed by ADR-2090 amendment / ADR-2058 — the ?token= query carrier is now<br/>DEV-ONLY on both sockets: compiled out of release behind cfg(any(debug_assertions,<br/>feature="dev-auth")), with a SECURITY warning on the dev arm and a SECURITY rejection<br/>warning on the release arm. The Authorization header is the only release carrier, so the<br/>bearer stops reaching access logs, proxy logs and Referer. Clients that cannot set headers<br/>use the post-connect NIP-98 authenticate envelope (kind 27235). Both cfg arms type-checked
-    Note over MGR: Fixed by ADR-2091 — the /multi-mcp scope also served two REST routes that<br/>returned FICTION: GET /status (get_mcp_server_status) emitted a hardcoded server list<br/>claiming claude-flow is_connected:true with agent_count:4, never querying anything, and<br/>POST /refresh (refresh_mcp_discovery) reported "Discovery refresh initiated" while doing<br/>nothing. Both took _app_state unused. Both REMOVED with their registrations — zero callers<br/>in src/, client/ or xr-client/. Real state lives in multi_mcp_agent_discovery.rs (ES-14.8)
-    end
-```
-
-## ES-14.7 LEGACY — bots_client :9500 state-snapshot poll (JSON-RPC over raw TCP)
-
-> **Superseded** by ET-11.3 at 57e2960 (frozen at 3eb8575c485e).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant BC as BotsClient<br/>src/services/bots_client.rs:108
-    participant TCP as McpTcpClient<br/>src/utils/mcp_tcp_client.rs:24
-    participant SRV as MCP server<br/>multi-agent-container:9500 (env MCP_TCP_PORT, default 9500)
-    participant GSS as GraphServiceSupervisor<br/>src/actors/graph_service_supervisor.rs
-
-    BC->>BC: new(): host=env CLAUDE_FLOW_HOST or MCP_HOST or multi-agent-container, port=env MCP_TCP_PORT or 9500<br/>src/services/bots_client.rs:119-126
-    Note over BC: Fixed by ADR-2088 — get_status() previously returned THREE literals<br/>(connected: true, host: agentic-workstation, port: 9090) that contradicted these<br/>resolved values. It now reports self.mcp_client.host/.port and a real<br/>AtomicBool connection state set by connect(). Routed from vc-knowledge (VC-27.1)
-    BC->>TCP: connect(): test_connection() then initialize_session()
-    alt server reachable
-        TCP-->>BC: Ok(true)
-        BC->>BC: start_polling()
-    else server unreachable
-        TCP-->>BC: Ok(false)
-        BC-->>BC: Err "MCP server is not reachable"
-    end
-    loop tokio interval 2s (Duration::from_secs(2))<br/>src/services/bots_client.rs:187
-        BC->>TCP: query_agent_list()
-        TCP->>TCP: try_send_request(method:"agent_list", params:{filter:"all",include_metadata:true})<br/>src/utils/mcp_tcp_client.rs:293-301
-        TCP->>SRV: TcpStream write_all JSON-RPC 2.0 request + newline<br/>src/utils/mcp_tcp_client.rs:244-248
-        TCP->>SRV: BufReader.read_line() with self.timeout (10s)
-        alt response line received before timeout
-            SRV-->>TCP: {"jsonrpc":"2.0","result":[...],"id":N}
-            TCP-->>BC: Ok(Vec~MultiMcpAgentStatus~)
-            BC->>BC: Agent::from(mcp_agent) per entry incl did_nostr validate_did_nostr round-trip<br/>src/services/bots_client.rs:55-65,80-104
-            opt graph_service_addr set
-                BC->>GSS: do_send(UpdateBotsGraph{source Mcp, agents, targets empty})<br/>src/services/bots_client.rs:205-215
-                GSS->>GSS: forward to AgentBeamActor, the roster producer of ES-14.3<br/>src/actors/graph_service_supervisor.rs:2045-2051
-            end
-        else read timeout elapses
-            SRV--xTCP: (no response)
-            TCP-->>BC: Err "Read timeout"
-            BC->>BC: debug log, agents_lock left unchanged if not empty
-        else connection closed with 0 bytes
-            SRV--xTCP: EOF
-            TCP-->>BC: Err "Connection closed without response"
-        end
-        alt MCP server returns empty agent list
-            BC->>BC: clear stored agents (agents_lock.clear())
-        end
-    end
-    Note over TCP: Fixed by ADR-2084: ingest.rs no longer calls this deprecated. It is documented as legacy<br/>but LOAD-BEARING - the sole source of agent state snapshots (query_agent_list), constructed at<br/>app_state.rs:1148 with a boot poll at :1159-1185, no replacement built. ADR-2084 stages the WS cutover with an<br/>acceptance test rather than implying one already exists
-```
-
-## ES-14.8 LEGACY — multi-MCP agent discovery, concurrent fan-out poll, run only while a /multi-mcp/ws socket is attached
-
-> **Superseded** by ET-11.3 at 57e2960 (frozen at 3eb8575c485e).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant CALLER as sync_running<br/>src/services/multi_mcp_agent_discovery.rs:184
-    participant DISC as MultiMcpAgentDiscovery<br/>src/services/multi_mcp_agent_discovery.rs:101
-    participant CF as claude-flow server<br/>host from claude_flow_host src/services/multi_mcp_agent_discovery.rs:143-147, MCP_TCP_PORT default 9500 :221-224
-    participant RS as ruv-swarm server<br/>RUV_SWARM_PORT default 9501, enabled only when set
-    participant DAA as DAA server<br/>src/services/multi_mcp_agent_discovery.rs:254-259, enabled only when set
-
-    Note over CALLER,DISC: DOC-DRIFT (fixed 2026-10-12, project 6a1a74b8b/4f4345503) - this diagram used to open with an unnamed start_discovery caller because nothing constructed the service.<br/>AppState::new now builds it and initialises the default servers (src/app_state.rs:1150-1152), and each /multi-mcp/ws socket attaches and calls sync_running (VC-05.13)
-    CALLER->>DISC: attach() then sync_running() which calls start_discovery()<br/>src/services/multi_mcp_agent_discovery.rs:170-172, :184-193, :298
-    alt discovery_running already true
-        DISC-->>CALLER: warn Discovery already running, return<br/>src/services/multi_mcp_agent_discovery.rs:300-303
-    end
-    loop while discovery_running and this loop's own epoch is current :327, sleep derived per ADR-2083 by<br/>select_discovery_interval_ms :46, called at src/services/multi_mcp_agent_discovery.rs:333
-        par concurrent per enabled server (futures::future::join_all)
-            DISC->>CF: discover_claude_flow_agents(config)
-            CF-->>DISC: Ok((server_info, agents, topology)) or Err
-        and
-            DISC->>RS: discover_ruv_swarm_agents(config)
-            RS-->>DISC: Ok(...) or Err
-        and
-            DISC->>DAA: discover_daa_agents(config)
-            DAA-->>DISC: Ok(...) or Err
-        end
-        alt server discovery Ok
-            DISC->>DISC: insert into discovered_agents/server_statuses/topology_data, stats.successful_discoveries+=1 :367,<br/>average_discovery_time_ms rolling avg src/services/multi_mcp_agent_discovery.rs:369-371
-        else server discovery Err
-            DISC->>DISC: stats.failed_discoveries+=1 :383, server_info.is_connected=false :403,<br/>entry inserted when absent so a first-cycle failure is visible src/services/multi_mcp_agent_discovery.rs:386-402
-        end
-    end
-    Note over DISC: Fixed by ADR-2083: discovery_interval_ms is now READ. select_discovery_interval_ms<br/>(:46) takes the MINIMUM across ENABLED servers so each is polled at least as often as it<br/>asked, floored at MIN_DISCOVERY_INTERVAL_MS 250 so a misconfigured 0 cannot busy-poll, with<br/>DEFAULT_DISCOVERY_INTERVAL_MS 5000 when no server is enabled. The hardcoded 1000ms sleep is<br/>gone - the loop now sleeps sleep_ms (:333 derived, :425-428 applied). Routed from vc-knowledge
-    rect rgb(255,235,235)
-    Note over DISC: OPEN: ruv-swarm and daa are enabled only when RUV_SWARM_HOST or RUV_SWARM_PORT, DAA_HOST or DAA_PORT is non-empty (src/services/multi_mcp_agent_discovery.rs:242, :259).<br/>They have no confirmed endpoint in this estate, and nothing was observed against a live claude-flow hub
-    Note over DISC: Fixed: discovery resolves the claude-flow host as BotsClient does (CLAUDE_FLOW_HOST, then MCP_HOST, then multi-agent-container, see multi_mcp_agent_discovery.rs:143-147 and :220), so both pollers target the same host on port 9500 (bots_client.rs:119-126). At the earlier stamp the discovery fallback was localhost.
-    end
-```
-
-## ES-14.9 VisionClaw still calls a management API that Stratum does not offer
-
-> **Superseded** by ET-11.3 at 57e2960 (frozen at 3eb8575c485e).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant MAIN as main.rs briefing wiring<br/>src/main.rs:726
-    participant APP as AppState boot<br/>src/app_state.rs:1197
-    participant MON as AgentMonitorActor<br/>src/actors/agent_monitor_actor.rs:298
-    participant VC as ManagementApiClient<br/>src/services/management_api_client.rs:27
-    participant TGT as agentic-workstation port 9090<br/>Agentbox management-api, no Stratum counterpart
-
-    MAIN->>VC: ManagementApiClient::new(MANAGEMENT_API_HOST default agentic-workstation, port default 9090)<br/>src/main.rs:726-732
-    MAIN->>VC: BriefingService::new(client) at main.rs:734, src/services/briefing_service.rs:16
-    APP->>VC: ManagementApiClient::new for TaskOrchestratorActor, app_state.rs:1189-1197<br/>src/actors/task_orchestrator_actor.rs:66
-    MON->>VC: ManagementApiClient::new when the credential validates, agent_monitor_actor.rs:298-300
-    VC->>TGT: POST /v1/tasks, GET and DELETE /v1/tasks/:id, GET /v1/status<br/>src/services/management_api_client.rs:265,337,436,463
-    VC->>TGT: POST /v1/briefs, /execute and /debrief<br/>src/services/management_api_client.rs:502,557,605
-    Note over TGT: GAP: Stratum's controller API is a different surface (agentbox-to-stratum.md:13).<br/>No tasks or briefs routes appear in it, and the action pipeline has no successor (agentbox-to-stratum.md:24)
-    Note over VC: the Agentbox request side, auth and route handlers stay frozen in ES-02.10 and ES-02.11
-```
-
-**Drift:** VisionClaw's task, briefing and monitor paths still default to the Agentbox management API (`src/main.rs:726-732`, `src/app_state.rs:1189-1197`, `src/actors/agent_monitor_actor.rs:298-300`), while `agentbox-to-stratum.md:13` records that surface as replaced by the Stratum controller API without the same routes. Whether an Agentbox instance still answers port 9090 is not observable from source.
-
-**Open:** VisionClaw has no configured replacement for `POST /v1/tasks` or `POST /v1/briefs` (`src/services/management_api_client.rs:265,502`); `agentbox-to-stratum.md:24` records AB-14, the pipeline those routes fed, as None.
 
 ## ES-14.10 colloquy kinds 38410-38415 in the host's own table
 ```mermaid

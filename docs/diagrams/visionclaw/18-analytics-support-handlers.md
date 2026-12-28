@@ -30,6 +30,9 @@ sources:
   - ../project/docs/adr/ADR-2140-physics-forces-have-one-stored-definition-and-no-scale-factors.md
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** Recheck numbering and current visibility after a whole-graph run. Outliers use graph node IDs and layout size reflects visible data. See VC-19.4.
+
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
@@ -205,40 +208,6 @@ sequenceDiagram
     C->>PF: GET /analytics/gpu-features (route reg analytics/mod.rs:276)
     PF->>PF: get_gpu_features performance_handlers.rs:281
     Note over TEL: INVARIANT a non-zero total_cpu_fallbacks means the zero-fallback intent has been violated this process lifetime (performance_handlers.rs:157-158) - the observable signal for the trust gap in VC-15.13
-```
-
-## VC-18.5 Stress-majorization handlers — they reach ForceComputeActor stubs
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Client
-    participant SH as stress_handlers<br/>src/handlers/api_handler/analytics/stress_handlers.rs:12
-    participant FCA as ForceComputeActor<br/>get_gpu_compute_addr app_state.rs:1607
-    participant SMA as StressMajorizationActor<br/>src/actors/gpu/stress_majorization_actor.rs:311
-
-    C->>SH: POST /stress-majorization/trigger (route reg analytics/mod.rs:222)
-    SH->>FCA: send(TriggerStressMajorization) stress_handlers.rs:17
-    FCA-->>SH: Err "should be handled by StressMajorizationActor" (force_compute_actor.rs:3731-3740)
-    SH-->>C: 400 success=false (stress_handlers.rs:22-27)
-    C->>SH: GET /stress-majorization/stats (route reg analytics/mod.rs:293)
-    SH->>FCA: send(GetStressMajorizationStats) stress_handlers.rs:43
-    FCA-->>SH: Err (force_compute_actor.rs:3743-3756)
-    C->>SH: POST /stress-majorization/reset-safety (route reg analytics/mod.rs:226)
-    SH->>FCA: send(ResetStressMajorizationSafety) stress_handlers.rs:70
-    FCA-->>SH: Err (force_compute_actor.rs:3759-3771)
-    C->>SH: POST /stress-majorization/params (route reg analytics/mod.rs:230)
-    SH->>FCA: build UpdateStressMajorizationParams stress_handlers.rs:98 then send stress_handlers.rs:102
-    FCA-->>SH: Ok after a log line, nothing forwarded (force_compute_actor.rs:3774-3784)
-    C->>SH: POST /stress-majorization/configure (route reg analytics/mod.rs:234)
-    SH->>FCA: send(config) stress_handlers.rs:131
-    FCA->>FCA: learning_rate rewrites unified_params.temperature, momentum rewrites unified_params.damping (force_compute_actor.rs:4020-4030)
-    C->>SH: GET /stress-majorization/config (route reg analytics/mod.rs:297)
-    SH->>FCA: send(GetStressMajorizationConfig) stress_handlers.rs:158
-    FCA-->>SH: config derived from unified_params plus fixed values (force_compute_actor.rs:4049-4074)
-    Note over SMA: StressMajorizationActor has real handlers (stress_majorization_actor.rs:311, :330, :343, :406, :471) and errs "GPU not available for stress majorization" without a context (stress_majorization_actor.rs:95), but no /analytics route reaches it
-    Note over SH,FCA: All six handlers guard on get_gpu_compute_addr() being Some and answer 503 otherwise (stress_handlers.rs:120)
-    Note over SMA: ADR-2060 bit5 ENABLE_STRESS_MAJORIZATION is RESERVED - stress majorization is CPU-side per project/src/models/simulation_params.rs:77 and is not a GPU force channel
 ```
 
 ## VC-18.6 Insights handlers

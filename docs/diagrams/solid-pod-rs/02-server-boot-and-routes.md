@@ -2,6 +2,8 @@
 id: SP-02
 title: Server boot, configuration layering and the full route table
 area: solid-pod-rs
+aliases:
+  SP-02.13: SP-02.14
 governing: [../solid-pod-rs/README.md, ../solid-pod-rs/crates/solid-pod-rs/docs/BASELINE-solid-pod-rs.md]
 adrs: [ADR-2004, ADR-2007]
 sources:
@@ -25,8 +27,9 @@ sources:
   - ../solid-pod-rs/crates/solid-pod-rs-server/src/remotestorage.rs
   - ../solid-pod-rs/crates/solid-pod-rs-server/src/activitypub.rs
 verified_commit: d7a04bcd854729a0e8722ed2e56a89f5ac374fea
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/solid-pod-rs`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
+
+**28 Dec 2026 · [solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs/compare/d7a04bcd854729a0e8722ed2e56a89f5ac374fea...09c9c47ad910)** Account deletion locates all pods owned by the account. Newly provisioned pods include profile/card.jsonld.
 
 ## SP-02.1 Process entry point — CLI to listening socket
 
@@ -390,46 +393,6 @@ flowchart TD
     N2["INVARIANT: pod and account names the server serves itself are refused,<br/>case-insensitively: relay, webrtc, remotestorage, storage, inbox and more.<br/>A custom --nostr-path or --webrtc-path is not reserved.<br/>solid-pod-rs-server/src/lib.rs:3575, solid-pod-rs-server/src/lib.rs:3605"]
     RS -.-> N2
 ```
-
-## SP-02.13 Operator subcommands — the no-HTTP path
-
-> **Superseded** by SP-02.14 at d7a04bc (frozen at a28a748).
-
-```mermaid
-flowchart TD
-    OP["OperatorCommand<br/>solid-pod-rs-server/src/cli/mod.rs:31"]
-    Q["quota reconcile<br/>solid-pod-rs-server/src/cli/mod.rs:68"]
-    A["account delete<br/>solid-pod-rs-server/src/cli/mod.rs:104"]
-    I["invite create, list, revoke — persisted in the file store under root/.server/invites.json<br/>solid-pod-rs-server/src/cli/mod.rs:126"]
-    D["dispatch<br/>solid-pod-rs-server/src/cli/mod.rs:360"]
-
-    OP --> Q
-    OP --> A
-    OP --> I
-    Q --> RQ["run_quota_reconcile<br/>solid-pod-rs-server/src/cli/mod.rs:191"]
-    A --> RA["run_account_delete (Prompt-gated)<br/>solid-pod-rs-server/src/cli/mod.rs:286"]
-    I --> RI["run_invite_command over FileInviteStore, create goes through run_invite_create<br/>solid-pod-rs-server/src/cli/mod.rs:396"]
-    RQ --> D
-    RA --> D
-    RI --> D
-
-    IV["install — an OperatorCommand variant<br/>solid-pod-rs-server/src/cli/mod.rs:59"]
-    INS["run_install — app fetch over git, dispatched at cli/mod.rs:391<br/>solid-pod-rs-server/src/cli/install.rs:231"]
-    OP --> IV
-    IV --> INS
-    INS --> D
-    SPEC["parse_app_spec — bare name, org/repo, or full URL<br/>solid-pod-rs-server/src/cli/install.rs:81"]
-    AUTH["build_auth_header — NIP-98 mint or bearer<br/>solid-pod-rs-server/src/cli/install.rs:131"]
-    INS --> SPEC
-    INS --> AUTH
-
-    N["run_account_delete goes through a Prompt trait\n(solid-pod-rs-server/src/cli/mod.rs:257) so the destructive path is\nconfirmable and testable without stdin; --yes skips it\n(solid-pod-rs-server/src/cli/mod.rs:295)."]
-    RA -.-> N
-```
-
-**Debt:** the shipped `account delete` builds a fresh `InMemoryUserStore` inside `dispatch` (`solid-pod-rs-server/src/cli/mod.rs:380`), so it can never find a real user and always reports "no such user". Its help text promises removal of pods and the WebID profile as well (`solid-pod-rs-server/src/cli/mod.rs:105`), but nothing on that path touches either.
-
-**Debt:** `quota reconcile` is compiled only with the `quota` feature (`solid-pod-rs-server/src/cli/mod.rs:190`). The empty default build ships a fallback that returns a rebuild error (`solid-pod-rs-server/src/cli/mod.rs:246`).
 
 ## SP-02.14 account delete removes the real pod and leaves a tombstone
 

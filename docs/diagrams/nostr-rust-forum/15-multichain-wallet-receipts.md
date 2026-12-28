@@ -2,6 +2,8 @@
 id: NF-15
 title: Two-chain wallets — identity, freshness and delivery
 area: nostr-rust-forum
+aliases:
+  NF-15.3: NF-15.7
 governing:
   - ../nostr-rust-forum/docs/adr/ADR-2021-two-pinned-sidestr-chains-dreamlab-and-dreamlab-txbt4.md
 adrs: [ADR-2021, ADR-2036, ADR-2042]
@@ -10,7 +12,6 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/chain.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/profile.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/mod.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/wallet/mod.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/wallet/relays.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/poker/mod.rs
   - ../nostr-rust-forum/crates/nostr-bbs-poker-citizen/src/chain.rs
@@ -73,31 +74,6 @@ flowchart TB
 
 **What it shows:** A native test accepts height 26 and then a valid height-zero prefix. The replacement path is source evidence; this audit did not execute a browser rollback.
 **Why it is this way:** A chain pin establishes identity. It does not establish that a mirror supplies the latest state or that its signer is honest.
-
-## NF-15.3 Pending state is partitioned but migration is fallible
-
-> **Superseded** by NF-15.7 at 9b551c1 (frozen at de31aaa).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/wallet/mod.rs:239
-    A["Create one wallet store per profile<br/>bind all stores to the current account"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/wallet/mod.rs:308
-    B["Pending storage key contains<br/>chain ID and account pubkey"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/wallet/mod.rs:454
-    C["DREAM may restore the legacy key<br/>then save under the new key"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/wallet/mod.rs:475
-    D["DEBT: remove legacy key after save attempt<br/>write errors are ignored"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/wallet/mod.rs:431
-    E["Reconcile inclusion or old unspent inputs<br/>conflicting inputs have no terminal state"]
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-```
-
-**What it shows:** Per-chain keys are implemented. Source inspection finds no successful-write requirement before migration deletion and no conflict-expiry branch.
-**Why it is this way:** ADR-2021 preserves old DREAM pending lists. Migration and receipt recovery need explicit success and failure states.
 
 ## NF-15.4 Signing and delivery have separate guarantees
 

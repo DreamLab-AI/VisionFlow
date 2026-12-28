@@ -45,9 +45,9 @@ sources:
   - ../nostr-rust-forum/docs/adr/ADR-2035-kanban-agent-columns-close-the-dispatch-loop-through-a-governed-case.md
   - ../dreamlab-ai-website/docs/architecture/kit-compatibility-record.md
 verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e, dreamlab-ai-website: e255b2b113ee47d58a0c872c6b4702afc62a46e5}
-frozen_repositories: [dreamlab-ai-website]
-frozen_repositories_note: "2026-12-21. This topic cites the website only in NF-06.18, a frozen panel (superseded by NF-32.13), so what it says of the website is a record at its stamp (dreamlab-ai-website e255b2b); the website kit pin is maintained in NF-32.13. The rest of the topic is maintained."
 ---
+
+**28 Dec 2026 · [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** The case routes accept earlier Kanban request shapes. Escalation panels bind to agents and the workers validate the request.
 
 ## NF-06.1 The six kinds and their publishers
 
@@ -96,101 +96,6 @@ flowchart TB
     N3["The six kind constants are asserted pairwise distinct and inside the range, which replaces the old alias collision as the guard<br/>nostr-bbs-core/src/governance.rs:2222"]
 ```
 
-## NF-06.3 Publish path — agent asks, human signs
-
-> **Superseded** by ET-03.2 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant AG as Agent (registered pubkey)
-    participant R as relay-worker DO
-    participant REG as agent_registry (relay D1)
-    participant FC as forum-client, PanelRegistry from client-core
-    participant HU as Human admin
-
-    AG->>R: kind 31400 PanelDefinition
-    R->>REG: is_registered_agent gate nip_handlers.rs:1443
-    R-->>FC: subscription on 31400-31405 nostr-bbs-forum-client/src/app.rs:963
-    AG->>R: kind 31402 ActionRequest
-    R->>R: project_action_request into broker_cases nip_handlers.rs:5122
-    FC->>FC: ingest_event into the panel registry nostr-bbs-forum-client/src/app.rs:969
-    FC-->>HU: render the decision card
-    HU->>FC: approve / reject on the decision card
-    FC->>R: kind 31403 ActionResponse nostr-bbs-forum-client/src/pages/governance.rs:917
-    R->>R: admin-or-delegated-reviewer gate nip_handlers.rs:1470 via response_admission nip_handlers.rs:338
-    R->>R: correlate reads the request id, falling back to the first unmarked e tag nostr-bbs-relay-worker/src/relay_do/receipts.rs:130
-    R->>R: project_action_response nip_handlers.rs:5331
-    R-->>AG: subscription on 31403
-
-    Note over R: INVARIANT P1-6+FR6.2: a Decision is a PRIVILEGED act, not a generic member action - kind 31403 from a non-admin, non-delegated-reviewer is blocked outright nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1460-1473
-    Note over R: 31403 is EXEMPT from the agent-registry gate - it is the human half of the protocol nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1441
-    Note over FC: The published response carries an UNMARKED e-tag naming the request it answers nostr-bbs-forum-client/src/pages/governance.rs:920 - the relay read only a request-marked tag until a5b809e, so every UI decision was stored and never projected - see NF-06.17
-```
-
-## NF-06.4 The two gates a governance event must pass at ingress
-
-> **Superseded** by ET-03.1 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-flowchart TB
-    EV["governance-kind event at the relay"]
-    G1{"is_governance_kind AND kind != 31403<br/>AND not a kanban approval request<br/>AND not a registered agent<br/>nip_handlers.rs:1440-1443"}
-    G2{"response_admission: admin admits any case; a reviewer<br/>admits only a case delegated to them; else blocked (FR6.2)<br/>nip_handlers.rs:1470 via response_admission nip_handlers.rs:338"}
-    G3{"a 31403 carrying a supersedes e-tag<br/>supersession_authorised<br/>nip_handlers.rs:1509"}
-    OK["saved and projected"]
-
-    EV --> G1
-    G1 -->|"unregistered"| B1["blocked: pubkey not in agent registry nip_handlers.rs:1449"]
-    G1 -->|"pass"| G2
-    G2 -->|"not admitted"| B2["blocked: admin-only governance action response, or<br/>case not delegated to this reviewer nip_handlers.rs:1472"]
-    G2 -->|"admitted"| G3
-    G3 -->|"unauthorised"| B3["blocked: unauthorised supersession nip_handlers.rs:1512"]
-    G3 -->|"pass"| OK
-
-    N1["Kanban exception: a 31402 tagged k=30302 is a MEMBER-initiated ask - may this card enter the<br/>approval-gated column - so it is admitted from any whitelisted author. Every other 31402 remains registry-gated<br/>nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1432-1434. Decisions (31403) are admin,<br/>or a reviewer delegated to the case nip_handlers.rs:1460-1467.<br/>DRIFT: the comment at nip_handlers.rs:1435 still says admin-only.<br/>Admitting the ask is safe because column ENTRY is checked separately by the kanban gate nip_handlers.rs:1437-1439 - see NF-06.22"]
-    N2["F6 supersession authority: only the ORIGINAL decision's signer, or a human of a strictly higher<br/>governance role, may supersede a published decision - rejected BEFORE the event is saved or<br/>projected nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1505-1512"]
-    N3["The whitelist gate ran earlier in the pipeline, so registry membership is an ADDITIONAL<br/>requirement on top of forum membership - see NF-03.4 step 7b"]
-```
-
-## NF-06.6 The broker case aggregate — decision outcomes including ADR-2013 Promote/Demote
-
-> **Superseded** by ET-03.2 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-stateDiagram-v2
-    [*] --> Open: 31402 ActionRequest projected<br/>nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:5122
-    Open --> Decided: 31403 routed through the DecisionOrchestrator<br/>nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:627-628
-    Decided --> Superseded: 31403 carrying a supersedes e-tag<br/>project_supersession nip_handlers.rs:5731
-    Decided --> Reopened: appeal-marked 31402 from the requester<br/>project_appeal nip_handlers.rs:5828, reopen nostr-bbs-core/src/governance.rs:1969-1976
-    Superseded --> Reopened: appeal-marked 31402<br/>nostr-bbs-core/src/governance.rs:1975
-    Reopened --> Decided: a fresh authorised 31403<br/>projection admits open, under_review or reopened nostr-bbs-relay-worker/src/relay_do/receipts.rs:188
-    Decided --> [*]
-
-    note right of Decided
-        DecisionOutcome::from_response_content parses the 31403 content JSON into a
-        typed outcome nostr-bbs-core/src/governance.rs:1629, with an optional detail
-        payload nostr-bbs-core/src/governance.rs:1636 (delegate_to, iri or scope)
-        A delegate / promote / precedent outcome reaches its matching CaseState
-        instead of the former fixed under_review fallback, while a demote lands in
-        Decided because nothing branches on a Demoted state
-        nostr-bbs-core/src/governance.rs:1869-1874
-    end note
-    note right of Open
-        INVARIANT self-review forbidden: a broker may not decide their own case -
-        CaseError::SelfReview nostr-bbs-core/src/governance.rs:1379, enforced in
-        record_decision nostr-bbs-core/src/governance.rs:1831 and again on the
-        supersession path nostr-bbs-core/src/governance.rs:1928
-    end note
-    note right of Superseded
-        ADR-2013: Promote raises a corpus subject to status:stable and Demote
-        lowers it to status:deprecated - its exact inverse, both carrying the
-        subject IRI redundantly with the 31402's own context_url tag so the
-        signed decision can never be repointed by a later edit to the request
-        nostr-bbs-core/src/governance.rs:1587-1597
-    end note
-```
-
 ## NF-06.8 D1 projection tables
 
 ```mermaid
@@ -222,33 +127,6 @@ binding so the relay DO can read the registry at admission with no cross-worker 
 nullable: a case that is not an ontology proposal has no `stale_after` and is
 invisible to the expiry sweep — see NF-06.16.
 
-## NF-06.9 Agent lifecycle through the auth-worker REST surface
-
-> **Superseded** by ET-12.5 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant AD as Admin (NIP-98)
-    participant API as auth-worker governance_api
-    participant RD as relay D1 (RELAY_DB)
-    participant R as relay-worker admission
-
-    AD->>API: POST /api/governance/agents/register governance_api.rs:355
-    API->>RD: INSERT OR REPLACE agent_registry governance_api.rs:381
-    AD->>API: POST /api/governance/agents/provision governance_api.rs:434
-    API->>RD: whitelist cohort MERGE, never a replace governance_api.rs:466
-    API->>RD: agent_registry upsert reusing the same identity governance_api.rs:476
-    AD->>API: POST /api/governance/agents/revoke governance_api.rs:503
-    API->>RD: UPDATE agent_registry SET active = 0 governance_api.rs:532
-    R->>RD: is_registered_agent at every governance-kind admission
-
-    Note over API: Provisioning is a TWO-table act - allowlist write plus registry upsert - so an agent that can publish is also a forum member, issued as one D1 batch so it is all-or-nothing governance_api.rs:420-422 governance_api.rs:490
-    Note over API: INVARIANT since 1a26e51 provisioning MERGES the agent cohorts into any row the pubkey already holds, so a re-provision or a human grant is never revoked by it governance_api.rs:429-431 governance_api.rs:464-466
-    Note over API: Register, provision, revoke and role grant/revoke are require_admin - list agents, cases, decisions and roles are require_authed - see NF-02.6
-    Note over R: EXTERNAL: agents minted their own did:nostr key at spawn in agentbox and were registered here - see AB-11 and ES-04. Agentbox is now private, with Stratum as its public successor nostr-rust-forum/README.md:160
-```
-
 ## NF-06.10 Consumers of the surface
 
 ```mermaid
@@ -270,34 +148,6 @@ flowchart TB
     N2["The registry resolves a decision chain to the most recent AUTHORISED 31403; superseded events<br/>remain in the store rather than being deleted nostr-bbs-client-core/src/stores/panel_registry.rs:486"]
     N3["EXTERNAL: the README names one documented estate consumer - VisionClaw's ontology-review workflow - and<br/>says universal production use is not established nostr-rust-forum/README.md:122. Treat a universal human-in-the-loop<br/>surface as the design target, not a claim of many production consumers. See VC-24."]
 ```
-
-## NF-06.11 Guarded relay projection and separate consumer receipts
-
-> **Superseded** by ET-03.2 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-flowchart TB
-    RESP["Stored 31403 first-order response, relay OK still means storage<br/>project_action_response nip_handlers.rs:5331"]
-    SUP["Stored superseding 31403<br/>project_supersession nip_handlers.rs:5731"]
-    APP["Stored appeal-marked 31402<br/>project_appeal nip_handlers.rs:5828"]
-    COMMIT["one Commit enum carries the three plans: Response, Supersession, Appeal<br/>nostr-bbs-relay-worker/src/relay_do/receipts.rs:308"]
-    CORR["correlate builds the receipt identity from the signed event<br/>receipts::correlate receipts.rs:115"]
-    MATCH["apply_with_receipt refuses a plan whose event, case, signer and outcome do not match the correlation: Uncorrelated<br/>receipts.rs:452"]
-    ACCEPT["Record relay-accepted receipt by full event ID; a completed receipt is not re-run"]
-    SQLR["Response: INSERT decision only if request, prior state, latest decision and receipt match, then case UPDATE, then receipt UPDATE"]
-    SQLS["Supersession: four statements, each conditional on the previous changing one row: decision INSERT, superseded_by mark, case to superseded, receipt<br/>receipts.rs:234 receipts.rs:242 receipts.rs:244"]
-    SQLA["Appeal: reopen only for the case creator, case-insensitively, in a terminal state, with the cited decision on the same case<br/>receipts.rs:283"]
-    CHECK["Affected-row counts must all equal one, else projection-failed"]
-    LIMIT["Relay projection receipt is not external application proof<br/>Agentbox and VisionClaw retain separate bound consumer records"]
-
-    RESP & SUP & APP --> COMMIT --> CORR --> MATCH --> ACCEPT
-    ACCEPT --> SQLR & SQLS & SQLA --> CHECK --> LIMIT
-
-    N1["The supersedable states are held identical to the IN list in the SQL by a test: decided, delegated, promoted, precedent, superseded, reopened<br/>receipts.rs:219"]
-    N2["INVARIANT a supersession and an appeal run the same stage machine as a first-order response, so none of the three can half-apply: the earlier gap where only project_action_response was receipt-wired is closed<br/>receipts.rs:452"]
-```
-
-**Open:** an appeal receipt binds only the signed event, the appellant and the cited decision, because the receipt's `case_id` is the appeal's `d` tag "until ADR-2024 gives the appeal its own `case` correlation" (`nostr-bbs-relay-worker/src/relay_do/receipts.rs:337`), and no ADR-2024 record exists in `docs/adr/` at this revision (`docs/security/known-findings.md:47` lists KF-12 as partially fixed).
 
 ## NF-06.12 Task properties set the escalation boundary — ADR-2011, activation live
 
@@ -322,37 +172,6 @@ flowchart TB
     N2["INVARIANT tightening only: a request may move a property up the tightness ordering and never down<br/>nostr-bbs-core/src/governance.rs:277, asserted over all 729 pairs<br/>nostr-bbs-core/src/governance.rs:3235"]
     N3["A case projected before migration 0006 carries no effective_tier and imposes nothing<br/>nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:567"]
     N4["RiskTier itself fails open: parse of an unlabelled or unrecognised tier falls back to the<br/>Medium default, so DECL is never silently hidden nostr-bbs-core/src/governance.rs:235,253.<br/>Only Low is ever member-suppressed nostr-bbs-core/src/governance.rs:266"]
-```
-
-## NF-06.13 Who may decide a 31403, and what a consequential decision must carry
-
-> **Superseded** by ET-03.1 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant H as Human or script
-    participant R as relay admission<br/>nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1460
-    participant D1 as broker_roles and case_delegations
-    participant AD as response_admission<br/>nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:338
-    participant RA as check_rationale<br/>nostr-bbs-core/src/governance.rs:813
-
-    H->>R: signed kind 31403
-    R->>R: extract the case id from the d tag nip_handlers.rs:1461
-    R->>D1: is_reviewer nip_handlers.rs:5226
-    R->>D1: is_delegated_for_case nip_handlers.rs:5250
-    R->>AD: is_admin, is_reviewer, delegated for THIS case
-    AD-->>R: Admit, BlockedNotAuthorised or BlockedNotDelegated nip_handlers.rs:344 nip_handlers.rs:347 nip_handlers.rs:352
-    R->>D1: case_effective_tier nip_handlers.rs:1484
-    R->>RA: effective tier, action, reasoning nip_handlers.rs:1488
-    RA-->>R: rationale_required when High or Critical and the words are missing nostr-bbs-core/src/governance.rs:813 nostr-bbs-core/src/governance.rs:779-782
-    R-->>H: OK false with the refusal reason nip_handlers.rs:1472
-
-    Note over R: INVARIANT FR2.2 is enforced at the RELAY, before save_event, because a 31403 is a signed event any client or script can publish directly - a rule that lives only in the forum UI is a suggestion nostr-bbs-core/src/governance.rs:805-809
-    Note over RA: Nothing ever FILLS IN a rationale - absence is refused, never papered over nostr-bbs-core/src/governance.rs:810
-    Note over RA: The minimum is 20 Unicode SCALARS, not bytes, so a rationale in a multi-byte script is not asked for more words nostr-bbs-core/src/governance.rs:759
-    Note over RA: Approve, reject, amend, delegate and - since d5f6308 - promote and demote are gated - only precedent, a scope note on an already-decided case, is not nostr-bbs-core/src/governance.rs:786-793
-    Note over AD: One token for both refusals deliberately - telling an unauthorised caller HOW CLOSE they were tells them nothing useful nostr-bbs-core/src/governance.rs:775-778
 ```
 
 ## NF-06.14 Calibration sampling and seeded probes — what the relay actually enforces
@@ -452,32 +271,6 @@ flowchart TB
     N5["INVARIANT since ff5780a: a projection row answers only for the card its author published. The map is keyed<br/>by the d tag the requesting agent chooses, which collides across authors, so a second agent reusing a d would<br/>otherwise inherit the first one's tier and calibration flag case_projection.rs:22-28 - is_by matches created_by<br/>case-insensitively case_projection.rs:57-60, and the card passes its own agent pubkey<br/>nostr-bbs-forum-client/src/pages/governance.rs:145-148"]
 ```
 
-## NF-06.18 The M4 probe suite and what live activation does not establish
-> **Superseded** by NF-32.13 at 5dc4c64 (frozen at de31aaa6e6c6).
-
-```mermaid
-flowchart TB
-    SUITE["nostr-bbs-governance-probe - the ADR-2011 M4 suite: pure verdicts in the library,<br/>sockets in the binary nostr-bbs-governance-probe/src/lib.rs:1-8"]
-    OWN["probes live on their own panel and never need the owner's key<br/>nostr-bbs-governance-probe/src/lib.rs:12-19, PANEL_D nostr-bbs-governance-probe/src/lib.rs:58"]
-    TABLE["P01 to P11 - NIP-11 posture, routes, effective_tier stamped high, probe tag blinding,<br/>rationale refusal, system decider refusal, withdrawal nostr-bbs-governance-probe/src/lib.rs:23-35"]
-    NOTRUN["NotRun never counts as a pass nostr-bbs-governance-probe/src/lib.rs:43-45"]
-    BIN["the binary reads the signing key from a named variable and never prints it<br/>nostr-bbs-governance-probe/src/main.rs:10-11"]
-    LIVE["ADR-2011 activation live: run 20261002t132144z passed 11 of 11 on the edge<br/>docs/adr/ADR-2011-operator-task-properties-set-the-escalation-boundary.md:193"]
-    REC["ADR-2010 activation staged on the same run - the refusal path is live, the commit path is not<br/>docs/adr/ADR-2010-durable-governance-outcome-receipts.md:7, docs/adr/ADR-2010-durable-governance-outcome-receipts.md:153"]
-    PIN["the kit pin is now fd31193, a descendant of 9c36b60, 8a5cf81 and ebcfaa2 and so of the correlation fix a5b809e<br/>../dreamlab-ai-website/docs/architecture/kit-compatibility-record.md:30"]
-
-    SUITE --> OWN --> TABLE --> NOTRUN
-    SUITE --> BIN
-    TABLE --> LIVE --> REC
-    PIN --> REC
-
-    N1["OPEN: the requesting agent holds the admin flag, and the relay tells a human from a system by the<br/>31403's own decided_by - so the boundary is as strong as the admin list; not exercised live, on purpose<br/>docs/adr/ADR-2011-operator-task-properties-set-the-escalation-boundary.md:201"]
-    N2["OPEN: no human has yet decided a high-tier case; the owner's first such 31403 at projection-committed<br/>is what closes ADR-2010 docs/adr/ADR-2010-durable-governance-outcome-receipts.md:157"]
-    N3["Resolved 13cbe6c: ADR-2010 now records the correlation fix as on the edge, pinned through 341c5d2<br/>docs/adr/ADR-2010-durable-governance-outcome-receipts.md:155"]
-    N4["Probe cases persist as open broker_cases rows after withdrawal, identifiable by subject_kind m4-probe<br/>docs/adr/ADR-2011-operator-task-properties-set-the-escalation-boundary.md:204"]
-    N5["Resolved at dreamlab 4935b6c, pin since advanced to fd31193: the kit record then pinned 9c36b60 and now pins fd31193 in its SHA column and CANONICAL_KIT_SHA (branch column main at fd31193, tag v1.0.0-beta.21-rc.3);<br/>the 9c36b60 paragraph still describes the env-driven Jev local-only switches that pin brought<br/>../dreamlab-ai-website/docs/architecture/kit-compatibility-record.md:26, :62"]
-```
-
 ## NF-06.19 The Jev rationale check — an opt-in advisory beside the decision card
 
 ```mermaid
@@ -516,59 +309,3 @@ flowchart TB
     N1["INVARIANT: one event, one id in every build - the content bytes no longer depend on whether serde_json's preserve_order<br/>feature is unified into a build. Existing events keep their ids; newly published agent intents serialise with sorted keys."]
     N2["Before 15dcc93 the relay parsed the label as an integer, so every label the client, core and contract publish fell back to 50."]
 ```
-
-## NF-06.21 The contract as data — golden files generated from the crate
-
-> **Superseded** by ET-13.5 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-flowchart TB
-    AUTH["nostr-bbs-core is the contract's only author - the files are generated from it, never edited by hand<br/>governance/v1/README.md:3-5, governance_contract_golden.rs:1-8"]
-    FILES["one signed, fully populated example per kind, the content key-order vectors and manifest.json<br/>with tags, enums and numeric rules such as the minimum rationale governance/v1/README.md:9-11"]
-    BUILD["each example is signed deterministically, verified, and passed through validate_governance_event<br/>governance_contract_golden.rs:70-71"]
-    BIND["the example 31403 binds to its 31402 by e AND by an equal d, exactly as the apply path checks<br/>governance_contract_golden.rs:528-530"]
-    STALE["governance_golden_files_match_the_crate compares byte for byte and fails on any stale file<br/>governance_contract_golden.rs:572, governance_contract_golden.rs:604-606"]
-    COVER["every kind in 31400-31405 has exactly one example governance_contract_golden.rs:612-615"]
-    CI["run by the hard-gate CI job cargo test --workspace ci.yml:118"]
-    ORDER["key-order tests run with preserve_order on, the build a workspace run produces<br/>nostr-bbs-core/Cargo.toml:64-66"]
-
-    AUTH --> FILES
-    BUILD --> FILES
-    BIND --> BUILD
-    FILES --> STALE --> CI
-    COVER --> STALE
-    ORDER --> STALE
-
-    N1["INVARIANT: a breaking change belongs in a new v2 directory, never an edit to v1 governance/v1/README.md:68-69"]
-    N2["A broken key order still verifies, because each producer signs its own bytes - what is lost is one id<br/>for one content governance/v1/README.md:39-40. The rule binds 31401 and 31404 bodies too,<br/>for which core has no typed struct - see NF-06.1"]
-```
-
-**Drift:** the contract still names agentbox (JavaScript) as the consumer that copies the directory and loads `manifest.json` (`contracts/governance/v1/README.md:54-56`), while the forum's own README records that Agentbox is now a private repository with Stratum as its public successor (`nostr-rust-forum/README.md:160`); the record does not say who consumes the copied directory today.
-
-## NF-06.22 Kanban approvals — a relay gate over raw events, and a decision that never joins its case
-
-> **Superseded** by ET-12.6 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-flowchart TB
-    ASK["member-signed kanban 31402 ask, admitted past the registry gate<br/>is_kanban_approval_request nostr-bbs-core/src/kanban.rs:611"]
-    DEC["admin 31403 decision with a fresh RANDOM d, an e naming the request<br/>nostr-bbs-core/src/kanban.rs:688-689"]
-    APPLIES["gate consulted only for a non-admin card version 30302<br/>kanban_gate.rs:209-210, wired at nip_handlers.rs:1835-1836"]
-    RULE["check_approved_entry: prior pending_move names a stored kanban 31402 for the same board,<br/>card and column, an admin approved it, the decider is not the requester, the approval unspent<br/>kanban_gate.rs:5-9, nostr-bbs-core/src/kanban.rs:965, self-review nostr-bbs-core/src/kanban.rs:998-999"]
-    RAW["reads the RAW stored 31402 and 31403 events, not the governance projection<br/>kanban_gate.rs:11-15"]
-    MODE["KANBAN_APPROVAL_GATE warn by default and for unknown values: log and store as before;<br/>enforce refuses kanban_gate.rs:22-25, nip_handlers.rs:1840-1853, shipped as warn nostr-bbs-relay-worker/wrangler.toml:29"]
-    CORR["correlate takes a 31403's case id from its d tag<br/>nostr-bbs-relay-worker/src/relay_do/receipts.rs:116"]
-    NEVER["so a kanban decision joins no case: the case stays open, no broker_decisions row,<br/>no FR2.2 rationale check - pinned by a test written to fail when fixed kanban_gate.rs:1341-1355"]
-
-    ASK --> RULE
-    DEC --> RAW --> RULE
-    APPLIES --> RULE --> MODE
-    DEC --> CORR --> NEVER
-
-    N1["Contrast NF-06.21: the contract's own example 31403 carries its request's d<br/>governance_contract_golden.rs:530; the kanban producer in the same crate does not"]
-    N2["A non-admin kind 5 that would revert a card into an approval column is gated the same way<br/>nip_handlers.rs:1816-1817"]
-```
-
-**Debt:** KF-37 is open: fixing it means giving the kanban 31403 its request's `d`, a wire change the finding says needs its own ADR or an ADR-2010 amendment (`docs/security/known-findings.md:121`). Until then ADR-2035's governed-case loop cannot produce an `applied` receipt for a kanban decision.
-
-**Drift:** ADR-2035's context still says the approval-column gate exists only in the client (`ADR-2035-kanban-agent-columns-close-the-dispatch-loop-through-a-governed-case.md:24`); the relay gate exists, but in `warn`, so KF-36 closes only when an operator switches to `enforce` (`docs/security/known-findings.md:120`).

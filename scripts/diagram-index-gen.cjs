@@ -806,6 +806,7 @@ function citeCheck(topics) {
         }
         entry.tokens.push(token);
         if (CITE_COLLECT_ONLY) return;
+        if (b && Number(b) < Number(a)) warnings.push(`${t.rel}:${panel} — ${cited}:${a}-${b} is a reversed range`);
         const recordContent = (lines) => {
           if (!lines) { entry.content.push(`${token}\n<unread>`); return; }
           const lo = Number(a), hi = Number(b || a);
@@ -1022,6 +1023,19 @@ async function renderAll(topics) {
 }
 
 // ---------------------------------------------------------------- indexes
+// Sibling checkouts are not reachable through relative links on GitHub.
+// Use the topic's declared revision even when generating without source trees.
+function governingHref(topic, source) {
+  const r = repoOf(source);
+  if (!r || r.key === 'visionflow') return '../../' + source;
+  const remote = require('./diagram-repositories.json').repositories[r.key]?.github;
+  const stamp = shaFor(topic, r.key);
+  if (!remote || !stamp) return null;
+  const [file, fragment] = r.rel.split('#');
+  const encoded = file.split('/').map(encodeURIComponent).join('/');
+  return `https://github.com/${remote}/blob/${stamp}/${encoded}${fragment ? '#' + fragment : ''}`;
+}
+
 function mdLink(rel, anchor) {
   return anchor ? `${rel}#${anchor}` : rel;
 }
@@ -1045,7 +1059,11 @@ function writeIndexes(topics, convention) {
     rows.push('|----|-------|----------|-------|-----------|------|');
     for (const t of byArea[area]) {
       const kinds = [...new Set(t.diagrams.map((d) => d.kind))].join(', ');
-      const gov = t.fm.governing.map((g) => `[${path.basename(g.split('#')[0])}](../../${g})`).join(', ');
+      const gov = t.fm.governing.map((g) => {
+        const url = governingHref(t, g);
+        const name = path.basename(g.split('#')[0]);
+        return url ? `[${name}](${url})` : name;
+      }).join(', ');
       rows.push(`| ${t.fm.id} | [${t.fm.title}](${t.rel}) | ${t.diagrams.length} | ${kinds} | ${gov} | ${t.fm.adrs.join(', ')} |`);
     }
   }
@@ -1094,7 +1112,15 @@ function writeIndexes(topics, convention) {
   out.push('\n## By governing document\n');
   out.push('| Governing doc | Topic files |');
   out.push('|---------------|-------------|');
-  for (const k of sortKeys(govIdx)) out.push(`| [${k}](../../${k}) | ${govIdx.get(k).map((t) => `[${t.fm.id}](${t.rel})`).join(', ')} |`);
+  for (const k of sortKeys(govIdx)) {
+    const byRevision = new Map();
+    for (const t of govIdx.get(k)) {
+      const url = governingHref(t, k);
+      if (!byRevision.has(url)) byRevision.set(url, []);
+      byRevision.get(url).push(`[${t.fm.id}](${t.rel})`);
+    }
+    for (const [url, refs] of byRevision) out.push(`| ${url ? `[${k}](${url})` : k} | ${refs.join(', ')} |`);
+  }
   out.push('\n## By source path\n');
   out.push('| Source | Topic files |');
   out.push('|--------|-------------|');
@@ -1170,7 +1196,17 @@ function runConvention(topics, allFiles, errors) {
   for (const name of fs.readdirSync(root).sort()) {
     if (/^REGISTER.*\.md$/.test(name) || name === 'review-ledger.jsonl') extraTexts.push({ where: name, text: fs.readFileSync(path.join(root, name), 'utf8'), kind: name });
   }
-  const result = conv.check({ topics: registry, selected: new Set(topics.map((t) => t.rel)), partial: !!flags.only, baseline, extraTexts });
+  // Historical references may resolve to a real archived heading. Archives
+  // cannot satisfy active aliases, successor banners or coverage requirements.
+  const archived = new Map();
+  const archive = path.join(root, 'archive');
+  if (fs.existsSync(archive)) {
+    for (const file of walk(archive, [])) {
+      const rel = path.relative(root, file).split(path.sep).join('/');
+      for (const panel of lightTopic(file)?.panels || []) archived.set(panel.id, rel);
+    }
+  }
+  const result = conv.check({ topics: registry, archived, selected: new Set(topics.map((t) => t.rel)), partial: !!flags.only, baseline, extraTexts });
   errors.push(...result.errors);
   const d = result.data;
   console.log(`convention: ${d.panels} panels, ${d.aliases.length} alias(es), ${d.frozen.length} frozen, ${d.resolved.marked.length} RESOLVED panel(s) vs ${d.resolved.baseline.length} in ${conv.BASELINE_FILE}, ${d.size.warnings.length} oversize topic(s) (warning only), ${d.references.viaAlias.length} reference(s) followed via alias`);

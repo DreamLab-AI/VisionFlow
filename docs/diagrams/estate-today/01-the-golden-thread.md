@@ -2,6 +2,15 @@
 id: ET-01
 title: The golden thread end to end, as built on 21 December 2026
 area: estate-today
+aliases:
+  ES-05.15: ET-01.2
+  ES-05.10: ET-01.4
+  ES-05.8: ET-01.1
+  ES-05.2: ET-01.1
+  ES-23.5: ET-01.2
+  ES-23.3: ET-01.4
+  ES-23.2: ET-01.1
+  ES-23.1: ET-01.4
 governing:
   - README.md
   - docs/open-work/README.md

@@ -40,6 +40,9 @@ sources:
   - ../project/src/utils/nip98.rs
 verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
+
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301...955f9744d959)** A signature or live session supplies identity. A claimed public-key header alone cannot establish it. The client prevents queued work crossing accounts.
+
 ## For developers
 
 How the browser client proves who the user is. NIP-07 extension login, per-request NIP-98 signing through the one header helper (ADR-2074), the dev-token realm, passkey ceremonies, the Solid login boundary, and UI gating that knows only `isPowerUser` while the server holds the roles (ADR-2075). Re-read at 4900ec60b: since 010e110 a sign-in binds one browser session key that signs later requests (ADR-2205), and dev-token mode needs a loopback origin. The settings row now also carries a storage-scope badge beside the power-user lock, and the settings read path strips retired paths at the boundary; both belong to VC-57.
@@ -66,7 +69,6 @@ sequenceDiagram
     else normal mode
         NA->>LS: getItem nostr_user nostrAuthService.ts:581
         LS-->>NA: cached SimpleNostrUser or null
-        NA->>NA: restorePasskeySession() nostrAuthService.ts:595,828
         opt user cached but no signer available
             NA->>NA: waitForNip07Provider 5000ms nostrAuthService.ts:294,605
             NA->>EXT: poll and Object.defineProperty hook waitForNip07 nostrAuthService.ts:71-145
@@ -105,19 +107,18 @@ sequenceDiagram
     Note over NA: getSessionToken() is deprecated. always returns null nostrAuthService.ts:680.<br/>NIP-98 is per-request, no bearer token is minted here
 ```
 
-## VC-33.2 NIP-98 per-request signing — two independent signing sites (DIVERGENCE)
+## VC-33.2 NIP-98 per-request signing — shared HTTP interceptor and event signing
 ```mermaid
 sequenceDiagram
     autonumber
     participant C as Component
     participant UAC as UnifiedApiClient<br/>client/src/services/api/UnifiedApiClient.ts:130
     participant AI as authRequestInterceptor<br/>client/src/services/api/authInterceptor.ts:80
-    participant AX as axios.interceptors.request<br/>client/src/api/settings/endpoints.ts:42
     participant NA as NostrAuthService<br/>nostrAuthService.ts:243
-    participant EXT as window.nostr or local passkey key
+    participant EXT as window.nostr or local signing key
 
     rect rgb(255,235,235)
-    Note over UAC,AI: SITE A. UnifiedApiClient path, wired at client/src/app/main.tsx:34<br/>initializeAuthInterceptor. Keeps X-Request-ID and the release-mode 401 warning<br/>locally, delegates the auth branch to computeAuthHeaders authInterceptor.ts:51
+    Note over UAC,AI: UnifiedApiClient path, wired at client/src/app/main.tsx:34<br/>initializeAuthInterceptor. Keeps X-Request-ID and the release-mode 401 warning<br/>locally, delegates the auth branch to computeAuthHeaders authInterceptor.ts:51
     C->>UAC: request GET or PUT api-path
     UAC->>AI: onRequest(config,url) authInterceptor.ts:80
     AI->>AI: headers['X-Request-ID']=uuidv4() authInterceptor.ts:89-90
@@ -130,28 +131,16 @@ sequenceDiagram
     end
     end
 
-    rect rgb(235,235,255)
-    Note over AX,NA: SITE B. Global axios interceptor, installed at module load. Keeps its own URL and<br/>body derivation, then calls the SAME helper endpoints.ts:42-57
-    C->>AX: axios.get or axios.put api-path via settingsApi wrappers
-    AX->>NA: isAuthenticated() endpoints.ts:43
-    AX->>AX: computeAuthHeaders(fullUrl,method,body) endpoints.ts:52 calling authInterceptor.ts:51-78
-    alt isDevMode
-        AX->>AX: Authorization Bearer dev-session-token + X-Nostr-Pubkey authInterceptor.ts:62-69
-    else authenticated, pubkey known
-        AX->>NA: signRequest(fullUrl, method, body) authInterceptor.ts:76
-    end
-    end
-
-    Note over AI,AX: RESOLVED ADR-2074. FOUR transports carried this branch - authInterceptor, the<br/>axios global, contextLoader.fetchWithAuth and ldpClient.fetchWithAuth. All four<br/>now call one exported computeAuthHeaders(fullUrl, method, body) at<br/>authInterceptor.ts:51. The dev bearer header is built in exactly one place,<br/>authInterceptor.ts:64, from getDevSessionToken (literal nostrAuthService.ts:236). Transport concerns (X-Request-ID, URL<br/>derivation, Headers copy, warn-on-failure) stay with each caller
+    Note over UAC,NA: Settings now use the shared HTTP client, see VC-30.8
 
     NA->>NA: build kind 27235 tags u=fullUrl method=METHOD nonce nostrAuthService.ts:472-476,289-293
-    Note over NA: INVARIANT. the u tag must be the exact request URL including query string. constructed via new URL(url, origin).href in both sites
+    Note over NA: INVARIANT. the u tag must be the exact request URL including query string. constructed via new URL(url, origin).href
     opt body present
         NA->>NA: sha256 digest hex append payload tag nostrAuthService.ts:478,533-540
     end
     NA->>NA: unsignedEvent kind 27235 created_at tags content empty nostrAuthService.ts:507,542
-    Note over NA: signRequest order nostrAuthService.ts:326-346 - local passkey key first, then (ADR-2205) a bound session key<br/>unless requiresRealSigner(url, method) :214 or dev mode, else one NIP-07 signature per request
-    alt localPrivateKey set (passkey-derived)
+    Note over NA: signRequest order nostrAuthService.ts:326-346 - local signing key first, then (ADR-2205) a bound session key<br/>unless requiresRealSigner(url, method) :214 or dev mode, else one NIP-07 signature per request
+    alt localPrivateKey set
         NA->>NA: finalizeEvent(eventTemplate, localPrivateKey) nostrAuthService.ts:549
     else bound session key live (ensureSessionKey nostrAuthService.ts:358, bind :373)
         NA->>NA: finalizeEvent with the ephemeral key, session tag names the principal nostrAuthService.ts:490-499
@@ -184,7 +173,6 @@ sequenceDiagram
     par WebSocket auth frames stay separate - browsers cannot set WS headers
         Note over AI: client/src/api/analyticsApi.ts:476 sends JSON type auth with token getDevSessionToken()
     and
-        Note over AI: client/src/services/VoiceWebSocketService.ts:143-147 sends type authenticate with token getDevSessionToken() and the pubkey, a different shape - ADR-2075, see VC-35.4
     and
         Note over AI: client/src/store/websocket/connectionManager.ts:334 sends its own - see VC-32.1
     end
@@ -201,69 +189,6 @@ sequenceDiagram
     Note over S: since this stamp verify_access reuses the signer an outer RbacGate or RequireAuth already verified (NIP-98 ids are single-use, a second verification would be a replay) and checks only the level required here, and missing credentials now answer 401, not 403<br/>src/utils/auth.rs:341, :427
     Note over S: ADR-2205 (since 010e110): verify_access resolves a session-key token to its principal via verify_nip98_identity (src/utils/auth.rs:369),<br/>answers 401 session_key_expired when the binding is gone (:404) and 403 session_key_scope on session_key_denied routes (:192)
     Note over NA,S: NON-DEV realm. ADR-2009 legacy session-bearer fallback (UUID minted at<br/>login, plain-equality check against token_expiry) is a SERVER-side acceptance path in<br/>src/utils/auth.rs and src/services/nostr_service.rs:647-656, and since the stamp it answers only when<br/>VISIONCLAW_LEGACY_SESSIONS is 1 or true, default off (src/services/nostr_service.rs:156-160, :297-299, :648). No client code in this tree<br/>ever constructs an X-Nostr-Token session header — nostrAuthService.getSessionToken()<br/>always returns null nostrAuthService.ts:680. The browser client's only two realms<br/>actually exercised are NIP-98 (VC-33.2) and the dev-session-token bearer above
-```
-
-## VC-33.4 Passkey / WebAuthn registration and authentication ceremonies
-```mermaid
-sequenceDiagram
-    autonumber
-    participant U as User
-    participant UI as Passkey UI component
-    participant PS as passkeyService<br/>client/src/services/passkeyService.ts
-    participant WA as navigator.credentials<br/>WebAuthn API
-    participant S as /idp/passkey/* routes
-
-    rect rgb(235,255,235)
-    Note over UI,S: Registration
-    UI->>PS: startRegistration(username) passkeyService.ts:81
-    PS->>S: POST /idp/passkey/register-new/options passkeyService.ts:82-86
-    alt username taken
-        S-->>PS: 409
-        PS-->>UI: throw Username already taken passkeyService.ts:88-90
-    else route disabled
-        S-->>PS: 405
-        PS-->>UI: throw Passkey registration is not enabled on this server passkeyService.ts:95-97
-    else ok
-        S-->>PS: RegistrationOptionsResponse challenge rp user challengeKey passkeyService.ts:18-26
-        PS->>PS: createPasskeyCredential(options) passkeyService.ts:132
-        PS->>PS: publicKeyOptions extensions prf eval first=PRF_SALT passkeyService.ts:150-153
-        Note over PS: PRF_SALT fixed 32-byte value from TextEncoder solid-nostr-prf-v1 must match<br/>server-side registration views passkeyService.ts:9-11
-        PS->>WA: navigator.credentials.create({publicKey}) passkeyService.ts:155-157
-        alt user cancels
-            WA-->>PS: null
-            PS-->>UI: throw Passkey creation was cancelled passkeyService.ts:159-161
-        else success
-            WA-->>PS: PublicKeyCredential + clientExtensionResults.prf passkeyService.ts:164-166
-            PS->>PS: deriveNostrKey(prfOutput) HKDF SHA-256 info nostr-secp256k1-v1 to 256-bit key passkeyService.ts:60-73
-            PS->>S: POST /idp/passkey/register-new/verify challengeKey pubkey prfEnabled credential passkeyService.ts:184-203
-            S-->>PS: RegistrationVerifyResponse accountId webId completionToken passkeyService.ts:36-41
-        end
-    end
-    end
-
-    rect rgb(235,245,255)
-    Note over UI,S: Authentication
-    UI->>PS: startLogin(username?) passkeyService.ts:219
-    PS->>S: POST /idp/passkey/login/options passkeyService.ts:220-224
-    alt route disabled
-        S-->>PS: 405
-        PS-->>UI: throw Passkey login is not enabled on this server passkeyService.ts:226-228
-    else ok
-        S-->>PS: AuthenticationOptionsResponse challenge rpId allowCredentials passkeyService.ts:28-34
-        PS->>WA: navigator.credentials.get({publicKey extensions.prf}) passkeyService.ts:256-258
-        alt user cancels
-            WA-->>PS: null
-            PS-->>UI: throw Passkey authentication was cancelled passkeyService.ts:260-262
-        else success
-            WA-->>PS: assertion + prfOutput passkeyService.ts:264-266
-            PS->>S: POST /idp/passkey/login/verify challengeKey credential passkeyService.ts:282-301
-            S-->>PS: AuthenticationVerifyResponse accountId webId passkeyService.ts:43-47
-            PS->>PS: deriveNostrKey(prfOutput) same HKDF as registration
-            Note over PS: caller then invokes nostrAuth.loginWithPasskey(pubkey, privateKey) — see VC-33.9 for storage lifetime of the derived key
-        end
-    end
-    end
-    Note over PS: fallback for authenticators without PRF — the caller generates a random key<br/>(client/src/components/OnboardingWizard.tsx:402-406) and downloadKeyBackup() only writes it to a file,<br/>labelled the ONLY copy when not PRF-derived passkeyService.ts:349-377. The doc comment at :345-348 says it generates the key, it does not
 ```
 
 ## VC-33.5 Logout / session teardown — what survives
@@ -283,7 +208,6 @@ sequenceDiagram
     NA->>NA: currentUser = null
     critical wipe key material
         NA->>NA: localPrivateKey.fill(0) then null nostrAuthService.ts:697-700
-        NA->>NA: module-scoped _localKeyHex cleared nostrAuthService.ts:701-704
     end
     NA->>LS: removeItem nostr_user nostrAuthService.ts:705
     NA->>LS: removeItem nostr_session_token legacy nostrAuthService.ts:707
@@ -296,55 +220,6 @@ sequenceDiagram
         Note over SPS: App.tsx effect on authenticated=false calls solidPodService.disconnect()
         SPS->>SPS: notifications.disconnect() SolidPodService.ts:426
     end
-    Note right of SS: window beforeunload listener also wipes _localKeyHex on tab close nostrAuthService.ts:41-48, independent of explicit logout
-```
-
-## VC-33.6 RBAC-driven UI gating — client has no role model, only isPowerUser (DIVERGENCE)
-
-> **Superseded** by ET-11.2 at 57e2960 (frozen at a33927b16f6c).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant NA as NostrAuthService<br/>nostrAuthService.ts:644-648
-    participant App as App.tsx effect<br/>client/src/app/App.tsx:44-52
-    participant Store as settingsStore coreSlice<br/>client/src/store/settings/coreSlice.ts:183-186
-    participant PUS as fetchPowerUserStatus<br/>client/src/services/powerUserStatus.ts:26
-    participant SRV as RbacGate plus whoami handler<br/>src/handlers/admin_rbac_handler.rs:81
-    participant Row as SettingRow<br/>client/src/features/control-center/primitives/SettingRow.tsx:78,92
-    participant Ctl as NostrAuthControl<br/>client/src/features/control-center/primitives/NostrAuthControl.tsx:20,56
-
-    NA->>App: AuthState authenticated user.isPowerUser App.tsx:49
-    App->>Store: setUser({isPowerUser, pubkey}) App.tsx:48-51, coreSlice.ts:183-186
-    Note over Store: isPowerUser is a single boolean.<br/>login()/loginWithPasskey() set it false and only<br/>devLogin()/dev-mode auto-login sets true, and outside dev<br/>mode App.tsx then overwrites it from the server whoami<br/>answer. NEVER the<br/>four-tier Owner/Admin/Editor/Viewer role —<br/>nostrAuthService.ts:647,791,879 vs 334,676
-    opt user.isPowerUser false (every non-dev sign-in)
-        App->>PUS: fetchPowerUserStatus(pubkey) -- ER-26, client/src/app/App.tsx:53-65
-        PUS->>SRV: GET /admin/rbac/whoami through the shared API client (base /api),<br/>signed by it -- client/src/services/powerUserStatus.ts:28
-        Note over PUS,SRV: Resolved since 010e110 (was DEBT, the doubled /api/api prefix): the call now passes /admin/rbac/whoami<br/>(powerUserStatus.ts:28) and the client's buildUrl joins a path that already repeats the base once<br/>(client/src/services/api/UnifiedApiClient.ts:91, :212-218, :221), so it reaches /api/admin/rbac/whoami<br/>(src/handlers/admin_rbac_handler.rs:282-286). Errors still return null (powerUserStatus.ts:36-38)
-        Note over SRV: RbacGate lets any signed-in user read it (AccessLevel<br/>Authenticated), every other method or sub-path stays Admin<br/>src/middleware/rbac_gate.rs:164-166, handler<br/>src/handlers/admin_rbac_handler.rs:81-98
-        SRV-->>PUS: pubkey, role, is_power_user
-        PUS-->>App: boolean, or null on error or when the answer names another<br/>key client/src/services/powerUserStatus.ts:29-38
-        App->>Store: setUser({isPowerUser, pubkey}) only if the store still<br/>holds the same pubkey client/src/app/App.tsx:58-62
-    end
-    Store->>Row: isPowerUser via useSettingsStore selector SettingRow.tsx:78
-    Row->>Row: isWritable = !disabled && (!field.isPowerUserOnly ||<br/>isPowerUser) SettingRow.tsx:92
-    alt field.isPowerUserOnly and not isPowerUser
-        Row->>Row: render disabled with Lock icon SettingRow.tsx:109
-    else writable
-        Row->>Row: render editable control
-    end
-    Store->>Ctl: isPowerUser via selector NostrAuthControl.tsx:21
-    alt isPowerUser
-        Ctl->>Ctl: show "Power User - Full access" badge NostrAuthControl.tsx:56-60
-    end
-
-    Note over Row,Ctl: DIVERGENCE. this is the ENTIRE client-side gating surface<br/>— a binary<br/>power-user flag, not the server's UserRole lattice (Owner<br/>greater than Admin greater<br/>than Editor greater than Viewer,<br/>docs/BASELINE-architecture.md:386). The client reads only<br/>the is_power_user bit of its own whoami answer<br/>(client/src/services/powerUserStatus.ts:35), never the<br/>role. All real enforcement happens server-side per-request<br/>in<br/>RbacGate and a rejected write surfaces only as a 401/403<br/>after the fact, not as<br/>pre-emptive UI disablement of non-power-user fields tied<br/>to WriteGraph/Admin
-    Note over Row: DOC-DRIFT. docs/BASELINE-architecture.md:390 cites the<br/>structural default at<br/>rbac_gate.rs:122-128 - public_reads_enabled is now at<br/>src/middleware/rbac_gate.rs:135-141 with its doc at<br/>:130-134, pushed down by the routed_path helper added<br/>above it.<br/>DOC-DRIFT. docs/BASELINE-architecture.md:386-395 documents<br/>server RBAC<br/>posture only. It makes no claim the client UI reflects<br/>role — none of the governing docs<br/>claim client-side role gating exists, matching what was<br/>found here
-
-    Note over Row,Ctl: server posture (not client-enforced). structural default<br/>RBAC_PUBLIC_READS=false src/middleware/rbac_gate.rs:141<br/>unwrap_or(false), but<br/>docker-compose.unified.yml:150 sets RBAC_PUBLIC_READS=1 in<br/>the dev/unified compose<br/>service. An unassigned authenticated pubkey resolves to<br/>Editor via<br/>UserRole::default_authenticated()<br/>src/models/rbac.rs:68-70,<br/>src/services/role_store.rs:188,196-198, a default the<br/>compose sets to editor (RBAC_DEFAULT_ROLE,<br/>docker-compose.unified.yml:158) — see<br/>docs/BASELINE-architecture.md:386-392
-    Note over SRV: INVARIANT the gate classifies routed_path(req), which is<br/>req.match_info().as_str(), the percent-decoded path the<br/>router matches, not the raw req.path(). Classifying the<br/>raw path let /api/%73ettings route to the settings<br/>handlers under the graph-write level and /api/%61dmin skip<br/>the Admin rule (ER, 2026-10-18 security review).<br/>src/middleware/rbac_gate.rs:69-71, :262
-    Note over Row,Ctl: DOC-DRIFT: docs/BASELINE-architecture.md:390 still cites<br/>docker-compose.unified.yml:93 for RBAC_PUBLIC_READS=1 and<br/>:94 (line 273) for<br/>RBAC_ALLOW_OWNERLESS=1. The block has since moved<br/>repeatedly - ADR-2108 to :99/:100,<br/>ADR-2114's corpus-source env additions to :106/:107, and<br/>the System One shared block and VISIONCLAW_JEV_* env (compose :2-25, ADR-2148 amendment 2026-10-30) and further additions above it to :132/:133 at 010e110, then to :150/:151 at this stamp -<br/>the citations were<br/>never re-anchored. The posture is unchanged, the citations<br/>are not.<br/>docker-compose.unified.yml:150, :151
-    Note over Row,Ctl: DIVERGENCE. compose ships public reads open and<br/>unassigned-pubkey-is-Editor by default, while the Rust<br/>struct-level default is<br/>fail-closed (no public reads) — two different postures<br/>depending whether you read the<br/>binary default or the shipped compose env
 ```
 
 ## VC-33.8 Solid login boundary — OIDC-shaped WebID, session restore
@@ -380,6 +255,9 @@ sequenceDiagram
 ```
 
 ## VC-33.9 Identity-bearing types held by the browser client
+
+**Source update.** [258f38d20](https://github.com/DreamLab-AI/VisionClaw/commit/258f38d20) (`passkeyService.ts`) — The sign-in card no longer offers this passkey service.
+
 ```mermaid
 classDiagram
     class SimpleNostrUser {
@@ -447,7 +325,3 @@ classDiagram
     note for SimpleNostrUser "DOC-DRIFT-adjacent co-storage risk. The taxonomy makes the owner pubkey 64-char<br/>lowercase hex (IDENTIFIER-taxonomy.md:60) and npub display-only (IDENTIFIER-taxonomy.md:113-114), yet<br/>nostr_user persists BOTH together. Not a breach - invariant 1 scopes hex-canonical to persisted URN, DID<br/>and ACL entries (IDENTIFIER-taxonomy.md:239-240), not a browser-local UI cache - but it is exactly the<br/>mixing pattern the taxonomy warns about (IDENTIFIER-taxonomy.md:205-208)."
     note for LegacySessionBearer "DOC-DRIFT-adjacent. ADR-2009 lists authInterceptor, restClient, endpoints,<br/>ldpClient and contextLoader as client dependents of this realm, but none of them<br/>builds an X-Nostr-Token header. They emit only Bearer dev-session-token or a<br/>NIP-98 Nostr token. Verified by reading every cited client file in this diagram<br/>set. ADR-2009 itself now records the realm as opt-in, default off."
 ```
-
-
-
-

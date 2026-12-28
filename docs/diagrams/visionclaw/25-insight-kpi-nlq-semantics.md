@@ -1,6 +1,6 @@
 ---
 id: VC-25
-title: Insight loop, KPI, briefing, NLQ and semantic classification
+title: Insight loop, KPI, NLQ and semantic classification
 area: visionclaw
 governing:
   - ../project/docs/BASELINE-architecture.md
@@ -53,15 +53,18 @@ sources:
   - ../project/src/utils/response_macros.rs
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** Semantic routes compute real answers over the caller view or return HTTP 501 for unsupported operations. The idle processor and empty-result adapter are gone. See VC-19.4.
+
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
 
-This topic covers the read-side analytics: the insight loop trace, KPI compute and lineage, the briefing service, natural-language queries to SPARQL, and the semantic processor and edge classifier. At ec785afa9 the `/api/semantic` routes filter their answers per caller. At 809a859aa a gated caller's communities and shortest paths are computed over that caller's view instead; centrality is still filtered after a whole-graph run, which is sound only while the analyser returns empty results, as a tripwire test enforces (VC-25.14). Re-read at a33927b16 (local `main`): citations re-anchored. `RelationSchema` now builds its committed JSON projection with sorted keys whatever the serde_json feature set, and the corpus sync stops on a vocabulary that will not load, neither of which changes the typing drawn in VC-25.9; the MetadataActor drift in VC-25.12 still holds at the new lines.
+This topic covers the read-side analytics: the insight loop trace, KPI compute and lineage, natural-language queries to SPARQL, and the semantic processor and edge classifier. At ec785afa9 the `/api/semantic` routes filter their answers per caller. At 809a859aa a gated caller's communities and shortest paths are computed over that caller's view instead; centrality is still filtered after a whole-graph run, which is sound only while the analyser returns empty results, as a tripwire test enforces (VC-25.14). Re-read at a33927b16 (local `main`): citations re-anchored. `RelationSchema` now builds its committed JSON projection with sorted keys whatever the serde_json feature set, and the corpus sync stops on a vocabulary that will not load, neither of which changes the typing drawn in VC-25.9.
 
 ## For the business
 
-These features turn the graph into answers: health indicators, briefings and plain-English questions. The community and importance views on the semantic routes return nothing yet, so they are safe to expose but not yet useful.
+These features turn the graph into answers: health indicators and plain-English questions. The community and importance views on the semantic routes return nothing yet, so they are safe to expose but not yet useful.
 
 ## VC-25.1 Insight loop trace assembly (REC-10, compute-on-read)
 
@@ -209,46 +212,6 @@ sequenceDiagram
     end
 ```
 
-## VC-25.6 Briefing service and handler (submit + debrief)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Client
-    participant H as briefing_handler<br/>src/handlers/briefing_handler.rs:22
-    participant BS as BriefingService<br/>src/services/briefing_service.rs:11
-    participant MA as ManagementApiClient<br/>src/services/management_api_client.rs
-    participant NP as NostrBeadPublisher<br/>src/services/nostr_bead_publisher.rs
-
-    Note over H: routes: POST /briefs (submit_brief), POST /briefs/{brief_id}/debrief (request_debrief)<br/>src/handlers/briefing_handler.rs:116-122
-    C->>H: POST /api/briefs {briefing, user_context}
-    H->>BS: submit_brief(request, user_context)<br/>src/services/briefing_service.rs:24
-    BS->>MA: create_brief(content, roles, user_context, version, brief_type, slug)
-    MA-->>BS: brief_result{brief_id, brief_path, bead_id}
-    BS->>MA: execute_brief(brief_id, brief_path, roles, user_context, bead_id)
-    MA-->>BS: role_tasks: Vec~RoleTask~
-    alt Ok(response)
-        BS-->>H: BriefingResponse
-        H-->>C: 201 Created {brief_id, brief_path, bead_id, role_tasks}
-    else Err(BriefingError::ApiError(msg))
-        BS-->>H: BriefingError::ApiError<br/>src/services/briefing_service.rs:104
-        H-->>C: 502 BadGateway {error, message}
-    end
-    C->>H: POST /api/briefs/{brief_id}/debrief {role_tasks, user_context}
-    H->>H: bead_id = first role_task.bead_id or brief_id<br/>src/handlers/briefing_handler.rs:69-74
-    H->>BS: request_debrief(brief_id, role_tasks, user_context)<br/>src/services/briefing_service.rs:80
-    BS->>MA: create_debrief(brief_id, role_tasks, user_context)
-    alt Ok(debrief_path)
-        opt nostr_publisher configured
-            H->>NP: tokio::spawn publish_bead_complete(bead_id, brief_id, user_pubkey, debrief_path)<br/>src/handlers/briefing_handler.rs:88-97
-            Note right of NP: fire-and-forget - does not affect the HTTP response
-        end
-        H-->>C: 201 Created {brief_id, debrief_path}
-    else Err(BriefingError::ApiError(msg))
-        H-->>C: 502 BadGateway {error, message}
-    end
-```
-
 ## VC-25.7 Natural language query: parse -> plan -> execute
 
 ```mermaid
@@ -310,90 +273,20 @@ sequenceDiagram
 
 **Tension:** every refusal on the NLQ routes is reported as a server fault. `translate_query` and `explain_sparql` answer a failed translation, an LLM reply with no SPARQL block, a mutating query and an invalid query through `error_json!` (`../project/src/handlers/natural_language_query_handler.rs:119`, `:178`), which builds `HttpResponse::InternalServerError` (`../project/src/utils/response_macros.rs:82`). A caller cannot tell "your query was refused" from "the service broke" by status; only `/nl-query/validate` answers 200 with `{valid, errors}`. Earlier stamps of this panel showed these as 200.
 
-## VC-25.8 SemanticProcessorActor message handling
+## VC-25.9 Relation-schema classification
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Caller as GraphServiceSupervisor / handler
-    participant A as SemanticProcessorActor<br/>src/actors/semantic_processor_actor.rs:171
-
-    Note over A: since af3dff3f2 the actor has a production owner: main registers a SemanticService over ActixSemanticAdapter for /api/semantic/*, and the adapter starts this actor on its first initialize (estate register ER-25)<br/>src/main.rs:845-855 src/adapters/actix_semantic_adapter.rs:95-103
-    Note over A: Actor started/stopped log config.enable_ai_features and final stats<br/>src/actors/semantic_processor_actor.rs:1361-1376
-
-    Caller->>A: UpdateConstraints{constraint_data}<br/>src/actors/messages/physics_messages.rs:307
-    A-->>Caller: Result<(),String> via handle_constraint_update<br/>src/actors/semantic_processor_actor.rs:1381-1388
-
-    Caller->>A: GetConstraints<br/>src/actors/messages/physics_messages.rs:276
-    A-->>Caller: ConstraintSet clone<br/>src/actors/semantic_processor_actor.rs:1390-1399
-
-    Caller->>A: TriggerStressMajorization<br/>src/actors/messages/physics_messages.rs:336
-    A->>A: web::block(stress optimisation) on thread pool<br/>src/actors/semantic_processor_actor.rs:1402
-    alt thread pool Ok(Ok(()))
-        A-->>Caller: Ok(())
-    else Ok(Err(e)) or thread pool error
-        A-->>Caller: Err(e) / "Thread pool error"
-    end
-
-    Caller->>A: RegenerateSemanticConstraints<br/>src/actors/messages/physics_messages.rs:356
-    A->>A: deactivate semantic_similarity/semantic_clustering/importance_based/topic_based groups<br/>src/actors/semantic_processor_actor.rs:1438-1446
-    A->>A: web::block(generate_semantic_constraints_blocking)
-    A-->>Caller: ResponseFuture<Result<(),String>>
-
-    Note over A: REMOVED since af3dff3f2: no Handler for UpdateAdvancedParams remains - the message left physics_messages.rs and the actor<br/>dropped its advanced_params, relationship_threshold and constraint_cache fields, so the solver is no longer rebuilt from AdvancedParams<br/>src/actors/semantic_processor_actor.rs:31-34 (import list)
-
-    Caller->>A: SetGraphData{graph_data}<br/>src/actors/semantic_processor_actor.rs:1490
-    Caller->>A: ProcessMetadata{metadata_id, metadata}<br/>src/actors/semantic_processor_actor.rs:1505
-    A->>A: web::block(process_metadata_blocking)<br/>src/actors/semantic_processor_actor.rs:1510-1530
-
-    Caller->>A: GetSemanticStats<br/>src/actors/semantic_processor_actor.rs:1539
-    A-->>Caller: SemanticStats clone
-
-    Caller->>A: UpdateSemanticConfig{config}<br/>src/actors/semantic_processor_actor.rs:1551
-    A-->>Caller: () via update_config
-
-    Caller->>A: ComputeShortestPaths{source_node_id}<br/>src/actors/messages/analytics_messages.rs:147
-    alt gpu_analyzer is None
-        A-->>Caller: Err("GPU analyzer not available")<br/>src/actors/semantic_processor_actor.rs:1574-1577
-    else gpu_analyzer present
-        A->>A: gpu_analyzer.initialize(graph) then compute_shortest_paths(source_node_id)<br/>src/actors/semantic_processor_actor.rs:1583-1591
-        A-->>Caller: Ok(PathfindingResult) / Err("Pathfinding failed")
-    end
-
-    Caller->>A: ComputeAllPairsShortestPaths<br/>crates/visionclaw-actors/src/messages/analytics_messages.rs:166
-    alt gpu_analyzer is None
-        A-->>Caller: Err("GPU analyzer not available")<br/>src/actors/semantic_processor_actor.rs:1622-1625
-    else present
-        A->>A: compute_all_pairs_shortest_paths() - GPU landmark approximation<br/>src/actors/semantic_processor_actor.rs:1631-1638
-        A-->>Caller: Ok(HashMap<(u32,u32),Vec~u32~>) / Err("APSP failed")
-    end
-```
-
-## VC-25.9 semantic_analyzer feature extraction + relation-schema classification
+**Source update.** [79e92f375](https://github.com/DreamLab-AI/VisionClaw/commit/79e92f375) (`semantic_processor_actor.rs`) — Semantic queries run over the caller’s graph on the CPU. Unsupported algorithms return HTTP 501.
 
 ADR-2114 unified corpus reads (local vault + GitHub via one `CorpusSource`) so `relation_edges` now
 takes a `ParsedPage` and vault-core `Vocabulary`; since ADR-2204 D1 it types edges from the relation
-schema, not the registry. `SemanticAnalyzer` is a separate, unrelated caller shown for the same actor.
+schema, not the registry.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant SPA as SemanticProcessorActor::process_metadata_blocking<br/>src/actors/semantic_processor_actor.rs:246
-    participant SA as SemanticAnalyzer::analyze_metadata<br/>src/services/semantic_analyzer.rs:261
     participant GS as GitHubSyncService::relation_edges<br/>src/services/github_sync_service.rs:2119
     participant RS as RelationSchema (relations.yaml)<br/>crates/visionclaw-domain/src/relations.rs:252
     participant REG as SemanticTypeRegistry<br/>src/services/semantic_type_registry.rs:90
-
-    SPA->>SA: analyze_metadata(metadata)
-    alt config.enable_caching and id cached
-        SA-->>SPA: cached SemanticFeatures clone<br/>src/services/semantic_analyzer.rs:264-267
-    else not cached
-        SA->>SA: extract_topics, classify_domains, extract_temporal/structural/content_features
-        SA->>SA: calculate_importance_score(topics, temporal, structural)<br/>src/services/semantic_analyzer.rs:270-286
-        SA->>SA: feature_cache.insert(id, features.clone())<br/>src/services/semantic_analyzer.rs:288-290
-        SA-->>SPA: SemanticFeatures
-    end
-    Note over SA: compute_similarity weights: topic 0.4 + domain 0.2 + file_type 0.1 + depth 0.1 + temporal 0.1 + importance 0.1<br/>src/services/semantic_analyzer.rs:545-580
 
     Note over GS: one typed edge per vocab.relations key whose ParsedPage frontmatter has<br/>a wikilink target - src/services/github_sync_service.rs:2130-2135
     GS->>RS: RelationSchema::builtin().classify(predicate)<br/>crates/visionclaw-domain/src/relations.rs:413,src/services/github_sync_service.rs:2136
@@ -407,51 +300,6 @@ sequenceDiagram
     Note over GS,REG: REMOVED since 010e110 (ADR-2204 D1): relation_edges no longer calls get_or_register_id or<br/>get_config - an unknown predicate is quarantined, never auto-registered with a default config<br/>src/services/semantic_type_registry.rs:379. The registry still feeds the GPU kernel (:867)
     Note over REG: version() = next_id atomic counter, used for hot-reload detection<br/>src/services/semantic_type_registry.rs:706
 ```
-
-## VC-25.10 edge_classifier classification rules
-
-```mermaid
-flowchart TD
-    Start(["classify_edge(source_label, target_label, source_class, target_class, context)<br/>src/services/edge_classifier.rs:189"]) --> Lower["context_lower = context.to_lowercase()"]
-    Lower --> Loop["for each Pattern in patterns.values()<br/>src/services/edge_classifier.rs:202"]
-    Loop --> Match{"keyword found in context_lower?"}
-    Match -->|"yes, matches>0"| Score["avg_score = sum(pattern.confidence)/matches<br/>track best_match by highest avg_score"]
-    Match -->|no| Loop
-    Score --> Loop
-    Loop --> Done{"best_match found after all patterns?"}
-    Done -->|yes| ReturnMatch["return Some(property_iri) - e.g. mv:hasCEO(0.95), mv:worksAt(0.9), mv:hasFounder(0.9)<br/>src/services/edge_classifier.rs:38-152"]
-    Done -->|no| Fallback{"source_class and target_class both Some?"}
-    Fallback -->|yes| ClassPair["classify_by_class_pair(src,tgt)<br/>src/services/edge_classifier.rs:256"]
-    ClassPair --> Pairs{"Person->Company / Person->Project /<br/>Company->Project / Project->Technology / Concept->Concept?"}
-    Pairs -->|match| ReturnFallback["return Some(mapped property_iri)"]
-    Pairs -->|no match| ReturnNone["return None - no classification"]
-    Fallback -->|no| ReturnNone
-    ReturnMatch --> Caller["ontology_enrichment_service::enrich_edges<br/>src/services/ontology_enrichment_service.rs:138"]
-    ReturnFallback --> Caller
-    ReturnNone --> Jev["opt-in Jev gap-fill only for a None result: accepted above VISIONCLAW_JEV_AUTO_MIN_CONFIDENCE and the domain/range gate,<br/>else property_iri stays None - src/services/ontology_enrichment_service.rs:146-163"]
-    Jev --> Caller
-    Debt["DEBT: OntologyEnrichmentService has no production constructor - only test_helpers builds it and with_jev is called by tests alone,<br/>so enrich_edges and the Jev gap-fill do not run in the server - src/test_helpers.rs:266-270, src/services/ontology_enrichment_service.rs:36"]
-    Caller -.- Debt
-```
-
-## VC-25.12 MetadataActor message handling
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Caller as AppState / handler
-    participant MA as MetadataActor<br/>src/actors/metadata_actor.rs:23
-
-    Note over MA: replaces Arc<RwLock<MetadataStore>> - started at src/app_state.rs:808 (BASELINE-architecture.md "Actor system topology")
-    Caller->>MA: GetMetadata<br/>crates/visionclaw-actors/src/messages/graph_messages.rs:221
-    MA-->>Caller: Ok(MetadataStore clone)<br/>src/actors/metadata_actor.rs:58-64
-    Caller->>MA: UpdateMetadata{metadata}<br/>crates/visionclaw-actors/src/messages/graph_messages.rs:225
-    MA->>MA: update_metadata(new_metadata) - self.metadata = new_metadata<br/>src/actors/metadata_actor.rs:36-39,66-73
-    MA-->>Caller: Ok(())
-    Note right of MA: RESOLVED ADR-2097 (2026-09-05): RefreshMetadata and refresh_metadata are deleted - the message had no senders<br/>and the actor holds no source. metadata.json is owned by FileService, which pushes rebuilt stores in via UpdateMetadata
-```
-
-**Drift:** the governing baseline places MetadataActor's start at line 802 of `src/app_state.rs` (`../project/docs/BASELINE-architecture.md:181`); at this revision the actor starts at `../project/src/app_state.rs:808`, with its log line at `:807`.
 
 ## VC-25.13 file_service + graph_serialization + empty-graph guard
 
@@ -499,6 +347,8 @@ sequenceDiagram
 ```
 
 ## VC-25.14 /api/semantic routes: gated callers computed over their own view
+
+**Source update.** [79e92f375](https://github.com/DreamLab-AI/VisionClaw/commit/79e92f375) (`actix_semantic_adapter.rs`) — Semantic queries run over the caller’s graph on the CPU. Unsupported algorithms return HTTP 501.
 
 <!-- 2026-11-06 restamp ec785afa9: new. 84ccd9aaa gates the semantic routes per caller, 14c429baf adds the M2 tripwire test -->
 <!-- 2026-11-06 restamp 809a859aa: redrawn. 405edcfe1 - communities and shortest paths for a gated caller are computed over the caller's view on the CPU, never a filtered whole-graph run -->

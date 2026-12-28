@@ -2,6 +2,10 @@
 id: NF-23
 title: Passkey client-worker contracts, PRF inputs and validation limits
 area: nostr-rust-forum
+aliases:
+  NF-23.7: NF-23.9
+  NF-23.2: NF-23.8
+  NF-23.1: NF-23.9
 governing:
   - ../nostr-rust-forum/docs/IDENTITY-keys-and-trust.md
   - ../nostr-rust-forum/docs/adr/ADR-2003-derive-subkey-raw-hmac-js-parity.md
@@ -10,11 +14,6 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/lib.rs
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/schema.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/passkey.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/webauthn.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/http.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/nip98.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/passkey.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/mod.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/passkey.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/auth/webauthn.rs
@@ -34,50 +33,6 @@ NF-23.1 and NF-23.2 are frozen as the c39f41f audit record and superseded by NF-
 ## For the business
 
 The acceptance journey is creation, logout, return to the same public identity and one authorised forum action. A functioning cryptographic primitive does not prove that the browser and server agree on the inputs needed to recover that identity.
-
-## NF-23.1 Both registration clients omit the required authorisation header
-> **Superseded** by NF-23.7 at 4a06539 (frozen at c39f41f).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/passkey.rs:173
-    A["Forum registration verify<br/>fetch_json_post"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/http.rs:156
-    B["JSON request has Content-Type<br/>no NIP-98 Authorization"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/passkey.rs:356
-    C["BBS registration verify<br/>also plain JSON POST"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/lib.rs:259
-    D["Router dispatches register_verify"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:836
-    E["Missing Authorization returns 401<br/>before attestation validation"]
-    A --> B --> D --> E
-    C --> D
-```
-
-This is the current caller/handler mismatch, not a live request trace. The worker's matching-author proof should be retained when the clients are repaired.
-
-## NF-23.2 Issued and stored salts do not describe the same identity
-> **Superseded** by NF-23.8 at 4a06539 (frozen at c39f41f).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:739
-    A["Options generates random salt A"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/webauthn.rs:65
-    B["Client decodes A for PRF input"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/passkey.rs:153
-    C["Client derives identity using PRF output<br/>and encoded A as HKDF salt"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:1022
-    D["Verify ignores submitted A<br/>hashes server secret, credential ID and pubkey into B"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:1128
-    E["Login options returns stored B"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/passkey.rs:264
-    F["Login derives with B<br/>same-identity guarantee is broken"]
-    A --> B --> C
-    C -. "if verification is reached" .-> D --> E --> F
-```
-
-The normal registration caller first encounters NF-23.1. Native controls separately prove different roots for A/B even with identical PRF output. No authenticator PRF was emulated and no salt was changed in production.
 
 ## NF-23.3 Empty credential lists do not close every discovery path
 
@@ -158,31 +113,6 @@ flowchart TB
 ```
 
 SQLite permits duplicate owner rows under this bootstrap and two batches after a chosen two-reader schedule. Serial reuse correctly finds no challenge. D1 scheduling, deployed constraints and NIP-98 replay behaviour were not executed; both modelled requests assume independently valid tokens.
-
-## NF-23.7 Both registration clients sign the verify request with the derived key
-> **Superseded** by NF-23.9 at 9b551c1 (frozen at de31aaa).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/passkey.rs:181
-    A["Forum registration verify<br/>fetch_with_nip98_post with the derived private key"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/auth/nip98.rs:48
-    B["Request carries Content-Type and a<br/>NIP-98 Authorization Nostr token over URL, POST and body hash"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/passkey.rs:356
-    C["BBS registration verify<br/>also fetch_with_nip98_post with the derived secret"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/lib.rs:262
-    D["Router dispatches register_verify"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:893
-    E["Missing Authorization still returns 401<br/>before attestation validation"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/webauthn.rs:905
-    F["Signer pubkey must equal the claimed pubkey,<br/>else 401 NIP-98 pubkey mismatch"]
-    A --> B --> D --> E --> F
-    C --> D
-```
-
-**What it shows.** At 4a06539 both registration clients send the verify POST through `fetch_with_nip98_post`, so the worker's authorisation requirement is met and the matching-author proof is retained. This describes source composition, not a live request trace.
-
-**Why it is this way.** The worker refuses an unsigned register/verify so a caller cannot claim another identity's public key. NF-23.1 recorded the clients failing that contract at c39f41f. The scoped repair record is NF-29.1.
 
 ## NF-23.8 Registration stores the issued salt, so login derives the same identity
 

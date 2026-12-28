@@ -20,8 +20,11 @@ sources:
   - ../project/agentbox/services/dream-engine/src/lib.rs
   - ../project/agentbox/services/dream-engine/tests/night_e2e.rs
 verified_commit: {dream-engine: 881075377625a9e20e69e9137f679506e93f4b68, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca}
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/dream-engine`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 17 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
+frozen_repositories: [agentbox]
+frozen_repositories_note: "2026-12-28. Agentbox is fully retired. Its pinned interfaces explain historical dependencies."
 ---
+
+**28 Dec 2026 · [dream-engine](https://github.com/DreamLab-AI/dream-engine/compare/881075377625a9e20e69e9137f679506e93f4b68...9e68c47d1ea8)** CI pins the cargo-deny action by commit. The dependency check remains in the workflow.
 
 ## For developers
 

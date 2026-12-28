@@ -2,6 +2,36 @@
 id: ET-14
 title: How ontomark builds the public corpus
 area: estate-today
+aliases:
+  VG-05.3: ET-14.4
+  VG-05.1: ET-14.1
+  OM-11.3: ET-14.4
+  OM-11.2: ET-14.2
+  OM-06.5: ET-14.5
+  OM-06.3: ET-14.4
+  OM-06.2: ET-14.2
+  OM-06.1: ET-14.4
+  OM-05.6: ET-14.5
+  OM-05.3: ET-14.5
+  OM-05.2: ET-14.3
+  OM-05.1: ET-14.5
+  OM-04.6: ET-14.5
+  OM-03.7: ET-14.4
+  OM-03.6: ET-14.4
+  OM-03.4: ET-14.2
+  OM-03.3: ET-14.2
+  OM-03.2: ET-14.3
+  OM-03.1: ET-14.3
+  OM-02.6: ET-14.2
+  OM-02.5: ET-14.1
+  OM-02.4: ET-14.2
+  OM-02.3: ET-14.2
+  OM-02.1: ET-14.2
+  OM-01.6: ET-14.3
+  OM-01.4: ET-14.2
+  OM-01.3: ET-14.1
+  OM-00.5: ET-14.2
+  OM-00.3: ET-14.2
 governing:
   - docs/engineering/sovereign-corpus-contracts.md
 adrs: []

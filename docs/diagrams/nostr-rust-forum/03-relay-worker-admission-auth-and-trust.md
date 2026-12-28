@@ -29,61 +29,7 @@ sources:
 verified_commit: 9b551c1d4419f26fb6258607ea81ca5f2657216e
 ---
 
-## NF-03.1 Worker entry — three doors into the relay
-
-> **Superseded** by ET-12.1 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-flowchart TB
-    REQ["HTTP or WebSocket request"]
-    F["fetch<br/>nostr-bbs-relay-worker/src/lib.rs:270"]
-    BOOT["schema_gate, once per isolate behind SCHEMA_READY: read the stored schema fingerprint and run ensure_schema +<br/>ensure_replay_schema only when this build's differs, then record it nostr-bbs-relay-worker/src/lib.rs:283-284 lib.rs:221-255<br/>SCHEMA_READY latches only after a pass with no failed CREATE lib.rs:261-263"]
-    WS["Upgrade: websocket to Durable Object RELAY<br/>nostr-bbs-relay-worker/src/lib.rs:287"]
-    N11["Accept application/nostr+json to NIP-11 relay info<br/>nostr-bbs-relay-worker/src/lib.rs:296"]
-    RT["route dispatches the HTTP admin/REST route table<br/>nostr-bbs-relay-worker/src/lib.rs:312 lib.rs:345"]
-    CRON["scheduled every 5 min<br/>nostr-bbs-relay-worker/src/lib.rs:1835<br/>nostr-bbs-relay-worker/wrangler.toml:163"]
-
-    REQ --> F --> BOOT
-    BOOT --> WS
-    BOOT --> N11
-    BOOT --> RT
-
-    N1["The DO is a SINGLETON: every socket goes to get_by_name main<br/>nostr-bbs-relay-worker/src/lib.rs:289"]
-    N2["Error responses are JSON-shaped by hand rather than leaking the framework's Debug text<br/>nostr-bbs-relay-worker/src/lib.rs:315-326"]
-    N3["The cron does NOT pass through the bootstrap: neither scheduled nor the Durable Object creates the schema,<br/>which is why fetch bootstraps BEFORE the WebSocket branch nostr-bbs-relay-worker/src/lib.rs:279-282; scheduled pings D1 and then runs the<br/>demotion sweep nostr-bbs-relay-worker/src/lib.rs:1846, the ADR-2040 rotation pass lib.rs:1869 and the push and retention sweeps lib.rs:1872-1879"]
-    N4["Since f748615 a new isolate costs one settings read, not the ~100-statement pass that left D1 overloaded<br/>when a page load's parallel requests each started one nostr-bbs-relay-worker/src/lib.rs:213-220"]
-```
-
-## NF-03.2 NIP-42 AUTH — the verdict table
-> **Superseded** by NF-32.8 at de31aaa (frozen at 4a73a7a).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Client socket
-    participant DO as NostrRelayDO, handle_auth<br/>nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:2124
-    participant EV as evaluate_auth_event<br/>nostr-bbs-relay-worker/src/relay_do/nip42.rs:197
-
-    DO-->>C: AUTH challenge at connect (per-session, unpredictable) - see NF-11.2
-    C->>DO: ["AUTH", kind-22242 event]
-    DO->>DO: allowed set = RELAY_URL plus RELAY_URL_ALIASES, canonicalised, explicit config only nip_handlers.rs:2131
-    DO->>EV: event, expected_challenge, allowed_relay_urls, now, max_skew nip_handlers.rs:2140
-    EV->>EV: kind must be 22242 nip42.rs:204
-    EV->>EV: verify_event_strict - id + Schnorr nip42.rs:208
-    EV->>EV: challenge tag must equal THIS session's issued value nip42.rs:214
-    EV->>EV: empty allowed set REJECTS - invalid: relay url unconfigured nip42.rs:226
-    EV->>EV: relay tag must match one allowed URL, canonicalised nip42.rs:229
-    EV->>EV: created_at within +/- 600 s nip42.rs:239 nip42.rs:35
-    EV-->>DO: AuthVerdict::Ok(pubkey) nip42.rs:243
-    DO->>DO: mark session authed and persist it, then OK true nip_handlers.rs:2152 nip_handlers.rs:2156
-
-    Note over EV: A MISSING session challenge can never match, so it rejects - there is no unchallenged path nip42.rs:212-217
-    Note over EV: Resolved since 6064622 - the relay-tag check no longer fails OPEN. A blank RELAY_URL leaves the allowed set empty and every AUTH is refused, because a request-derived identity would let an attacker's Host poison the binding nip42.rs:220-227. The set is built by allowed_relay_urls nip42.rs:252
-    Note over DO: DEBT the template still ships RELAY_URL and RELAY_URL_ALIASES blank nostr-bbs-relay-worker/wrangler.toml:49 wrangler.toml:53, so an unconfigured nip42 deployment refuses every AUTH and therefore every write. handle_auth logs a console error on each AUTH while it is blank nip_handlers.rs:2137 nip42.rs:284. The kit records it as open finding KF-29 at 4a73a7a - see NF-10.11
-    Note over DO: DOC-DRIFT the runtime message lags the template and SETUP - the console error handle_auth emits still says only that every authenticated write is REFUSED nip42.rs:288, and the call-site comment says the same nip_handlers.rs:2135-2137, though the empty set refuses every AUTH and so every protected-kind read as well nip42.rs:226
-    Note over EV: Resolved at 4a73a7a - the evaluate_auth_event doc comment now says the caller builds the set from RELAY_URL and RELAY_URL_ALIASES only, never from the request host nip42.rs:187-193, and the helper comment says its one caller is the per-AUTH log, nothing at startup or in NIP-11 nip42.rs:274-277 nip_handlers.rs:2137
-    Note over EV: canonical_relay_url absorbs scheme, case and a trailing slash but keeps host identity nip42.rs:163, asserted nip42.rs:432-443
-```
+**28 Dec 2026 · [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** Promotion preserves concurrent admin changes. Report access also checks current standing.
 
 ## NF-03.3 AUTH_MODE — the write gate and the protected-read set
 
@@ -117,64 +63,6 @@ stateDiagram-v2
         INVARIANT fail-closed parse: a typo, an empty value or any unrecognised
         string resolves to nip42, never to allowlist - asserted nip42.rs:428-433
     end note
-```
-
-## NF-03.4 EVENT admission pipeline — every gate, in order, up to the save
-
-> **Superseded** by ET-03.1 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Authenticated socket
-    participant H as handle_event<br/>nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1120
-    participant Z as zone_config<br/>nostr-bbs-relay-worker/src/zone_config.rs:528
-    participant D1 as relay D1
-
-    C->>H: ["EVENT", event]
-    H->>H: 0 WRITES_CLOSED set - retired relay, every write refused as blocked, reads unaffected nip_handlers.rs:1127-1137 writes_closed.rs:22
-    H->>H: 1 per-IP rate limit nip_handlers.rs:1140
-    H->>H: 1b serialised tags over the NIP-11 size cap nip_handlers.rs:1146 nip_handlers.rs:70-71
-    H->>H: 2 structural validation nip_handlers.rs:1152
-    H->>H: 3 NIP-40 expiration tag in the past, or malformed nip_handlers.rs:1159
-    H->>H: 4 verify_event_strict BEFORE any side effect nip_handlers.rs:1166
-    H->>H: 5 NIP-42 write gate write_auth_ok nip_handlers.rs:1191
-    H->>D1: 6 resolve the effective principal ONCE, never for a gift wrap (ADR-099 device key to owner) nip_handlers.rs:1210
-    alt kind 1059 gift wrap
-        H->>D1: 7a gift_wrap_recipient_verdict on the first p tag - ingress, epoch key, inbox key owner<br/>or whitelisted recipient, see NF-03.5 nip_handlers.rs:1228 nip_handlers.rs:1231
-    else every other kind
-        H->>D1: 7b whitelist_lookup on the principal - a failed read refuses with a retryable error, not a denial<br/>nip_handlers.rs:1242 nip_handlers.rs:1253-1258 nip42.rs:333-334
-    end
-    H->>H: 8 mesh peer? federated_kinds allowlist nip_handlers.rs:1268
-    H->>D1: 9 suspension and silence, checked for the device key AND its owner nip_handlers.rs:1280 nip_handlers.rs:1281
-    H->>D1: 10 ban/mute ingress gate, admins bypass nip_handlers.rs:1305 nip_handlers.rs:1309
-    H->>D1: 11 non-admin trust-level gates for 40, 41 and 1984, see NF-03.7 nip_handlers.rs:1320
-    H->>D1: 11b non-admin kind 5 below TL3 - member_deletion_gate, see NF-03.15 nip_handlers.rs:1403 nip_handlers.rs:1404
-    H->>H: 12 NIP-29 admin kinds need an h tag and an admin nip_handlers.rs:1412
-    H->>D1: 13 governance kinds need agent_registry, except a 31403 (gated at step 14)<br/>and a kanban approval request nip_handlers.rs:1440 nip_handlers.rs:1441 nip_handlers.rs:1442
-    H->>D1: 14 kind-31403 is admin, or a reviewer delegated to THIS case, then the FR2.2 rationale check<br/>nip_handlers.rs:1460 nip_handlers.rs:1470 nip_handlers.rs:1488
-    H->>D1: 15 a superseding 31403 is authority-gated nip_handlers.rs:1506 nip_handlers.rs:1512
-    H->>H: 16 an appeal-marked 31402 must name its case in a case tag distinct from d nip_handlers.rs:1523
-    H->>H: 16b a sealed tag only on a kind 42, a topic marker never on a reply nip_handlers.rs:1532 nip_handlers.rs:1541-1547
-    H->>D1: 17 kind 42 - the channel must be a stored kind 40, zone lookup fails closed, then sealed,<br/>zone write, ciphertext, rotation, reply-topic and edit-target gates - see NF-03.12 nip_handlers.rs:1552-1680
-    H->>D1: 17b reactions, comments and reports need access to the target message's zone (F4) nip_handlers.rs:1685-1743
-    H->>D1: 18 NIP-52 RSVP and calendar/kanban write gates nip_handlers.rs:1764 nip_handlers.rs:1789
-    H->>D1: 18a kanban approval columns - KANBAN_APPROVAL_GATE warn logs and admits, enforce refuses<br/>nip_handlers.rs:1815-1856 wrangler.toml:29
-    H->>D1: 18b ZONE_GROUPS_ENABLED only - zone_group_gate on the zk group hint and epoch uniqueness nip_handlers.rs:1867 nip_handlers.rs:1888
-    H->>D1: 18c ZONE_ROTATION_ENABLED only - a zk-bearing kanban event takes the kind-42 rotation gate nip_handlers.rs:1897-1914
-    H->>H: 19 NIP-16 treatment - Ephemeral is OK-then-broadcast, never saved nip_handlers.rs:1921
-    H->>D1: 20 NIP-09 is_deleted - a tombstoned event is refused, see NF-03.16 nip_handlers.rs:1930 nip_handlers.rs:1931
-    H->>D1: 21 push_event_known, claim the kanban approval, then save_event nip_handlers.rs:1938 nip_handlers.rs:1943 nip_handlers.rs:1966
-    H->>H: 22 topic-page memo updated BEFORE the OK, then OK, broadcast and the post-save effects of NF-03.10<br/>nip_handlers.rs:1989 nip_handlers.rs:1995 nip_handlers.rs:1996
-
-    Note over H: INVARIANT: the signature is verified BEFORE any side effect - admission state changes and activity tracking alike nip_handlers.rs:1164-1166
-    Note over H: In nip42 mode gift wraps are NOT exempt from the write gate - the wrap is signed by an ephemeral key<br/>but is published over the sender's authenticated socket nip_handlers.rs:1176-1183
-    Note over H: INVARIANT FR2.2 is enforced at the RELAY, not only in the UI - a 31403 is a signed event any client or script<br/>can publish straight here, so a rule that lives only in the forum UI is a suggestion nip_handlers.rs:1476-1482 governance.rs:807
-    Note over H: A refusal never fills the rationale in - absence is refused, not papered over governance.rs:810-812
-    Note over Z: INVARIANT ADR-2017: a sealed original is exempt from validate_event's timestamp-drift check on the tag alone, so the kind-42<br/>write gate is what actually enforces admin-only AND encrypted-zone-only for it nip_handlers.rs:2150-2158 nip_handlers.rs:2195-2207
-    Note over H: DEBT the authors flag step 18b themselves - a cohort member can still first-write-win future epochs with junk keys,<br/>so ZONE_GROUPS_ENABLED must stay off until an owner-only epoch binding lands nip_handlers.rs:1861-1866
-    Note over H: Step 12 still guards NIP-29 admin kinds with an acknowledged TODO nip_handlers.rs:1413-1415, while NIP-11 no longer advertises NIP-29 - see NF-11.14
-    Note over D1: The template ships KANBAN_APPROVAL_GATE warn and ZONE_ROTATION_ENABLED false wrangler.toml:29 wrangler.toml:64, and leaves WRITES_CLOSED commented out wrangler.toml:12
 ```
 
 ## NF-03.5 Gift-wrap admission — recipient-keyed, never author-keyed
@@ -324,72 +212,6 @@ classDiagram
     note for DemotionDecision "Conditional audit is repaired<br/>trust_sweep.rs:441.<br/>Capped fairness remains open<br/>See NF-24.2."
 ```
 
-## NF-03.10 Post-save effects — activity coalescing, deletion, moderation mirror, governance projection
-
-> **Superseded** by ET-03.2 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant H as handle_event after save<br/>nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1966
-    participant A as ActivityLedger<br/>nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:3737
-    participant T as trust
-    participant M as moderation_actions
-    participant G as broker_cases / broker_decisions
-    participant P as push_fanout<br/>nostr-bbs-relay-worker/src/relay_do/push_fanout.rs:47
-
-    H->>H: OK then broadcast nip_handlers.rs:1995 nip_handlers.rs:1996
-    H->>T: counts_as_post - kinds 1, 7, 9, 40, 42, 1984 - increments posts_created on the principal nip_handlers.rs:2000 nip_handlers.rs:123-124
-    H->>A: note_write_activity - ADR-2018 coalesced flush<br/>nip_handlers.rs:2006 nip_handlers.rs:3737
-    Note over H,T: Save success also includes duplicate IDs of regular kinds - this counter is not exact-once<br/>nip_handlers.rs:1935-2006 — see NF-17.6
-    alt kind 5
-        H->>H: process_deletion, can_delete_any = admin or TL3+, tombstones then deletes - see NF-11.18 nip_handlers.rs:2014 nip_handlers.rs:2016
-    end
-    alt kind 1984
-        H->>H: process_report, auto-hide check nip_handlers.rs:2026
-    end
-    alt kinds 30910 / 30911 / 30915 / 30916 from an ADMIN
-        H->>M: mirror_moderation_action + mod_cache.invalidate nip_handlers.rs:2035 nip_handlers.rs:2037
-    end
-    alt kind 31402
-        H->>G: project_appeal if an appeal e-tag, else project_action_request nip_handlers.rs:2048 nip_handlers.rs:2057
-    end
-    alt kind 31403
-        H->>G: project_supersession if a supersedes e-tag, else project_action_response nip_handlers.rs:2068 nip_handlers.rs:2081
-    end
-
-    H->>P: ADR-2023 content-free Web Push wake-up, last, only for kinds 40 / 42 / 1059 and not for a repeat submission nip_handlers.rs:1938 nip_handlers.rs:2102
-
-    Note over P: ADR-2023 is staged: PUSH_ENABLED ships "false"<br/>nostr-bbs-relay-worker/wrangler.toml:126<br/>Disabled fan-out returns at once push_fanout.rs:48<br/>Candidates use the shared read gate push_fanout.rs:94
-    Note over H,A: ADR-2010: the relay OK certifies storage only.<br/>Without projection-committed, the response is accepted<br/>but not applied - reported separately nip_handlers.rs:2077-2087
-    Note over A,T: Reads and writes share this ledger.<br/>A later activity call triggers an elapsed-window flush.<br/>Pending-read threshold can flush sooner - see NF-17.4<br/>nip_handlers.rs:3727 nip_handlers.rs:3745-3747
-    Note over M: Mirror requires an admin on this relay.<br/>A lifted ban must stop enforcement nip_handlers.rs:2034
-    Note over G: External human-approval workflow<br/>spans the estate - see ES-05 and AB-14
-    Note over G: Resolved: the 31403 body is no longer parsed separately by gate and projection -<br/>action and reasoning come from one pure helper nip_handlers.rs:285, and the projection is the<br/>receipt-bearing project_action_response nip_handlers.rs:5331, not re-audited line by line
-```
-
-**Tension (ADR-2010 vs code):** ADR-2010 records `decision_status: proposed`, `implementation_status: partial`, `activation_status: staged` (`../nostr-rust-forum/docs/adr/ADR-2010-durable-governance-outcome-receipts.md:5-7`), yet `handle_event` runs all three receipt-bearing projections (appeal, supersession, first-order response) unconditionally after every stored governance event (`nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:2048`, `nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:2068`, `nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:2081`).
-
-## NF-03.11 Structural validation limits and the subscription cap
-> **Superseded** by NF-32.9 at de31aaa (frozen at 4a73a7a).
-
-```mermaid
-flowchart LR
-    V["validate_event<br/>nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1728"]
-    L1["id 64, pubkey 64, sig 128 hex chars<br/>nip_handlers.rs:1729"]
-    L2["content cap - registration kinds 0 and 9024 get 8 KiB<br/>nip_handlers.rs:1733 nip_handlers.rs:1739 nip_handlers.rs:41"]
-    L3["max 2000 tags nip_handlers.rs:1743 nip_handlers.rs:42"]
-    L4["max 1024 bytes per tag value nip_handlers.rs:1748 nip_handlers.rs:43"]
-    L5["created_at drift cap 7 days, sealed originals exempt from the PAST bound only (ADR-2017) nip_handlers.rs:1754 nip_handlers.rs:44 nip_handlers.rs:1794"]
-    L6["max 20 subscriptions per socket, decided by subscription_cap_reached on REQ<br/>nip_handlers.rs:45 nip_handlers.rs:52-53 nip_handlers.rs:1862"]
-    L7["#91: a REQ reusing an id the session holds is a REPLACEMENT and is never refused - an AUTH replay<br/>re-sends every held id, and at a full session it used to be refused wholesale nip_handlers.rs:47-51"]
-
-    V --> L1 & L2 & L3 & L4 & L5
-    V -.-> L6 --> L7
-
-    N1["OPEN (NF-10 O20, KF-22): the cap is read and the borrow released at nip_handlers.rs:1862, the subscription<br/>is inserted only at nip_handlers.rs:1929-1931, after the D1 awaits at nip_handlers.rs:1907 and nip_handlers.rs:1908.<br/>Two REQs with different ids on one session can both pass, so the cap is a resource bound, not a security boundary"]
-```
-
 ## NF-03.12 Zone enforcement on writes — placement, pins, sealed originals, ciphertext, rotation
 
 ```mermaid
@@ -481,54 +303,6 @@ sequenceDiagram
     Note over VC: DRIFT resolved: has_zone_access (a per-event D1 read) was removed<br/>from trust.rs — zone_read_permitted decides purely from the cached<br/>ViewerContext instead trust.rs:685-687 nip_handlers.rs:2983
     Note over AE: Zone lookup takes an ADR-2037 pin first, then a 60 s memo of bound zones, and remembers no zone<br/>only briefly nip_handlers.rs:3095-3100 nip_handlers.rs:3120-3125 — see NF-17 for cost and failure boundaries
     Note over PP: The two halves of the protected set have different rules - a<br/>moderation event is readable by the membership, a DM only by a party to it<br/>nip42.rs:53-60
-```
-
-## NF-03.15 NIP-09 member deletion gate — a member's kind 5 is vouched for target by target (PR #94)
-
-> **Superseded** by ET-12.2 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-flowchart TB
-    K5["kind 5 from a non-admin below TL3<br/>nostr-bbs-relay-worker/src/relay_do/nip_handlers.rs:1403"]
-    G["member_deletion_gate<br/>nip_handlers.rs:4570"]
-    NOE{"any e targets?<br/>deletion_e_targets nip_handlers.rs:4199 nip_handlers.rs:4571-4575"}
-    ACC0["accepted: an a-only kind 5 is scoped later by a_ref_target, see NF-11.18"]
-    CAN{"all 64 lowercase hex?<br/>is_canonical_event_id nip_handlers.rs:4214 nip_handlers.rs:4577"}
-    UNK["refused: deletion names an event this relay does not hold<br/>nip_handlers.rs:4191-4192"]
-    Q["ONE D1 statement over json_each classifies every target that is not the signer's own stored row<br/>DELETION_TARGETS_CLASSIFY_SQL lib.rs:960-972, bound at nip_handlers.rs:4586-4588"]
-    QF["refused: could not check deletion targets - FAIL CLOSED on a missing binding,<br/>serialisation, bind or query error nip_handlers.rs:4580-4596 nip_handlers.rs:4196"]
-    CLS["classify_member_target per row nip_handlers.rs:4266"]
-    FOR{"Foreign: another author's stored row<br/>nip_handlers.rs:4268"}
-    WRAP{"kind 1059 addressed to one of the signer's recipient keys?<br/>keys fetched only then nip_handlers.rs:4300-4305 nip_handlers.rs:4600-4603"}
-    OTH["refused: TL3+ required to delete others' events<br/>nip_handlers.rs:4179"]
-    SEAL{"SealedOriginal: no row, a stored kind-42 sealed tag names it<br/>nip_handlers.rs:4275"}
-    SR["refused: migrated (sealed) posts can only be removed by a moderator<br/>nip_handlers.rs:4184-4185"]
-    TOMB{"AlreadyDeleted: no row, deleted_events holds id and signer<br/>nip_handlers.rs:4276"}
-    OK["accepted"]
-
-    K5 --> G --> NOE
-    NOE -->|"none"| ACC0
-    NOE -->|"some"| CAN
-    CAN -->|"no"| UNK
-    CAN -->|"yes"| Q
-    Q -->|"error"| QF
-    Q -->|"no rows: every target is the signer's own"| OK
-    Q -->|"rows"| CLS --> FOR
-    FOR -->|"foreign"| WRAP
-    WRAP -->|"not theirs"| OTH
-    WRAP -->|"theirs: target excused"| OK
-    FOR -->|"no row"| SEAL
-    SEAL -->|"yes"| SR
-    SEAL -->|"no"| TOMB
-    TOMB -->|"yes"| OK
-    TOMB -->|"no"| UNK
-
-    N1["Why whole-event refusal: every client folds every e tag of a stored kind 5, the event is signed and the relay<br/>cannot strip a tag, so one target the member cannot be shown to own refuses it all nip_handlers.rs:4159-4168"]
-    N2["INVARIANT: the sealed flag is read BEFORE the tombstone flag, so a claim written before the gate existed<br/>cannot reopen a sealed original nip_handlers.rs:4261-4265 nip_handlers.rs:4275-4276. Refusals report in the order<br/>foreign, sealed, unknown nip_handlers.rs:4294-4315"]
-    N3["INVARIANT: fail-closed is safe because the gate only runs for members - admins skip the whole non-admin<br/>block and TL3+ skips the lookup, so it can never block a moderator nip_handlers.rs:4566-4569 nip_handlers.rs:1398-1403"]
-    N4["OPEN (NF-10 O12, KF-21): one statement may carry up to 2,000 ids MAX_TAG_COUNT nip_handlers.rs:43, travelling as one JSON<br/>value because D1 caps bound parameters near 100 lib.rs:942-946. Every test of it runs on in-memory rusqlite<br/>nip_handlers.rs:8919-8929 nip_handlers.rs:8979-8995, never on Cloudflare D1"]
-    N5["OPEN (NF-10 O13, KF-17): a no-row target is accepted on an (id, signer) row in deleted_events. Pre-gate claims and the<br/>backfill from stored kind 5s lib.rs:1064-1074 hold such rows, and a moderator's process_deletion still writes one for any<br/>well-formed id nip_handlers.rs:4754-4765, so a holder can re-name an id never stored here and have it accepted and broadcast"]
-    N6["OPEN (NF-10 O14, KF-20): a kind 5 with no e and no a target is accepted with nothing to act on nip_handlers.rs:4572-4575.<br/>An expiring kind 5 is later removed by the NIP-40 sweep, which writes no tombstone - see NF-11.19"]
 ```
 
 ## NF-03.16 NIP-09 ingest refusal — a deleted event stays deleted (PR #89)

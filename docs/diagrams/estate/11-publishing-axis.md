@@ -2,6 +2,9 @@
 id: ES-11
 title: Publishing axis — corpus, bundle and kit edges the other estate topics do not own
 area: estate
+aliases:
+  VF-03.1: ES-11.6
+  ES-90.3: ES-11.6
 governing:
   - ../project/docs/BASELINE-architecture.md
   - docs/architecture/repository-map.md
@@ -30,95 +33,10 @@ sources:
   - website/static/data/estate-health.json
 verified_commit: {dreamlab-ai-website: 46730393c543b832f7b379ab4dc3cb4144b266e2, knowledgegraph: e7120119a6538363b4516c14df4499dfc12097f4, visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, visiongraph: 29d6a86dcda466977aeeb3d4faefaeba5f387c0a, vowl-wasm: 0779174612a3942b15331356422f58bf8379912b, wasmvowl: 2bb54b3ee2dc3a7eda34b60d9f08fdb0fb535aab, ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55}
 ---
+
+**28 Dec 2026 · [dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website/compare/46730393c543b832f7b379ab4dc3cb4144b266e2...2ddf2e7598da), [visionflow](https://github.com/DreamLab-AI/VisionFlow/compare/3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab...88772e4da4ac)** Use DreamLab-AI/visionGraph for publication, Stratum for the agent runtime and forum kit a853cfe4 for the website. Health totals describe individual nightly snapshots.
+
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
-## ES-11.1 The publishing axis — six cross-repo edges, each previously drawn from one side only
-
-> **Superseded** by ET-05.1 at f91dcad (frozen at 3eb8575c485e).
-
-```mermaid
-flowchart TB
-    subgraph AUTHOR["Authoring"]
-        VG["EXTERNAL: visionGraph — the vault<br/>private, jjohare/visionGraph. see VG-01"]
-        OM["EXTERNAL: DreamLab-AI/ontomark — the released CLI<br/>v0.16.0 pinned by tag AND sha256, no build-from-source fallback<br/>publish.yml:60-63. see OM-03"]
-    end
-    subgraph PUB["Publication"]
-        PUBYML["visionGraph publish.yml<br/>publish.yml:679-680 peaceiris/actions-gh-pages pinned SHA"]
-        KG["EXTERNAL: knowledgeGraph — Pages host<br/>CNAME:1 narrativegoldmine.com. see KG-01"]
-        REL["VisionClaw ontology-latest release<br/>ontology-publish.yml:288,297. see ES-09.13"]
-    end
-    subgraph CONSUME["Consumption"]
-        POD["VisionClaw embedded pod<br/>ontology_pull.rs:346. see ES-08.11"]
-        EXPL["EXTERNAL: one live VOWL explorer in visionGraph and the WasmVOWL demo,<br/>knowledgeGraph's copy retired 2026-11-23. see ES-11.3, VG-03, WV-01"]
-        LOOM["Ontology Loom grounding<br/>see ES-06.1"]
-    end
-    subgraph PINS["Version pins that can drift"]
-        VW["EXTERNAL: vowl-wasm 0.4.0, 0.2.3 at the earlier stamp<br/>vowl-wasm/Cargo.toml:5. see VW-01"]
-        NF["EXTERNAL: nostr-rust-forum kit<br/>see NF-01"]
-        DW["EXTERNAL: dreamlab-ai-website<br/>KIT_REF rust-ci.yml:20. see DW-01"]
-    end
-
-    OM -->|"edge 17 - CHANGED 2026-10: publish.yml fetches the released ontomark CLI<br/>by tag and digest, publish.yml:147-166; the VisionClaw vault<br/>binary is no longer its producer"| PUBYML
-    VG -->|"edge 11 - cross-ORG deploy"| PUBYML
-    PUBYML -->|"external_repository DreamLab-AI/knowledgeGraph<br/>publish_branch gh-pages, publish.yml:683-684"| KG
-    PUBYML -.->|"edge 9 - SEVERED 2026-11-16: the publish run still dispatches<br/>corpus-sync with source_repo and source_sha, publish.yml:689-695,<br/>but VisionClaw no longer listens, ontology-publish.yml:4-9 (manual dispatch only)"| REL
-    REL -->|"production by default, dev only when ONTOLOGY_PULL_URL names the release"| POD
-    LOCAL["local release built from the vault checkout,<br/>the dev compose default since 2026-11-16, see ES-08.11"]
-    STALE["DIVERGENCE - with edge 9 severed and the release rebuilt only by manual dispatch,<br/>the production pod pulls a release that no corpus publish refreshes. see ES-09.13"]
-    REL --> STALE
-    LOCAL --> POD
-    KG -->|"edge 16 - /ns/v2.jsonld is the contract<br/>consumers dereference, roster.json:38-43"| LOOM
-    KG -->|"edge 12"| EXPL
-    VW --> EXPL
-    NF -->|"edge 13 - source clone at KIT_REF for the client and workers,<br/>plus the library crates from crates.io at exact versions"| DW
-
-    INV["INVARIANT - ONE authored corpus, TWO distribution paths.<br/>The gh-pages deploy publishes the browsable site to<br/>narrativegoldmine.com; the release feeds the embedded pod<br/>by boot pull. Neither is the other's fallback. CHANGED 2026-11-16:<br/>the release is no longer triggered by the publish run (edge 9),<br/>and the dev pod reads a release built locally from the vault<br/>checkout instead, so the routes no longer start from one<br/>recorded commit. The site and the GitHub release each carry a<br/>re-checkable derivation certificate (publish.yml:360-375,<br/>ontology-publish.yml:181-192). see ES-09.13 and ES-08.11"]
-    GAP["Why this topic exists - before it, estate/ named none of<br/>vowl-wasm, KIT_REF, narrativegoldmine, roster.json, gh-pages<br/>or the CLI provisioning edge (then a vault binary, now the pinned ontomark release). Each was drawn only<br/>from the repo that owns one END of it, so a contributor<br/>changing a pin had no diagram showing who breaks."]
-
-    PUBYML --> INV
-    PINS --> GAP
-    OM --> GAP
-```
-
-## ES-11.2 Edge 11 - visionGraph publishes into another org's repo, now via a pinned ontomark release, a certificate re-check and Quartz notes
-
-> **Superseded** by ET-05.1 at f91dcad (frozen at 3eb8575c485e).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant VG as "EXTERNAL: visionGraph publish.yml"<br/>see VG-03
-    participant OM as "EXTERNAL: DreamLab-AI/ontomark release"<br/>see OM-05
-    participant OO as "EXTERNAL: oo-cert release<br/>fabio-rovai/open-ontologies"
-    participant WWW as "www/ build output"
-    participant KG as "EXTERNAL: DreamLab-AI/knowledgeGraph"<br/>see KG-05
-    participant VC as "EXTERNAL: DreamLab-AI/VisionClaw"<br/>see VC-21
-
-    Note over VG: a GATE job runs on every push, pull request and dispatch, publish.yml:69-71.<br/>It decides whether anything publishable changed, publish.yml:90-132:<br/>a pull request is gated and never deploys, publish.yml:111-112, :221
-    VG->>OM: gh release download ONTOMARK_RELEASE_TAG, then sha256sum --check --strict, publish.yml:147-166
-    Note over VG,OM: no fallback - a run that cannot obtain the pinned release<br/>fails, publish.yml:149-154 and the comment at publish.yml:53-59
-    VG->>VG: ontomark validate --vault all, the source gate, publish.yml:176-184
-    VG->>VG: body residue check STOPS the publish on Logseq outline residue, publish.yml:186-193
-    VG->>VG: collision lint, one concept one page, fails on title or alias collisions, publish.yml:205-206
-    VG->>OM: ontomark gate --tier full, the EL reasoner stops a push that makes a class unsatisfiable, publish.yml:212-213
-    Note over VG,OM: the BUILD AND DEPLOY job needs the gate and fetches the same pinned CLI again,<br/>publish.yml:218-221, :269-288
-    VG->>WWW: ontomark build --vault all --out site-data<br/>--publish-out quartz/content --certificate-out, publish.yml:318-324
-    VG->>OO: download the pinned oo-cert v2.0.1, check its sha256, publish.yml:362-370
-    OO-->>VG: re-derives every certificate line from its premises or exits 1<br/>site-data/certificate/ ships with the site, publish.yml:372-375
-    VG->>VG: gate the machine artefacts - context and ns v3 and v5 are required beside the v1 and v2 files,<br/>and api/v3/pages must be non-empty, publish.yml:416-419, :441
-    VG->>VG: verify the space and Earth domain contract, the fabrication domain contract,<br/>then the supply chains and logistics domain contract, publish.yml:457-464
-    VG->>VG: install the explorer dependencies and the Playwright browser before the long render,<br/>so a runner incompatibility fails early, the job is pinned to ubuntu-24.04, publish.yml:470-474, :222-223
-    VG->>WWW: Quartz v4 renders /notes/ from staged content<br/>(replaces the old Logseq SPA), publish.yml:476-486
-    VG->>WWW: place machine artefacts at site root and check each unaltered<br/>publish.yml:488-503
-    VG->>WWW: gzip the per-page artefacts at rest, write CNAME<br/>publish.yml:505-533
-    VG->>WWW: build WasmVOWL explorer SPA at site root, publish.yml:576-607
-    VG->>KG: actions-gh-pages pinned SHA publish.yml:680<br/>external_repository :683, publish_branch :684
-    Note over VG,OM: INVARIANT - ontomark is the ONLY producer of both the machine<br/>artefacts and the Quartz content staging tree, pinned twice,<br/>by release tag and by digest, publish.yml:53-63. The pin moved from<br/>a VisionClaw vault binary to the ontomark release in 2026-10<br/>(publish.yml:17-18), so VisionClaw is no longer a build-time<br/>dependency of this pipeline.
-    Note over VG,KG: INVARIANT - this is still a CROSS-ORG, CROSS-REPO deploy:<br/>the workflow lives in jjohare/visionGraph and writes into<br/>DreamLab-AI/knowledgeGraph, authenticated by a personal_token<br/>secret (publish.yml:682). knowledgeGraph does not build the<br/>site it serves - it is a publication TARGET.
-    VG->>VC: repository_dispatch corpus-sync with source_sha, publish.yml:689-695.<br/>No VisionClaw workflow listens since 2026-11-16. see ES-11.1 edge 9 and ES-09.13
-    Note over WWW: DOC-DRIFT resolved - the old gh-pages clone-and-preserve<br/>/notes step is gone. Quartz v4 builds /notes/ fresh every<br/>run from staged content, so there is no cross-deploy<br/>carry-over left to document.
-    Note over KG: knowledgeGraph/CNAME:1 is narrativegoldmine.com - the same<br/>domain publish.yml:533 writes, so the CNAME exists on both<br/>sides of the deploy. see KG-01
-```
-
 ## ES-11.3 Edge 12 - VOWL explorer bundle pins, divergent until 2026-11-23
 ```mermaid
 flowchart LR

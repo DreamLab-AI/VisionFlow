@@ -40,6 +40,8 @@ sources:
 verified_commit: {visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301...955f9744d959)** A partial listing cannot delete missing pages. Explicitly withheld pages leave the projection. Opening a share rechecks current page identity and visibility.
+
 ## For developers
 
 Corpus sync reads pages through the `CorpusSource` port (local vault or GitHub), applies one frontmatter inclusion gate and builds nodes and edges in Oxigraph. Each sync also reads real commit history for the pages it rebuilds and stamps `last_modified`, `last_commit` and `change_count` (VC-21.13). Since 809a859aa every path that sets those keys, the sync and the `metadata.json` loader alike, goes through one writer, `TemporalKeys::write`, with one rule: a present value writes its key, an absent one removes it (VC-21.14). Every source also prunes its listing with one exclusion rule, `is_excluded_from_ingest`, so `_misc/` is now ingested locally as it already was from GitHub (ADR-2114 amendment 2026-11-06). Outside the sync path, `vault_core::Page` now keeps its exact parsed source (`crates/vault-core/src/page.rs:168-169`) so that `review_assessment` and `review_summary` (`crates/vault-core/src/page.rs:206-222`) can ask Ontomark whether a human review stamp is current, stale or unbound against that source; the only non-test callers are in the legacy vault builder, not in corpus sync. At a33927b16 the inclusion gate became vocabulary-aware (ADR-2221): `vault::parse` takes the `Rules` of the page's path and the corpus vocabulary version, so a `working/` page under vocabulary 3 is public by `visibility: public` and a conflicting `public`/`visibility` pair fails closed (VC-21.2), and a vocabulary that exists but will not load now stops the sync instead of being logged (VC-21.1). The corpus-history writer moved into `visionclaw-adapters`, re-exported from `src/services/corpus_history.rs` (VC-21.14); other citations were re-anchored.
@@ -114,55 +116,6 @@ sequenceDiagram
     Svc->>Svc: update_file_metadata(all_files_to_process) - call :732, defn :2339
     Svc-->>Admin: SyncStatistics{total_files,kg_files_processed,total_nodes,total_edges,errors}
 ```
-
-## VC-21.2 Frontmatter inclusion gate — one gate, both ingest paths
-
-> **Superseded** by ET-11.4 at 57e2960 (frozen at a33927b16f6c).
-
-<!-- Resolved 2026-09-29: the ADR-2040 D3 legacy Logseq `key:: value` tolerance is deleted - the vault/mod.rs module doc now states such lines are body text and never the publish gate -->
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Caller as process_fetched_file / process_plain_vault_file<br/>src/services/github_sync_service.rs:1962,2200
-    participant Gate as page_is_kg_included<br/>src/services/github_sync_service.rs:2464
-    participant Vault as vault::parse<br/>crates/visionclaw-domain/src/vault/mod.rs:402
-    participant Vis as visibility::read<br/>crates/vault-core/src/visibility.rs:177
-    participant PM as PageMeta::is_kg_included<br/>crates/visionclaw-domain/src/vault/mod.rs:200
-
-    Caller->>Gate: page_is_kg_included(content, scope.rules_for(file.path))
-    Note over Caller: SyncScope::rules_for (github_sync_service.rs:2511) calls Rules::for_path (visibility.rs:69) -<br/>Visibility only for a working/ page under vocabulary 3 or later, PublicFlag otherwise
-    Gate->>Vault: vault::parse(content, rules) -> PageMeta{public,owl_class,...}
-    Vault->>Vis: read(mapping, rules), meta.public = reading.public (vault/mod.rs:660-661)
-    alt Rules::PublicFlag - public is the YAML boolean true, visibility ignored (visibility.rs:188-191)
-        Vis-->>Vault: public
-    else Rules::Visibility - visibility: public and no public: false (visibility.rs:218, :226)
-        Vis-->>Vault: public, a conflicting pair fails closed with Problem::Conflict
-    end
-    Vault->>PM: is_kg_included()
-    alt public under the page's rules (a real YAML boolean, not the string "true")
-        PM-->>Gate: true
-    else frontmatter owl-class satisfies is_class_marker (see VC-21.12)
-        PM-->>Gate: true
-        Note over Vault: ADR-2040 D2: owl-class in frontmatter satisfies the gate directly
-    else public:: true or owl:class:: written anywhere in the body (Logseq-style)
-        PM-->>Gate: false
-        Note over Vault: Resolved - the ADR-2040 D3 bounded legacy tolerance is deleted<br/>key:: value lines are body text everywhere now (vault/mod.rs:26-29)
-    else absent both public and owl-class
-        PM-->>Gate: false
-        Note over PM: INVARIANT: fail-closed - no frontmatter, or public absent/false and no owl-class, means private (vault/mod.rs:198-201)
-    end
-    alt Gate returns false
-        Caller-->>Caller: skip page (debug/warn log, no node or edge emitted)
-    else Gate returns true
-        Caller-->>Caller: node ingested - page, linked_page or ontology-typed per VC-21.3
-    end
-    Note over Gate: the governing VAULT doc carries no line citation for this fn at this stamp, ADR-2070 records its location (github_sync_service.rs:2464)
-    Note over Caller: DRIFT: ADR-2014's ontology bypass is superseded post-ADR-2114 - an ontology-declaring page (VC-21.1) is gated here too, not exempted
-```
-
-**Drift:** `docs/VAULT-corpus-format.md:255-259` (V4) says every `knowledge/` page with valid frontmatter is a KG node with "no `owl-class` bypass and no OR", while the gate the sync runs is still the disjunction `self.public || self.owl_class.is_some()` (`crates/visionclaw-domain/src/vault/mod.rs:200-201`, reached through `src/services/github_sync_service.rs:2464`). What `self.public` means now depends on the page's vault and vocabulary version (`crates/vault-core/src/visibility.rs:69`), but the disjunction is unchanged.
-
-**Drift:** `docs/VAULT-corpus-format.md:265` says `working/` is never ingested into the governed graph, while the local source's default base paths are `knowledge,working` (`src/services/corpus_source/local.rs:21`) and the sync keeps a working page as its own node unless a knowledge page owns the same id (`src/services/github_sync_service.rs:2518`). The same document's V10 now gives working pages their own publication rule (`docs/VAULT-corpus-format.md:369`), and the sync applies it (`src/services/github_sync_service.rs:2511`), so the doc contradicts itself as well as the code.
 
 ## VC-21.3 Node-type derivation: file to page / linked_page / ontology-typed
 

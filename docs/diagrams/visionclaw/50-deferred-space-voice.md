@@ -15,6 +15,8 @@ sources:
 verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/4900ec60bc1ba9075343fe848c62e64434126c7e...955f9744d959)** Room sign-in binds server and room. Keep the hold-to-talk proposal separate from the confirmed task path in VC-35.16.
+
 ## For developers
 
 ADR-2160 explicitly defers voice. The [audit](../../estate-review/2026-11-01-room-admission-and-voice.md) tests existing state code and identifies a missing dependency issuer in the proposed deadline argument; it does not run or activate a call.

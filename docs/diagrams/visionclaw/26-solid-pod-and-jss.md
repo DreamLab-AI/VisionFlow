@@ -37,6 +37,9 @@ sources:
   - ../project/src/handlers/image_gen_handler.rs
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** The folder’s own rule applies across equivalent names. Pod notifications use solid-0.1 and the client signs the upgrade.
+
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
@@ -234,7 +237,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     autonumber
-    participant App as caller (agentMemory / typeIndex / wacManager)
+    participant App as LDP caller
     participant L as ldpClient<br/>solidPod/ldpClient.ts
     participant F as fetchWithAuth<br/>ldpClient.ts:92
     participant P as handle_solid_proxy<br/>solid_proxy_handler.rs:319-326
@@ -288,121 +291,16 @@ sequenceDiagram
     end
 ```
 
-## VC-26.6 agentMemory — read / write / delete
+## VC-26.7 Server ACL resolution and inheritance
 ```mermaid
 sequenceDiagram
-    autonumber
-    participant Caller as SolidPodService caller
-    participant AM as agentMemory<br/>solidPod/agentMemory.ts
-    participant ENS as ensureAgentContainer<br/>agentMemory.ts:52
-    participant L as ldpClient (put/get/delete)
-    participant WAC as wacManager.writeContainerAcl<br/>wacManager.ts:69
-
-    Caller->>AM: storeAgentMemory(podPath, agentId, entry)<br/>agentMemory.ts:86
-    AM->>ENS: ensureAgentContainer(podPath, agentId)
-    loop for [agent/, agent/memory/] (agentMemory.ts:60-76)
-        ENS->>L: resourceExists(path)
-        alt !exists
-            ENS->>L: PUT path, Link BasicContainer
-            alt !response.ok and status != 409
-                ENS-->>AM: null (agentMemory.ts:71-74)
-            end
-        end
-    end
-    AM->>L: putResource(container+safeKey.jsonld, doc)<br/>agentMemory.ts:115
-    L-->>AM: success bool
-    AM-->>Caller: stored (bool)
-
-    Caller->>AM: getAgentMemory(podPath, agentId, key)<br/>agentMemory.ts:175
-    AM->>L: fetchJsonLd(container+safeKey.jsonld)
-    alt found
-        L-->>AM: doc
-        AM-->>Caller: doc
-    else not found (throws)
-        AM-->>Caller: null (agentMemory.ts:184-187)
-    end
-
-    Caller->>AM: deleteAgentMemory(podPath, agentId, key)<br/>agentMemory.ts:191
-    AM->>L: deleteResource(container+safeKey.jsonld)<br/>agentMemory.ts:198
-    L-->>AM: true (204 or already-404, see VC-26.5)
-    AM-->>Caller: true
-    Note over AM,L: DIVERGENCE: deleteAgentMemory has no RuVector counterpart -<br/>see VC-22.6 for the tombstone gap (DATA-authority-erasure.md "deleteAgentMemory tombstone gap")
-
-    Caller->>AM: setAgentMemoryAccess(podPath, agentId, ownerWebId, perms)<br/>agentMemory.ts:202
-    AM->>WAC: writeContainerAcl(containerPath, ownerWebId, perms)
-    WAC-->>AM: ok (bool)
-    AM-->>Caller: ok
-```
-
-## VC-26.7 wacManager — WAC ACL write (client) and read (server)
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Caller as agentMemory / feature code
-    participant WAC as writeContainerAcl<br/>wacManager.ts:69
-    participant B as buildAclTurtle<br/>wacManager.ts:30
-    participant F as fetchWithAuth (PUT .acl)<br/>ldpClient.ts:92
     participant H as handle_solid_proxy<br/>solid_proxy_handler.rs:319-326
     participant R as load_acl_for_path<br/>solid_proxy_handler.rs:899
-
-    Caller->>WAC: writeContainerAcl(containerPath, ownerWebId, agentEntry)
-    WAC->>B: buildAclTurtle(containerUrl, ownerWebId, agentEntry)<br/>emits acl:Authorization owner + agent (wacManager.ts:37-55)
-    B-->>WAC: Turtle text
-    WAC->>F: PUT {containerPath}.acl, Content-Type text/turtle<br/>wacManager.ts:75-82
-    F->>H: PUT /solid/{container}.acl
-    alt response.ok
-        H-->>F: 201/200 (stored via FsBackend.put)
-        WAC-->>Caller: true (wacManager.ts:89-94)
-    else !ok
-        WAC-->>Caller: false (wacManager.ts:84-87)
-    end
-
     Note over H,R: A later GET/PUT/DELETE on any resource under this<br/>container re-triggers server-side ACL resolution (VC-26.2)
     H->>R: load_acl_for_path(storage, resource_path)
     R->>R: try {resource}.acl then walk parents to /.acl<br/>(solid_proxy_handler.rs:911)
     R-->>H: AclDocument (parsed via parse_acl_body, JSON-LD then Turtle)<br/>solid_proxy_handler.rs:951
     Note over H,R: INVARIANT (added since the last stamp): an ACL found by walking<br/>up is marked inherited (inherited_from_ancestor applied at<br/>solid_proxy_handler.rs:922,934 fn :943) - the evaluator then honours<br/>ONLY its acl:default rules and ignores accessTo (WAC par 4.2), so a pod<br/>root public rule via accessTo ./ covers the root, not its children
-```
-
-## VC-26.8 typeIndex — registration and discovery
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Caller as SolidPodService
-    participant TI as typeIndex<br/>solidPod/typeIndex.ts
-    participant L as ldpClient
-
-    Caller->>TI: registerViewInTypeIndex(preferencesPath, viewName, viewUrl)<br/>typeIndex.ts:139
-    TI->>TI: ensurePublicTypeIndex(preferencesPath)<br/>typeIndex.ts:69
-    TI->>L: resourceExists(publicTypeIndex.jsonld)
-    alt exists
-        L-->>TI: true
-    else missing
-        TI->>L: putResource(typeIndexPath, empty solid:TypeIndex doc)<br/>typeIndex.ts:81-94
-    end
-    TI->>L: fetchJsonLd(typeIndexPath)
-    TI->>TI: extractRegistrations(doc), dedupe by solid:instance<br/>typeIndex.ts:148-157
-    alt already registered
-        TI-->>Caller: true (no-op, typeIndex.ts:154-157)
-    else new
-        TI->>L: putResource(typeIndexPath, doc + newReg)<br/>typeIndex.ts:170
-        L-->>TI: success bool
-        TI-->>Caller: success
-    end
-
-    Caller->>TI: registerAgentInTypeIndex(preferencesPath, agentId, capabilities)<br/>typeIndex.ts:187
-    Note over TI: Update semantics: filters out any existing vf:Agent entry<br/>for this agentId before pushing the new one (typeIndex.ts:199-201)
-
-    Caller->>TI: discoverSharedViews(webId) / discoverAgents(webId)<br/>typeIndex.ts:228,258
-    TI->>TI: resolveRemoteTypeIndex(webId)<br/>typeIndex.ts:293
-    TI->>L: fetchWithAuth(webId, Accept ld+json)
-    alt profile has solid:publicTypeIndex
-        L-->>TI: typeIndexUrl
-        TI->>L: fetchJsonLd(typeIndexUrl)
-        TI-->>Caller: DiscoveredView[] / DiscoveredAgent[] filtered by forClass
-    else no publicTypeIndex link or fetch fails
-        TI-->>Caller: [] (typeIndex.ts:231-234, resolveRemoteTypeIndex null :301)
-    end
 ```
 
 ## VC-26.9 podNotifications subscription + solidWebSocket store
@@ -482,6 +380,9 @@ sequenceDiagram
 **Drift:** earlier stamps of this panel showed `fetchJsonLd` requesting `getOntologyJsonLdUrl()` directly; the client now fetches `index.jsonld` first and reads `@<generation>/` paths.
 
 ## VC-26.12 Client component/hook tree
+
+**Source update.** [9ad34b234](https://github.com/DreamLab-AI/VisionClaw/commit/9ad34b234) (`SolidGraphViewService.ts`) — The client checks the owner before saving a view. The unused pod helpers were removed.
+
 ```mermaid
 flowchart TB
     Panel["SolidPanel<br/>control-center/panels/SolidPanel.tsx:11"]

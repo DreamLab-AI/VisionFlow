@@ -32,9 +32,11 @@ sources:
   - ../loom/Cargo.toml
   - docs/estate-review/2026-09-07-estate-audit.md
 verified_commit: {visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, agentbox: 1ea5494a1a9eca5e8da62a3f7db7354970b1c0f2, dream-engine: f438e031fbb5792274fb5f0dd73075ff771c0123, wasmvowl: af25086a605482c8234580ccd1062cf506e0b181, loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9, dream-machine: b77093e564ef689923fb523b0e0b18d2bb4a21a4, prose-sanitiser: 0e2641a7030de880371d4bfb904af323688f8fbb, diagram-ir: d0b6ba40c46d6a283ba2b4b33da0b3526db327dc}
-frozen_repositories: [wasmvowl]
-frozen_repositories_note: "2026-12-21. This topic cites WasmVOWL only in ES-90.3, a frozen panel (superseded by ES-11.6), so what it says of WasmVOWL is a record at its stamp (wasmvowl af25086). At the tip (53b8446) useWasmSimulation.ts lays out through the ontomark-graph driver instead of loadOntology with graph JSON; ES-11.6 is the maintained view. The rest of the topic is maintained."
+frozen_repositories: [agentbox]
+frozen_repositories_note: "2026-12-28. Agentbox is fully retired. Its pinned interfaces explain historical dependencies."
 ---
+
+**28 Dec 2026 · [visionflow](https://github.com/DreamLab-AI/VisionFlow/compare/3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab...88772e4da4ac)** The publisher lives at DreamLab-AI/visionGraph. Documentation gates now fail if required inputs are absent.
 
 ## ES-90.1 Three scopes — health roster, source review and workspace neighbours
 ```mermaid
@@ -80,42 +82,6 @@ sequenceDiagram
 **Drift:** the toolkit this diagram traces is no longer the estate's dream engine. The previous TypeScript fork is renamed DreamLab-AI/dream-machine and archived, and the slug DreamLab-AI/dream-engine now belongs to the Rust repository that holds the extracted judgement and loop crates (mapped in DE-01; its workspace declares dream-cli at 0.4.0, `../dream-engine/Cargo.toml:11`, dream-core sets its own 0.5.0 since the 2026-11-23 automerge head-pin release (0.4.1 at the earlier stamp), `../dream-engine/crates/dream-core/Cargo.toml:3`, and dream-gate stays at 0.3.0, `../dream-engine/crates/dream-gate/Cargo.toml:3`; the agentbox adapter pins `dream-core =0.5.0` (adopted in agentbox PR #53, e31fe2f) and `dream-gate =0.3.0`, `../project/agentbox/services/dream-engine/Cargo.toml:26-27`). The Darwin path drawn above is not carried into it: the Rust core keeps only a readiness refusal for a darwin entrypoint run without a sandbox flag, a safety check that appends a problem to the admission report and mutates nothing (`../dream-engine/crates/dream-core/src/readiness.rs:228-232`). The estate adapter was AB-23 (frozen); the nightly roster job it served now lives in dreamlab-stratum `jobs/dream-roster` (`docs/diagrams/agentbox-to-stratum.md:31`), and the repository map records that no nightly dream cycle is documented as running under Stratum (`docs/architecture/repository-map.md:44`).
 
 **Drift:** `darwin-entrypoint.sh` cites ADR-0008 for the exact `npx <pin>` head rule (`../dream-machine/scripts/darwin-entrypoint.sh:36,113`) while the archived repository's decision records stop at ADR-0007 (`../dream-machine/docs/adrs/ADR-0007-darwin-mutator-loom-shim.md:1`); the toolkit paths above were re-read at `b77093e`, where only the entrypoint script among them had changed since `6426583`.
-
-## ES-90.3 WasmVOWL demo is a separate consumer from the published engine
-
-> **Superseded** by ES-11.6 at 2bb54b3 (frozen at 3eb8575c485e).
-
-```mermaid
-sequenceDiagram
-    participant H as useWasmSimulation<br/>useWasmSimulation.ts:36
-    participant J as JSON graph
-    participant P as Installed vowl-wasm 0.1.1 archive
-    participant V as Other published engine consumers
-    H->>J: serialise nodes and edges
-    H->>P: loadOntology with graph JSON<br/>useWasmSimulation.ts:105
-    P->>J: require class and property arrays
-    J-->>P: required arrays missing
-    P-->>H: parse error
-    Note over H,P: DIVERGENCE: remote extraction adds position accessors,<br/>but does not repair this input schema.<br/>Actual installed WASM probe fails nodes/edges and accepts class/property.<br/>wasmvowl-schema-probe.log:1-3
-    Note over V: EXTERNAL: visionGraph and knowledgeGraph consumers are separate.<br/>Their package identity and rendering must be traced independently, see ES-11
-```
-
-## ES-90.4 Tool packages and sensing remain distinct acceptance surfaces
-
-> **Superseded** by ET-17.2 at d2312dc (frozen at 3eb8575c485e).
-
-```mermaid
-flowchart TB
-    PS["prose-sanitiser workspace<br/>prose-sanitiser/Cargo.toml:20 members<br/>core, unicode, UK, slop, media, CLI, server"] --> PT["Tool capability, not proof every publisher invokes it"]
-    DI["diagram-ir Cargo.toml<br/>diagram extraction and self-check binaries"] --> PT
-    L["Loom Cargo.toml<br/>sibling RuVector core path dependency, loom/Cargo.toml:73,<br/>and the published ontomark-compile 0.9.0 and ontomark-parse 0.1.4 crates, loom/Cargo.toml:62-63"] --> INPUT["Declared dependency input must match<br/>the reproducible build and served generation"]
-    RV["RuView sensing server, a consumed extension repository<br/>OPEN: outside this audit's scope, no source claim made"] --> SIM["a simulated sensing source is a separate mode<br/>from real hardware input, unverified here"]
-    SIM --> BOUND["INVARIANT: simulation output is not hardware sensing evidence"]
-    PT --> BOUND
-    INPUT --> BOUND
-```
-
-**Open:** RuView is outside this audit's scope; its claims are unverified. The operator excluded it on 2026-11-02, so ES-90.4 names the RuView sensing server in prose only, with no line claims.
 
 ## ES-90.5 Evidence types do not imply one another
 ```mermaid

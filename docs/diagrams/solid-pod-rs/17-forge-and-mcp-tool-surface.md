@@ -50,8 +50,12 @@ aliases:
   SP-08.22: SP-17.6
   SP-08.14: SP-17.7
   SP-08.15: SP-17.8
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/solid-pod-rs`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
+frozen_repositories: [agentbox]
+frozen_repositories_note: "2026-12-28. Agentbox is fully retired. Its pinned interfaces explain historical dependencies."
 ---
+
+**28 Dec 2026 · [solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs/compare/a28a74832dd0a6e47a531e34e4adc46a3946dfd3...09c9c47ad910)** Git panel writes bind their request bodies. Replay accounting partitions capacity by key, address and network.
+
 Split from SP-08 on 2026-11-23: the forge and the pod-as-MCP-tool surface (formerly SP-08.10 to SP-08.15, SP-08.18 and SP-08.22). ActivityPub, the relay and estate consumers stay in SP-08. Old panel IDs resolve through the `aliases:` map above; the stamp is SP-08's, and the panels were not re-read.
 
 ## SP-17.1 The forge — request dispatch

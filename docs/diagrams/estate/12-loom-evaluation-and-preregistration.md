@@ -18,7 +18,7 @@ sources:
   - docs/diagrams/agentbox-to-stratum.md
 verified_commit: {loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9, agentbox: 720e0d89656a4360998b3a716d0f3ee8cac66f93, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab, stratum: 1cef32058feffe5a6c69add38b68809b861247d9}
 frozen_repositories: [agentbox]
-frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and the Agentbox repository is private and kept only for residual jobs. What this topic says of Agentbox records it at its stamped commit (agentbox 720e0d8) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
+frozen_repositories_note: "2026-12-21. Agentbox was the agent runtime until December 2026; Stratum (`DreamLab-AI/stratum`) replaced it, and Agentbox is fully retired. What this topic says of Agentbox records it at its stamped commit (agentbox 720e0d8) and is no longer maintained or re-stamped; the commits Agentbox gained after that stamp, before it was retired, are not drawn here. The rest of the topic is maintained."
 ---
 
 ## For developers

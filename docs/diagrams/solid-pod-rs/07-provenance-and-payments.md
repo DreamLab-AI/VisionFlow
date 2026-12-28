@@ -2,6 +2,10 @@
 id: SP-07
 title: Provenance — git-marks, block-trails, Bitcoin anchoring — and the web ledger
 area: solid-pod-rs
+aliases:
+  SP-07.19: SP-07.21
+  SP-07.17: SP-07.22
+  SP-07.9: SP-07.21
 governing: [../solid-pod-rs/README.md, ../solid-pod-rs/crates/solid-pod-rs/docs/BASELINE-solid-pod-rs.md]
 adrs: [ADR-2004, ADR-2007, ADR-2008]
 sources:
@@ -25,8 +29,9 @@ sources:
   - ../solid-pod-rs/crates/solid-pod-rs/src/storage/fs.rs
   - ../solid-pod-rs/crates/solid-pod-rs/docs/adr/ADR-2008-port-bitcoin-tx-to-rust-bitcoin-and-make-the-web-ledger-a-chain-view.md
 verified_commit: d7a04bcd854729a0e8722ed2e56a89f5ac374fea
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/solid-pod-rs`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
+
+**28 Dec 2026 · [solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs/compare/d7a04bcd854729a0e8722ed2e56a89f5ac374fea...09c9c47ad910)** A payment lock timeout returns HTTP 503. Replay limits also consider the key, address and network.
 
 **Repair note — 2026-11-03:** selected counterexamples below have a [scoped successor verification](15-authority-and-payment-repairs.md). The panels the 2026-11-23 repair superseded (SP-07.9, SP-07.17 and SP-07.19) are frozen at a28a748 and point to their successors; the rest of the topic is stamped at d7a04bc, where the only cited file changed outside that repair is `storage/fs.rs` (its lock fixes do not alter what SP-07.15 states).
 
@@ -238,44 +243,6 @@ flowchart TD
 - **Why it is this way:** batch anchoring bounds transaction cost and retained backlog. The returned anchor is discarded here, and broadcast acceptance does not establish confirmation. Per-resource receipts still omit epoch outcomes (SP-07.5).
 - **Open:** lock_path is process-local at solid-pod-rs-server/src/trail_store.rs:340. Multi-process safety, durable proof export and process-restart reconciliation are not established by the in-memory fault tests.
 
-## SP-07.9 MRC20 state chain and Bitcoin anchoring
-
-> **Superseded** by SP-07.21 at d7a04bc (frozen at a28a748).
-
-```mermaid
-flowchart TD
-    JCS["jcs — RFC 8785 canonical JSON<br/>solid-pod-rs/src/mrc20.rs:44"]
-    SHA["sha256_hex over the canonical form<br/>solid-pod-rs/src/mrc20.rs:78"]
-    ST["Mrc20State<br/>solid-pod-rs/src/mrc20.rs:116"]
-    VAL["validate_mrc20_state<br/>solid-pod-rs/src/mrc20.rs:200"]
-    LNK["verify_state_link — prev-state hash chaining<br/>solid-pod-rs/src/mrc20.rs:217"]
-    TR["Mrc20Trail<br/>solid-pod-rs/src/mrc20.rs:163"]
-    DEP["verify_mrc20_deposit<br/>solid-pod-rs/src/mrc20.rs:262"]
-    KEY["bt_derive_chained_pubkey / privkey<br/>solid-pod-rs/src/mrc20.rs:561"]
-    ADDR["bt_address — bech32m taproot<br/>solid-pod-rs/src/mrc20.rs:766"]
-    VER["verify_mrc20_anchor — state chain, a head UTXO read via MempoolLookup,<br/>then a walk of every earlier mark<br/>solid-pod-rs/src/mrc20.rs:869"]
-    WALK["verify_anchor_chain — back from the head outpoint to genesis<br/>solid-pod-rs/src/blocktrail.rs:1068"]
-    ML["MempoolLookup trait<br/>solid-pod-rs/src/mrc20.rs:372"]
-
-    JCS --> SHA --> ST --> VAL --> LNK --> TR
-    TR --> DEP
-    KEY --> ADDR --> VER --> ML
-    VER --> WALK
-
-    N["INVARIANT: the state hash is taken over the RFC 8785 canonical serialisation,<br/>not over the raw bytes — two semantically identical JSON documents must hash<br/>identically or the chain breaks on a formatting change. The form hashed is the<br/>typed Mrc20State re-serialised, so a field the struct does not declare is dropped<br/>before hashing (solid-pod-rs/src/mrc20.rs:218)."]
-    JCS -.-> N
-    N2["MRC20_PROFILE mono.mrc20.v0.1 and TRANSFER_OP name the wire contract<br/>solid-pod-rs/src/mrc20.rs:34 and :36"]
-    ST -.-> N2
-    N3["extract_transfers_to and total_transferred_to are the read side<br/>solid-pod-rs/src/mrc20.rs:240"]
-    DEP -.-> N3
-    N4["CHANGED in alpha.12: a UTXO at the head address no longer suffices. Each earlier mark must<br/>be the key its prefix of states derives and spend the mark before it, else the call<br/>fails with 'does not verify link by link'. A head still in the mempool is still<br/>accepted (intact, not verified). Per-link detail: SP-07.19.<br/>solid-pod-rs/src/mrc20.rs:869"]
-    VER -.-> N4
-    N5["The walk covers only the stateStrings the caller supplies. Only the LAST is compared<br/>with JCS(state) (solid-pod-rs/src/mrc20.rs:896); nothing requires JCS(prevState) or a<br/>seq-0 genesis among them, or one string per state since genesis. With one string there<br/>is no earlier mark to walk (SP-07.19)."]
-    VER -.-> N5
-```
-
-- **Tension:** "every earlier mark" is only as long as the proof the caller sends. A one-element `stateStrings` proof turns the walk into the head-only check that alpha.12 replaced, because mark 0's input is never examined (solid-pod-rs/src/blocktrail.rs:1114). Its head address is derived from the public issuer key alone (solid-pod-rs/src/mrc20.rs:766), so funding it needs no issuer secret. Only a mark after genesis needs that secret to spend its predecessor. The deposit consequence is recorded at SP-07.17. Closing it needs `verify_mrc20_anchor` to require at least two strings, with the second-to-last equal to `JCS(prevState)`, or to bind the proof to a trail the pod has recorded. This is source tracing only: no probe was run.
-
 ## SP-07.10 The rust-bitcoin transaction builder (ADR-2008 D1, landed)
 
 ```mermaid
@@ -474,31 +441,6 @@ classDiagram
     note for AmmPool "pool_key (solid-pod-rs/src/trading.rs:612) normalises the currency pair so\n(A,B) and (B,A) resolve to one pool; isqrt_u128 (:621) is the integer square\nroot the LP-share maths needs — everything is integer arithmetic, no floats\nin a value path. Per-currency credit/debit are crate-private helpers on WebLedger.\nOutside this crate the only new value is credit_by_outpoint; the public swap,\nremove_liquidity and execute_swap move value through those helpers, and the\npublic refund (solid-pod-rs/src/payments.rs:557) and reverse_payout (:536) restore it."
 ```
 
-## SP-07.17 Deposits are MRC20-only — the stand-in is deleted (ADR-2008 D6)
-
-> **Superseded** by SP-07.22 at d7a04bc (frozen at a28a748).
-
-```mermaid
-flowchart TD
-    IN["POST /pay/.deposit -> handle_deposit<br/>solid-pod-rs-server/src/handlers/pay.rs:495"]
-    SNIFF{"body_is_mrc20?<br/>solid-pod-rs-server/src/handlers/pay.rs:523"}
-    MRC["handle_mrc20_deposit — the only credit path<br/>solid-pod-rs-server/src/handlers/pay.rs:564"]
-    R501["501 Not Implemented for any authenticated non-MRC20 body<br/>(401 comes first without NIP-98, :500): no flag, no branch, no payment state written<br/>solid-pod-rs-server/src/handlers/pay.rs:510"]
-
-    IN --> SNIFF
-    SNIFF -- yes --> MRC
-    SNIFF -- no --> R501
-
-    N["INVARIANT: the Phase-0 stand-in that credited (vout + 1) * 1000 sats behind<br/>an operator flag was DELETED at e62d028, not left default-off (ADR-2008 D6):<br/>a pod must not carry a reachable free-money oracle. A non-MRC20 body gets 501<br/>and writes no payment state."]
-    R501 -.-> N
-    N2["ISSUER AND TICKER BINDING: the trail's anchor pubkey must be the configured<br/>pay_config.token issuer or one of its accepted_issuers — accepts_issuer<br/>(solid-pod-rs-server/src/handlers/pay.rs:589, solid-pod-rs/src/payments.rs:677) —<br/>and the state must carry the configured ticker. A self-issued trail with the right<br/>ticker is a different token: 403. Another ticker: 400. pod_issuer_pubkey<br/>(solid-pod-rs-server/src/handlers/pay.rs:537) serves /pay/.address, not this path."]
-    MRC -.-> N2
-    N3["CREDIT BY OUTPOINT RECEIPT: after verify_mrc20_anchor (which since alpha.12 walks every mark of the<br/>trail, not the head alone) and a replay guard on<br/>the anchor outpoint, credit_by_outpoint credits the caller's TICKER balance,<br/>never the satoshi balance<br/>(solid-pod-rs-server/src/handlers/pay.rs:706). One anchor outpoint is credited once,<br/>under lock_payment_state (solid-pod-rs-server/src/handlers/pay.rs:504), see SP-07.15."]
-    MRC -.-> N3
-```
-
-- **Tension:** the INVARIANT names what D6 removed: the stand-in. It does not show that the remaining credit path is closed. The credited amount is whatever `state.ops` transfer to the pod's address (solid-pod-rs/src/mrc20.rs:253), and no balance or supply rule limits it beyond the 21-million-coin ceiling per credit (solid-pod-rs/src/payments.rs:469, :622). The whole proof binding is SP-07.9's walk over caller-supplied `stateStrings`. That walk needs no issuer secret when the proof has one string (SP-07.9, SP-07.19). Nothing on this path rejects such a proof (solid-pod-rs-server/src/handlers/pay.rs:657-671). The anchor network comes from the body, defaulting to testnet4 (solid-pod-rs-server/src/handlers/pay.rs:606), so the configured mempool endpoint bounds the chain, not the code. The server's route tests have no one-string or head-only negative case. Source tracing at 9b6143c only: no request was sent. Closure is the SP-07.9 binding plus a route test that refuses a one-string proof.
-
 ## SP-07.18 ADR-2008 — completed port and unfinished ledger authority
 
 ```mermaid
@@ -517,40 +459,6 @@ flowchart TD
 - **Why it is this way:** this remains a proposed, partially implemented, staged decision at adr/ADR-2008-port-bitcoin-tx-to-rust-bitcoin-and-make-the-web-ledger-a-chain-view.md:5. The audit distinguishes landed library changes from chain activation and consumer versions.
 - **Drift:** the implementation note still says bare credit/debit are public and D7 is not built at adr/ADR-2008-port-bitcoin-tx-to-rust-bitcoin-and-make-the-web-ledger-a-chain-view.md:161. The current code has narrowed those methods and added bundled commits, with the remaining failure in SP-07.15.
 - **Open:** D8 remains unmet in the audited consumer lockfiles: VisionClaw resolves alpha.17 and the forum alpha.18. Detailed consumer source receipts and the whole-section assessment are in the dated payment audit; this topic does not certify either deployment.
-
-## SP-07.19 Whole-trail verification — every mark walked back from the head (alpha.12)
-
-> **Superseded** by SP-07.21 at d7a04bc (frozen at a28a748).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant V as verify<br/>solid-pod-rs-server/src/mempool.rs:853
-    participant R as verify_anchor_report<br/>solid-pod-rs-server/src/mempool.rs:889
-    participant W as verify_anchor_chain<br/>solid-pod-rs/src/blocktrail.rs:1072
-    participant M as MempoolLookup
-    participant T as TrailReport<br/>solid-pod-rs/src/blocktrail.rs:765
-
-    V->>R: the anchor with its portable proof
-    R-->>V: None when pubkey or state_strings are absent<br/>solid-pod-rs-server/src/mempool.rs:896
-    R-->>V: None when the recorded address is not the derivation, a forged anchor<br/>solid-pod-rs-server/src/mempool.rs:907
-    R->>W: pubkey, state_strings and the anchor's txid and vout<br/>solid-pod-rs-server/src/mempool.rs:913
-    loop mark k-1 down to 0
-        W->>M: tx for the current outpoint<br/>solid-pod-rs/src/blocktrail.rs:1110
-        M-->>W: TxInfo with vin, vout and confirmation
-        W->>W: the output script must be the key this prefix of states derives<br/>solid-pod-rs/src/blocktrail.rs:1117
-        W->>W: the spent input becomes the previous mark<br/>solid-pod-rs/src/blocktrail.rs:1136
-    end
-    W-->>R: TrailReport, one MarkReport per state
-    R-->>V: Some(report)
-    V->>T: is_intact decides the boolean<br/>solid-pod-rs-server/src/mempool.rs:856
-    Note over T: is_verified needs every mark confirmed (solid-pod-rs/src/blocktrail.rs:841), is_intact also<br/>accepts marks still in the mempool, not only the head (solid-pod-rs/src/blocktrail.rs:849). verify<br/>answers with is_intact, so an unconfirmed head passes.
-    Note over W: INVARIANT: the amount is not checked on this path, because an MRC20 trail keeps only its head<br/>outpoint (solid-pod-rs/src/blocktrail.rs:1072). The key and the spend order are the whole check.
-    Note over W: On this walk a mark with inputs is linked by construction (solid-pod-rs/src/blocktrail.rs:1137).<br/>An input that is not the predecessor shows as WrongKey or NotFound at the predecessor's index.<br/>BrokenLink (solid-pod-rs/src/blocktrail.rs:647) arises only for a mark with no inputs (:1116).<br/>Either way it fails. Mark 0's input is never examined (:1121), so a one-string proof is a head check.
-```
-- **What it shows:** `verify` on either anchorer is a walk, not a lookup. From the anchor's own outpoint back to genesis every mark must exist, be the key its prefix of states derives, and be spent by the next.
-- **Why it is this way:** a UTXO at the head address proves only that the head key was paid, so the earlier version accepted a trail whose history was missing or paid other keys (0.5.0-alpha.12 CHANGELOG, `Changed`). Verification follows blocktrails/verify 043e7af, with fixtures generated from the page itself. On the full-trail walk, `verify_blocktrail` counts BrokenLink as a failure where the page still labels such a mark verified. Here the crate is deliberately stricter than its reference.
-- **Tension:** the walk is as long as `state_strings`, and the caller supplies them. See SP-07.9 for the missing binding and SP-07.17 for its deposit consequence.
 
 ## SP-07.20 GitmarkAnchorer — the git-mark profile for new trails (alpha.12)
 

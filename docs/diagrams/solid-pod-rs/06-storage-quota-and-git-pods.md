@@ -2,6 +2,8 @@
 id: SP-06
 title: Storage backends, quota, multitenancy, provisioning and git-versioned pods
 area: solid-pod-rs
+aliases:
+  SP-06.5: SP-06.13
 governing: [../solid-pod-rs/README.md, ../solid-pod-rs/crates/solid-pod-rs/docs/BASELINE-solid-pod-rs.md]
 adrs: [ADR-2004, ADR-2005]
 sources:
@@ -33,8 +35,9 @@ sources:
   - ../solid-pod-rs/crates/solid-pod-rs-server/src/remotestorage.rs
   - ../solid-pod-rs/crates/solid-pod-rs/tests/storage_lock.rs
 verified_commit: b91de60caaa6a97524c287acd4b89da3696b4fc8
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/solid-pod-rs`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
+
+**28 Dec 2026 · [solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs/compare/b91de60caaa6a97524c287acd4b89da3696b4fc8...09c9c47ad910)** replay accounting separates keys, addresses and networks. A full replay store is counted and logged.
 
 ## SP-06.1 The Storage seam and its two shipped backends
 
@@ -150,41 +153,6 @@ sequenceDiagram
 **Drift:** this panel previously cited the README status section for an open atomic-storage violation. At `9b6143c` the README says the dated audit's findings are remediated (0.5.0-alpha.13) and describes "atomic replacement writes". The code now pairs a backend-wide `RwLock` (`solid-pod-rs/src/storage/fs.rs:789`, `:822`) with an ETag-tagged sidecar (`solid-pod-rs/src/storage/fs.rs:838-841`) and a reader-side check (`solid-pod-rs/src/storage/fs.rs:764-772`).
 
 **Invariant:** the `RwLock` inside `FsBackend` is still process-local, so a second process reading the same root can still see a stale sidecar's content type between the two renames. Since 0.5.0-alpha.23 the server's read-modify-write handlers also hold a cross-process lock (SP-06.5), on Unix only.
-
-## SP-06.5 Cross-process resource lock — in-process stripe, then flock
-> **Superseded** by SP-06.13 at b91de60 (frozen at a28a748).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant H as LDP write, pod creation, MCP write or payment handler
-    participant LP as lock_pair<br/>solid-pod-rs-server/src/lib.rs:309
-    participant M as in-process stripe mutex<br/>solid-pod-rs-server/src/lib.rs:288
-    participant B as FsBackend::lock_exclusive<br/>solid-pod-rs/src/storage/fs.rs:528
-    participant K as .solid-pod-locks/key<br/>solid-pod-rs/src/storage/fs.rs:91
-
-    H->>LP: lock_resource(path), or lock_payment_state for key state:payments<br/>around every ledger read-modify-write (handlers/pay.rs:504)<br/>solid-pod-rs-server/src/lib.rs:390, solid-pod-rs-server/src/lib.rs:225
-    loop until the deadline, CROSS_PROCESS_LOCK_WAIT 30 s
-        LP->>M: take the stripe chosen by a per-process RandomState hash of the path
-        LP->>B: lock_exclusive(key, wait zero)<br/>solid-pod-rs-server/src/lib.rs:318
-        B->>K: first use only, read the 32-byte key, or create it mode 0600<br/>and install it by hard link so one creator wins<br/>solid-pod-rs/src/storage/fs.rs:138, solid-pod-rs/src/storage/fs.rs:143
-        B->>B: HMAC-SHA-256 of the key picks one of 256 stripe files,<br/>a state: key gets its own file<br/>solid-pod-rs/src/storage/fs.rs:542
-        B->>B: non-blocking exclusive flock<br/>solid-pod-rs/src/storage/fs.rs:570
-        alt another process holds it
-            B-->>LP: Conflict<br/>solid-pod-rs/src/storage/fs.rs:575
-            LP->>M: release the mutex before sleeping 10 ms, then retry
-        end
-    end
-    alt deadline passed
-        LP-->>H: LockError::Busy, answered 503 with Retry-After 1<br/>solid-pod-rs-server/src/lib.rs:379
-    else held
-        LP-->>H: ResourceGuard, both halves released together on drop
-    end
-    Note over H: POST minting re-checks the free name under the lock and remints if taken,<br/>so two creators cannot both claim one name. A lock timeout there is 503, not 409<br/>solid-pod-rs-server/src/lib.rs:410
-    Note over B: INVARIANT: the stripe key is per data root and random, so a client cannot<br/>choose names that share a victim's stripe. A key file of the wrong length is an<br/>error and is never regenerated, which would split the processes' stripes.
-    Note over B: DIVERGENCE: only FsBackend on Unix overrides lock_exclusive. Elsewhere, and<br/>for any other backend, the default returns no lock and the in-process mutex<br/>is all there is (solid-pod-rs/src/storage/mod.rs:141).
-    Note over K: The lock directory is a dotfile under the data root. list() hides it<br/>and the server's listing_visible keeps it, .git, .forge and server state<br/>out of root listings and the export walk (solid-pod-rs-server/src/lib.rs:1156).
-```
 
 ## SP-06.6 Per-pod quota — atomic reservation
 

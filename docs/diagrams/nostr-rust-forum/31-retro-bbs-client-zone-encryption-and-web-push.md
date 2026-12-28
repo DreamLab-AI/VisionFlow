@@ -28,88 +28,26 @@ sources:
   - ../nostr-rust-forum/docs/adr/ADR-2036-shared-client-core-and-retro-tui-redesign.md
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/sw.js
   - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/app.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/signer.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/menu.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/chrome.rs
   - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/pwa.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/dm.rs
   - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/config.rs
   - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/identity.rs
   - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/ascii_img.rs
   - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/upload.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/passkey.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/relay.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/screens.rs
   - ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/theme.rs
   - ../nostr-rust-forum/docs/adr/ADR-2023-content-free-web-push-for-pwa-alerts.md
 verified_commit: 9b551c1d4419f26fb6258607ea81ca5f2657216e
 aliases:
-  NF-05.11: NF-31.1
-  NF-05.12: NF-31.2
+  NF-31.2: NF-31.6
+  NF-31.1: NF-31.5
+  NF-05.11: NF-31.5
+  NF-05.12: NF-31.6
   NF-05.16: NF-31.3
   NF-05.17: NF-31.4
 ---
+
+**28 Dec 2026 · [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** A pending BBS post cannot be sent twice. The user can leave a form while its relay request is in flight.
+
 Split from NF-05 on 2026-11-23: the retro BBS client and the client-side key and push policy (formerly NF-05.11, NF-05.12, NF-05.16 and NF-05.17). Boot, identity, transport, config and signup stay in NF-05. Old panel IDs resolve through the `aliases:` map above; the split kept NF-05's stamp without a re-read; the panels were re-verified at de31aaa in pass C (2026-11-24). Re-verified at 9b551c1 (2026-12-20): ADR-2036 rebuilt the BBS on the shared `nostr-bbs-client-core` and deleted its own signer, relay and screens, so NF-31.1 and NF-31.2 are frozen and NF-31.5 and NF-31.6 draw the client as it is now.
-
-## NF-31.1 Retro BBS client — session adoption and key custody
-> **Superseded** by NF-31.5 at 9b551c1 (frozen at de31aaa).
-
-Custody and boot-routing correction: [current ADR-2008 review](../../estate-review/2026-11-01-forum-bbs-signer.md). That review was narrow; the whole topic was re-read and restamped at nostr-rust-forum c39f41f on 2026-11-02 ([audit](../../estate-review/2026-11-02-forum-clients-agents-search.md)).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/app.rs:26
-    A["Boot adopts forum session"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/signer.rs:332
-    B["Valid local key wins<br/>else stored NIP-07 session with provider"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/app.rs:45
-    C["Initial screen: Boards if PWA and pinned<br/>else MainMenu if signed in, else Landing"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/app.rs:134
-    D["PWA with no adopted signer<br/>starts background unwrap"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/pwa.rs:233
-    E["Valid baked key installs signer<br/>otherwise route to Rebind"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/signer.rs:126
-    F["Local and baked keys live in PrfSigner<br/>behind shared Rc handles"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-core/src/keys.rs:40
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/signer.rs:106
-    G["SecretKey zeroizes at final drop<br/>retained handles can still sign after logout"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/signer.rs:229
-    H["Logout clears stored handles<br/>forum storage and socket remain; see NF-19"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-bbs-client/src/relay.rs:79
-    I["ADR-2016: mask kind-42 posts with zk tag<br/>BBS reader directs users to forum"]
-    A --> B --> C
-    B --> D --> E
-    B --> F --> G --> H
-    E --> F
-    C -. reader .-> I
-```
-
-## NF-31.2 BBS screen machine and its own surfaces
-> **Superseded** by NF-31.6 at 9b551c1 (frozen at de31aaa).
-
-```mermaid
-flowchart TB
-    ENUM["Screen enum<br/>nostr-bbs-bbs-client/src/menu.rs:14<br/>Rebind :28 MainMenu :31 Agents :33 Chat :37"]
-    GO["BbsState::go - the single transition point<br/>nostr-bbs-bbs-client/src/chrome.rs:63 chrome.rs:65"]
-    KEYS["from_menu_key numeric entry menu.rs:87<br/>parse_command slash entry menu.rs:186<br/>aliases table menu.rs:138<br/>menu_order ten screens menu.rs:56"]
-    VIEW["ScreenView dispatch<br/>nostr-bbs-bbs-client/src/screens.rs:124"]
-    PWAENTER["enter_pwa jumps straight to Boards<br/>nostr-bbs-bbs-client/src/chrome.rs:82"]
-    ASCII["ASCII images are rendered SERVER-side by the preview worker<br/>nostr-bbs-bbs-client/src/ascii_img.rs:203"]
-    UP["uploads PUT to the viewer's own pod, NIP-98 authed<br/>nostr-bbs-bbs-client/src/upload.rs:244 upload.rs:255"]
-    IDENT["Identity::derive - DID, WebID and pod URLs, fail-closed<br/>nostr-bbs-bbs-client/src/identity.rs:28"]
-    DMB["DM filters kinds [4, 1059] for my p tag and my own sent copies<br/>nostr-bbs-bbs-client/src/dm.rs:463 dm.rs:464, a send wraps a NIP-17 pair<br/>and publishes the self-copy first dm.rs:371 dm.rs:377"]
-
-    ENUM --> GO --> VIEW
-    KEYS --> GO
-    PWAENTER --> GO
-    VIEW --> ASCII & UP & DMB
-    IDENT --> UP
-
-    N1["Theme cycling is in-memory only - no persistence chrome.rs:97, palette parse<br/>nostr-bbs-bbs-client/src/theme.rs:23"]
-    N2["Config is read from window.__ENV__ exactly as the forum client does<br/>nostr-bbs-bbs-client/src/config.rs:267, relay URL config.rs:148, pwa_mode from ?pwa=1 config.rs:186,<br/>plus an ENCRYPTION_ENABLED gate config.rs:68 config.rs:162"]
-    N3["The BBS derives its passkey key through the SAME core helper as the forum client<br/>nostr-bbs-bbs-client/src/passkey.rs:179, with the PRF buffer zeroized after use nostr-bbs-bbs-client/src/passkey.rs:181"]
-    N4["ADR-2016: board_composer refuses to render a reply box on an encrypted board - board_is_encrypted<br/>gates on the ENCRYPTION_ENABLED config flag and the board's zone, and the reader is pointed at the<br/>forum instead nostr-bbs-bbs-client/src/screens.rs:906-918, nostr-bbs-bbs-client/src/relay.rs:88-98"]
-```
 
 ## NF-31.3 Zone encryption depends on resolved policy and locally held keys
 

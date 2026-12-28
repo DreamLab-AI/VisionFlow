@@ -29,6 +29,9 @@ sources:
   - ../project/tests/analytics_wire_snapshot_test.rs
 verified_commit: {visionclaw: 3105227a63aa4f6ce8226af5844e504ad4e14bb1}
 ---
+
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/3105227a63aa4f6ce8226af5844e504ad4e14bb1...955f9744d959)** A connection streams only nodes in its computed scope. Slow clients can be evicted independently. Browser frames and the 21-byte ACK are detailed in VC-32.5 and VC-32.8.
+
 <!-- 2026-12-20 restamp visionclaw a33927b16 -> 3105227a6 (dreamlab-github/main): a33927b16 is on no remote; every cited range resolves to the same bytes at the same lines at 3105227a6 (diagram-index-gen.cjs --drift-ref visionclaw=3105227a6: 0 changed, 0 moved, 0 deleted) -->
 
 ## For developers
@@ -326,57 +329,6 @@ classDiagram
     note for WebTsDecoder "DOC-DRIFT — this module now EXPORTS PROTOCOL_V5 and includes it in SUPPORTED_HEADER_VERSIONS (frameTypes.ts:23,39); PROTOCOL_V4 was removed from here under ADR-2078 and survives only as the RETIRED delta tag in types/binaryProtocol.ts, which declines a V4 frame (ADR-2139, types/binaryProtocol.ts:190-198). It still has NO 52-byte node-record decode logic at all (grep confirmed) — the live V5 position decoder is client/src/types/binaryProtocol.ts, see VC-14.6"
     note for WebTsDecoder "ROOT CAUSE (ADR-2057): the TS decoder is the only one with no fixture cross-check"
     note for SharedFixtures "ADR-2018 consumer freshness and ADR-2019 per-opcode frame policy - the fixtures now live in the dependency-free visionclaw-wire crate (crates/visionclaw-wire/src/lib.rs:83,92-95) and visionclaw-protocol re-exports them (wire_fixtures.rs:6), so the isolated xr-client workspace and the Codescape build share one source"
-```
-
-## VC-14.8 V4 framed-message header — client-emitted only
-
-```mermaid
-classDiagram
-    class V4FramedHeader {
-        +u8 type__at0_1B
-        +u8 version__at1_1B
-        +u32 payloadLength_LE__at2_4B
-        +TOTAL_6_BYTES()
-    }
-    class TagsDeclaredClientSide {
-        +GRAPH_UPDATE_0x01 L67
-        +VOICE_DATA_0x02 L70
-        +POSITION_UPDATE_0x10 L73
-        +AGENT_POSITIONS_0x11 L74
-        +AGENT_STATE_FULL_0x20 L77
-        +AGENT_ACTION_0x23 L78
-        +CONTROL_BITS_0x30 L81
-        +SSSP_DATA_0x31 L82
-        +BROADCAST_ACK_0x34 L90
-        +VOICE_CHUNK_0x40 L85
-        +VOICE_START_0x41 L86
-        +VOICE_END_0x42 L87
-        +SYNC_UPDATE_0x50 L93
-        +ANNOTATION_UPDATE_0x51 L94
-        +SELECTION_UPDATE_0x52 L95
-        +USER_POSITION_0x53 L96
-        +VR_PRESENCE_0x54 L97
-        +ERROR_0xFF L100
-    }
-    V4FramedHeader --> TagsDeclaredClientSide : type byte drawn from
-
-    class ServerMessageTypeEnum {
-        +BinaryPositions_0 L1780
-        +VoiceData_0x02 L1782
-        +ControlFrame_0x03 L1784
-        +AgentAction_0x23 L1792
-        +BroadcastAck_0x34 L1788
-        +enum_declared_at L1776_L1793
-    }
-    TagsDeclaredClientSide --> ServerMessageTypeEnum : only 3 of 18 share a value with a server tag
-
-    note for V4FramedHeader "Shape at BinaryWebSocketProtocol.ts:81-87, a 6-byte header"
-    note for V4FramedHeader "By design: V4 is not the wire format - live streams are UNFRAMED"
-    note for V4FramedHeader "RESOLVED ADR-2141: the BROADCAST_ACK is no longer sent through this header, createBroadcastAck builds [0x34][20-byte payload] by hand because the server's decode_message reads no generic header - client/src/services/BinaryWebSocketProtocol.ts:245-255 and utils/binary_protocol.rs:1853"
-    note for TagsDeclaredClientSide "OPEN: the client declares 18 tags, the server enum defines 5, and the file's own comment says the rest are client-outbound only - routed to vc-clients, client/src/services/binaryProtocol/frameTypes.ts:43-57"
-    note for TagsDeclaredClientSide "RESOLVED ADR-2078: VELOCITY_UPDATE, AGENT_STATE_DELTA, AGENT_HEALTH, HANDSHAKE and HEARTBEAT were deleted from the enum, the earlier 20-tag count is now 18 - client/src/services/binaryProtocol/frameTypes.ts:59-63"
-    note for TagsDeclaredClientSide "DOC-DRIFT the SERVER TAG comments in this enum cite server lines 1711, 1717 and 1721 and the header comment cites lines 1705 to 1722, the enum now sits at src/utils/binary_protocol.rs:1776-1793 with VoiceData :1782, BroadcastAck :1788 and AgentAction :1792 - client/src/services/binaryProtocol/frameTypes.ts:45,70,78,90"
-    note for ServerMessageTypeEnum "RESOLVED ADR-2057: the 48-byte comment is corrected to 52 - utils/binary_protocol.rs:1777-1779"
 ```
 
 ## VC-14.9 Presence sibling opcodes 0x43 and 0x44

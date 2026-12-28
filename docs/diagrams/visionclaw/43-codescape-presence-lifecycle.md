@@ -2,6 +2,9 @@
 id: VC-43
 title: Codescape presence admission, replacement and queue loss
 area: visionclaw
+aliases:
+  VC-43.3: VC-43.5
+  VC-43.2: VC-43.4
 governing:
   - ../project/codescape/docs/BASELINE-codescape.md
   - ../project/docs/adr/ADR-2143-codescape-section-separate-workspace-and-port.md
@@ -45,50 +48,6 @@ flowchart TD
 ```
 
 **What it shows.** Origin filtering and proxy trust do not establish a signed principal. Missing Origin is allowed for native clients (`origin.rs:127`); the audit confirms required-auth startup refusal and the separate ingest-token guard. **Why it is this way.** ADR-2143 A4 deliberately permits open dev-LAN access pending P6. This is a documented deployment boundary, not a newly discovered signature bypass.
-
-## VC-43.2 Replacement changes the roster before the old handle loses relay ability
-> **Superseded** by VC-43.4 at a9c407af4 (frozen at 3105227a6).
-
-```mermaid
-sequenceDiagram
-    participant OLD as Old Membership<br/>xr_presence.rs L649@e3b76f6
-    participant HUB as PresenceHub.join<br/>xr_presence.rs L552@e3b76f6
-    participant NEW as Replacement Membership<br/>xr_presence.rs L615@e3b76f6
-    participant OBS as Existing observer<br/>xr_presence.rs L523@e3b76f6
-    HUB->>HUB: Remove entry with the same avatar (L565)
-    HUB-->>OLD: try_send Close, failure ignored (L568)
-    HUB-->>OBS: AvatarLeft then AvatarJoined (L569,602)
-    HUB->>NEW: Allocate a different local_id and store new entry (L581,604)
-    OLD->>HUB: relay checks held room and avatar only (L668)
-    HUB-->>OBS: Pose carries removed local_id (L673,677)
-    HUB-->>NEW: Same stale pose reaches replacement (L677)
-    Note over OLD,HUB: Drop removes only the old local_id<br/>Replacement stays (L638,683)
-```
-
-**What it shows.** The probe relays from the old handle after replacement and observes the removed local id at both recipients. **Why it is this way.** `relay` does not check whether its local id remains in the room. The socket loop eventually consumes Close or channel termination (`routes/presence.rs:198`); the audit does not claim permanent survival of a replaced socket.
-
-**Tension:** The replacement contract promises closure (`xr_presence.rs L550@e3b76f6`), but roster removal does not revoke relay authority (`xr_presence.rs L668@e3b76f6`).
-
-## VC-43.3 One bounded queue drops both replaceable poses and roster transitions
-> **Superseded** by VC-43.5 at a9c407af4 (frozen at 3105227a6).
-
-```mermaid
-flowchart TD
-    FILL["64 pose messages fill observer queue<br/>xr_presence.rs L71,603@e3b76f6"] --> SEND["send_all uses try_send for every message kind<br/>xr_presence.rs L521,524@e3b76f6"]
-    JOIN["New join announces AvatarJoined<br/>xr_presence.rs L594,602@e3b76f6"] --> SEND
-    LEAVE["Leave announces AvatarLeft<br/>xr_presence.rs L640@e3b76f6"] --> SEND
-    SEND --> FULL["Full queue loses announcement<br/>only successful sends counted<br/>xr_presence.rs L524@e3b76f6"]
-    FULL --> DRAIN["Observer drains queued poses<br/>route forwards queued bytes<br/>routes/presence.rs:198,200"]
-    DRAIN --> LATER["New member pose carries local id<br/>xr_presence.rs L673@e3b76f6"]
-    LATER --> MAP["Client maps id from Joined or AvatarJoined<br/>xr-client/rust/src/presence.rs:591,599"]
-    MAP --> MISS["Missing mapping falls back to decimal local id<br/>xr-client/rust/src/presence.rs:633,636"]
-```
-
-**What it shows.** The probe fills a queue using poses admitted by the real rate limiter over synthetic time, loses a join announcement, then receives that member's pose. Leave and replacement-Close loss are also reproduced. **Why it is this way.** The queue has no separate reliable roster channel or resynchronisation path. The XR client's numeric-id fallback is source evidence; no headset rendering outcome was tested.
-
-**Drift:** The baseline says presence carries no avatars (`../project/codescape/docs/BASELINE-codescape.md:120`), although the current hub forwards them (`xr_presence.rs L668@e3b76f6`).
-
-**Tension (risk):** Both defects are fixed only upstream: standalone Codescape `d2c3c3b` adds a cancel fence and a separate control queue for roster messages, but VisionClaw `a33927b16` still pins `e3b76f6`, where `relay` checks only room and avatar (`xr_presence.rs L668@e3b76f6`) and `send_all` uses one `try_send` queue (`xr_presence.rs L524@e3b76f6`).
 
 ## VC-43.4 Replacement fences the old handle and cancels its socket
 

@@ -43,8 +43,11 @@ sources:
   - ../solid-pod-rs/crates/solid-pod-rs/docs/adr/ADR-2008-port-bitcoin-tx-to-rust-bitcoin-and-make-the-web-ledger-a-chain-view.md
   - ../solid-pod-rs/crates/solid-pod-rs/docs/adr/ADR-2010-forge-and-mirror-are-on-in-shipped-builds.md
 verified_commit: {solid-pod-rs: b91de60caaa6a97524c287acd4b89da3696b4fc8, agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e, nostr-rust-forum: 4a73a7a94bfb4d92fea03f04926cccd38c14e9af, dreamlab-ai-website: e255b2b113ee47d58a0c872c6b4702afc62a46e5}
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/solid-pod-rs`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 19 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
+frozen_repositories: [agentbox]
+frozen_repositories_note: "2026-12-28. Agentbox is fully retired. Its pinned interfaces explain historical dependencies."
 ---
+
+**28 Dec 2026 · [dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website/compare/e255b2b113ee47d58a0c872c6b4702afc62a46e5...2ddf2e7598da), [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/4a73a7a94bfb4d92fea03f04926cccd38c14e9af...3edb99551e66), [solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs/compare/b91de60caaa6a97524c287acd4b89da3696b4fc8...09c9c47ad910), [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/4900ec60bc1ba9075343fe848c62e64434126c7e...955f9744d959)** The forum consumer and the server package have separate pins. New pods include a JSON-LD profile card.
 
 ## SP-09.2 The CI jobs and the required-check aggregator
 

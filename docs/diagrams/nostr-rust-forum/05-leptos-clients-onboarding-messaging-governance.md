@@ -69,6 +69,9 @@ sources:
   - ../nostr-rust-forum/docs/adr/ADR-2023-content-free-web-push-for-pwa-alerts.md
 verified_commit: 9b551c1d4419f26fb6258607ea81ca5f2657216e
 ---
+
+**28 Dec 2026 · [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** The client verifies a NIP-07 result against the request. Zone chat also handles video and EPUB attachments.
+
 Split 2026-11-23: NF-05.9, NF-05.10, NF-05.13 to NF-05.15 and NF-05.18 to NF-05.20 moved to [NF-30](30-client-messaging-search-notifications-and-sync.md) as NF-30.1 to NF-30.8; NF-05.11, NF-05.12, NF-05.16 and NF-05.17 moved to [NF-31](31-retro-bbs-client-zone-encryption-and-web-push.md) as NF-31.1 to NF-31.4. The old IDs resolve through the aliases declared there.
 
 ## NF-05.1 Forum client boot and the FORUM_BASE discipline

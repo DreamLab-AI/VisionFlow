@@ -27,6 +27,9 @@ sources:
   - ../project/src/physics/mod.rs
 verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
 ---
+
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/4900ec60bc1ba9075343fe848c62e64434126c7e...955f9744d959)** A build fails when nvcc cannot compile a linked kernel. The loader refuses incompatible settings sizes. The unused memory manager has been removed.
+
 ## For developers
 
 SimParams is a 212-byte repr(C) struct shared by Rust and CUDA. This topic lays out its fields, the feature-flag bits, the GPU buffers, and how build.rs produces the PTX the runtime loads. Any field change must move both sides together.
@@ -157,6 +160,9 @@ classDiagram
 ```
 
 ## VC-12.3 GPU core physics buffers: per-node, per-edge, per-grid-cell
+
+**Source update.** [1eb37f599](https://github.com/DreamLab-AI/VisionClaw/commit/1eb37f599) (`memory_manager.rs`) — The GPU cleanup removed the unused implementation.
+
 ```mermaid
 classDiagram
     class PerNodeBuffers {

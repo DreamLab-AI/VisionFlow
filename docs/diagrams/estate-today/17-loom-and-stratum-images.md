@@ -2,6 +2,16 @@
 id: ET-17
 title: The Loom's ledger rules and pins, and how Stratum's images are pinned
 area: estate-today
+aliases:
+  LM-07.3: ET-17.2
+  LM-06.3: ET-17.1
+  LM-05.7: ET-17.2
+  LM-02.8: ET-17.1
+  LM-02.7: ET-17.1
+  LM-02.6: ET-17.1
+  LM-01.3: ET-17.2
+  ES-90.4: ET-17.2
+  ES-21.2: ET-17.3
 governing:
   - docs/architecture/compatibility-matrix.md
 adrs: []

@@ -2,6 +2,9 @@
 id: NF-25
 title: Membership lifecycle, cohort grants and admin consistency
 area: nostr-rust-forum
+aliases:
+  NF-25.7: NF-25.10
+  NF-25.4: NF-25.9
 governing:
   - ../nostr-rust-forum/docs/adr/ADR-2014-member-lifecycle-one-source-of-truth.md
 adrs: [ADR-2014, ADR-2016, ADR-2033, ADR-2040]
@@ -19,12 +22,13 @@ sources:
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/user_admin.rs
   - ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/trust.rs
   - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/admin.rs
-  - ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/auto_grant.rs
   - ../nostr-rust-forum/crates/nostr-bbs-client-core/src/zone_crypto/auto_grant.rs
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/admins.rs
   - ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/lib.rs
 verified_commit: {nostr-rust-forum: 9b551c1d4419f26fb6258607ea81ca5f2657216e}
 ---
+
+**28 Dec 2026 · [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum/compare/9b551c1d4419f26fb6258607ea81ca5f2657216e...3edb99551e66)** Device keys do not confer administrator rights. Membership checks use the owner’s standing and the current key state.
 
 ## For developers
 
@@ -98,62 +102,6 @@ flowchart TB
 
 At the earlier stamp the auth resolver also consulted members. At 6064622 it reads only the static set and the relay whitelist (`../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/admin.rs:62-83`), so a relay demotion is authoritative for both resolvers and a failed relay lookup returns false rather than falling through (`../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/admin.rs:85`). The fixture executes the write and both store queries.
 
-## NF-25.4 Invite creation and revocation use different identifiers
-
-> **Superseded** by NF-25.9 at 94199e5 (frozen at af4f0d5).
-
-```mermaid
-flowchart LR
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/invites.rs:362
-    A["Create invite<br/>ID: 8 characters<br/>code: 16 characters"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/admin/invites.rs:175
-    B["Client sends code<br/>in revoke URL"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/invites.rs:733
-    C["Handler looks up<br/>WHERE id = input OR code = input"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/invites.rs:743
-    D["No row: 404<br/>Invite not found"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/invites.rs:761
-    E["DEBT: the UPDATE matches WHERE id = the URL value<br/>so a code changes no row yet the reply is ok"]
-    A --> B --> C --> D
-    C --> E
-```
-
-At the earlier stamp the lookup matched id only, so a revoke by code returned 404. At 6064622 the lookup also matches code, but the UPDATE still matches id only (`../nostr-rust-forum/crates/nostr-bbs-auth-worker/src/invites.rs:761-762`), so a revoke by code can report ok without changing a row; this is read from source, not executed.
-
-## NF-25.5 Current deletion has separate cleanup outcomes
-
-> **Superseded** by ET-12.2 at 6ca6ce7 (frozen at 9b551c1d4419).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/admin/mod.rs:466
-    A["Relay deletion must succeed"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/user_admin.rs:313
-    B["DELETE whitelist row<br/>no removed-state membership record"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/user_admin.rs:351-358
-    B2["delete_events only: NIP-09 tombstones for the author's rows,<br/>then DELETE events and profiles, fail-open"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/user_admin.rs:395-397
-    B3["reply and audit row carry tombstoned only when a purge ran"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/admin/mod.rs:465
-    B4["TENSION: the client checks only for an error and never reads tombstoned"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/admin/mod.rs:484
-    C["Primary pod deprovision<br/>failure logs a warning"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/admin/mod.rs:502
-    D["Auth member cleanup<br/>failure logs a warning"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/admin/mod.rs:511
-    E["UI reports Deleted<br/>refetch is best effort"]
-    A --> B --> C --> D --> E
-    B -.-> B2 --> B3 -.-> B4
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/user_admin.rs:320
-    B5["ADR-2040: only with ZONE_ROTATION_ENABLED on,<br/>record the departure as a rotation debt, never undoing the removal"]
-    B -.-> B5
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/user_admin.rs:360
-    OPEN1["OPEN, NF-10 O17 / KF-16: the purge tombstones and deletes by pubkey only,<br/>so device-key and gift-wrap rows are neither tombstoned nor deleted"]
-    B2 -.-> OPEN1
-```
-
-The storage fixture can grant a new row after deletion. It establishes missing removed-state enforcement, without demonstrating unauthorised re-admission or exercising pod deletion. The NIP-09 tombstones (tables from da08b53, used by this purge since db6ddfc) are event-level: they stop a re-admitted member re-publishing purged events (`../nostr-rust-forum/crates/nostr-bbs-relay-worker/src/user_admin.rs:348-350`), not re-admission itself, and no route removes one short of `reset-db` (O15 / KF-14 in NF-10.14, NF-08.10).
-
 ## NF-25.6 Consolidation remains a proposed migration
 
 ```mermaid
@@ -173,37 +121,6 @@ flowchart TB
 ```
 
 The bounded route/migration inventory finds no proposed relay membership module, table or unified endpoint. Phase 1's shared whitelist SQL and DDL exist. Copying a past expiry to a past suspension while declaring the member active needs a defined denial-preserving rule before migration equivalence can be claimed.
-
-## NF-25.7 Both admin allocation paths send zone keys
-> **Superseded** by NF-25.10 at 9b551c1 (frozen at 8a0ca41).
-
-```mermaid
-flowchart TB
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/admin.rs:568
-    ADD["Add User form captures AutoGrant, since 071e78c"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/admin.rs:608-613
-    ADDOK["after add_to_whitelist_signer succeeds:<br/>after_allocation for the new pubkey"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/admin.rs:643
-    EDIT["Members cohort editor captures AutoGrant"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/pages/admin.rs:654-656
-    EDITOK["after update_cohorts_signer succeeds and a cohort was added:<br/>after_allocation"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/auto_grant.rs:323-328
-    NONE["capture is None with no encrypted zone<br/>or no zone-key store: nothing sent"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/auto_grant.rs:456
-    ALLOC["after_allocation narrows the grant run to that one pubkey"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/auto_grant.rs:428-433
-    RUN["explicit admin action: never-granted targets are approved,<br/>not held for the first-grant confirmation"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/auto_grant.rs:362
-    ROSTER["grants are planned from a fresh whitelist roster read"]
-    %% Source: ../nostr-rust-forum/crates/nostr-bbs-forum-client/src/zone_crypto/auto_grant.rs:466-470
-    FAIL["a failed grant is a toast: retry from Admin, Encryption"]
-    ADD --> ADDOK --> ALLOC
-    EDIT --> EDITOK --> ALLOC
-    ADD -.-> NONE
-    ALLOC --> RUN --> ROSTER --> FAIL
-```
-
-Before 071e78c only the cohort editor sent keys, so a member added through the form with an encrypted-zone cohort waited for an admin's manual sweep. Both paths now share one client-side grant run; the whitelist write and the key grant remain separate steps, and a grant failure does not undo the membership.
 
 ## NF-25.8 The auth worker's admin grant and revoke - two databases, one authority
 

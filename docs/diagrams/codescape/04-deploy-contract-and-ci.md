@@ -17,6 +17,8 @@ sources:
 verified_commit: d66bcab80fc0ce1f57deb6a0b6fa74e56ee8e298
 ---
 
+**28 Dec 2026 · [codescape](https://github.com/DreamLab-AI/codescape/compare/d66bcab80fc0ce1f57deb6a0b6fa74e56ee8e298...9c4881087cc5)** Live activity depends on installing the hook. The Agentbox sink documents an earlier integration.
+
 ## CS-04.1 Entrypoint phases from guard to exec
 
 ```mermaid

@@ -419,3 +419,17 @@ test('the real corpus passes today, with a non-empty ratchet that is exactly its
   assert.deepEqual(j.convention.resolved.marked, j.convention.resolved.baseline);
   assert.deepEqual(j.convention.resolved.stale, []);
 });
+
+test('archived panels resolve historical references but cannot replace a live successor', () => {
+  const root = corpus({
+    'visionflow/01-a.md': topic('VF-01', [panel('VF-01.1', {body:'See AB-01.2'})]),
+    'archive/agentbox/interfaces/prior.md': topic('AB-01', [panel('AB-01.2')]),
+  });
+  const r = report(root);
+  ok(r);
+  assert.equal(r.json.totals.diagrams, 1);
+  assert.equal(r.json.convention.references.archived[0].ref, 'AB-01.2');
+  fs.writeFileSync(path.join(root, 'visionflow/01-a.md'),
+    topic('VF-01', [panel('VF-01.1', {under:[banner('AB-01.2')]})]));
+  bad(run(root), /neither a panel nor a resolvable alias/);
+});

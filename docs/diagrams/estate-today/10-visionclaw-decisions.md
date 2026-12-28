@@ -2,6 +2,22 @@
 id: ET-10
 title: VisionClaw decisions, from an opened case to a pull request
 area: estate-today
+aliases:
+  VC-34.7: ET-10.2
+  VC-28.6: ET-10.3
+  VC-24.11: ET-10.2
+  VC-24.9: ET-10.2
+  VC-24.6: ET-10.3
+  VC-24.5: ET-10.3
+  VC-24.4: ET-10.3
+  VC-24.3: ET-10.2
+  VC-24.2: ET-10.1
+  VC-22.8: ET-10.4
+  VC-22.3: ET-10.2
+  VC-22.2: ET-10.4
+  VC-20.7: ET-10.4
+  VC-05.17: ET-10.2
+  VC-05.7: ET-10.2
 governing:
   - docs/engineering/gates.md
 adrs: []

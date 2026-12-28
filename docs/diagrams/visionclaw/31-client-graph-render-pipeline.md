@@ -102,6 +102,8 @@ sources:
   - ../project/client/src/wasm/scene-effects/scene_effects.js
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/4900ec60bc1ba9075343fe848c62e64434126c7e...955f9744d959)** Stored visual settings drive rendering. The legend can dim a relation type, and labels use outlined glyphs with accented Latin coverage.
+
 ## For developers
 
 The desktop graph is one R3F `Canvas` whose `GraphManager` copies the worker's shared positions once a frame and feeds two edge renderers, two node renderers and one label path. Since 809a859 there is one desktop renderer, three's `WebGPURenderer`, which runs on its own WebGL2 backend where WebGPU is missing (VC-31.6). Every material is TSL; the WebGLRenderer branch, the GLSL twins, the EffectComposer bloom, the DOM label layer and the blend-space correction are deleted (renderer consolidation, 5d1b2d04d). The overview layer (VC-31.12) draws screen-space edge quads and pixel-sized sprites from one float position texture, with glass tubes and gems kept as close-zoom detail (VC-31.4, VC-31.14). A shader that fails on either backend now faults the layer that owns its material, labels included (VC-31.14). Two render-indexed buffers, the highlight mask and the node encoding, are the contracts every drawer reads (VC-31.13). The overview "slab" was a layout pinned to the 400-unit physics bounds, not edge overdraw (VC-31.15). The explore widgets (ADR-2185) and the camera fit (ADR-2180, VC-37) belong to other topics; the explore layer is VC-56.

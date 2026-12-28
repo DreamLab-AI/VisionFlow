@@ -17,6 +17,8 @@ sources:
 verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/4900ec60bc1ba9075343fe848c62e64434126c7e...955f9744d959)** Room authentication binds the server and room. The room timer sends the newest pose. Desktop and headset clients share the room protocol.
+
 ## For developers
 
 The [audit](../../estate-review/2026-11-01-room-admission-and-voice.md) runs the real actor in isolation and checks the proposed identifier vector. Proposed nodes are requirements; no membership implementation or live admission test is claimed.

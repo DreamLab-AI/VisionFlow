@@ -33,6 +33,8 @@ sources:
 verified_commit: {loom: 7350f79ca6f12aa4619b9114796c1a92ec48f5d9}
 ---
 
+**28 Dec 2026 · [loom](https://github.com/DreamLab-AI/loom/compare/7350f79ca6f12aa4619b9114796c1a92ec48f5d9...a5413c1ea342)** The nightly job reads the Ontomark pin and profile and restricts execution to accepted releases.
+
 ## LM-05.1 Two timers, one direction: build and install nightly, restart on the reload tick
 
 ```mermaid
@@ -202,33 +204,3 @@ flowchart TB
 ```
 
 **What it shows.** Readiness means the artefact passed its contract, not merely that it opened; the fallback stays off in both profiles until the recall bench clears. See ES-12.1 for what that bench has measured.
-
-## LM-05.7 Which ontomark builds the corpus: the revision's own pin, the local fallback, the failure record
-
-> **Superseded** by ET-17.2 at d2312dc (frozen at 7350f79ca6f1).
-
-```mermaid
-flowchart TB
-    MODE["LOOM_ONTOMARK_PIN: corpus by default, or local; anything else stops the run<br/>loom-nightly-promotion.sh:100,102"]
-    LOCAL["local pin sourced first: repo, tag, asset, sha256 all required<br/>loom-nightly-promotion.sh:96,97<br/>../loom/deploy/ontomark-release.env:2,3,4,5"]
-    READ["git show sha:.github/workflows/publish.yml, read four env keys, never evaluated<br/>loom-nightly-promotion.sh:101,125<br/>ontomark-pin.sh:14,15,16,22"]
-    CHECK{"ontomark_pin_check<br/>ontomark-pin.sh:28"}
-    USE["corpus pin: tag and asset must be plain, the release repository must be the Loom's own<br/>loom-nightly-promotion.sh:135,136,137,140,145,152"]
-    REF["tag without a 64-hex sha256: refuse to run an unverified tool<br/>ontomark-pin.sh:37<br/>loom-nightly-promotion.sh:154"]
-    FALL["no tag, or no workflow at that revision: log it and keep the local pin<br/>ontomark-pin.sh:36<br/>loom-nightly-promotion.sh:155,158"]
-    MODE --> LOCAL --> READ --> CHECK
-    CHECK -->|0| USE
-    CHECK -->|4| REF
-    CHECK -->|3| FALL
-    LOGP["log which pin and where it came from<br/>loom-nightly-promotion.sh:161"]
-    USE --> LOGP
-    FALL --> LOGP
-    STEP["run_step: each build step's stderr captured; on failure its last 20 lines go to the journal<br/>and to STATE_DIR/last-failure with step, exit, generation, tag and pin origin<br/>loom-nightly-promotion.sh:62,63,66,74,76,78,81,82"]
-    LOGP --> STEP
-    WHY["the vocabulary format moves with the tool, an old pinned build cannot read a newer corpus<br/>loom-nightly-promotion.sh:24,25,26,27"]
-    READ --- WHY
-    OPEN["OPEN: the local fallback is still v0.9.0 and nothing checks it can read the corpus it falls back on<br/>../loom/deploy/ontomark-release.env:3"]
-    FALL --- OPEN
-```
-
-**What it shows.** Since this topic was first stamped the corpus, not the Loom, chooses the ontomark version, while the Loom keeps the release repository and refuses a tag that comes without a digest. A failed build now leaves a `last-failure` record that the next successful run clears (`loom-nightly-promotion.sh:29,30,246`).

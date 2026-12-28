@@ -118,48 +118,6 @@ sequenceDiagram
 
 **What it shows.** Scoring is deterministic and offline so the preregistered rule can be re-run on stored records (`loom-bench/src/lib.rs:5,6`). See ES-12.8 for where this pilot sits relative to PRD-028.
 
-## LM-07.3 The tracked research data surface, directory by directory
-
-> **Superseded** by ET-17.2 at d2312dc (frozen at 7350f79ca6f1).
-
-```mermaid
-flowchart TB
-    subgraph LIVE["code that still runs"]
-        BENCHR["crates/loom-bench, P1 pilot"]
-        BEST["best-answers: selects gold-recall rows from scored uplift runs<br/>loom-facade/src/bin/best_answers.rs:1,4,5,6"]
-        PAPER["tools/paper: the paper's stdlib Python harness, see LM-07.4 and LM-07.5<br/>../loom/docs/README.md:80"]
-        GT["tools/grounded-task: offline Rust CLI over a private vault, its own workspace,<br/>contract-tested in hosted CI<br/>../loom/tools/grounded-task/README.md:3,4,6<br/>../loom/.github/workflows/rust-contracts.yml:58,59"]
-    end
-    subgraph FROZEN["frozen evidence"]
-        UPL["uplift-results: preprint data, frozen<br/>../loom/bench/LEGACY-PYTHON-NOTE.md:18,19"]
-        EVD["docs/research/evidence: raw logs<br/>../loom/bench/LEGACY-PYTHON-NOTE.md:19"]
-        PYQ["bench/quality and bench/sweep Python, frozen research artefacts<br/>../loom/bench/LEGACY-PYTHON-NOTE.md:43"]
-        RTE["tools/routing-eval: source snapshot of an agentbox crate, not built here<br/>../loom/tools/routing-eval/README.md:3,4,6"]
-        CEV[".claude/evidence: per-expectation executed evidence and the audit, see LM-07.6<br/>../loom/docs/README.md:85,86"]
-        KRB["kramabench-ontology-arms: the 104-task replication with Loom arms, archives<br/>under gitignored uplift-results, on disk until force-added<br/>../loom/docs/research/kramabench-ontology-arms/README.md:1,3,4,20,25"]
-    end
-    subgraph RETIRED["retired"]
-        LEG["legacy: the llm-server host toolkit, kept as fallback and record<br/>../loom/legacy/README.md:4,5"]
-        DEL["Python bench drivers deleted 2026-09-03, broken imports<br/>../loom/bench/LEGACY-PYTHON-NOTE.md:1,8"]
-        ING["tools/ingest: Python ported to Rust bins, the README stays as the channel's doc, see LM-07.6<br/>../loom/tools/ingest/README.md:3,4,5,6"]
-    end
-    LIVE --> FROZEN --> RETIRED
-    MAN["current manuscript and its claim discipline<br/>../loom/docs/research/README.md:10,13,14"]
-    FROZEN --- MAN
-    IMG["image context excludes uplift-results, legacy and model<br/>../loom/deploy/Dockerfile.dockerignore:30,33,34"]
-    FROZEN --- IMG
-    DRIFT["DOC-DRIFT: legacy README names a root docker-compose.yml as the Loom stack,<br/>absent at this commit, the stack is deploy/compose.profile-a and -b<br/>../loom/legacy/README.md:4"]
-    LEG --- DRIFT
-    DEBT["DEBT: companion-routing ignores its LaTeX build outputs, yet main.aux,<br/>main.log and the rest are tracked at this commit<br/>../loom/docs/research/companion-routing/.gitignore:1,5"]
-    FROZEN --- DEBT
-    EXT["EXTERNAL: if the routing snapshot and the agentbox crate diverge, agentbox is the implementation<br/>../loom/tools/routing-eval/README.md:16,17,18"]
-    RTE --- EXT
-    SEE["see ES-12.1 to ES-12.8 for what the measurements establish"]
-    MAN --- SEE
-```
-
-**What it shows.** Most of the repository's JSON and JSONL is frozen evidence for published numbers, not serving input, and the image build excludes `uplift-results/`. The live code beside it is `loom-bench`, `best-answers` and the Python paper harness in `tools/paper/`, which writes into that same tree.
-
 ## LM-07.4 The paper harness: paired live arms, negative controls, cross-family judges, paired statistics
 
 ```mermaid

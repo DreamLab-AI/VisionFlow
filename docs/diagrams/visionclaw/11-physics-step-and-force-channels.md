@@ -39,6 +39,8 @@ sources:
 verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/4900ec60bc1ba9075343fe848c62e64434126c7e...955f9744d959)** Both kernels use the same force calculation. Small grids can use all pairs. Four stored settings control domain repulsion and force changes wake the layout.
+
 ## For developers
 
 One physics step runs ComputeForces through ForceComputeActor: SimParams, the feature-flag word, the kernel launch, integration, and the warm-up, settle and reheat cycle. The force channels are the registry of named forces that settings and constraints switch on. Read this before changing a force, a flag or the settle behaviour.
@@ -209,18 +211,16 @@ classDiagram
 
 ## VC-11.5 Constraint residency — upload and flag consequence
 
+**Source update.** [1beaf3970](https://github.com/DreamLab-AI/VisionClaw/commit/1beaf3970) (`constraint_actor.rs`) — Constraint settings remain stored. The actor is gone. [0c1ec6d03](https://github.com/DreamLab-AI/VisionClaw/commit/0c1ec6d03) (`domain_charge.rs`) — Domain repulsion now uses four stored settings.
+
 ```mermaid
 sequenceDiagram
     autonumber
     participant API as constraints_handler<br/>src/handlers/constraints_handler.rs:13
-    participant CA as ConstraintActor<br/>constraint_actor.rs:199
     participant OCA as OntologyConstraintActor<br/>ontology_constraint_actor.rs:453
     participant FCA as ForceComputeActor<br/>force_compute_actor.rs:3690
     participant EX as execution.rs:1139
 
-    API->>CA: UpdateConstraints from POST /constraints/define or /apply (constraints_handler.rs:14-15), handled at constraint_actor.rs:199
-    CA->>CA: GetConstraints :221, ClearConstraints :262, GetConstraintStatistics :270
-    CA->>FCA: UploadConstraintsToGPU :230
     API->>OCA: ApplyOntologyConstraints (ontology_constraint_actor.rs:453)
     OCA->>FCA: UpdateOntologyConstraintBuffer, the live buffer = unscaled set x stored strength,<br/>empty when the stored switch is off (force_compute_actor.rs:3829,<br/>sent from notify_force_compute_actor ontology_constraint_actor.rs:363-379)
     Note over OCA: FIXED - axioms resolve on the persistent graph, then each endpoint is translated to the compact GPU index through remap_graph_to_compact<br/>(ontology_constraint_actor.rs:92-133, :101), a constraint naming a node with no compact id is dropped and counted (:119), never mapped to another node (:300)
@@ -239,7 +239,9 @@ sequenceDiagram
     Note over FCA: RESOLVED (ER-25b, commit ad3c3ac58): the former second charge table (0.3 and 2.5 in GPUResourceActor) is gone,<br/>both uploads call the one helper - src/actors/gpu/gpu_resource_actor.rs:225 and force_compute_actor.rs:1096,<br/>so whichever upload_class_metadata call runs last writes the same charges (force_compute_actor.rs:1102, gpu_resource_actor.rs:230)
 ```
 
-## VC-11.7 Semantic forces on the GPU and stress majorization
+## VC-11.7 Semantic forces on the GPU
+
+**Source update.** [a4cae1ec6](https://github.com/DreamLab-AI/VisionClaw/commit/a4cae1ec6) (`stress_majorization_actor.rs`) — Stress layout and the unused constraint generator were withdrawn.
 
 ```mermaid
 sequenceDiagram
@@ -248,7 +250,6 @@ sequenceDiagram
     participant FCA as ForceComputeActor<br/>force_compute_actor.rs:3149
     participant EX as UnifiedGPUCompute<br/>execution.rs:1062 enable_semantic
     participant SG as SemanticGpu<br/>src/utils/unified_gpu_compute/semantic.rs:393
-    participant SMA as StressMajorizationActor<br/>stress_majorization_actor.rs:311
 
     Note over PS,SG: SemanticForcesActor was REMOVED (ADR-2140, commit 929fb32c1) - its Configure messages, kernel_bridge stubs and CPU twins are gone, the semantic forces are the physics.semantic settings group
     PS->>FCA: UpdateSimulationParams forwarded (physics_supervisor.rs:825)
@@ -266,16 +267,6 @@ sequenceDiagram
         Note over SG: skipped with a warning if the metadata node count differs from the graph (execution.rs:973-981)
     end
     Note over FCA,SG: DAG layering is the semantic dag force (crates/visionclaw-gpu/src/cuda_sources/semantic_forces.cu:204, group default OFF at semantic_config.rs:55), distinct from the SimParams radial bias dag_bias_k that force_pass_kernel gates on dag_bias_k > 0 with no feature-flag bit (force_channels.rs:34-35)
-    PS->>SMA: TriggerStressMajorization (physics_supervisor.rs:674, forwarded at :690)
-    alt no GPU context
-        Note over SMA: handler returns Err "GPU not initialized" (stress_majorization_actor.rs:321-323), perform_stress_majorization (:71) returns Err "GPU not available for stress majorization" (:95) - hard failure, no CPU degradation
-    else GPU ready
-        SMA->>SMA: perform_stress_majorization runs entirely on the GPU, CheckStressMajorization :365, UpdateStressMajorizationParams :343
-    end
-    Note over SMA,FCA: DEBT: ForceComputeActor keeps TriggerStressMajorization, GetStressMajorizationStats and ResetStressMajorizationSafety handlers that only return Err pointing at StressMajorizationActor (force_compute_actor.rs:3731-3738, :3743-3752, :3759-3768)
-    Note over SMA,FCA: DIVERGENCE bit5 ENABLE_STRESS_MAJORIZATION is declared but never set by derive_dispatch_feature_flags - stress majorization is not a GPU force channel
-    Note over SMA,FCA: Stress majorization params live on CPU in SemanticProcessorActor and are absent from GPU SimParams - project/src/models/simulation_params.rs:77
-    Note over SMA,FCA: DIVERGENCE bit3 ENABLE_TEMPORAL_COHERENCE is likewise declared but never set - both are reserved bits, not wired force terms
 ```
 
 ## VC-11.9 Warmup, settle and reheat cycle

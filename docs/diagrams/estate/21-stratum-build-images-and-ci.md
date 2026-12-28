@@ -2,6 +2,14 @@
 id: ES-21
 title: Stratum build, images and CI — what replaced the Agentbox flake, its workflows and its submodule pin
 area: estate
+aliases:
+  ES-09.24: ES-21.5
+  ES-09.22: ES-21.5
+  ES-09.18: ES-21.3
+  ES-09.17: ES-21.3
+  ES-09.16: ES-21.3
+  ES-09.15: ES-21.3
+  ES-09.10: ES-21.1
 governing:
   - ../stratum/deploy/README.md
   - ../stratum/docs/design/agentbox-retirement.md
@@ -21,6 +29,9 @@ sources:
   - docs/diagrams/agentbox-to-stratum.md
 verified_commit: {stratum: 76de8fc0bb927991114d760a21ddc57ab3edd379, visionclaw: a33927b16f6ca342ae2ecd3b8a4ee3764fc6f301, visionflow: 3eb8575c485ec76fba91ab0a0e5f096e8f0d5fab}
 ---
+
+**28 Dec 2026 · [stratum](https://github.com/DreamLab-AI/stratum/compare/76de8fc0bb927991114d760a21ddc57ab3edd379...c164cb2aed42)** The Stratum deployment now pins solid-pod-rs-server 0.5.0-alpha.30. Distinguish this server package from the node release.
+
 ## ES-21.1 Stratum node images — one digest-pinned Dockerfile with a target per daemon
 ```mermaid
 flowchart TB
@@ -50,29 +61,6 @@ flowchart TB
 ```
 
 **Debt:** the base images are digest-pinned but the builder installs `binutils` from the live Debian mirror with no snapshot or version pin (`../stratum/deploy/Dockerfile:61-62`), and `docs/design/scope.md` still claims "zero floating `apt-get`" for `deploy/` (`../stratum/docs/design/scope.md:97`). Verified at 1cef320: the images are not reproducible from their digests alone. The distroless runtime targets run no `apt-get`.
-
-## ES-21.2 Stratum workspace images — slim, harnesses and workhorse, each with its own floating apt step
-
-> **Superseded** by ET-17.3 at e4a13e0 (frozen at 3eb8575c485e).
-
-```mermaid
-flowchart LR
-    SLIM["Dockerfile.workspace<br/>FROM debian bookworm-slim at a sha256 digest Dockerfile.workspace:21<br/>apt-get install of shell and tooling Dockerfile.workspace:23-24"]
-    HARN["Dockerfile.workspace.harnesses<br/>bridge stage from rust at a digest Dockerfile.workspace.harnesses:35,<br/>apt binutils :46-47, final stage from debian at a digest :64,<br/>apt install :66-67"]
-    WORK["Dockerfile.workspace.workhorse<br/>meta-1 from rust at a digest Dockerfile.workspace.workhorse:59, apt :63-64,<br/>final stage from debian at a digest :92, apt :95-96"]
-    CONTRACT["shared contract: UID and GID 65532, read-only rootfs, no declared VOLUME,<br/>network_mode none, workspace slot bound at /workspace<br/>Dockerfile.workspace:9-14"]
-    BUNDLE["harnesses build context is staged by deploy/workspace-bundle.sh<br/>Dockerfile.workspace.harnesses:10-12, it needs the network for crates.io<br/>and apt Dockerfile.workspace.harnesses:18-21"]
-    NOCI["not built on arm64 in CI, harnesses stay x86-64 only<br/>.github/workflows/ci.yml:235-237"]
-    SLIM --> CONTRACT
-    HARN --> CONTRACT
-    WORK --> CONTRACT
-    HARN --> BUNDLE
-    HARN -.-> NOCI
-    SUCC["Successor to the Agentbox container image: a per-member workspace container<br/>docs/diagrams/agentbox-to-stratum.md:53"]
-    CONTRACT --> SUCC
-```
-
-**Debt:** all three workspace images install from live Debian mirrors without a snapshot (`../stratum/deploy/Dockerfile.workspace:23-24`, `../stratum/deploy/Dockerfile.workspace.harnesses:47`, `../stratum/deploy/Dockerfile.workspace.harnesses:67`, `../stratum/deploy/Dockerfile.workspace.workhorse:64`, `../stratum/deploy/Dockerfile.workspace.workhorse:96`). The fix is a pinned snapshot source, or amending the "zero floating apt-get" claim (`../stratum/docs/design/scope.md:97`).
 
 ## ES-21.3 Stratum ci.yml — the one workflow, and how it covers what the Agentbox workflow family did
 ```mermaid

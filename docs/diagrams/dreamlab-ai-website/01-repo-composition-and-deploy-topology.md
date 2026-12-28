@@ -2,6 +2,10 @@
 id: DW-01
 title: Repo composition and deploy topology
 area: dreamlab-ai-website
+aliases:
+  DW-01.9: DW-01.10
+  DW-01.8: DW-01.11
+  DW-01.5: DW-01.10
 governing:
   - ../dreamlab-ai-website/docs/BASELINE-architecture.md
 adrs: [ADR-2001, ADR-2002, ADR-2003, ADR-2004]
@@ -22,6 +26,8 @@ sources:
   - ../dreamlab-ai-website/src/App.tsx
 verified_commit: 46730393c543b832f7b379ab4dc3cb4144b266e2
 ---
+
+**28 Dec 2026 · [dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website/compare/46730393c543b832f7b379ab4dc3cb4144b266e2...2ddf2e7598da)** Deployment checks out forum kit a853cfe4 (beta.29). The website also mirrors to thedreamlab.uk. Earlier kit hashes in the diagrams identify prior releases.
 
 ## DW-01.1 Repo composition — thin operator overlay, not a protocol owner
 ```mermaid
@@ -64,63 +70,6 @@ flowchart TB
 - INVARIANT: GitHub Pages is the origin of record for `dreamlab-ai.com` until DNS is re-cut; the Cloudflare Pages step must stay gated behind that repo variable (BASELINE-architecture.md:190-192, Invariant 4).
 - The branded custom domains for those Workers (`relay./api./pods./search./preview.dreamlab-ai.com`) are the documented end-state but are **not provisioned in DNS** — the client instead talks to raw `*.workers.dev` hosts baked into the build env (`deploy.yml:57-69`; verified 2026-06-09 `ERR_NAME_NOT_RESOLVED`, not re-checked as of 2026-08-31) — shipping the branded domains baked in previously severed every client API call (BASELINE-architecture.md:91-97).
 
-## DW-01.5 The pin rule — one kit SHA at four sites, one crate version beside it
-> **Superseded** by DW-01.9 at 5dc4c64 (frozen at e255b2b).
-```mermaid
-flowchart TB
-    RULE["dual-pin rule, four sites move together<br/>CLAUDE.md:246-257"]
-    subgraph SHAT["SHA track: the kit source the clients and workers build from"]
-        A["1. KIT_REF<br/>.github/workflows/deploy.yml:131"] --- SHA["fd31193090a29471972bd408e07a7e5b8654f087<br/>kit main, tag v1.0.0-beta.21-rc.3<br/>kit-compatibility-record.md:26"]
-        B["2. KIT_REF<br/>.github/workflows/workers-deploy.yml:45"] --- SHA
-        C["3. KIT_REF<br/>.github/workflows/rust-ci.yml:20"] --- SHA
-        D["4. CANONICAL_KIT_SHA<br/>kit-compatibility-record.md:30"] --- SHA
-    end
-    subgraph VERT["Library track: the crates forum-config links"]
-        E["four exact = pins, no git rev<br/>forum-config/Cargo.toml:50-53"] --- VER["1.0.0-beta.20 from crates.io<br/>Cargo.lock:959-962 registry source + checksum"]
-        F["CANONICAL_KIT_VERSION<br/>kit-compatibility-record.md:31"] --- VER
-        G["Resolved lines x4<br/>kit-compatibility-record.md:86-89"] --- VER
-    end
-    RULE --> SHAT
-    RULE -.->|"crates move only when the kit publishes<br/>CLAUDE.md:259-263"| VERT
-    SHA -.->|"runs ahead of the published crates by design<br/>BASELINE-architecture.md:117-125"| VER
-```
-- `workers-deploy.yml` fires on `forum-config/Cargo.lock` and its own file, which holds `KIT_REF`, so a kit re-pin never ships a new client against old workers — the client/worker skew that "wiped the forum on 2026-06-15" (BASELINE-architecture.md:127-130, `workers-deploy.yml:13-20`).
-- **Drift (closed):** the governing doc now records `KIT_REF = fd31193…` and `=1.0.0-beta.20` (`BASELINE-architecture.md:110,118`), equal to every pin site; it had lagged at `ea7d95e` and beta.16. `CLAUDE.md:246-263` replaced the old fourth site (the `rev` pins in `Cargo.toml`) with `CANONICAL_KIT_SHA`; the attribution of that check is in DW-05.8.
-- **Drift (closed):** the git-rev wording no longer outlives the rule. The pin-site comments now say `Cargo.lock` holds no git rev and name the three-workflow plus `CANONICAL_KIT_SHA` equality (`deploy.yml:122-126`, `workers-deploy.yml:13-15,36-40`); the record compares the SHA only against the `KIT_REF`s (`kit-compatibility-record.md:34-38`) and its bump procedure moves the crate pins only on a library release (`kit-compatibility-record.md:368-373`); Invariant 1 now states the same split (`BASELINE-architecture.md:172-178`). The lockfile has no git source: all four crates resolve from the registry (`Cargo.lock:945-948,959-962`).
-- **Drift (closed):** the README no longer names a kit SHA; it points at `KIT_REF` and `CANONICAL_KIT_SHA` (`README.md:65`). The record's History table now marks `931898a` (tag `v1.0.0-beta.10`) "Superseded" (`kit-compatibility-record.md:382`). pin-parity compares only the SHA field, so neither had failed the gate.
-- INVARIANT: the machine-readable pin lives in one place the gate reads, `CANONICAL_KIT_SHA` / `CANONICAL_KIT_VERSION` (`kit-compatibility-record.md:30-31`). The pin-site comments defer provenance to it rather than restating versions (`rust-ci.yml:18-19`, `deploy.yml:127-130`, `workers-deploy.yml:41-44`), which is why surrounding prose can rot without the gate noticing.
-
-## DW-01.6 Deploy job sequence — clone kit, build three frontends, merge, inject, deploy
-
-> **Superseded** by ET-15.1 at 275c02b (frozen at 46730393c543).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant GH as gate job<br/>test-and-lint.yml, deploy.yml:142-159
-    participant CO as checkout + clone kit at KIT_REF<br/>deploy.yml:165-174
-    participant RB as Build React main site<br/>deploy.yml:186-187 npm run build
-    participant LB as Build Leptos forum with Trunk<br/>deploy.yml:253-255 --public-url /community/
-    participant MG as Merge React + Forum into dist/<br/>deploy.yml:278 step 'Merge...'
-    participant ENV as Inject window.__ENV__<br/>deploy.yml:312 step 'Inject runtime env config'
-    participant BB as Build retro BBS with Trunk<br/>deploy.yml:395
-    participant PG as Deploy to gh-pages<br/>deploy.yml:494-502
-    GH->>CO: needs.gate.outputs.passed == 'true'
-    CO->>RB: repo source, npm run build
-    CO->>LB: kit source at KIT_REF
-    RB->>MG: dist/index.html + assets
-    LB->>MG: kit/dist, copied by cp -r kit/dist/* dist/community/<br/>deploy.yml:278-281
-    MG->>MG: sealed-search worker, loader and pinned model shipped into dist/community/sealed-search (deploy.yml:289-310)
-    MG->>ENV: sed inject <script>window.__ENV__=...SIDESTR_WALLET,ENCRYPTION_ENABLED,ZONE_CONFIG...
-    ENV->>ENV: kit forum-env output merged in with Object.assign, so the [stratum] pair is never typed twice (deploy.yml:347-368)
-    ENV->>BB: build BBS after the forum merge so `cp kit/dist/*` does not grab the bbs subtree
-    BB->>PG: dist/community/bbs/ merged, rebrand step, 404 shims
-```
-- Since `d3ecd05` (2026-10-02) the deploy also fires on a lockfile-only change: `package-lock.json` joined the push path filter (`deploy.yml:13-28`), so a dependency bump that touches nothing else still republishes the site. The same filter now carries `scripts/**` (`deploy.yml:27`, comment `deploy.yml:21-26`) since the postbuild prerender and discovery check (DW-02.3) and the content generators run in the build, so a generator-only commit rebuilds and ships; the checkout also takes full history (`fetch-depth: 0`, `deploy.yml:168-169`) because the sitemap `<lastmod>` is each page's last commit.
-- Supply-chain hardening: every tool the deploy job downloads (Trunk, binaryen/`wasm-opt`, Tailwind CLI) is pinned to an exact version **and** SHA256-verified before use, because this job carries the Cloudflare API token (BASELINE-architecture.md:133-136, `deploy.yml:41-56`).
-- The injected payload has grown since ADR-2015/ADR-2016 shipped: `SIDESTR_WALLET:'on'` (deploy.yml:98) gates the testnet4 wallet nav/tip UI, `SIDESTR_CHAINS_JSON` (deploy.yml:103) lists the two sidestr chains (kit ADR-2021), `ENCRYPTION_ENABLED:'true'` (deploy.yml:114) is the zone E2EE master switch, `ZONE_CONFIG_JSON` (deploy.yml:115) is now five zones: zones 2-4 and `chat-with-agents` are `encrypted:true`, with `agent_keys:true` on zone4 and `chat-with-agents`, and `POKER:'on'` + `POKER_CONFIG_JSON` (deploy.yml:109-110, now carrying the `group` key) gate and parameterise the poker tables — see DW-03/DW-04 for the zone model and encryption detail this step only injects.
-
-- The React build gained one more public input, `VITE_MONITOR_PUBKEY` (`deploy.yml:88`, passed to the React build at `deploy.yml:196`): the nightly inbox-watch co-recipient to whom every contact, signup and chat message is also wrapped, because the relay serves a kind-1059 wrap only to its addressee (`deploy.yml:83-87`); ADR-2011 names that key the `website-info` identity (DW-04). It is another hand-synced mirror (DW-03). `workers-deploy.yml` retries its post-deploy `/health` probe three times because a worker's Durable Object is cold straight after a deploy, and probes only the three workers it deploys (`workers-deploy.yml:250-255`).
 ## DW-01.7 SPA deep-link 404 shim — load-bearing, not incidental
 ```mermaid
 stateDiagram-v2
@@ -136,47 +85,6 @@ stateDiagram-v2
 ```
 - "SPA deep links depend on a 404-redirect shim" is called out as load-bearing in the Known-divergences section, not incidental (BASELINE-architecture.md:170-173, `deploy.yml:456-486`, `326-329`).
 - The React pickup script is deliberately external (`public/spa-redirect.js`), not an inline `<script>`, because `index.html`'s CSP (`script-src 'self'`, no `'unsafe-inline'`) would block an injected inline script — exactly the bug class that broke `/workshops` deep links (`deploy.yml:488-491`, the comment above the "Deploy" step).
-
-## DW-01.8 EXTERNAL — estate authority map beyond this repo
-
-> **Superseded** by DW-01.11 at 4673039 (frozen at 5dc4c64).
-
-```mermaid
-flowchart LR
-    DW["dreamlab-ai-website<br/>this area"] -->|"clones at KIT_REF"| NF["nostr-rust-forum kit<br/>EXTERNAL, see NF-*"]
-    DW -->|"crates.io consumption"| NF
-    DW -->|"CF Tunnel, native pod card<br/>DIVERGENCE: advertised, host has no DNS record<br/>ADR-2002-split-hosting-pages-workers.md:130"| AB["agentbox native solid-pod-rs<br/>EXTERNAL, see AB-*"]
-    DW -->|"BrokerActor governance publisher,<br/>visionclaw-server admin key<br/>forum-config/dreamlab.toml:275"| VC["VisionClaw server<br/>EXTERNAL, see VC-*"]
-    DW -->|"junkiejarvis website chat bridge"| AB
-```
-- `visionclaw-server` is a governance publisher pubkey shared with the forum's primary admin pubkey — see DW-03/DW-04 for the identity implications and IDENTITY-zones.md. The `[governance].agent_pubkeys` list this repo authors is at `forum-config/dreamlab.toml:264,275-277`; the ecosystem statement itself is at `CLAUDE.md:17`.
-- DIVERGENCE: the native pod tier is a third plane beside the two ADR-2002 decides. `[native_pod] enabled = true` points at `pods-native.dreamlab-ai.com` (`dreamlab.toml:253-258`), which had no DNS record when ADR-2002's open item was written on 2026-11-22 (NXDOMAIN, not re-checked here), so the Pod Browser's mesh card cannot reach it; the item is parked by the owner (`ADR-2002-split-hosting-pages-workers.md:130-146`, `BASELINE-architecture.md:156-161`). Both now record that the card is gated by the `NATIVE_POD_URL` build secret, not by `enabled` (`ADR-2002-split-hosting-pages-workers.md:156-163`, `BASELINE-architecture.md:159-161`); the overlay side is DW-03.12.
-
-## DW-01.9 The pin rule at 5dc4c64 — kit de31aaa at all four sites, crates still beta.20
-
-> **Superseded** by DW-01.10 at 4673039 (frozen at 5dc4c64).
-
-```mermaid
-flowchart TB
-    RULE["dual-pin rule, four sites move together<br/>CLAUDE.md:246-257"]
-    subgraph SHAT["SHA track: the kit source the clients and workers build from"]
-        A["1. KIT_REF<br/>.github/workflows/deploy.yml:131"] --- SHA["de31aaa6e6c6b672cc310a2659cf33fd4887602c<br/>kit main at de31aaa, website PR #101<br/>kit-compatibility-record.md:26"]
-        B["2. KIT_REF<br/>.github/workflows/workers-deploy.yml:45"] --- SHA
-        C["3. KIT_REF<br/>.github/workflows/rust-ci.yml:20"] --- SHA
-        D["4. CANONICAL_KIT_SHA<br/>kit-compatibility-record.md:30"] --- SHA
-    end
-    subgraph VERT["Library track: the crates forum-config links"]
-        E["four exact = pins, no git rev<br/>forum-config/Cargo.toml:50-53"] --- VER["1.0.0-beta.20 from crates.io<br/>Cargo.lock:959-962 registry source + checksum"]
-        F["CANONICAL_KIT_VERSION<br/>kit-compatibility-record.md:31"] --- VER
-        G["the four resolved-crate checksum lines<br/>kit-compatibility-record.md:90-93"] --- VER
-    end
-    RULE --> SHAT
-    RULE -.->|"crates move only when the kit publishes<br/>CLAUDE.md:259-263"| VERT
-    SHA -.->|"runs ahead of the published crates by design<br/>BASELINE-architecture.md:117-125"| VER
-    SHA -.- DRIFT["DOC-DRIFT: the BASELINE snapshot still records KIT_REF fd31193,<br/>BASELINE-architecture.md:117-118, no gate reads it, see DW-06.12"]
-```
-- **What it shows:** successor to the frozen DW-01.5. Website PR #101 (`5dc4c64`) moved the three `KIT_REF`s and `CANONICAL_KIT_SHA` together to kit `de31aaa` (`.github/workflows/deploy.yml:131`, `kit-compatibility-record.md:30`); the crate track is unchanged at `=1.0.0-beta.20`. The pin gate itself is drawn in DW-05.11.
-- **Drift (reopened):** the governing doc's pin snapshot still records `KIT_REF = fd31193…` (`BASELINE-architecture.md:117-118`), so the "closed" drift recorded under DW-01.5 holds only at its frozen revision; the register entry is DW-06.12 (D9).
 
 ## DW-01.10 The pin rule at 4673039 — kit 9b551c1 at all four sites, crates at beta.23
 ```mermaid

@@ -29,6 +29,8 @@ sources:
 verified_commit: {visionclaw: 4900ec60bc1ba9075343fe848c62e64434126c7e}
 ---
 
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/4900ec60bc1ba9075343fe848c62e64434126c7e...955f9744d959)** Memory display follows stored visual settings. Fetching a route takes two calls and reading a memory name needs no additional call.
+
 ## For developers
 
 VC-36.25 drew the seams of the desktop-parity layers and VC-36.27 listed the gdext classes; this topic opens the six Rust modules behind them. `memory_cloud.rs`, `cloud_frame.rs`, `memory_route.rs`, `memory_query.rs`, `beat.rs` and `semantic.rs` are, except `memory_query.rs` which is a headset-side design, ports of the desktop explorer's TypeScript (`xr-client/rust/src/memory_cloud.rs:1-11`, `xr-client/rust/src/cloud_frame.rs:1-6`, `xr-client/rust/src/beat.rs:1-3`, `xr-client/rust/src/semantic.rs:1-3`), each split into a plain-Rust core that `cargo test` covers headless and a thin `RefCounted` adapter that GDScript composes. The headset never runs HNSW and never fetches the vectors blob: it draws a server-built snapshot, a route the desktop relays, and a sidecar top-k line it builds from its own query (`xr-client/rust/src/memory_query.rs:3-9`).

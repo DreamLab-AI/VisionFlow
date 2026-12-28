@@ -12,6 +12,8 @@ parser.add_argument('--report', type=Path)
 args = parser.parse_args()
 records = []
 for topic in sorted(args.root.glob('*/*.md')):
+    if topic.is_symlink() or topic.parent.is_symlink():
+        continue
     text = topic.read_text()
     if not text.startswith('---\n'):
         continue
@@ -20,7 +22,7 @@ for topic in sorted(args.root.glob('*/*.md')):
     buffer = []
     for line in text.splitlines():
         if language is None:
-            match = re.match(r'^## ([A-Z]{2,3}-\d{2,3}\.\d+) ', line)
+            match = re.match(r'^## ([A-Z]{2,4}-\d{2,3}\.\d+) ', line)
             if match:
                 heading = match[1]
             if line.startswith('```'):

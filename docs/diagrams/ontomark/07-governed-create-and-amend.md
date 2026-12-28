@@ -15,6 +15,8 @@ sources:
   - ../ontomark/crates/ontomark-write/src/store.rs
   - ../ontomark/crates/ontomark-write/src/fs.rs
 verified_commit: {agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, ontomark: f91dcad33db16ead18c16d8eafe8a1370fbf1e55}
+frozen_repositories: [agentbox]
+frozen_repositories_note: "2026-12-28. Agentbox is fully retired. Its pinned interfaces explain historical dependencies."
 ---
 
 ## For developers
@@ -24,25 +26,6 @@ verified_commit: {agentbox: 59b1aca1cc3541b767872ecbc161c89e65d6ebca, ontomark: 
 ## For the business
 
 A reviewer needs to know which approved change reached which page. The application can make a valid local change while its receipt names a different page or case. The diagrams show where that disagreement arises and why a successful write alone does not prove that the published and recorded outcomes agree.
-
-## OM-07.1 Outcome selection and case identity
-
-```mermaid
-flowchart TD
-    A["approve outcome<br/>local-process-manager.js:218"] --> Q["Resolve same case and ontology panel;<br/>proposal digest must equal decision tag<br/>local-process-manager.js:380,398,401"]
-    P["promote or demote outcome<br/>local-process-manager.js:227"] --> R["Roster and own-key refusal<br/>local-process-manager.js:233,509"]
-    Q --> R
-    R --> B["Resolve request; compare request tag and signed IRI<br/>local-process-manager.js:420,445,451"]
-    B --> D["Dispatch by outcome and proposal kind<br/>ontology-apply.js:372"]
-    D --> C["create proposal: reconstruct staged Markdown<br/>ontology-apply.js:560,578"]
-    D --> M["promote amend: stage proposal JSON<br/>ontology-apply.js:692"]
-    D --> E["ordinary status edit or demotion<br/>ontology-apply.js:410"]
-    B -.-> X["TENSION: explicit promote checks request tag,<br/>but lacks approve's proposal-digest equality check<br/>local-process-manager.js:445,401"]
-```
-
-**What it shows.** Approve and explicit promote have different checks before reaching the same amendment writer. A valid proposal digest inside the CLI does not prove that it is the case digest used by the caller.
-
-**Why it is this way.** ADR-2109 added approve-to-amend handling after explicit promotion. The source retains the equality check in that specialised branch. The probe reproduces the discrepancy below signature admission; it does not establish a relay bypass.
 
 ## OM-07.2 Creation chooses its filename from the staged title
 
@@ -58,9 +41,7 @@ flowchart TD
     R -.-> GAP["DRIFT: staged title B can write B.md<br/>while adapter receipt names proposal page A<br/>ontology-apply.js:570 vs write/create.rs:285"]
 ```
 
-**What it shows.** The title and the proposal page travel through different checks. The adapter's optional page hash does not replace a semantic proposal digest check, and the creation CLI receives no proposal object to verify.
-
-**Why it is this way.** The CLI owns validated exclusive creation (the library `create::write` at `write/create.rs:349` is no longer on its path); the host owns the approved proposal. ADR-2109 describes both as one source of truth, but the isolated A/B fixture shows that the identity fields can disagree at their boundary.
+**What it shows.** The title and the proposal page travel through different checks. The adapter's optional page hash does not replace a semantic proposal digest check, and the creation CLI receives no proposal object to verify. **Why it is this way.** The CLI owns validated exclusive creation (the library `create::write` at `write/create.rs:349` is no longer on its path); the host owns the approved proposal. ADR-2109 describes both as one source of truth, but the isolated A/B fixture shows that the identity fields can disagree at their boundary.
 
 ## OM-07.3 Amendment guards and persistence receipts
 
@@ -78,8 +59,6 @@ flowchart TD
     PUSH -.-> OTHER["TENSION: writer can add a commit after count;<br/>push then includes it<br/>ontology-apply.js:872,879"]
 ```
 
-**What it shows.** Proposal integrity, current-text compatibility, file persistence, Git publication and attestation are separate checks and outcomes. The audit reproduces hunk scope and the Git interleaving; the file re-read/rename interval remains a source-level concern.
-
-**Why it is this way.** Ontomark owns local application and Agentbox owns publication and ledger calls. ADR-2109 keeps ledger failure from undoing a completed write. That boundary requires distinct receipts; it does not make the complete sequence atomic.
+**What it shows.** Proposal integrity, current-text compatibility, file persistence, Git publication and attestation are separate checks and outcomes. The audit reproduces hunk scope and the Git interleaving; the file re-read/rename interval remains a source-level concern. **Why it is this way.** Ontomark owns local application and Agentbox owns publication and ledger calls. ADR-2109 keeps ledger failure from undoing a completed write. That boundary requires distinct receipts; it does not make the complete sequence atomic.
 
 **Open:** Full signed-decision admission, replay policy and recovery are not certified by these local probes. See the [assessment and evidence](../../estate-review/2026-10-31-proposal-application.md).

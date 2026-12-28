@@ -97,49 +97,6 @@ flowchart TB
 
 **What it shows.** The mitigation sits at the container level because opening the artefact rewrites it. Every other artefact is read straight from the read-only mount (`../loom/deploy/entrypoint.sh:22,23`).
 
-## LM-06.3 Three compose files: the colocated reference, the network sidecar and the model
-
-> **Superseded** by ET-17.1 at d2312dc (frozen at 7350f79ca6f1).
-
-```mermaid
-flowchart TB
-    subgraph A["Profile A, loom-facade-a"]
-        A1["network_mode host, port 8084, backend on the host loopback port 8085 unless<br/>deploy/.env sets DISTILL_BACKEND_URL, which the reloader's recreate also reads<br/>../loom/deploy/compose.profile-a.yml:21,23,64,65,66,67,70"]
-        A2["gate explicit: injection on, 8.0, 2.0, 0.4<br/>../loom/deploy/compose.profile-a.yml:85,86,87,88"]
-        A3["F1 verbatim on at 8.0, F3 no-think on, think floor 1536<br/>../loom/deploy/compose.profile-a.yml:98,99,104,107"]
-        A4["data read-only, retained bundles read-only, ledger on a named volume<br/>../loom/deploy/compose.profile-a.yml:27,121,125,126"]
-        A5["caller tokens, CORS origins, signed attestations and bind address all present<br/>but commented out, so the node stays open<br/>../loom/deploy/compose.profile-a.yml:28,29,39,41,46,50"]
-    end
-    subgraph B["Profile B, loom-facade-b"]
-        B1["hostname loom on the external visionclaw_network, published 8080<br/>../loom/deploy/compose.profile-b.yml:16,18,20,94,95"]
-        B2["backend loom-model port 8085, embedder xinference port 9997<br/>../loom/deploy/compose.profile-b.yml:40,42"]
-        B3["verbatim and no-think left commented out, full delegation<br/>../loom/deploy/compose.profile-b.yml:47,48,50,53"]
-        B4["pg-write variable inert in the default image<br/>../loom/deploy/compose.profile-b.yml:61,62,65"]
-    end
-    subgraph MOD["loom-model"]
-        M1["host network, all GPUs, Hemmingway-1.5 Q8_0, 262K context, MTP speculation<br/>../loom/deploy/compose.model-vision.yml:3,19,21,23,29,31"]
-        M2["llama-server listens on port 8085 by default<br/>../loom/model/serve-qwen38.sh:20"]
-    end
-    A --> MOD
-    B --> MOD
-    SEM["both: semantic fallback off until the recall bench clears<br/>../loom/deploy/compose.profile-a.yml:72<br/>../loom/deploy/compose.profile-b.yml:43"]
-    A --- SEM
-    TENS["OPEN: Profile A sets no XINFERENCE_URL, so the embedder defaults to the<br/>docker-network name xinference while the container runs on the host network<br/>../loom/deploy/compose.profile-a.yml:21<br/>loom-embed-xinference/src/lib.rs:38,74"]
-    A1 --- TENS
-    IMG["OPEN: the model image tag names llama.cpp v1.0.0 while model/Dockerfile pins<br/>a commit it labels v1.0.0 only in a comment, and nothing checks that they match<br/>../loom/deploy/compose.model-vision.yml:1,16<br/>model/Dockerfile lines 4, 25"]
-    M1 --- IMG
-    LIC["licence CC-BY-NC-4.0, non-commercial<br/>../loom/deploy/compose.model-vision.yml:5"]
-    M1 --- LIC
-    SEE["see AB-24.1 and ES-06.1 for which consumer held which door at their stamps;<br/>Agentbox is frozen there and Stratum is now the runtime"]
-    B1 --- SEE
-    AGB["DOC-DRIFT: the auth comments still name Agentbox as the caller that must send the token<br/>and the signed event, and its signer variable as the roster to copy<br/>../loom/deploy/compose.profile-a.yml:32,45"]
-    A5 --- AGB
-    SWP["see LM-06.6 for the model profiles layered over this file"]
-    M1 --- SWP
-```
-
-**What it shows.** A is the GPU-colocated reference with every findings-driven switch on; B is the in-network door that keeps plain delegation. The model is a separate compose project, so a model swap never touches either Loom container.
-
 ## LM-06.4 What "green" means: just ci against the hosted workflow
 
 ```mermaid

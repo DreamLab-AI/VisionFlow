@@ -9,8 +9,9 @@ sources:
   - ../diagram-ir/src/semantic_review.rs
   - ../diagram-ir/tests/semantic_review.rs
 verified_commit: e16337b05952cc90d1d57abdd496ea45a5678f8a
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/diagram-ir`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 21 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
+
+**28 Dec 2026 · [diagram-ir](https://github.com/DreamLab-AI/diagram-ir/compare/e16337b05952cc90d1d57abdd496ea45a5678f8a...91faeb15ee57)** The README groups Jev under an optional semantic review step. Parsing the IR does not require Jev.
 
 ## For developers
 

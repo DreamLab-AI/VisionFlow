@@ -20,8 +20,9 @@ sources:
   - ../project/xr-client/rust/src/selection.rs
   - ../project/src/handlers/socket_flow_handler/message_routing.rs
 verified_commit: {visiontouch-rs: a9e52b6154b44fb7afc158230c4ec26d4213c015, visionflow: a4a6c20c34c0e298bc4a6725e71e58e00685f64c, visionclaw: 2e7ecc2e731ed475982176d522877d9c89e3ff51}
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/visiontouch-rs`, is not available in this workspace; on GitHub it is private, not archived and not renamed (last push 11 November 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
+
+**28 Dec 2026 · [visionclaw](https://github.com/DreamLab-AI/VisionClaw/compare/2e7ecc2e731ed475982176d522877d9c89e3ff51...955f9744d959), [visionflow](https://github.com/DreamLab-AI/VisionFlow/compare/a4a6c20c34c0e298bc4a6725e71e58e00685f64c...88772e4da4ac)** The former browser VR interaction mode and SpacePilot controller are gone. Desktop input is covered by VC-37.4 and the headset runs in Godot.
 
 ## For developers
 
@@ -89,6 +90,8 @@ flowchart TB
 Orientation is not available from the SDK, so a world-space ray from the stylus cannot be built without new calibration work. A position-only mapping is the realistic first step.
 
 ## VT-07.3 Web client route, EXTERNAL and not built
+
+**Source update.** [378671258](https://github.com/DreamLab-AI/VisionClaw/commit/378671258) (`vrArMode.ts`) — The unused mode provider and innovations stack were removed. [8f75f3a32](https://github.com/DreamLab-AI/VisionClaw/commit/8f75f3a32) (`SpacePilotController.ts`) — The client no longer includes these unused modules.
 
 ```mermaid
 sequenceDiagram

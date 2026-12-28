@@ -108,39 +108,6 @@ flowchart TB
 
 **What it shows.** Every external system is behind a trait so the router can be exercised in memory; `GenerationStore` has two implementations because the loaded identity and the disk view are kept apart (see LM-02.4).
 
-## LM-01.3 External pins and the feature planes
-
-> **Superseded** by ET-17.2 at d2312dc (frozen at 7350f79ca6f1).
-
-```mermaid
-flowchart TB
-    RUV["ruvector-core by PATH from the sibling checkout, explicit feature set<br/>../loom/Cargo.toml:73"]
-    PIN["fork commit pinned by script and CI, not by the lockfile<br/>../loom/Cargo.toml:64,65,66"]
-    ONT["published ontomark-compile 0.9.0 and ontomark-parse 0.1.4<br/>../loom/Cargo.toml:62,63"]
-    OXV["oxigraph 0.5.14, default features off: in-memory store, no HTTP client,<br/>evaluator takes a cancellation token<br/>../loom/Cargo.toml:50,51,52"]
-    DENY["cargo-deny: yanked denied, unknown-git allowed for the path dep<br/>../loom/deny.toml:6,66"]
-    RUV --- PIN
-    ONT --- DENY
-    ONT --- OXV
-    subgraph FEATURES["feature planes"]
-        F1["loom-facade default = attest: the ledger routes plus k256 for the signed-decision check<br/>loom-facade/Cargo.toml:57,58,59,60"]
-        F2["proofgate attest = ruvector-core, deliberately NOT enabled by the facade<br/>loom-attest-proofgate/Cargo.toml:25<br/>loom-facade/Cargo.toml:72,73,74"]
-        F3["pg-write: postgres staging bins, compiled out of serving<br/>loom-vector-ruvector/Cargo.toml:40,49,56"]
-        F4["semantic-fallback: gates only the ignored recall test<br/>loom-vector-ruvector/Cargo.toml:42<br/>../loom/crates/loom-vector-ruvector/tests/recall_gate.rs:26"]
-    end
-    RUV --> FEATURES
-    PG["ProofGate and MutationLedger are not in ruvector-core, the attest feature<br/>re-exports the sha2 ChainedLedger instead<br/>loom-attest-proofgate/src/lib.rs:26,27,45,46"]
-    F2 --- PG
-    TENS["TENSION: the proofgate crate calls itself build and CI time only,<br/>never on the serving hot path, yet the default facade serves its ledger<br/>loom-attest-proofgate/src/lib.rs:1,2<br/>loom-facade/src/routes/mod.rs:79,80,82"]
-    F1 --- TENS
-    DRIFT["DOC-DRIFT: the layout names a flake.nix Nix build, absent at this commit<br/>../loom/docs/design/RUST-ARCHITECTURE.md:27,988"]
-    PIN --- DRIFT
-    SEE["see LM-06.5 for how the build receipt records the path revision"]
-    RUV --- SEE
-```
-
-**What it shows.** Two upstream inputs decide what the binary contains: a sibling RuVector checkout identified only by script, and two published Ontomark crates; oxigraph is taken without its defaults so the store stays in memory and cannot fetch. Feature flags separate the serving binary from build-time and evaluation code.
-
 ## LM-01.4 The retired Python reference that the Rust port still names
 
 ```mermaid

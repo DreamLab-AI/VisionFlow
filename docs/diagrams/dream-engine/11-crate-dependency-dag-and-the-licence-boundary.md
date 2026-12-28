@@ -18,8 +18,10 @@ sources:
   - ../dream-engine/docs/adr/ADR-DE-002-licence-and-provenance.md
   - ../dream-engine/docs/adr/ADR-DE-001-standalone-rust-engine.md
 verified_commit: 881075377625a9e20e69e9137f679506e93f4b68
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/dream-engine`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 17 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
 ---
+
+**28 Dec 2026 · [dream-engine](https://github.com/DreamLab-AI/dream-engine/compare/881075377625a9e20e69e9137f679506e93f4b68...9e68c47d1ea8)** The Automerge head boundary changed with dream-core 0.5.0. Treat consumers pinned to 0.4 as earlier examples.
+
 ## For developers
 
 The workspace holds five crates, all under one licence expression, and the

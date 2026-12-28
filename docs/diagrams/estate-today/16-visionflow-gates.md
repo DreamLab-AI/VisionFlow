@@ -2,6 +2,28 @@
 id: ET-16
 title: VisionFlow's own gates
 area: estate-today
+aliases:
+  VF-08.12: ET-16.7
+  VF-08.1: ET-16.7
+  VF-06.12: ET-16.6
+  VF-05.14: ET-16.3
+  VF-05.11: ET-16.4
+  VF-05.8: ET-16.4
+  VF-05.7: ET-16.4
+  VF-05.6: ET-16.5
+  VF-05.4: ET-16.2
+  VF-05.3: ET-16.2
+  VF-05.2: ET-16.2
+  VF-05.1: ET-16.4
+  VF-04.10: ET-16.1
+  VF-04.4: ET-16.1
+  VF-02.9: ET-16.1
+  VF-02.8: ET-16.1
+  VF-02.7: ET-16.1
+  VF-02.6: ET-16.1
+  VF-01.17: ET-16.3
+  VF-01.12: ET-16.7
+  VF-01.8: ET-16.3
 governing:
   - docs/engineering/gates.md
   - docs/architecture/adr-status-contract.md

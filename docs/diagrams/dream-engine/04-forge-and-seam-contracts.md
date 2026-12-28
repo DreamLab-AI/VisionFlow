@@ -2,6 +2,8 @@
 id: DE-04
 title: Host seam contracts and publication policy
 area: dream-engine
+aliases:
+  DE-04.3: DE-04.4
 governing:
   - ../dream-engine/docs/adr/ADR-DE-005-seams.md
   - ../dream-engine/docs/adr/ADR-DE-006-automerge-is-an-option.md
@@ -16,8 +18,11 @@ sources:
   - ../project/agentbox/services/dream-engine/Cargo.toml
   - ../project/agentbox/services/dream-engine/src/engine.rs
 verified_commit: {dream-engine: f438e031fbb5792274fb5f0dd73075ff771c0123, agentbox: 1ea5494a1a9eca5e8da62a3f7db7354970b1c0f2}
-frozen: "2026-12-20. The repository behind this topic, `DreamLab-AI/dream-engine`, is not available in this workspace; on GitHub it is public, not archived and not renamed (last push 17 December 2026). This topic records it at its stamped commit and is no longer maintained or re-stamped here."
+frozen_repositories: [agentbox]
+frozen_repositories_note: "2026-12-28. Agentbox is fully retired. Its pinned interfaces explain historical dependencies."
 ---
+
+**28 Dec 2026 · [dream-engine](https://github.com/DreamLab-AI/dream-engine/compare/f438e031fbb5792274fb5f0dd73075ff771c0123...9e68c47d1ea8)** The workspace now takes dream-core 0.5.1 with ontomark-compile 0.16. Read earlier version labels as dependency history.
 
 ## For developers
 
@@ -62,27 +67,6 @@ flowchart TB
 **What it shows.** A rejected verdict or self-referential target prevents merge enablement but does not prevent this helper from first publishing a draft. The adapter separately gates publication before calling the lower-level forge. With the option off, only draft publication is attempted.
 
 **Why it is this way.** ADR-DE-006 governs merging, while callers own publication eligibility. A successful ready command followed by a failed merge command leaves a partial transition; the offline command fixture reproduces that sequence and absence of an undo command. A missing or malformed head commit is refused before the ready command runs, so that failure leaves the draft untouched (`seams.rs:478`).
-
-## DE-04.3 Identity checks are narrower than a verified remote change
-
-> **Superseded** by DE-04.4 at f438e03 (frozen at 8810753).
-
-```mermaid
-flowchart TB
-    REQUEST["DraftPr names checkout, slug, branch<br/>and caller-supplied head_sha<br/>seams.rs:341<br/>seams.rs:355"] --> PUSH["Push branch to origin<br/>seams.rs:434"]
-    PUSH --> CREATE["Create draft in supplied repo slug<br/>success stdout becomes Some URL<br/>seams.rs:547"]
-    CREATE --> CLEAN["Clean means pushed and Some URL<br/>persist.rs:299"]
-    CLEAN --> SELF["Self-reference: known slug,<br/>protected paths or three fixed directories<br/>automerge.rs:114<br/>automerge.rs:144"]
-    SELF --> HEAD["Merge pinned with --match-head-commit<br/>to the supplied head_sha, which the engine<br/>does not compare with the evaluated commit<br/>seams.rs:521"]
-```
-
-**What it shows.** Empty successful stdout qualifies as Some URL. A tracked crate named dream-gate under a different directory is not recognised by the fixed-path check. The request carries a `head_sha` the caller supplies (`seams.rs:352-355`) and the merge command pins to it (`seams.rs:521-522`); nothing in the forge checks that hash against the evaluated candidate or the pushed branch tip.
-
-**Why it is this way.** The API assumes the caller supplies the correct checkout and branch and that those identities stay suitable. The [audit](../../estate-review/2026-11-01-dream-forge-and-seam-contracts.md) records these limits; it does not claim that a live unverified commit was merged.
-
-**Tension (6b45ad4, partial fix for audit DE-F2):** `GhForge` now passes `--match-head-commit` with the caller's `head_sha` and refuses an empty or non-hex value (`seams.rs:401-403`, `seams.rs:506-508`, `seams.rs:521`), so a push that moves the PR head away from that hash cancels the merge. The audit counts this as only one part of DE-F2. Still open: `head_sha` is a caller-supplied string (`seams.rs:352-355`) that nothing ties to the evaluated commit, origin, target and PR identity are not compared, and the returned PR head and merge outcome are not recorded (DE-04.3). The fix is not live in the estate either: the agentbox adapter pins `dream-core =0.4.1` and publishes only through `publish_draft` with a `DraftPr` that has no `head_sha`, so no consumer sends a pinned head (DE-01, Tension: source vs pinned version). The audit predates 6b45ad4.
-
-**Drift (draft after enable failure):** Published's error-field documentation says the PR stays a draft (`persist.rs:278`), but successful ready followed by failed merge does not restore draft status.
 
 ## DE-04.4 The head pin reaches the estate: 0.5.0 published and adopted
 
