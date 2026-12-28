@@ -51,3 +51,13 @@ git diff --check
 ```
 
 Report active and archived counts separately. Distinguish moved evidence, changed evidence, removed paths and unmeasured repositories. Identify any remaining differences and link the dated review. Never claim runtime verification from the citation receipt.
+
+## Check coverage from the code side
+
+For the nine core repositories, collect full default-branch SHAs in a JSON map keyed like `docs/estate-review/2026-12-28-core-reverse-coverage.json`. Set `DIAGRAM_REPO_ROOTS` to comma-separated `key=/absolute/path` entries for siblings. Use a strict drift export from the same VisionFlow snapshot and make the source blobs at both revisions available. Run with Python 3.11 or later.
+
+```sh
+python3 scripts/diagram-core-audit.py "$review/drift.json" "$review/heads.json" "$review/core.csv"
+```
+
+Count only blank-item rows for file totals. Check unresolved excerpts even on files with matches. Trace uncited entry points to their libraries and existing panels before adding diagrams. Prefer updating a panel with the missing decision, failure or boundary. Cite the exact source and distinguish file matches from line matches. Report unscanned surfaces and unresolved behaviour explicitly.
