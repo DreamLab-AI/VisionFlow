@@ -19,6 +19,7 @@ Back to the [top-level README](../README.md) for the ecosystem overview, quickst
 | [Ecosystem Alignment DDD](DDD-ecosystem-alignment-context.md) | Bounded context, aggregates, invariants, and language for ecosystem alignment |
 | [Ecosystem Map](ecosystem-map.md) _(history)_ | The May to July 2026 synthesis of the sibling repositories, read from an Agentbox container; superseded by the repository map |
 | [Diagrams as code](diagrams/README.md) | Estate-wide, citation-verified Mermaid coverage with a generated index. [`estate-today`](diagrams/estate-today/) shows the estate as the code stands; the Agentbox (AB) topics are a frozen record |
+| [VisionClaw visualisation (`ET-18`)](diagrams/estate-today/18-visionclaw-visualisation.md) | Estate-level diagrams-as-code view of VisionClaw's desktop, XR, GPU physics/DAG, Explore, and shared-room visualisation system — linked bi-directionally with [VisionClaw's Visualisation Hub](https://github.com/DreamLab-AI/VisionClaw/blob/main/docs/visualisation/README.md) and the [VC diagram guide](diagrams/visionclaw/README.md) |
 | [Repository Map](architecture/repository-map.md) | Every estate repository: GitHub identity, visibility, role, and how checkouts are laid out in a Stratum workspace |
 | [Compatibility Matrix](architecture/compatibility-matrix.md) | Current identity, mesh, pod, governance, deployment, and tests/ops posture |
 | [Status Reconciliation](architecture/status-reconciliation.md) | Current reading of older PRD/ADR claims versus implementation status |

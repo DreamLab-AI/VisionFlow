@@ -38,7 +38,7 @@ A fuller list is in the [terminology guide](terminology.md).
 
 **8. The corpus is published.** ontomark selects the public pages, removes references to private ones, and builds the site and its data. The finished site is scanned twice before it goes out, and any failure leaves the old site in place. *Look at:* [publishing the corpus](diagrams/estate-today/05-publishing-the-corpus.md), and [how ontomark builds it](diagrams/estate-today/14-ontomark-build.md).
 
-**9. People and models use it.** VisionClaw draws the graph, for the desk and for a headset; the headset client has never been run. The Loom selects passages for a language model to answer from. *Look at:* [VisionClaw's sign-in, roles and integrations](diagrams/estate-today/11-visionclaw-access.md) and the [cross-estate diagrams](diagrams/README.md).
+**9. People and models use it.** VisionClaw draws the graph for both desktop browsers and Godot 4.8-beta2 OpenXR headsets (overview-first rendering, CUDA GPU physics and DAG layouts, Explore crossfiltering, single and dual-node grabs, spatial volumes, and shared desktop-plus-headset rooms). The Loom selects passages for a language model to answer from. *Look at:* [VisionClaw's spatial visualisation system](diagrams/estate-today/18-visionclaw-visualisation.md), [VisionClaw's sign-in, roles and integrations](diagrams/estate-today/11-visionclaw-access.md), the [VisionClaw Visualisation System Hub](https://github.com/DreamLab-AI/VisionClaw/blob/main/docs/visualisation/README.md), and the [cross-estate diagrams](diagrams/README.md).
 
 ## How the repositories stay in step
 
@@ -50,6 +50,7 @@ A fuller list is in the [terminology guide](terminology.md).
 
 | Part | Read |
 |---|---|
+| VisionClaw visualisation: desktop, XR, GPU physics, interaction & shared rooms | [ET-18](diagrams/estate-today/18-visionclaw-visualisation.md) · [VisionClaw Visualisation Hub](https://github.com/DreamLab-AI/VisionClaw/blob/main/docs/visualisation/README.md) · [VC Diagram Guide](diagrams/visionclaw/README.md) |
 | Forum relay: schema, deletion, retention, zone keys | [ET-12](diagrams/estate-today/12-forum-relay.md) |
 | Forum crates, client checks, gates | [ET-13](diagrams/estate-today/13-forum-crates-and-clients.md) |
 | DreamLab's website and forum deployment | [ET-15](diagrams/estate-today/15-website-deployment.md) |
