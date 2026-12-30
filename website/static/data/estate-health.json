@@ -1,20 +1,20 @@
 {
   "schema": "visionflow.estate-health/1",
-  "generated_at": "2026-12-29T09:47:52.580Z",
+  "generated_at": "2026-12-30T09:39:04.577Z",
   "generator": {
-    "revision": "41b274dd345e8ccce0c3c4e6d7d2c55d460b759c",
-    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/52494362825",
+    "revision": "df3347400f102106ff31d03c024c3119eb89dab1",
+    "workflow_run": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/52722923624",
     "collector": "scripts/estate-health.mjs"
   },
   "summary": {
     "repos": 21,
-    "green": 14,
-    "red": 4,
+    "green": 15,
+    "red": 3,
     "amber": 0,
     "none": 1,
     "exempt": 0,
     "unreadable": 2,
-    "open_prs": 12,
+    "open_prs": 14,
     "surfaces_ok": 6,
     "surfaces_total": 6
   },
@@ -30,11 +30,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "41b274dd345e8ccce0c3c4e6d7d2c55d460b759c",
-        "short": "41b274d",
-        "date": "2026-12-28T18:48:25Z",
-        "message": "Close the nine-repository entry point review and map 80 launcher contracts and exclusions",
-        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/41b274dd345e8ccce0c3c4e6d7d2c55d460b759c"
+        "sha": "df3347400f102106ff31d03c024c3119eb89dab1",
+        "short": "df33474",
+        "date": "2026-12-29T13:04:40Z",
+        "message": "Merge pull request #66 from DreamLab-AI/website/visionclaw-visualisation-features",
+        "url": "https://github.com/DreamLab-AI/VisionFlow/commit/df3347400f102106ff31d03c024c3119eb89dab1"
       },
       "ci": {
         "state": "red",
@@ -50,36 +50,36 @@
             "workflow": "Copyright Source Guard",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/52361757551",
-            "updated_at": "2026-12-28T18:48:46Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/52526692303",
+            "updated_at": "2026-12-29T13:05:00Z"
           },
           {
             "workflow": "Deploy to GitHub Pages",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/52361757530",
-            "updated_at": "2026-12-28T18:49:29Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/52526692248",
+            "updated_at": "2026-12-29T13:05:38Z"
           },
           {
             "workflow": "Diagrams-as-code index gate",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/52361757528",
-            "updated_at": "2026-12-28T18:48:59Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/52525774344",
+            "updated_at": "2026-12-29T12:59:56Z"
           },
           {
             "workflow": "Harness Fitness Gates",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/52361757569",
-            "updated_at": "2026-12-28T18:49:32Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/52525774374",
+            "updated_at": "2026-12-29T13:00:23Z"
           },
           {
             "workflow": "Nightly estate health",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/52271468701",
-            "updated_at": "2026-12-28T10:01:31Z"
+            "url": "https://github.com/DreamLab-AI/VisionFlow/actions/runs/52494362825",
+            "updated_at": "2026-12-29T09:48:00Z"
           },
           {
             "workflow": "Scheduled citation resolution",
@@ -113,17 +113,17 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "a62c5a5bd9c3a5623640864146bdf897603072dc",
-        "short": "a62c5a5",
-        "date": "2026-12-29T04:42:14Z",
-        "message": "Merge pull request #223 from DreamLab-AI/feat/pause-when-settled",
-        "url": "https://github.com/DreamLab-AI/VisionClaw/commit/a62c5a5bd9c3a5623640864146bdf897603072dc"
+        "sha": "e3a206f6e282af8952e15cf0a04abc009970c48c",
+        "short": "e3a206f",
+        "date": "2026-12-30T09:13:15Z",
+        "message": "Merge pull request #237 from DreamLab-AI/fix/sqlite-rotation-own-runs",
+        "url": "https://github.com/DreamLab-AI/VisionClaw/commit/e3a206f6e282af8952e15cf0a04abc009970c48c"
       },
       "ci": {
         "state": "none",
         "runs": []
       },
-      "open_prs": 1,
+      "open_prs": 2,
       "open_issues": 1,
       "release": null,
       "pages": {
@@ -621,11 +621,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "b70fc4f5cb64cbc2dd0121ab09bed3fdd3270635",
-        "short": "b70fc4f",
-        "date": "2026-12-27T23:30:16Z",
-        "message": "docs(readme): align prose-sanitiser with VisionFlow README standard and current synergies",
-        "url": "https://github.com/DreamLab-AI/prose-sanitiser/commit/b70fc4f5cb64cbc2dd0121ab09bed3fdd3270635"
+        "sha": "af512e19b91bb744fcba4d3d6a6404577fb6b86c",
+        "short": "af512e1",
+        "date": "2026-12-29T16:49:45Z",
+        "message": "Merge pull request #40 from DreamLab-AI/docs/impeccable-notice",
+        "url": "https://github.com/DreamLab-AI/prose-sanitiser/commit/af512e19b91bb744fcba4d3d6a6404577fb6b86c"
       },
       "ci": {
         "state": "green",
@@ -634,12 +634,12 @@
             "workflow": "CI",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/prose-sanitiser/actions/runs/52188388130",
-            "updated_at": "2026-12-27T23:34:05Z"
+            "url": "https://github.com/DreamLab-AI/prose-sanitiser/actions/runs/52567862538",
+            "updated_at": "2026-12-29T16:52:37Z"
           }
         ]
       },
-      "open_prs": 1,
+      "open_prs": 2,
       "open_issues": 0,
       "release": {
         "tag": "v0.1.7",
@@ -660,30 +660,30 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "91faeb15ee5747f5637ee3f99f2555b4747546b2",
-        "short": "91faeb1",
-        "date": "2026-12-27T23:29:49Z",
-        "message": "docs(readme): align diagram-ir with VisionFlow README standard and current synergies",
-        "url": "https://github.com/DreamLab-AI/diagram-ir/commit/91faeb15ee5747f5637ee3f99f2555b4747546b2"
+        "sha": "30b551b49a74e3df0cf4758f028e2dd7464529ca",
+        "short": "30b551b",
+        "date": "2026-12-29T11:39:32Z",
+        "message": "Merge pull request #3 from DreamLab-AI/fix/archive-dependency-licences",
+        "url": "https://github.com/DreamLab-AI/diagram-ir/commit/30b551b49a74e3df0cf4758f028e2dd7464529ca"
       },
       "ci": {
-        "state": "red",
+        "state": "green",
         "runs": [
           {
             "workflow": "CI",
-            "conclusion": "failure",
+            "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/diagram-ir/actions/runs/52188331792",
-            "updated_at": "2026-12-27T23:31:48Z"
+            "url": "https://github.com/DreamLab-AI/diagram-ir/actions/runs/52512681655",
+            "updated_at": "2026-12-29T11:41:50Z"
           }
         ]
       },
       "open_prs": 1,
       "open_issues": 0,
       "release": {
-        "tag": "v0.1.1",
-        "date": "2026-11-21T22:15:30Z",
-        "url": "https://github.com/DreamLab-AI/diagram-ir/releases/tag/v0.1.1"
+        "tag": "v0.1.2",
+        "date": "2026-12-29T12:17:59Z",
+        "url": "https://github.com/DreamLab-AI/diagram-ir/releases/tag/v0.1.2"
       },
       "pages": null,
       "notes": []
@@ -757,11 +757,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "ff9c37ced0b6ac23cc009080580e2aeff8259848",
-        "short": "ff9c37c",
-        "date": "2026-12-28T20:58:29Z",
-        "message": "Merge pull request #14 from DreamLab-AI/docs/external-review-2026-12-28",
-        "url": "https://github.com/DreamLab-AI/codescape/commit/ff9c37ced0b6ac23cc009080580e2aeff8259848"
+        "sha": "016f5bec1eba3732f74b08a3c1e01ba077f01c03",
+        "short": "016f5be",
+        "date": "2026-12-29T10:51:25Z",
+        "message": "Merge pull request #15 from DreamLab-AI/fix/layout-comes-to-rest",
+        "url": "https://github.com/DreamLab-AI/codescape/commit/016f5bec1eba3732f74b08a3c1e01ba077f01c03"
       },
       "ci": {
         "state": "green",
@@ -770,8 +770,8 @@
             "workflow": "ci",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/codescape/actions/runs/52384249490",
-            "updated_at": "2026-12-28T21:01:48Z"
+            "url": "https://github.com/DreamLab-AI/codescape/actions/runs/52504832371",
+            "updated_at": "2026-12-29T10:54:46Z"
           }
         ]
       },
@@ -870,11 +870,11 @@
       "readable": true,
       "default_branch": "main",
       "head": {
-        "sha": "569b811533ef98c3e2efcc165472bf9b1506583f",
-        "short": "569b811",
-        "date": "2026-12-29T08:40:02Z",
-        "message": "Merge pull request #267 from DreamLab-AI/addons/compute-cost",
-        "url": "https://github.com/DreamLab-AI/stratum/commit/569b811533ef98c3e2efcc165472bf9b1506583f"
+        "sha": "be3b8c81afed02d4265a584e28c2d684e806216e",
+        "short": "be3b8c8",
+        "date": "2026-12-30T08:46:46Z",
+        "message": "Merge pull request #288 from DreamLab-AI/deps/workspace-tools-chrono",
+        "url": "https://github.com/DreamLab-AI/stratum/commit/be3b8c81afed02d4265a584e28c2d684e806216e"
       },
       "ci": {
         "state": "green",
@@ -883,8 +883,8 @@
             "workflow": "ci",
             "conclusion": "success",
             "status": "completed",
-            "url": "https://github.com/DreamLab-AI/stratum/actions/runs/52483623584",
-            "updated_at": "2026-12-29T09:16:25Z"
+            "url": "https://github.com/DreamLab-AI/stratum/actions/runs/52714770814",
+            "updated_at": "2026-12-30T09:31:11Z"
           }
         ]
       },
@@ -902,7 +902,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 136,
+      "latency_ms": 156,
       "note": null
     },
     {
@@ -911,7 +911,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 70,
+      "latency_ms": 150,
       "note": null
     },
     {
@@ -920,7 +920,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/ld+json",
-      "latency_ms": 132,
+      "latency_ms": 202,
       "note": null
     },
     {
@@ -929,7 +929,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/json; charset=utf-8",
-      "latency_ms": 76,
+      "latency_ms": 182,
       "note": "classes=9900 pages=9898 nodes=9900"
     },
     {
@@ -938,7 +938,7 @@
       "status": 200,
       "ok": true,
       "content_type": "text/html; charset=utf-8",
-      "latency_ms": 82,
+      "latency_ms": 371,
       "note": null
     },
     {
@@ -947,7 +947,7 @@
       "status": 200,
       "ok": true,
       "content_type": "application/octet-stream",
-      "latency_ms": 393,
+      "latency_ms": 247,
       "note": null
     }
   ],
@@ -971,8 +971,8 @@
     {
       "registry": "crates.io",
       "name": "diagram-ir",
-      "version": "0.1.1",
-      "published_at": "2026-11-21T22:27:18.697919Z",
+      "version": "0.1.2",
+      "published_at": "2026-12-29T12:18:39.864663Z",
       "url": "https://crates.io/crates/diagram-ir",
       "note": null
     },
