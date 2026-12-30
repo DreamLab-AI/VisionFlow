@@ -18,15 +18,15 @@ Items are filed by **seam**: the contract between components that would have to 
 
 | State | Items | Meaning |
 |---|---|---|
-| Live | 455 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
-| Live, due a re-check | 0 | Live items last checked more than 30 days before the register's newest check (2026-12-28). Included in Live |
+| Live | 439 | Open, or fixed on a branch that is not merged, as established by a check on the date shown |
+| Live, due a re-check | 0 | Live items last checked more than 30 days before the register's newest check (2026-12-30). Included in Live |
 | Unverified | 1 | Recorded as open in an older list and not re-checked since. Not known to be open |
 | Parked | 31 | Deliberately set aside with a re-open trigger |
-| Closed | 608 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
+| Closed | 624 | Fixed, overtaken, or found not to be a defect. Kept so the id still resolves |
 
-## Waiting on the owner (141)
+## Waiting on the owner (139)
 
-One queue, in the order to take it: 110 decisions and 31 acts. The order is the order of the lines in the register; the "Blocked by" column says whether each row is a decision or an act.
+One queue, in the order to take it: 110 decisions and 29 acts. The order is the order of the lines in the register; the "Blocked by" column says whether each row is a decision or an act.
 
 | Id | Item | Seam | Components | Blocked by | State | Checked |
 |---|---|---|---|---|---|---|
@@ -114,7 +114,6 @@ One queue, in the order to take it: 110 decisions and 31 acts. The order is the 
 | G-23 | `ESTATE_READ_TOKEN` read on visionGraph, or mark it exempt | none | visionflow, visiongraph | owner-act | open | 2026-12-20 |
 | ESTATE-H-0664 | STANDING EXCEPTION, keep in view: a sign-off setting used only while the estate is in development (owner, 2026-12-20); end it before production | decision-attribution | visionclaw, nostr-rust-forum, stratum | owner-act | open | 2026-12-21 |
 | EST-03 | Owner decision (VisionClaw): withdraw the relay socket `/ws/mcp-relay`, which is still mounted and has no client (recommended) | agent-control-api | visionclaw | owner-decision | open | 2026-12-26 |
-| KIT-RELEASE-FOR-AGENT-COLUMNS | Cut the next kit release (after 1.0.0-beta.26), to carry the ADR-2035 contract | release-pins | nostr-rust-forum, estate | owner-act | open | 2026-12-23 |
 | VC-H-0800 | VisionClaw: the default role in the compose files | identity | visionclaw | owner-decision | open | 2026-12-22 |
 | VF-CITATIONS-SCHEDULED-NOT-VERIFIED | VisionFlow diagrams: the scheduled citation resolution cannot fetch four of the 26 cited repositories at their stamps (Agentbox, visionGraph and visiontouch-rs are private; VisionClaw stamp a33927b16 is not on GitHub), so it reports CITATIONS-SCHEDULED-INCOMPLETE | none | visionflow | owner-act | open | 2026-12-21 |
 | ONTOMARK-H-0812 | Owner decision (ontomark and visionGraph): commit a list of retired pages so references to them are cleaned (recommended), or not | ontology-pipeline | ontomark, visiongraph | owner-decision | open | 2026-12-21 |
@@ -156,7 +155,6 @@ One queue, in the order to take it: 110 decisions and 31 acts. The order is the 
 | FORUM-SUPPORT-ACCOUNT-SIGNER | Owner decision (forum ADR-2053): accept the agent signer, now built, then install the support assistant's key in it yourself; or post its drafted replies yourself | identity | nostr-rust-forum, estate | owner-decision | open | 2026-12-22 |
 | VC-POD-STORE-CHECK-BEFORE-START | Owner act (VisionClaw): before the first start of a version that contains pull request 63, follow the pod-store steps in `docs/reference/cli.md` | pod-api | visionclaw | owner-act | open | 2026-12-22 |
 | FORUM-ADR-2016-SIGN-OUT-LIMIT | Owner decision (forum ADR-2016, stage 2 of sign-out): what happens to a zone key when the admin who granted it steps down after the member has signed out. Choose: (1) count only keys granted by two current admins; (2) keep an encrypted backup of the keys on the relay for the member; (3) leave it as built and say so in the text (recommended now) | forum-zones | nostr-rust-forum | owner-decision | open | 2026-12-23 |
-| WEB-KIT-PIN-BETA26 | Owner act (website): merge pull request 187, which pins forum kit 1.0.0-beta.26, and deploy it in the order the runbook gives; first say whether a nightly search-index job runs anywhere | release-pins | dreamlab-ai-website, nostr-rust-forum | owner-act | open | 2026-12-23 |
 | STRATUM-D31-RULING | Owner decision: Stratum D31 (opt-in speech for signed-in sessions), built on main after alpha.30, off by default and never ruled on: accept it for the next release, or not. Rule it together with D30 | none | stratum | owner-decision | open | 2026-12-22 |
 | FORUM-MAIN-BRANCH-RULES | Owner act (forum): give `main` a branch rule that requires the `CI required` job | none | nostr-rust-forum | owner-act | open | 2026-12-23 |
 | VC-DEPENDABOT-GROUPING | Owner decision (VisionClaw): group Dependabot's security updates per ecosystem and move version updates from weekly to monthly, or leave them as they are | none | visionclaw | owner-decision | open | 2026-12-23 |
@@ -174,28 +172,28 @@ One queue, in the order to take it: 110 decisions and 31 acts. The order is the 
 
 ## Due a re-check (0)
 
-None. Every live item was checked within 30 days of the register's newest check (2026-12-28).
+None. Every live item was checked within 30 days of the register's newest check (2026-12-30).
 
 ## By seam
 
 | Seam | Between | Live | Unverified |
 |---|---|---|---|
 | [Who decided](by-seam.md#decision-attribution) | nostr-rust-forum, stratum, visionclaw | 27 | 0 |
-| [Governance events](by-seam.md#governance-events) | nostr-rust-forum, stratum, visionclaw | 42 | 0 |
+| [Governance events](by-seam.md#governance-events) | nostr-rust-forum, stratum, visionclaw | 37 | 0 |
 | [Agent control and activity](by-seam.md#agent-control-api) | stratum, visionclaw | 10 | 1 |
-| [Identity checks](by-seam.md#identity) | nostr-rust-forum, solid-pod-rs, stratum, visionclaw, dreamlab-ai-website, podkey | 25 | 0 |
-| [Keys and secrets](by-seam.md#key-custody) | stratum, dreamlab-stratum, nostr-rust-forum, dreamlab-ai-website, visionclaw | 17 | 0 |
-| [Forum zones and message keys](by-seam.md#forum-zones) | nostr-rust-forum, dreamlab-ai-website, stratum | 13 | 0 |
-| [Pod storage](by-seam.md#pod-api) | solid-pod-rs, visionclaw, stratum, nostr-rust-forum, dreamlab-ai-website | 29 | 0 |
+| [Identity checks](by-seam.md#identity) | nostr-rust-forum, solid-pod-rs, stratum, visionclaw, dreamlab-ai-website, podkey | 23 | 0 |
+| [Keys and secrets](by-seam.md#key-custody) | stratum, dreamlab-stratum, nostr-rust-forum, dreamlab-ai-website, visionclaw | 16 | 0 |
+| [Forum zones and message keys](by-seam.md#forum-zones) | nostr-rust-forum, dreamlab-ai-website, stratum | 11 | 0 |
+| [Pod storage](by-seam.md#pod-api) | solid-pod-rs, visionclaw, stratum, nostr-rust-forum, dreamlab-ai-website | 27 | 0 |
 | [Pods as Stratum ships them](by-seam.md#member-pods) | stratum, solid-pod-rs, dreamlab-stratum | 3 | 0 |
 | [Value transfer](by-seam.md#payments) | sidestr-rs, sidestr-estate, solid-pod-rs, nostr-rust-forum, visionclaw | 14 | 0 |
 | [Ontology from corpus to consumers](by-seam.md#ontology-pipeline) | visiongraph, ontomark, loom, visionclaw, stratum | 40 | 0 |
 | [XR, presence and the code view](by-seam.md#xr-presence) | visionclaw, codescape, stratum | 5 | 0 |
 | [Shared memory](by-seam.md#memory) | stratum, visionclaw | 7 | 0 |
-| [Versions and pins across repositories](by-seam.md#release-pins) | estate | 24 | 0 |
+| [Versions and pins across repositories](by-seam.md#release-pins) | estate | 22 | 0 |
 | [The nightly cycle across repositories](by-seam.md#nightly-cycle) | dream-engine, stratum, dreamlab-stratum, visionflow | 3 | 0 |
 | [Retiring Agentbox](by-seam.md#agentbox-retirement) | agentbox (retired), stratum, dreamlab-stratum, sidestr-estate | 28 | 0 |
-| [Inside one component](by-seam.md#none) | one component | 168 | 0 |
+| [Inside one component](by-seam.md#none) | one component | 166 | 0 |
 
 ## By component
 
@@ -205,8 +203,8 @@ An item that touches two components is counted under both.
 |---|---|---|---|
 | visionclaw | 112 | 74 | 1 |
 | agentbox (retired) | 15 | 0 | 1 |
-| nostr-rust-forum | 94 | 24 | 0 |
-| dreamlab-ai-website | 17 | 9 | 0 |
+| nostr-rust-forum | 80 | 22 | 0 |
+| dreamlab-ai-website | 16 | 9 | 0 |
 | solid-pod-rs | 42 | 5 | 0 |
 | sidestr-rs | 5 | 2 | 0 |
 | loom | 16 | 9 | 0 |
@@ -219,7 +217,7 @@ An item that touches two components is counted under both.
 | visiontouch-rs | 0 | 2 | 0 |
 | wasmvowl | 0 | 1 | 0 |
 | visionflow | 11 | 19 | 0 |
-| estate | 14 | 3 | 0 |
+| estate | 13 | 3 | 0 |
 | stratum | 43 | 10 | 0 |
 | dreamlab-stratum | 13 | 4 | 0 |
 | sidestr-estate | 7 | 0 | 0 |
@@ -232,9 +230,9 @@ An item that touches two components is counted under both.
 | Blocked by | Items |
 |---|---|
 | Waiting on an owner decision | 110 |
-| Waiting on an owner act | 31 |
-| Ordinary engineering: can start now | 204 |
-| Needs a live deployment | 28 |
+| Waiting on an owner act | 29 |
+| Ordinary engineering: can start now | 196 |
+| Needs a live deployment | 22 |
 | Needs a device | 4 |
 | Waiting on an external party | 3 |
 | Not yet triaged | 75 |
